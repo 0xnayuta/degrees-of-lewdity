@@ -5093,7 +5093,9 @@ function genlayer_clothing_breasts_acc(slot, overrideOptions) {
 				&& !setup.altdisabled.includes("breasts_acc")
 				&& setup.breast_acc_alt === 1;
 
-			let breastSize = typeof breastImg === 'object' ? breastImg[options.breast_size] : Math.min(options.breast_size, 6);
+			const breastAccImg = options.worn[slot].setup.breast_acc_img;
+			const breastSize = typeof breastAccImg === 'object' ? breastAccImg[options.breast_size] : typeof breastImg === 'object' ? breastImg[options.breast_size] : Math.min(options.breast_size, 6);
+
 			const pattern = options.worn[slot].pattern && !["tertiary", "secondary"].includes(options.worn[slot].setup.pattern_layer) ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
 			const end = isAltPosition ? '-acc-alt' : '-acc';
 			const folder = normaliseFileName(slot);
