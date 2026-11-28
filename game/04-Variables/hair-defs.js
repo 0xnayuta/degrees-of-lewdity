@@ -32,6 +32,7 @@ setup.hair = {
 				"emo",
 				"blowout",
 				"skunk stripes",
+				"half up ponytail",
 			],
 			devolve: ["ruffled", "bedhead", "unkept"],
 		},
