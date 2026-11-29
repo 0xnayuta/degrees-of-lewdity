@@ -235,4 +235,5 @@ $(document)
 	.on("change", "#shopPager .clothingPager select", event => {
 		showShopPage(event.target.selectedIndex);
 	})
-	.on("change", "#shopItemList .itemsPerPageLabel select", () => onShopViewChanged());
+	.on("change", "#shopItemList .itemsPerPageLabel select", () => onShopViewChanged())
+	.on("change", "#shopFilterPanel .clothingTraitMatch select", () => onShopViewChanged());

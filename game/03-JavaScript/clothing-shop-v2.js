@@ -445,12 +445,40 @@ window.filterShopGroup = filterShopGroup;
 /** Body temperatures at the two ends of the warmth bar. */
 const warmthScale = { min: 34, max: 40 };
 
-function clothingWarmthScale(element, value) {
-	$(() => {
-		const positionPercent = normalise(value, warmthScale.max, warmthScale.min) * 100;
-		element.css("left", `${positionPercent}%`);
-	});
+/**
+ * Percentage from the left edge of the warmth bar.
+ *
+ * @param {number} temperature
+ * @returns {number}
+ */
+function getWarmthScalePercent(temperature) {
+	return normalise(temperature, warmthScale.max, warmthScale.min) * 100;
 }
+window.getWarmthScalePercent = getWarmthScalePercent;
+
+/**
+ * Position on the warmth bar for a piece of clothing.
+ *
+ * @param {number} warmth
+ * @returns {number}
+ */
+function getWarmthIndicatorPercent(warmth) {
+	return getWarmthScalePercent(Weather.BodyTemperature.getRestingPoint(8, warmth, 37, true));
+}
+window.getWarmthIndicatorPercent = getWarmthIndicatorPercent;
+
+/**
+ * Clothing warmth with the chosen shop item swapped in for whatever is worn in its slot.
+ *
+ * @param {number | undefined} realIndex _realIndex from <<shopDetailsv2>>, undefined when no item is open
+ * @returns {number}
+ */
+function getWarmthWithShopChoice(realIndex) {
+	const currentWarmth = Weather.BodyTemperature.getWarmth();
+	if (!V.clothes_choice || !V.shopItemSlot || !realIndex) return currentWarmth;
+	return currentWarmth - V.worn[V.shopItemSlot].warmth + setup.clothes[V.shopItemSlot][realIndex].warmth;
+}
+window.getWarmthWithShopChoice = getWarmthWithShopChoice;
 
 function getTargetWarmth(targetTemperature) {
 	let low = 0;
@@ -472,46 +500,3 @@ function getTargetWarmth(targetTemperature) {
 	return bestWarmth;
 }
 window.getTargetWarmth = getTargetWarmth;
-
-DefineMacro("updatewarmthscale", () => {
-	$(() => {
-		const indicator = $("#warmthIndicator");
-		const indicatorNew = $("#warmthIndicatorNew");
-		const currentWarmth = Weather.BodyTemperature.getWarmth();
-		clothingWarmthScale(indicator, Weather.BodyTemperature.getRestingPoint(8, currentWarmth, 37, true));
-		clothingWarmthScale($("#warmthZoneMin"), Weather.tempSettings.comfortableBodyTemperature.min);
-		clothingWarmthScale($("#warmthZoneMax, .warmth-scale-dim-hot"), Weather.tempSettings.comfortableBodyTemperature.max);
-		$(".warmth-scale-dim-cold").css("width", `${normalise(Weather.tempSettings.comfortableBodyTemperature.min, warmthScale.max, warmthScale.min) * 100}%`);
-		$(".warmth-scale-dim-hot").css(
-			"width",
-			`${(1 - normalise(Weather.tempSettings.comfortableBodyTemperature.max, warmthScale.max, warmthScale.min)) * 100}%`
-		);
-		const zoneMin = getTargetWarmth(Weather.tempSettings.comfortableBodyTemperature.min);
-		const zoneMax = getTargetWarmth(Weather.tempSettings.comfortableBodyTemperature.max);
-		$("#warmthZoneMin")
-			.text(zoneMin ?? "")
-			.toggle(zoneMin !== null);
-		$("#warmthZoneMax")
-			.text(zoneMax ?? "")
-			.toggle(zoneMax !== null);
-		indicator.tooltip({
-			message: "Warmth: " + currentWarmth,
-			delay: 200,
-			position: "cursor",
-		});
-		if (V.clothes_choice && V.shopItemSlot && T.realIndex) {
-			const newWarmth = currentWarmth - V.worn[V.shopItemSlot].warmth + setup.clothes[V.shopItemSlot][T.realIndex].warmth;
-			if (newWarmth !== currentWarmth) {
-				indicatorNew.show();
-				clothingWarmthScale(indicatorNew, Weather.BodyTemperature.getRestingPoint(8, newWarmth, 37, true));
-				indicator.tooltip({
-					message: "New warmth: " + newWarmth,
-					delay: 200,
-					position: "cursor",
-				});
-				return;
-			}
-		}
-		indicatorNew.hide();
-	});
-});

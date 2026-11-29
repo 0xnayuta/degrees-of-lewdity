@@ -766,6 +766,7 @@ function applyOptions(options) {
 	V.options.showCaptionText = options.showCaptionText ?? V.options.showCaptionText;
 	V.options.clothingCaption = options.clothingCaption ?? V.options.clothingCaption;
 	V.options.clothingReplacementWarning = options.clothingReplacementWarning ?? V.options.clothingReplacementWarning;
+	V.options.traitFilterMatchesAll = options.traitFilterMatchesAll ?? V.options.traitFilterMatchesAll;
 	V.options.sidebarStats = options.sidebarStats ?? V.options.sidebarStats;
 	V.options.sidebarTime = options.sidebarTime ?? V.options.sidebarTime;
 	V.options.combatControls = options.combatControls ?? V.options.combatControls;
@@ -993,6 +994,7 @@ function settingsToExportObject() {
 				showCaptionText: V.options.showCaptionText,
 				clothingCaption: V.options.clothingCaption,
 				clothingReplacementWarning: V.options.clothingReplacementWarning,
+				traitFilterMatchesAll: V.options.traitFilterMatchesAll,
 				sidebarStats: V.options.sidebarStats,
 				sidebarTime: V.options.sidebarTime,
 				combatControls: V.options.combatControls,
@@ -1382,6 +1384,8 @@ window.settingNameFromVarName = function (varName) {
 			return "Show clothing description in sidebar";
 		case "clothingReplacementWarning":
 			return "Enable clothing replacement warning";
+		case "traitFilterMatchesAll":
+			return "Clothing filters match all ticked traits";
 		case "sidebarStats":
 			return "Closed sidebar stats";
 		case "sidebarTime":

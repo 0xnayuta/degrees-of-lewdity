@@ -475,6 +475,7 @@ $(document)
 		redrawWardrobeItems();
 	})
 	.on("change", "#wardrobeListBar .itemsPerPageLabel select", () => onWardrobeViewChanged())
+	.on("change", "#wardrobeFilterPanel .clothingTraitMatch select", () => onWardrobeViewChanged())
 	.on("mousedown", ".wardrobe-action a", event => {
 		const row = $(event.currentTarget).parent();
 		row.addClass("notransition action-flash");

@@ -126,6 +126,7 @@ declare global {
 		showDebugRenderer: boolean;
 		showCombatTools: boolean;
 		reflections: boolean;
+		traitFilterMatchesAll: boolean;
 	}
 }
 
