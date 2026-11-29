@@ -13459,7 +13459,7 @@ function initLower() {
 			accessory: 0,
 			outfitSecondary: ["upper", "frilly mermaid dress"],
 			notuck: 1,
-			iconFile: "eveninggown-split.png",
+			iconFile: "frilly-mermaid.png",
 		}),
 		new ClothesItem({
 			index: 245,
