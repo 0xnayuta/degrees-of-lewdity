@@ -4747,6 +4747,9 @@ function initHead() {
 			slot: "head",
 			name: "chullo",
 			variable: "chullo",
+			combat: {
+				reference: "placeholder",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 150,
@@ -4786,6 +4789,9 @@ function initHead() {
 			slot: "head",
 			name: "flat cap",
 			variable: "flat cap",
+			combat: {
+				reference: "placeholder",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 80,
@@ -5228,6 +5234,9 @@ function initHead() {
 			name: "blazer and hoodie hood",
 			name_cap: "Blazer and hoodie hood",
 			variable: "blazer and hoodie",
+			combat: {
+				reference: "hoodie",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 180,
@@ -5278,6 +5287,9 @@ function initHead() {
 			name: "lolita winter cape hood",
 			name_cap: "Lolita winter cape hood",
 			variable: "lolita winter cape",
+			combat: {
+				reference: "hood",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 180,
@@ -5347,6 +5359,9 @@ function initHead() {
 			name_cap: "Tracksuit headband",
 			variable: "tracksuit headband",
 			description: "Holds your hair back while working (out).",
+			combat: {
+				reference: "maid",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 90,
@@ -5393,6 +5408,9 @@ function initHead() {
 			name_cap: "Mini tophat",
 			variable: "mini-tophat",
 			description: "Perfect for formal gatherings.",
+			combat: {
+				reference: "placeholder",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 90,
@@ -5458,6 +5476,9 @@ function initHead() {
 			name_cap: "Fancy mini tophat",
 			variable: "mini-tophat-fancy",
 			description: "Perfect for fancy gatherings.",
+			combat: {
+				reference: "placeholder",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 90,
