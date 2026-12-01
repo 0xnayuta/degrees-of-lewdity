@@ -3066,10 +3066,16 @@ function hasSharpSenses(sense = "any") {
 }
 window.hasSharpSenses = hasSharpSenses;
 
+/**
+ * Whether to display a Defiant option in a list of responses.
+ * 
+ * @param {number} amount The player's current $submissive stat.
+ * @returns {boolean} 
+ */
 function displayDefiantOption(amount) {
 	if (isNaN(amount)) paramError("displayDefiantOption", "amount", amount, "Expected a number.");
 	amount = Number(amount);
-	if (amount) {
+	if (amount || amount === 0) {
 		if (V.submissive <= amount || V.wolfgirl >= 6) {
 			return true;
 		}
@@ -3077,6 +3083,24 @@ function displayDefiantOption(amount) {
 	}
 }
 window.displayDefiantOption = displayDefiantOption;
+
+/**
+ * Whether to display a Submissive option in a list of responses.
+ * 
+ * @param {number} amount The player's current $submissive stat.
+ * @returns {boolean} 
+ */
+function displaySubmissiveOption(amount) {
+	if (isNaN(amount)) paramError("displaySubmissiveOption", "amount", amount, "Expected a number.");
+	amount = Number(amount);
+	if (amount || amount === 0) {
+		if (V.submissive >= amount || V.wolfgirl >= 6) {
+			return true;
+		}
+		return false;
+	}
+}
+window.displaySubmissiveOption = displaySubmissiveOption;
 
 function breakableSoftBinding() {
 	/* Allow unbinding any arm bindings, but limit unbinding legs to soft materials or bugged bound states with no clothing */

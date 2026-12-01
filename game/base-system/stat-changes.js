@@ -463,21 +463,29 @@ const statChange = (() => {
 	}
 	DefineMacro("lactation_pressure", lactationPressure);
 
-	/* See wolfDefiant in twee-config for information */
 	function wolfDefiant(amount) {
 		if (isNaN(amount)) paramError("wolfDefiant", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (amount) {
-			if (V.wolfgirl >= 6) {
-				stress(-6);
-				if (V.submissive > amount) {
-					trauma(30);
-					control(-10);
-				}
+			if (V.wolfgirl >= 6 && V.submissive > amount) {
+				trauma(30);
+				control(-10);
 			}
 		}
 	}
 	DefineMacro("wolfDefiant", wolfDefiant);
+
+	function wolfSubmissive(amount) {
+		if (isNaN(amount)) paramError("wolfSubmissive", "amount", amount, "Expected a number.");
+		amount = Number(amount);
+		if (amount) {
+			if (V.wolfgirl >= 6 && V.submissive < amount) {
+				trauma(30);
+				control(-10);
+			}
+		}
+	}
+	DefineMacro("wolfSubmissive", wolfSubmissive);
 
 	function sensitivity(amount, key) {
 		if (isNaN(amount)) paramError("sensitivity", "amount", amount, "Expected a number.");
