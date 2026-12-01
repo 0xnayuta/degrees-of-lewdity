@@ -15,7 +15,7 @@ window.revealLevels = revealLevels;
 const clothingFilterLabels = {
 	sort: "Sort",
 	colours: "Colour",
-	traits: "Traits (any)",
+	traits: "Traits",
 	reveal: "Reveal",
 	gender: "Gender",
 	warmth: "Warmth",
@@ -59,7 +59,7 @@ function isInClothingSet(name, clothingSetIndex) {
 }
 
 /**
- * Whether an entry passes the search box and every filter.
+ * Whether an entry passes the search box and every filter. Ticked traits must all match when $options.traitFilterMatchesAll is on, otherwise it filters based on any ticked trait.
  *
  * @param {ClothingListEntry} entry
  * @param {ClothingListFilters} filters
@@ -71,7 +71,12 @@ function isClothingEntryMatch(entry, filters) {
 		if (![entry.name, ...entry.patterns].some(name => name.toLowerCase().includes(searchText))) return false;
 	}
 	if (filters.colours.length && !entry.colours.some(colour => filters.colours.includes(colour))) return false;
-	if (filters.traits.length && !entry.traits.some(trait => filters.traits.includes(trait))) return false;
+	if (filters.traits.length) {
+		const isTraitMatch = V.options.traitFilterMatchesAll
+			? filters.traits.every(trait => entry.traits.includes(trait))
+			: entry.traits.some(trait => filters.traits.includes(trait));
+		if (!isTraitMatch) return false;
+	}
 	if (!isInClothingRange(entry.reveal, filters.reveal)) return false;
 	if (filters.gender.length && !filters.gender.includes(entry.gender)) return false;
 	if (!isInClothingRange(entry.warmth, filters.warmth)) return false;

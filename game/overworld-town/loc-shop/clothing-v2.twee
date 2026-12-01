@@ -100,7 +100,7 @@
 	<div id="shopFilterPanel" @class="'clothingFilterPanel' + (getShopView().isPanelOpen ? '' : ' hidden')">
 		<<for _shopPanelField range shopPanelFilters>>
 			<div class="clothingFilterSection" @data-filter="_shopPanelField">
-				<span class="clothingFilterSectionLabel"><<print clothingFilterLabels[_shopPanelField]>></span>
+				<span class="clothingFilterSectionLabel"><<print clothingFilterLabels[_shopPanelField]>><<if _shopPanelField is "traits">><<clothingTraitMatchDropdown>><</if>></span>
 				<div @class="'clothingFilterSectionChoices' + (['reveal', 'warmth'].includes(_shopPanelField) ? '' : ' clothingFilterColumns')">
 					<<clothingFilterChoices _shopPanelField `getShopView()` `_shopPanelOptions[_shopPanelField]`>>
 				</div>
@@ -1379,14 +1379,6 @@
 			</label>
 			<br><hr>
 
-			<label>
-				Amount of items on each page of catalogue:
-				<<listbox "$shopItemsPerPage" autoselect>>
-					<<optionsfrom [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]>>
-				<</listbox>>
-			</label>
-			<br><hr>
-
 			<div class="high-contrast-example">
 				<label>
 					<<checkbox "$shopDefaults.highContrastEnabled" false true autocheck>>
@@ -1500,16 +1492,33 @@
 <</widget>>
 
 <<widget "warmthscale">>
-	<div class="warmth-scale-container">
-		<div class="warmth-scale-div"></div>
-		<div class="warmth-scale-dim warmth-scale-dim-cold"></div>
-		<div class="warmth-scale-dim warmth-scale-dim-hot"></div>
-		<span id="warmthZoneMin" class="warmth-zone-label orange"></span>
-		<span id="warmthZoneMax" class="warmth-zone-label orange"></span>
-		<img id="warmthIndicator" class="warmth-indicator" src="img/ui/clothes/warmth-indicator.png" />
-		<img id="warmthIndicatorNew" class="warmth-indicator-arrow" src="img/ui/clothes/small-arrow.png" />
-	</div>
-	<<updatewarmthscale>>
+	<div class="warmth-scale-container"><<warmthScaleBar>></div>
+<</widget>>
+
+<<widget "warmthScaleBar">>
+	<<set $_warmthNow to Weather.BodyTemperature.getWarmth()>>
+	<<set $_warmthWithChoice to getWarmthWithShopChoice(_realIndex)>>
+	<<set $_comfortableMin to Weather.tempSettings.comfortableBodyTemperature.min>>
+	<<set $_comfortableMax to Weather.tempSettings.comfortableBodyTemperature.max>>
+	<<set $_comfortableMinWarmth to getTargetWarmth($_comfortableMin)>>
+	<<set $_comfortableMaxWarmth to getTargetWarmth($_comfortableMax)>>
+	<div class="warmth-scale-div"></div>
+	<div class="warmth-scale-dim warmth-scale-dim-cold" @style="'width: ' + getWarmthScalePercent($_comfortableMin) + '%'"></div>
+	<div class="warmth-scale-dim warmth-scale-dim-hot" @style="'left: ' + getWarmthScalePercent($_comfortableMax) + '%; width: ' + (100 - getWarmthScalePercent($_comfortableMax)) + '%'"></div>
+	<<if $_comfortableMinWarmth isnot null>>
+		<span class="warmth-zone-label orange" @style="'left: ' + getWarmthScalePercent($_comfortableMin) + '%'"><<print $_comfortableMinWarmth>></span>
+	<</if>>
+	<<if $_comfortableMaxWarmth isnot null>>
+		<span class="warmth-zone-label orange" @style="'left: ' + getWarmthScalePercent($_comfortableMax) + '%'"><<print $_comfortableMaxWarmth>></span>
+	<</if>>
+	<img class="warmth-indicator" src="img/ui/clothes/warmth-indicator.png" @style="'left: ' + getWarmthIndicatorPercent($_warmthNow) + '%'" @tooltip="($_warmthWithChoice is $_warmthNow ? 'Warmth: ' : 'New warmth: ') + $_warmthWithChoice" tooltip-delay="200" />
+	<<if $_warmthWithChoice isnot $_warmthNow>>
+		<img class="warmth-indicator-arrow" src="img/ui/clothes/small-arrow.png" @style="'left: ' + getWarmthIndicatorPercent($_warmthWithChoice) + '%'" />
+	<</if>>
+<</widget>>
+
+<<widget "updatewarmthscale">>
+	<<replace ".warmth-scale-container">><<warmthScaleBar>><</replace>>
 <</widget>>
 
 <<widget "updatewarmthdescription">>
