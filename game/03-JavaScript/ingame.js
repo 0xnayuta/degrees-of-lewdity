@@ -3349,3 +3349,18 @@ function danceExcitement(amount) {
 	V.audienceexcitement += amount * danceAudienceExcitementIncrease();
 }
 DefineMacro("danceExcitement", danceExcitement);
+
+/**
+ * Checks how many chalets bags the player can carry based on current housekeeping skill.
+ * 
+ * @returns {number}
+ */
+function chaletsBagsAllowed() {
+	const housekeeping = currentSkillValue('housekeeping');
+	if (housekeeping >= 300) return 5;
+	else if (housekeeping >= 200) return 4;
+	else if (housekeeping >= 100) return 3;
+	else return 2;
+}
+
+window.chaletsBagsAllowed = chaletsBagsAllowed;
