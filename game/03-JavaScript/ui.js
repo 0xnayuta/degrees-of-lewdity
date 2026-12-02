@@ -1,5 +1,3 @@
-/* eslint-disable eqeqeq */
-/* eslint-disable jsdoc/require-description-complete-sentence */
 /* globals hasSexStat, sexStatNameMapper, heatRutSexStatModifier, drunkSexStatModifier */
 
 function overlayShowHide(elementId) {
@@ -105,10 +103,7 @@ function extendStats() {
 window.extendStats = extendStats;
 
 function customColour(color, saturation, brightness, contrast, sepia) {
-	return (
-		// eslint-disable-next-line prettier/prettier
-		"filter: hue-rotate(" + color + "deg) saturate(" + saturation + ") brightness(" + brightness + ") contrast(" + contrast + ") sepia(" + sepia + ")"
-	);
+	return "filter: hue-rotate(" + color + "deg) saturate(" + saturation + ") brightness(" + brightness + ") contrast(" + contrast + ") sepia(" + sepia + ")";
 }
 window.customColour = customColour;
 
@@ -128,7 +123,8 @@ function zoom(value) {
 			.data({ "original-width": originalWidth, "original-height": originalHeight })
 			.attr({ width: originalWidth * zoomScale, height: originalHeight * zoomScale });
 	});
-
+	// .val() always returns a string, so type coercion by loose equality is needed
+	// eslint-disable-next-line eqeqeq
 	if (slider.length && slider.val() != value) slider.val(value).trigger("change");
 }
 window.zoom = zoom;

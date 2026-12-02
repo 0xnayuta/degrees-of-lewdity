@@ -598,8 +598,8 @@ function calculateallure() {
 	// Add the reveal of each accessory to the PC's attractiveness.
 	for (const slot of ["head", "face", "neck", "legs", "feet", "handheld", "hands"]) attractiveness += V.worn[slot].reveal || 0;
 
-	/* eslint-disable prettier/prettier, jsdoc/require-param */
-	/**
+	/* eslint-disable prettier/prettier */
+	/*
 	 * Bonus attractiveness from transformations
 	 *
 	 * Demon:			200-500
@@ -622,7 +622,7 @@ function calculateallure() {
 	if (V.harpy >= 6) transformationBonus += 		500 - 300 * (partsHidden("bird", ["tail", "eyes", "wings", "malar", "plumage"]) / 5);
 	if (V.fox >= 6) transformationBonus += 			750 - 550 * (partsHidden("fox", ["ears", "tail", "cheeks"]) / 3);
 	attractiveness += Math.round(transformationBonus);
-	/* eslint-enable prettier/prettier, jsdoc/require-param */
+	/* eslint-enable prettier/prettier */
 
 	// Each source of makeup adds 100 attractiveness.
 	for (const makeup of ["lipstick", "mascara", "eyeshadow", "blusher"]) {

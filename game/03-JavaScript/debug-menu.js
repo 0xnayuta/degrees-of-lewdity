@@ -1,6 +1,3 @@
-/* eslint-disable eqeqeq */
-/* eslint-disable no-eval */
-/* eslint-disable no-undef */
 /* A standard function to reference to avoid declaring an anonymous function repeatedly. */
 const stayOnPassageFn = function () {
 	return V.passage;
@@ -501,8 +498,8 @@ setup.debugMenu.eventList = {
 						}
 					}
 
-					if (Object.keys(testList).length != 0) compressionVerifier(testList, false, true);
-					if (Object.keys(invalidList).length != 0) console.log("The following NPC(s) in $NPCList could not be tested: " + invalidList.join(", "));
+					if (Object.keys(testList).length !== 0) compressionVerifier(testList, false, true);
+					if (Object.keys(invalidList).length !== 0) console.log("The following NPC(s) in $NPCList could not be tested: " + invalidList.join(", "));
 					else if (Object.keys(testList).length === 0 && Object.keys(invalidList).length === 0)
 						console.log("There are no NPCs in the NPCList to test.");
 
@@ -2285,7 +2282,7 @@ function submitNewDebugPassage() {
 		const eventTitle = inputList[0].value;
 		const passageName =
 			inputList[1].value.match(/function{1}[ \t]{0,1}\(\)[ \t]{0,2}{.*return.*}[;]{0,1}/g) == null
-				? inputList[1].value
+				? inputList[1].value // eslint-disable-next-line no-eval
 				: eval("(" + inputList[1].value.match(/function{1}[ \t]{0,1}\(\)[ \t]{0,2}{.*return.*}[;]{0,1}/g)[0] + ")");
 		const newObj = {
 			link: [eventTitle, passageName],

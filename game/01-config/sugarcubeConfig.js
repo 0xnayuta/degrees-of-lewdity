@@ -1,4 +1,3 @@
-/* eslint-disable prefer-const */
 Config.history.controls = false;
 Config.saves.slots = 9;
 Config.history.maxStates = 20;

@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 function clamp255(val) {
 	return val > 255 ? 255 : val < 0 ? 0 : val;
 }

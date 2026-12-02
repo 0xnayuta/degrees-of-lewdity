@@ -345,7 +345,6 @@ function effects() {
 		}
 	}
 
-	// eslint-disable-next-line no-undef
 	if (isPregnancyEnding()) {
 		sWikifier(
 			`<span class="red">Your waters have broken.</span> ${

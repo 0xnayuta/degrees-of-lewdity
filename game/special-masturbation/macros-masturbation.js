@@ -119,10 +119,13 @@ function masturbationPrivateShow() {
 }
 
 function masturbationAudienceCalc() {
-	const rng = random(10, 500);
-	// eslint-disable-next-line prettier/prettier
-	const result = rng < ((V.masturbationAudience * 5) + (V.orgasmcurrent * 10));
-	return result;
+	// this function calculates the odds that someone will join the audience watching the PC masturbate
+	// when it returns true, masturbationAudienceIncrement should be called
+	// (this is a really weird implementation and we should fix it eventually)
+	// generally, this only happens when the PC cannot stop masturbating after being caught, such as when compelled to do so by the ear slime
+	// there will be no audience until at least 2 orgasms have occurred
+	// each orgasm and audience member increases the chance of attracting another audience member
+	return 2 * V.orgasmcurrent + V.masturbationAudience > random(2, 100);
 }
 window.masturbationAudienceCalc = masturbationAudienceCalc;
 

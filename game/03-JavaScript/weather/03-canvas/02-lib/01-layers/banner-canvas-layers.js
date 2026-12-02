@@ -212,7 +212,6 @@ Weather.Renderer.Layers.add({
 	],
 });
 
-/* eslint-disable no-undef */
 Weather.Renderer.Layers.add({
 	name: "bannerClouds",
 	zIndex: 6,
@@ -886,8 +885,7 @@ Weather.Renderer.Layers.add({
 	effects: [
 		{
 			effect: "lightning",
-			// eslint-disable-next-line object-shorthand
-			drawCondition: function () {
+			drawCondition() {
 				return Weather.enableLightning && !this.renderInstance.sidebarSkyDisabled;
 			},
 			params: {},

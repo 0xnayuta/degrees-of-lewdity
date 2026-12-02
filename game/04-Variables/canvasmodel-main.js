@@ -1,15 +1,8 @@
 /* globals normaliseFileName */
-/* eslint-disable jsdoc/check-tag-names */
 /* eslint-disable jsdoc/no-undefined-types */
-/* eslint-disable jsdoc/newline-after-description */
-/* eslint-disable jsdoc/require-description-complete-sentence */
 /* eslint-disable eqeqeq */
 /* eslint-disable camelcase */
-/* eslint-disable spaced-comment */
-/* eslint-disable no-useless-return */
-/* eslint-disable prefer-const */
 /* eslint-disable prettier/prettier */
-/* eslint-disable dot-notation */
 
 /*
 twine expression conversion (simple cases only):
@@ -539,7 +532,7 @@ Renderer.CanvasModels.main = {
 			},
 			// followers
 			"follower": false,
-			//weather
+			// weather
 			"precipitation_back": "",
 			"precipitation_front": "",
 			"cold_breath": "",
@@ -947,7 +940,7 @@ Renderer.CanvasModels.main = {
 		};
 
 
-		/*clothes whose sleeves cannot be rolled up*/
+		/* clothes whose sleeves cannot be rolled up */
 		if ((options.worn.upper.setup.variable === "schoolcardigan" && options.worn.upper.alt !== "alt")
 			|| (options.worn.upper.setup.variable === "flannel shirt and t-shirt" && options.worn.upper.alt == "alt")) {
 			options.alt_sleeve_state = null;
@@ -3020,7 +3013,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_lower"],
 			animation: "idle",
 
-			//ToDo: add images for lower penis bulges. check against pregnancy belly
+			// ToDo: add images for lower penis bulges. check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/lower/${options.worn.lower.setup.variable}/penis.png`;
 			},
@@ -3037,7 +3030,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_lower_acc"],
 			animation: "idle",
 
-			//ToDo: add images for lower penis bulges. check against pregnancy belly
+			// ToDo: add images for lower penis bulges. check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/lower/${options.worn.lower.setup.variable}/acc-penis.png`
 			},
@@ -3162,7 +3155,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_under_lower"],
 			animation: "idle",
 
-			//ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
+			// ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/under-lower/${options.worn.under_lower.setup.variable}/penis.png`;
 			},
@@ -3182,7 +3175,7 @@ Renderer.CanvasModels.main = {
 			filters: ["worn_under_lower_acc"],
 			animation: "idle",
 
-			//ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
+			// ToDo: expand the existing bulk images by providing a small bulge when `calculatePenisBulge()` is less than 8 (max is 15). check against pregnancy belly
 			srcfn(options) {
 				return `img/clothes/under-lower/${options.worn.under_lower.setup.variable}/acc-penis.png`;
 			},
@@ -4374,13 +4367,14 @@ Renderer.CanvasModels.main = {
 // Generate filters for colour-by-name properties
 /**
  * For colour name, lookup its canvas filter and merge with sprite prefilter.
+ *
  * @param {object} options
  * @param {object} dict map in setup.colours to lookup in
  * @param {string} key colour name
  * @param {string} debugName used when reporting errors
  * @param {string} customFilterName key in options.filters
  * @param {string} prefilterName name of prefilter to apply
- * @return {CompositeLayerParams}
+ * @returns {CompositeLayerParams}
  */
 function lookupColour(options, dict, key, debugName, customFilterName, prefilterName) {
 	let filter;
@@ -4391,7 +4385,7 @@ function lookupColour(options, dict, key, debugName, customFilterName, prefilter
 			return {};
 		}
 	} else {
-		let record = dict[key];
+		const record = dict[key];
 		if (!record) {
 			console.error(`unknown ${debugName} colour: ${key}`);
 			return {};
@@ -4436,6 +4430,7 @@ function createHairColourGradient(hairPart, gradient, hairType, hairLength, pref
 
 /**
  * Z-index for a held item. While a raised hood or headwear with coversHandheld is worn, the item is drawn above it so it isn't hidden.
+ *
  * @param options
  * @param zIndex
  */
@@ -5120,7 +5115,7 @@ function genlayer_clothing_breasts_acc(slot, overrideOptions) {
 
 function genlayer_clothing_back_img(slot, overrideOptions) {
 	return genlayer_clothing_basic(slot, Object.assign({
-		z: ZIndices['over_head_back'],
+		z: ZIndices.over_head_back,
 
 		filtersfn(options) {
 			switch (options.worn[slot].setup.back_img_colour) {
@@ -5164,7 +5159,7 @@ function genlayer_clothing_back_img(slot, overrideOptions) {
 
 function genlayer_clothing_back_img_acc(slot, overrideOptions) {
 	return genlayer_clothing_basic(slot, Object.assign({
-		z: ZIndices['head_back'],
+		z: ZIndices.head_back,
 
 		filtersfn(options) {
 			switch (options.worn[slot].setup.back_img_acc_colour) {
