@@ -1,4 +1,3 @@
-/* eslint-disable no-unsafe-finally */
 /**
  * ############# PURE EVIL ###################
  * Overwrites JSON.parse and JSON.stringify to
@@ -62,6 +61,7 @@ JSON.stringify = function (o, userReplacer, ...args) {
 			} catch (e) {
 				console.error(`Critical error occurred in JSON.parse. Attempting to continue`, e);
 			} finally {
+				// eslint-disable-next-line no-unsafe-finally
 				return userReplacer ? userReplacer(key, nextVal) : nextVal;
 			}
 		},

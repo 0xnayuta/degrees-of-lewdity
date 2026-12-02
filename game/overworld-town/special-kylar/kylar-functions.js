@@ -12,9 +12,6 @@ const UnknownLocation = { area: "unknown", state: "unknown" };
 /** @type {DolLocation} */
 const InactiveLocation = { area: "inactive", state: "inactive" };
 
-/** @returns {boolean} */
-const isRaining = () => Weather.precipitation !== "none"; // eslint-disable-line no-unused-vars
-
 const importantStates = ["rehearsal", "dual_rehearsal"];
 
 /**

@@ -186,10 +186,6 @@ const Time = (() => {
 				// reset BodyTemperature effects
 				delete T.bodyActivity;
 			}
-			/* eslint-disable no-useless-catch */
-		} catch (ex) {
-			// we only need to catch it so "finally" can run, so, right back at you
-			throw ex;
 		} finally {
 			// finally, set the time where it should be
 			setDate(new DateTime(prevDate.timeStamp + seconds));
@@ -2427,12 +2423,20 @@ function passWater(passMinutes) {
 		if (!V.worn.lower.type.includes("naked") && !waterproofCheck(V.worn.lower) && !waterproofCheck(V.worn.over_lower)) {
 			statChange.wet("lower", passMinutes);
 		}
-		// eslint-disable-next-line prettier/prettier
-		if (!V.worn.under_lower.type.includes("naked") && !waterproofCheck(V.worn.under_lower) && !waterproofCheck(V.worn.lower) && !waterproofCheck(V.worn.over_lower)) {
+		if (
+			!V.worn.under_lower.type.includes("naked") &&
+			!waterproofCheck(V.worn.under_lower) &&
+			!waterproofCheck(V.worn.lower) &&
+			!waterproofCheck(V.worn.over_lower)
+		) {
 			statChange.wet("under_lower", passMinutes);
 		}
-		// eslint-disable-next-line prettier/prettier
-		if (!V.worn.under_upper.type.includes("naked") && !waterproofCheck(V.worn.under_upper) && !waterproofCheck(V.worn.upper) && !waterproofCheck(V.worn.over_upper)) {
+		if (
+			!V.worn.under_upper.type.includes("naked") &&
+			!waterproofCheck(V.worn.under_upper) &&
+			!waterproofCheck(V.worn.upper) &&
+			!waterproofCheck(V.worn.over_upper)
+		) {
 			statChange.wet("under_upper", passMinutes);
 		}
 	}

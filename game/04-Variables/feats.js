@@ -2203,7 +2203,6 @@ async function featsMergePre() {
 
 	// Count the index db saves
 	try {
-		// eslint-disable-next-line no-undef
 		idb.getSaveDetails()
 			.then(saveDataDetails => {
 				T.saveDataImportCount += saveDataDetails.length;
@@ -2233,8 +2232,8 @@ function featsMerge() {
 
 	if (!featData.specialClothes) featData.specialClothes = [];
 	if (!featData.seeds) featData.seeds = [];
-	// eslint-disable-next-line prettier/prettier
-	if (!Array.isArray(featData.specialClothes)) featData.specialClothes = getUnlockedSpecialSets(updateSpecialClothesNames(featData.specialClothes)).filter(set => setup.specialClothesSets[set].feat);
+	if (!Array.isArray(featData.specialClothes))
+		featData.specialClothes = getUnlockedSpecialSets(updateSpecialClothesNames(featData.specialClothes)).filter(set => setup.specialClothesSets[set].feat);
 	const loadFeats = (data = {}) => {
 		Object.entries(data).forEach(([key, date]) => {
 			if (key === "specialClothes") {
@@ -2321,7 +2320,6 @@ function featsMerge() {
 
 	// Read the index db saves
 	try {
-		// eslint-disable-next-line no-undef
 		idb.getAllSaves()
 			.then(saves =>
 				saves.forEach((slot, index) => {

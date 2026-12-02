@@ -702,3 +702,4 @@ function initNpcClothes() {
 		{ name: "jordanHabit",			type: "temple", gender: "n", outfit: 1, clothes: npcAssignClothesToSet("cowled robe", "habit skirt"), desc: "habit", namedNpcOnly: true },
 	];
 }
+/* eslint-enable prettier/prettier */

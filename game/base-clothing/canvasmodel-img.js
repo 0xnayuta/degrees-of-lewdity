@@ -1,10 +1,10 @@
 /* eslint-disable no-undef */
-/* eslint-disable eqeqeq */
 DefineMacro("modelprepare-player-body", function () {
 	T.disabled = ["disabled", "hidden"];
 	T.modeloptions.skin_type = Skin.color.natural;
 	T.modeloptions.skin_tone = Skin.color.tan;
 
+	/* eslint-disable eqeqeq */
 	if (V.makeup.eyeshadow != 0) {
 		T.modeloptions.eyeshadow_colour = V.makeup.eyeshadow;
 	}
@@ -38,6 +38,7 @@ DefineMacro("modelprepare-player-body", function () {
 
 	T.modeloptions.brows_colour = (V.makeup.browscolour != 0 ? V.makeup.browscolour : V.naturalhaircolour).replace(" ", "");
 	T.modeloptions.pbhair_colour = (V.makeup.pbcolour != 0 ? V.makeup.pbcolour : V.naturalhaircolour).replace(" ", "");
+	/* eslint-enable eqeqeq */
 
 	/*
 			██████   █████  ███████ ███████

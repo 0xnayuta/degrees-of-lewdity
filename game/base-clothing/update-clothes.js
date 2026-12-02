@@ -18,7 +18,6 @@ function updateClothingColours(item, itemRef) {
 			if (item.colour === 0) item.colour = "black";
 			if (!item.accessory_colour || item.accessory_colour === 0) item.accessory_colour = "tan";
 			break;
-		// eslint-disable-next-line no-fallthrough
 		case "long leather gloves":
 		case "leather dress":
 		case "round shades":

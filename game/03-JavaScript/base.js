@@ -1,5 +1,4 @@
 /* eslint-disable no-undef */
-/* eslint-disable jsdoc/require-description-complete-sentence */
 // adjust mousetrap behaviour, see mousetrap.js
 Mousetrap.prototype.stopCallback = function (e, element, combo) {
 	// game uses V.tempDisable to indicate when the keyboard shortcuts shouldn't trigger
@@ -509,8 +508,7 @@ function processedSvg(width, height) {
 	const svgElem = jQuery(document.createElementNS("http://www.w3.org/2000/svg", "svg"))
 		.attr("xmlns", "http://www.w3.org/2000/svg")
 		.attr("viewBox", "0 0 " + width + " " + height)
-		// eslint-disable-next-line object-shorthand
-		.css({ width: width, height: height })
+		.css({ width, height })
 		.wiki(this.payload[0].contents.replace(/^\n/, ""));
 
 	const supportedChildElements = ["img", "image", "a", "rect"];

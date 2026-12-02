@@ -274,7 +274,6 @@ function masturbationSlimeControl() {
 							} else if (V.anususe === 0 && random(0, 100) >= 75) {
 								V[armAction] = "manusentrancedildo";
 							} else if (
-								// eslint-disable-next-line no-dupe-else-if
 								["small dildo", "dildo"].includes(currentToy.name) &&
 								random(0, 100) >= 75 &&
 								V.mouth === 0 &&
