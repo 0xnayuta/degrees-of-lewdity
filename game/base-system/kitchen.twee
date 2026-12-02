@@ -1,44 +1,47 @@
 :: Widgets Kitchen [widget]
 
 <<widget "kitchenDisplay">>
-	<div id="kitchenDisplay" class="food_ui no-numberify">
-		<div id="body">
-			<div id="mainSection">
-				<div id="search">
-					Search:
-					<<textbox "_foodSearch" "">>
-					<<run $(() => {
-						var foodTimer = null;
-						$('#textbox--foodsearch').on('input change keypress', e => {
-							_foodSearch = e.target.value;
-							clearTimeout(foodTimer);
-							foodTimer = setTimeout(updateUI, 300);
-						});
-						var updateUI = () => {
-							Wikifier.wikifyEval('<<if elementExists(\'#itemList\')>><<replace "#itemList">><<kitchenDisplayRecipes>><</replace>><</if>>');
-						}
-					})>>
-					<<link "Options">>
-						<<replace "#altSection">>
-							<<kitchenDisplayOptions>>
-							<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
-						<</replace>>
-					<</link>>
+	<details class="journal kitchenJournal" open @data-dropdown-id="'journal' + $passage.replace(/\W/g, '')">
+		<summary class="journal link-internal"><span class="numbered-label-text">$passage</span></summary>
+		<div id="kitchenDisplay" class="food_ui no-numberify">
+			<div id="body">
+				<div id="mainSection">
+					<div id="search">
+						Search:
+						<<textbox "_foodSearch" "">>
+						<<run $(() => {
+							var foodTimer = null;
+							$('#textbox--foodsearch').on('input change keypress', e => {
+								_foodSearch = e.target.value;
+								clearTimeout(foodTimer);
+								foodTimer = setTimeout(updateUI, 300);
+							});
+							var updateUI = () => {
+								Wikifier.wikifyEval('<<if elementExists(\'#itemList\')>><<replace "#itemList">><<kitchenDisplayRecipes>><</replace>><</if>>');
+							}
+						})>>
+						<<link "Options">>
+							<<replace "#altSection">>
+								<<kitchenDisplayOptions>>
+								<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
+							<</replace>>
+						<</link>>
+					</div>
+					<div id="itemList">
+						<<kitchenDisplayRecipes>>
+					</div>
 				</div>
-				<div id="itemList">
-					<<kitchenDisplayRecipes>>
+				<div id="altSection" class="mobileHidden">
+					<<if $lastRecipeViewed and setup.foodstuff[$lastRecipeViewed] and _recipeKeys.some((x) => x)>>
+						<<kitchenDisplayRecipeDetail $lastRecipeViewed>>
+					<<else>>
+						<<kitchenDisplayOptions>>
+					<</if>>
 				</div>
+				<div id="mobileCloser" class="mobileOnly mobileHidden" onclick="wikifier('addclass', '#altSection', 'mobileHidden'); wikifier('addclass', '#mobileCloser', 'mobileHidden');"></div>
 			</div>
-			<div id="altSection" class="mobileHidden">
-				<<if $lastRecipeViewed and setup.foodstuff[$lastRecipeViewed] and _recipeKeys.some((x) => x)>>
-					<<kitchenDisplayRecipeDetail $lastRecipeViewed>>
-				<<else>>
-					<<kitchenDisplayOptions>>
-				<</if>>
-			</div>
-			<div id="mobileCloser" class="mobileOnly mobileHidden" onclick="wikifier('addclass', '#altSection', 'mobileHidden'); wikifier('addclass', '#mobileCloser', 'mobileHidden');"></div>
 		</div>
-	</div>
+	</details>
 	<br>
 <</widget>>
 
