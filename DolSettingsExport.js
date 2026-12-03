@@ -265,6 +265,8 @@ DolSettingsExport = {
 			showCaptionText: true,
 			clothingCaption: true,
 			clothingReplacementWarning: false,
+			listboxOutfitsEnabled: false,
+			highlightReminders: false,
 			sidebarStats: "all",
 			sidebarTime: "top",
 			combatControls: "radio",
