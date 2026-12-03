@@ -79,7 +79,7 @@ function masturbationActions() {
 			// Attempt to ensure an action is selected, set to "mrest" or the first available action if it doesn't exist
 			if (action.options.find(option => option.action === V[action.actionVariable + "default"])) {
 				V[action.actionVariable] = V[action.actionVariable + "default"];
-			} else if (!V.corruptionMasturbation && action.options.find(option => option.action === "mrest")) {
+			} else if (!V.earSlime.forcedMasturbation && action.options.find(option => option.action === "mrest")) {
 				V[action.actionVariable] = "mrest";
 			} else if (action.options[0]) {
 				V[action.actionVariable] = action.options[0].action;
@@ -117,7 +117,7 @@ function masturbationActions() {
 			V.masturbationorgasmsemen++;
 		}
 		fragment.append(wikifier("purity", -1));
-		if (V.corruptionMasturbation && V.corruptionMasturbationCount) V.corruptionMasturbationCount--;
+		if (V.earSlime.forcedMasturbation && V.earSlime.forcedMasturbationCount) V.earSlime.forcedMasturbationCount--;
 	}
 	fragment.append(wikifier("pass", 10, "seconds"));
 	V.secondsSpentMasturbating += 10;
@@ -464,7 +464,7 @@ function masturbationActionsHands(arm, { playerToys, selectedToy, toyDisplay, ge
 			});
 			if (
 				breastsExposed() &&
-				(V.masochism >= 100 || (V.corruptionMasturbation && actiondefault === "mbreastpinch")) &&
+				(V.masochism >= 100 || (V.earSlime.forcedMasturbation && actiondefault === "mbreastpinch")) &&
 				V.mouth !== "mbreast" &&
 				!V.bugsinside
 			) {
@@ -823,8 +823,8 @@ function masturbationActionsMouth({ selectedToy, toyDisplay, genitalsExposed, br
 		};
 	};
 
-	const corruptionCheck = V.corruptionMasturbation && V.awareness < 200;
-	const awarenessCheck = V.corruptionMasturbation || V.awareness >= 200;
+	const corruptionCheck = V.earSlime.forcedMasturbation && V.awareness < 200;
+	const awarenessCheck = V.earSlime.forcedMasturbation || V.awareness >= 200;
 
 	const hasAphrodisiac = !!listUniqueCarriedSextoys().find(item => item.type.includes("aphrodisiacpill"));
 

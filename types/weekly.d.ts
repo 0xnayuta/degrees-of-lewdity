@@ -16,7 +16,6 @@ declare global {
 
 	export interface WeeklyVariables extends WeeklySetupVariables {
 		edenPrey?: boolean;
-		slimeWakeMasturbation?: boolean;
 		whitneyPub?: number;
 		streetPolice?: number;
 		adultShopWhitney?: boolean;
@@ -78,6 +77,8 @@ declare global {
 		alex: AlexWeekly;
 		/** Alex's farm's once-a-week flags, unset when the week ends. */
 		alexFarm: AlexFarmWeekly;
+		/** The ear slime's once-a-week flags, unset when the week ends. */
+		earSlime: EarSlimeWeekly;
 	}
 }
 

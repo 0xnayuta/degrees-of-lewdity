@@ -4129,44 +4129,57 @@
 <</widget>>
 
 <<widget "classRoomEarSlime">>
-	<<if _args[0] is $daily.earSlimeSkipLesson and $justEntered>>
-		You try to ignore the slime's command, but find yourself unable to enter the <<if $daily.earSlimeSkipLesson is "swimming">>pool<<else>>classroom<</if>>.
+	<<if !$justEntered or !_args[0] or !numberOfEarSlime()>>
+		<<exitAll>>
+	<</if>>
+	<<set $_classEntered to _args[0]>>
+	<<if !$weekly.earSlime.skipLesson>>
+		<<set $weekly.earSlime.skipLesson to []>>
+	<</if>>
+
+	/* After being forced out of a class, prevent re-joining */
+	<<if $_classEntered is $daily.earSlime.skipLesson>>
+		You try to ignore the slime's command, but find yourself unable to enter the <<if $daily.earSlime.skipLesson is "swimming">>pool<<else>>classroom<</if>>.
 		<br><br>
-		<<if $daily.earSlimeSkipLesson is "swimming">>
+		<<if $daily.earSlime.skipLesson is "swimming">>
 			<<link [[Next|$lastChangingRoom]]>><<endevent>><</link>>
 		<<else>>
 			<<link [[Next|Hallways]]>><<endevent>><</link>>
 		<</if>>
 		<<unset $justEntered>>
 		<<exitAll>>
-	<<elseif _args[0] and !$daily.earSlimeSkipLesson and _args[0] isnot $weekly.earSlimeSkipLesson and numberOfEarSlime() and earSlimeMakingMundaneRequests() and $justEntered and random(0,200) gte 175 - $earSlime.corruption>>
-		<<set $daily.earSlimeSkipLesson to _args[0]>>
-		<<set $weekly.earSlimeSkipLesson to _args[0]>>
-		<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">You feel the slime in your head command you to skip the _args[0] lesson.</span> It promises rewards if you comply<<if $earSlime.startedThreats>> and threatens consequences if you do not<</if>>.
-		<br><br>
-		<<link [[Obey|School Lesson Slime]]>><<set $phase to 0>><<set $lessonPassage to $passage>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
-		<br>
-		<<if $earSlime.startedThreats>>
-			<<link [[Defy|School Lesson Slime]]>><<set $phase to 2>><<set $lessonPassage to $passage>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
-		<<else>>
-			<<link [[Ignore|School Lesson Slime]]>><<set $phase to 1>><<set $lessonPassage to $passage>><</link>>
+	<<elseif ![$weekly.earSlime.skipLesson].includes($_classEntered)>>
+		<<if !$daily.earSlime.skipLesson and earSlimeMakingMundaneRequests() and random(0,200) gte 175 - $earSlime.corruption>>
+			<<set $daily.earSlime.skipLesson to $_classEntered>>
+			<<run $weekly.earSlime.skipLesson.pushUnique($_classEntered)>>
+			<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">You feel the slime in your head command you to skip the _args[0] lesson.</span> It promises rewards if you comply<<if $earSlime.startedThreats>> and threatens consequences if you do not<</if>>.
+			<br><br>
+			<<link [[Obey|School Lesson Slime]]>><<set $phase to 0>><<set $lessonPassage to $passage>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
+			<br>
+			<<if $earSlime.startedThreats>>
+				<<link [[Defy|School Lesson Slime]]>><<set $phase to 2>><<set $lessonPassage to $passage>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
+			<<else>>
+				<<link [[Ignore|School Lesson Slime]]>><<set $phase to 1>><<set $lessonPassage to $passage>><</link>>
+			<</if>>
+			<br>
+			<<unset $justEntered>>
+			<<exitAll>>
+		<<elseif !$daily.earSlime.skipLesson and $earSlime.exhibitionism gte 2 and random(0,100) gte 95 - ($earSlime.growth / 25)>>
+			<<set $daily.earSlime.skipLesson to $_classEntered>>
+			<<run $weekly.earSlime.skipLesson.pushUnique($_classEntered)>>
+			<<if $earSlime.growth gte 200 and $earSlime.promiscuity gte 4>>
+				<span class="lewd">You feel the slime in your head command you to skip class, masturbate in the hallway, and ask to be raped if a crowd gathers.</span> <span class="red">It expects to be obeyed.</span>
+			<<else>>
+				<span class="lewd">You feel the slime in your head command you to skip class and masturbate in the hallway.</span> It promises rewards if you comply and threatens consequences if you do not.
+			<</if>>
+			<br><br>
+			<<link [[Obey|School Lesson 2 Slime]]>><<set $phase to 0>><<set $lessonPassage to $passage>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
+			<br>
+			<<link [[Defy|School Lesson 2 Slime]]>><<set $phase to 1>><<set $lessonPassage to $passage>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
+			<br>
+			<<unset $justEntered>>
+			<<exitAll>>
 		<</if>>
-		<br>
-		<<unset $justEntered>>
-		<<exitAll>>
-	<<elseif _args[0] and !$daily.earSlimeSkipLesson and _args[0] isnot $weekly.earSlimeSkipLesson and numberOfEarSlime() and $justEntered and random(0,100) gte 95 - ($earSlime.growth / 25) and $earSlime.exhibitionism gte 2>>
-		<<if $earSlime.growth gte 200 and $earSlime.promiscuity gte 4>>
-			<span class="lewd">You feel the slime in your head command you to skip class, masturbate in the hallway, and ask to be raped if a crowd gathers.</span> <span class="red">It expects to be obeyed.</span>
-		<<else>>
-			<span class="lewd">You feel the slime in your head command you to skip class and masturbate in the hallway.</span> It promises rewards if you comply and threatens consequences if you do not.
-		<</if>>
-		<br><br>
-		<<link [[Obey|School Lesson 2 Slime]]>><<set $phase to 0>><<set $lessonPassage to $passage>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
-		<br>
-		<<link [[Defy|School Lesson 2 Slime]]>><<set $phase to 1>><<set $lessonPassage to $passage>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
-		<br>
-		<<unset $justEntered>>
-		<<exitAll>>
 	<</if>>
 <</widget>>
 

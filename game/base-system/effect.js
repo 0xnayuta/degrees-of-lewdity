@@ -1059,16 +1059,16 @@ function effects() {
 			delete V.valentinesClothesMessage;
 		}
 
-		if (V.earSlimebreastsParasite || V.earSlimePenisParasite || V.earSlimeClitParasite) {
-			const parasiteCount = (V.earSlimebreastsParasite ? 1 : 0) + (V.earSlimePenisParasite ? 1 : 0) + (V.earSlimeClitParasite ? 1 : 0);
+		if (V.earSlime.breastsParasite || V.earSlime.clitParasite || V.earSlime.penisParasite) {
+			const parasiteCount = (V.earSlime.breastsParasite ? 1 : 0) + (V.earSlime.clitParasite ? 1 : 0) + (V.earSlime.penisParasite ? 1 : 0);
 			let parasiteMessage = "";
-			if (V.earSlimebreastsParasite) parasiteMessage += `A new parasite forms around your ${V.player.breastsize >= 1 ? "breasts" : "chest"}`;
+			if (V.earSlime.breastsParasite) parasiteMessage += `A new parasite forms around your ${V.player.breastsize >= 1 ? "breasts" : "chest"}`;
 
-			if (V.earSlimePenisParasite) {
+			if (V.earSlime.penisParasite) {
 				parasiteMessage += parasiteMessage ? " and the base of your penis" : "A new parasite forms around the base of your penis";
 			}
 
-			if (V.earSlimeClitParasite && V.player.vaginaExist) {
+			if (V.earSlime.clitParasite && V.player.vaginaExist) {
 				if (V.earSlime.focus === "pregnancy") {
 					parasiteMessage += parasiteMessage ? " and <<pussy>>" : "A new parasite forms around your <<pussy>>";
 				} else {
@@ -1081,37 +1081,37 @@ function effects() {
 			if (parasiteMessage) {
 				sWikifier(`<span class="blue">A satisfied warmth fills you. ${parasiteMessage}.</span>`);
 				element("span", `You can tell that ${parasiteCount > 1 ? "they are" : "it's"} from the slimes in your ears.`);
-				if (V.earSlimePenisParasite && V.earSlimePenisParasite !== 1) {
-					element("span", `The previous ${V.earSlimePenisParasite} falls off shortly after it finishes growing.`, "red");
+				if (V.earSlime.penisParasite && V.earSlime.penisParasite !== 1) {
+					element("span", `The previous ${V.earSlime.penisParasite} falls off shortly after it finishes growing.`, "red");
 				}
-				if (V.earSlimeClitParasite && V.earSlimeClitParasite !== 1) {
-					element("span", `The previous ${V.earSlimeClitParasite} falls off shortly after it finishes growing.`, "red");
+				if (V.earSlime.clitParasite && V.earSlime.clitParasite !== 1) {
+					element("span", `The previous ${V.earSlime.clitParasite} falls off shortly after it finishes growing.`, "red");
 				}
 			}
-			delete V.earSlimebreastsParasite;
-			delete V.earSlimePenisParasite;
-			delete V.earSlimeClitParasite;
+			delete V.earSlime.breastsParasite;
+			delete V.earSlime.clitParasite;
+			delete V.earSlime.penisParasite;
 		}
 
-		if (V.penisslimebrokenchastitymessage) {
+		if (V.earSlime.penisBrokenChastityMessage) {
 			element(
 				"span",
-				`The parasite at the base of your genitals frees you from the ${V.penisslimebrokenchastitymessage}${
-					V.penisslimecagemessage === 1 ? ", and almost just as quickly, a new chastity parasite forms around your penis" : ""
+				`The parasite at the base of your genitals frees you from the ${V.earSlime.penisBrokenChastityMessage}${
+					V.earSlime.penisCageMessage === 1 ? ", and almost just as quickly, a new chastity parasite forms around your penis" : ""
 				}.`,
 				"purple"
 			);
-			delete V.penisslimecagemessage;
-			delete V.penisslimebrokenchastitymessage;
+			delete V.earSlime.penisBrokenChastityMessage;
+			delete V.earSlime.penisCageMessage;
 		}
 
-		if (V.penisslimecagemessage) {
+		if (V.earSlime.penisCageMessage) {
 			element(
 				"span",
-				V.penisslimecagemessage === 1 ? "A new chastity parasite forms around your penis." : "Your chastity parasite looks brand new again.",
+				V.earSlime.penisCageMessage === 1 ? "A new chastity parasite forms around your penis." : "Your chastity parasite looks brand new again.",
 				"purple"
 			);
-			delete V.penisslimecagemessage;
+			delete V.earSlime.penisCageMessage;
 		}
 
 		if (V.pregnancyDailyEvent) {

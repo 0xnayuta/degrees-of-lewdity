@@ -2099,7 +2099,7 @@ function moonState() {
 		V.moonstate = 0;
 		delete V.moonEvent;
 		wikifier("clearWraith");
-		delete V.noEarSlime;
+		delete V.earSlime.recentlyRemoved;
 	}
 }
 window.moonState = moonState;
@@ -2548,9 +2548,9 @@ function getArousal(passMinutes) {
 function earSlimeDaily(passageEffects = false) {
 	if (!passageEffects) {
 		// Stats
-		V.earSlimeDaysStat++;
+		V.earSlime.daysStat++;
 		V.earSlime.days++;
-		if (V.earSlime.days > V.earSlimePassiveDaysStat && !V.earSlime.startedThreats) V.earSlimePassiveDaysStat = V.earSlime.days;
+		if (V.earSlime.days > V.earSlime.passiveDaysStat && !V.earSlime.startedThreats) V.earSlime.passiveDaysStat = V.earSlime.days;
 
 		// Daily Events
 		if (V.earSlime.eventTimer > -10) V.earSlime.eventTimer--;
@@ -2573,7 +2573,7 @@ function earSlimeDaily(passageEffects = false) {
 	if (V.earSlime.growth >= 75 && V.parasite.breasts.name !== "parasite") {
 		wikifier("parasite", "breasts", "parasite", "noSuck");
 		V.effectsmessage = 1;
-		V.earSlimebreastsParasite = 1;
+		V.earSlime.breastsParasite = 1;
 	}
 
 	if (V.earSlime.growth >= 100) {
@@ -2583,17 +2583,17 @@ function earSlimeDaily(passageEffects = false) {
 		) {
 			if (V.player.sex !== "f") {
 				V.effectsmessage = 1;
-				V.earSlimePenisParasite = 1;
+				V.earSlime.penisParasite = 1;
 				if (V.parasite.penis.name && V.parasite.penis.name !== "parasite") {
-					V.earSlimePenisParasite = V.parasite.penis.name;
+					V.earSlime.penisParasite = V.parasite.penis.name;
 					wikifier("removeparasite", "penis");
 				}
 				wikifier("parasite", "penis", "parasite", "noSuck");
 			} else {
 				V.effectsmessage = 1;
-				V.earSlimeClitParasite = 1;
+				V.earSlime.clitParasite = 1;
 				if (V.parasite.clit.name && V.parasite.clit.name !== "parasite") {
-					V.earSlimeClitParasite = V.parasite.clit.name;
+					V.earSlime.clitParasite = V.parasite.clit.name;
 					wikifier("removeparasite", "clit");
 				}
 				wikifier("parasite", "clit", "parasite", "noSuck");
@@ -2606,7 +2606,7 @@ function earSlimeDaily(passageEffects = false) {
 			V.worn.genitals.integrity -= 500;
 			if (V.worn.genitals.integrity <= 0) {
 				V.effectsmessage = 1;
-				V.penisslimebrokenchastitymessage = V.worn.genitals.name;
+				V.earSlime.penisBrokenChastityMessage = V.worn.genitals.name;
 				V.worn.genitals.type.push("broken");
 				wikifier("genitalsruined");
 			}
@@ -2616,14 +2616,14 @@ function earSlimeDaily(passageEffects = false) {
 			if (V.worn.genitals.name === "naked" && !V.masturbating) {
 				// Equips a chastity parasite
 				V.effectsmessage = 1;
-				V.penisslimecagemessage = 1;
+				V.earSlime.penisCageMessage = 1;
 				wikifier("genitalswear", 8);
 				V.worn.genitals.origin = "ear slime";
 			} else if (V.worn.genitals.name === "chastity parasite" && V.worn.genitals.integrity < clothingData("genitals", V.worn.genitals, "integrity_max")) {
 				// Repairs the chastity parasite
 				if (integrityKeyword(V.worn.genitals, "genitals") !== "full") {
 					V.effectsmessage = 1;
-					V.penisslimecagemessage = 2;
+					V.earSlime.penisCageMessage = 2;
 				}
 				V.worn.genitals.integrity = clothingData("genitals", V.worn.genitals, "integrity_max");
 			}
