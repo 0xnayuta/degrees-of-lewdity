@@ -2270,7 +2270,7 @@ function initUnderUpper() {
 			cost: 5600,
 			description: "Leaves nothing to the imagination.",
 			shop: ["adult"],
-			breast_img: { 0: null, 1: 1, 2: 1, 3: 3, 4: 3, 5: 5, 6: 5 },
+			breast_img: { 0: 1, 1: 1, 2: 1, 3: 3, 4: 3, 5: 5, 6: 5 },
 			breast_acc_img: 1,
 			location: 0,
 			set: "reverse bunny suit",
