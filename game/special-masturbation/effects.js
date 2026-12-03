@@ -59,7 +59,7 @@ function masturbationEffects() {
 		otherVariables.hymenIntact = V.player.virginity.vaginal === true && V.sexStats.vagina.pregnancy.totalBirthEvents === 0;
 		wikifier("vaginaWetnessCalculate");
 	}
-	if (V.corruptionMasturbation) {
+	if (V.earSlime.forcedMasturbation) {
 		if (pcAreArmsBound("both")) {
 			sWikifier(
 				'The slime in your ear makes you fight against the binds around your arms. You make no progress, <span class="blue">and it gives up.</span><<arousal 600 "masturbation">><<stress 6>><<gstress>><<garousal>>'
@@ -67,8 +67,8 @@ function masturbationEffects() {
 			fragment.append(" ");
 			V.rightaction = "mrest";
 			V.leftaction = "mrest";
-			V.corruptionMasturbation = false;
-			delete V.corruptionMasturbationCount;
+			V.earSlime.forcedMasturbation = false;
+			delete V.earSlime.forcedMasturbationCount;
 		} else if (
 			playerHeatMinArousal() + playerRutMinArousal() >= 3000 ||
 			(playerHeatMinArousal() + playerRutMinArousal() >= 1000 && V.earSlime.growth >= 100 && V.earSlime.defyCooldown)
@@ -77,14 +77,14 @@ function masturbationEffects() {
 				'The slime in your ear feel it\'s not worth trying to force you to masturbate in your current state, <span class="blue">and it lets you go.</span>'
 			);
 			fragment.append(" ");
-			V.corruptionMasturbation = false;
-			delete V.corruptionMasturbationCount;
+			V.earSlime.forcedMasturbation = false;
+			delete V.earSlime.forcedMasturbationCount;
 		} else {
 			if (V.orgasmdown >= 2) {
-				if (isNaN(V.corruptionMasturbationCount)) V.corruptionMasturbationCount = random(2, 6);
-				if (V.corruptionMasturbationCount <= 0) {
-					V.corruptionMasturbation = false;
-					delete V.corruptionMasturbationCount;
+				if (isNaN(V.earSlime.forcedMasturbationCount)) V.earSlime.forcedMasturbationCount = random(2, 6);
+				if (V.earSlime.forcedMasturbationCount <= 0) {
+					V.earSlime.forcedMasturbation = false;
+					delete V.earSlime.forcedMasturbationCount;
 					if (V.awareness < 200) {
 						// Prevents the PC from continuing actions that they normally are unable to do yet
 						if (V.mouth === "mpenis") {
@@ -148,7 +148,7 @@ function masturbationEffects() {
 					}
 				}
 			}
-			if (V.corruptionMasturbation) fragment.append(masturbationSlimeControl());
+			if (V.earSlime.forcedMasturbation) fragment.append(masturbationSlimeControl());
 		}
 	}
 
@@ -290,11 +290,11 @@ function masturbationEffects() {
 	if (
 		random(0, 100) >= Math.clamp(135 - V.earSlime.corruption / 2, 80, 98) &&
 		V.earSlime.corruption > currentSkillValue("willpower") / 10 &&
-		V.corruptionMasturbation === undefined &&
+		V.earSlime.forcedMasturbation === undefined &&
 		!V.hypnosis_traits.silence
 	) {
-		V.corruptionMasturbation = true;
-		V.corruptionMasturbationCount = random(1, 4);
+		V.earSlime.forcedMasturbation = true;
+		V.earSlime.forcedMasturbationCount = random(1, 4);
 		fragment.append(span("The slime in your ear decides that it wants you to have more fun.", "red"));
 		fragment.append(" ");
 	}
@@ -342,11 +342,11 @@ function masturbationEffectsArms(
 		if (
 			random(0, 100) >= 91 &&
 			V.earSlime.corruption > currentSkillValue("willpower") / 10 &&
-			V.corruptionMasturbation === undefined &&
+			V.earSlime.forcedMasturbation === undefined &&
 			!V.hypnosis_traits.silence
 		) {
-			V.corruptionMasturbation = true;
-			V.corruptionMasturbationCount = random(2, 6);
+			V.earSlime.forcedMasturbation = true;
+			V.earSlime.forcedMasturbationCount = random(2, 6);
 			fragment.append(span("The slime in your ear decides that it will continue for you.", "red"));
 			fragment.append(" ");
 			clearAction(0);
@@ -3117,7 +3117,7 @@ function masturbationEffectsMouth({
 				clearAction("mpenislick");
 				V.penisuse = "mouth";
 				V.mouth = "mpenisentrance";
-				if (V.awareness < 200 && V.corruptionMasturbation) {
+				if (V.awareness < 200 && V.earSlime.forcedMasturbation) {
 					wikifier("awareness", 1);
 					sWikifier(
 						`<span class="red">The slime in your ear forces you to bend down. You're not sure if you're going to like what's coming.</span><<gawareness>>`
@@ -3143,7 +3143,7 @@ function masturbationEffectsMouth({
 				clearAction("mchastityparasitelick");
 				V.penisuse = "mouth";
 				V.mouth = "mchastityparasiteentrance";
-				if (V.awareness < 200 && V.corruptionMasturbation) {
+				if (V.awareness < 200 && V.earSlime.forcedMasturbation) {
 					wikifier("awareness", 1);
 					sWikifier(
 						`<span class="red">The slime in your ear forces you to bend down. You're not sure if you're going to like what's coming.</span><<gawareness>>`
@@ -3381,7 +3381,7 @@ function masturbationEffectsMouth({
 				V.mouth = "mvaginaentrance";
 				V.vaginause = "mouth";
 				wikifier("arousal", 100, "masturbationGenital");
-				if (V.awareness < 200 && V.corruptionMasturbation) {
+				if (V.awareness < 200 && V.earSlime.forcedMasturbation) {
 					wikifier("awareness", 1);
 					sWikifier(
 						`<span class="red">The slime in your ear forces you to bend down. You're not sure if you're going to like what's coming.</span><<gawareness>>`

@@ -105,8 +105,6 @@ declare module "twine-sugarcube" {
 		vaginaFingerLimit: number;
 		selfsuckDepth: number;
 		penisHeight: number;
-		corruptionMasturbation: boolean;
-		corruptionMasturbationCount: number;
 		masturbationorgasmstat: number;
 		masturbationOrgasmTimeStat: TimeStamp;
 		masturbationorgasm: number;
@@ -118,6 +116,11 @@ declare module "twine-sugarcube" {
 		currentToyRight: any;
 		currentToyVagina: any;
 		currentToyAnus: any;
+
+		earSlime: {
+			forcedMasturbation: true;
+			forcedMasturbationCount: number;
+		};
 
 		prop: string[];
 		machine?: MachineStates;
