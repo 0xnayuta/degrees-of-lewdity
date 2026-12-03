@@ -1911,6 +1911,8 @@ Renderer.CanvasModels.main = {
 		 */
 		"angel_wings_right": genlayer_wings("right", "angel", false),
 		"angel_wings_left": genlayer_wings("left", "angel", false),
+		"angel_wings_right_back": genlayer_wings_back("right", "angel", false),
+		"angel_wings_left_back": genlayer_wings_back("left", "angel", false),
 		"angel_halo_back": genlayer_halo("back", "angel"),
 		"angel_halo_front": genlayer_halo("front", "angel"),
 		/***
@@ -1924,6 +1926,8 @@ Renderer.CanvasModels.main = {
 		 */
 		"fallen_wings_right": genlayer_wings("right", "fallen", false),
 		"fallen_wings_left": genlayer_wings("left", "fallen", false),
+		"fallen_wings_right_back": genlayer_wings_back("right", "fallen", false),
+		"fallen_wings_left_back": genlayer_wings_back("left", "fallen", false),
 		"fallen_halo_back": genlayer_halo("back", "fallen"),
 		"fallen_halo_front": genlayer_halo("front", "fallen"),
 
@@ -5408,6 +5412,43 @@ function genlayer_wings(side, tf, hair, overrideOptions) {
 			if (`${options[`${tf}_wing_${side}`]}` === "cover") return ZIndices.tailPenisCover;
 			if (`${options[`${tf}_wings_layer`]}` === "back") return ZIndices.over_head_back;
 			return ZIndices.backhair;
+		},
+		masksrcfn(options) {
+			if (options.worn.over_upper.setup.name === "kaiju costume")
+				return `img/clothes/over-upper/kaiju/mask.png`;
+			const state = `${options[`${tf}_wing_${side}`]}`;
+			if (state !== "cover") return `img/face/masks/${side}.png`;
+		},
+	}, overrideOptions);
+}
+
+/**
+ * Adds a back layer to certain wing types (celestial seraph for angel and fallen angel, feathered celestial seraph for fallen angel)
+ * Only applies to idle sprites
+ *
+ * @param {string} side 
+ * @param {string} tf 
+ * @param {string} hair 
+ * @param {*} overrideOptions 
+ */
+function genlayer_wings_back(side, tf, hair, overrideOptions) {
+	return Object.assign({
+		animation: "idle",
+		filters: hair ? ["hair"] : [],
+		srcfn(options) {
+			const state = `${options[`${tf}_wing_${side}`]}`;
+			const cover = state === "cover" ? `-${side}` : "";
+			if((`${options[`${tf}_wings_type`]}` === "celestial-seraph" || `${options[`${tf}_wings_type`]}` === "celestial-seraph-fallenplus") && `${options[`${tf}_wing_${side}`]}` != "cover") return `img/transformations/${tf}/wings-${state}/${options[`${tf}_wings_type`]}-back${cover}.png`;
+		},
+		showfn(options) {
+			return options.show_tf
+				&& isPartEnabled(`${options[`${tf}_wings_type`]}`)
+				&& !options.hide_all;
+		},
+		zfn(options) {
+			if (`${options[`${tf}_wing_${side}`]}` === "cover") return ZIndices.tailPenisCover;
+			if (`${options[`${tf}_wings_layer`]}` === "back") return ZIndices.over_head_back;
+			return ZIndices.backhair - 9;
 		},
 		masksrcfn(options) {
 			if (options.worn.over_upper.setup.name === "kaiju costume")
