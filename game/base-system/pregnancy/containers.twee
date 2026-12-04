@@ -86,12 +86,12 @@
 
 	/*stress, trauma, fatigue, purity, hallucinogens*/
 	<<set _boosts to {stress: 0, trauma: 0, tiredness: 0, purity: 0, hallucinogen: 0}>>
-	<<set _tenticles to 0>><<set _paleChance to 0>>
+	<<set _tentacles to 0>><<set _paleChance to 0>>
 	<<for _i to 0; _i lt _container.maxCount; _i++>>
 		<<if _container.creatures[_i] is undefined or _container.creatures[_i] is null>>
 			<<continue>>
 		<</if>>
-		<<set $_creature[_i] to {tiredness: 0, purity: 0, hallucinogen: 0, tenticles: 0}>>
+		<<set $_creature[_i] to {tiredness: 0, purity: 0, hallucinogen: 0, tentacles: 0}>>
 		<<set _creatureTip[_i] to []>>
 		<!-- Higher tending increases stress and fatigue losses -->
 		<<set _tendingMulti to 1 + (currentSkillValue('tending') / 1000)>>
@@ -137,14 +137,14 @@
 				<<set $_creature[_i].hallucinogen to 1>>
 				<<set _paleChance++>>
 			<</if>>
-			<<set _tenticles += 1.5>><<set $_creature[_i].tenticles += 1.5>>
+			<<set _tentacles += 1.5>><<set $_creature[_i].tentacles += 1.5>>
 		<<elseif _container.creatures[_i].creature.includes("Tentacle") or _container.creatures[_i].creature.includes("Vine")>>
 			<!-- Other tentacles and vines also impact fatigue and purity, but less than pale tentacles -->
 			<<if Math.floor(_pregValue / 4) gt 0>>
 				<<set _boosts.tiredness += Math.floor((_pregValue / 4) * _tendingMulti)>>
 				<<set $_creature[_i].tiredness to 1>>
 			<</if>>
-			<<set _tenticles += 0.5>><<set $_creature[_i].tenticles += 0.5>>
+			<<set _tentacles += 0.5>><<set $_creature[_i].tentacles += 0.5>>
 		<</if>>
 		<<if Object.keys($_creature[_i]).length gte 1>>
 			<!-- Adding the tooltips -->
@@ -164,16 +164,16 @@
 
 	<!-- Tentacle purity calculation and tooltips -->
 	<<if _boosts.purity gt 0>>
-		<<set _boosts.purity += _tenticles>>
+		<<set _boosts.purity += _tentacles>>
 	<<elseif _boosts.purity lt 0>>
-		<<set _boosts.purity -= _tenticles>>
+		<<set _boosts.purity -= _tentacles>>
 	<</if>>
 	<<set _boosts.purity to Math.ceil(_boosts.purity)>>
 	<<for _i to 0; _i lt _creatureTip.length; _i++>>
 		<<if _container.creatures[_i] is undefined or _container.creatures[_i] is null>>
 			<<continue>>
 		<</if>>
-		<<if $_creature[_i].tenticles isnot 0>>
+		<<if $_creature[_i].tentacles isnot 0>>
 			<<if _boosts.purity gte 1>>
 				<<set _creatureTip[_i].pushUnique("+ Purity (inherited)")>>
 			<<elseif _boosts.purity lte -1>>
