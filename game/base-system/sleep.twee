@@ -462,6 +462,7 @@
 <</widget>>
 
 <<widget "setSlimeSleepEvents">>
+	<<unset $earSlime.pendingEvent>>
 	<<if $earSlime.eventTimer lt 0>>
 		<<set $earSlime.eventTimer to 0>>
 	<</if>>
@@ -556,23 +557,23 @@
 		<</if>>
 	<</if>>
 	<<if $earSlime.growth gte 100 and $earSlime.defyCooldown gte Math.clamp(30 - Math.floor($earSlime.growth / 9), 2, 20) + 4 and $settings.ruinedOrgasmEnabled>>
-		<<set $earSlime.event to "masturbate and orgasm at least ten times">>
+		<<set $earSlime.pendingEvent to "masturbate and orgasm at least ten times">>
 	<<elseif $earSlime.growth gte 100 and $earSlime.defyCooldown gte Math.clamp(30 - Math.floor($earSlime.growth / 9), 2, 20) - 4 and $settings.ruinedOrgasmEnabled>>
-		<<set $earSlime.event to "masturbate and orgasm at least five times">>
+		<<set $earSlime.pendingEvent to "masturbate and orgasm at least five times">>
 	<<elseif _eventsList.length>>
 		<<set _maxEvents to _eventsList.length - 1>>
-		<<set $earSlime.event to _eventsList[random(0,_maxEvents)]>>
+		<<set $earSlime.pendingEvent to _eventsList[random(0,_maxEvents)]>>
 	<</if>>
 <</widget>>
 
 <<widget "slimeSleepEvents">>
-	<<if $earSlime.event is "masturbate to orgasm" and ["pregnancy", "mixed"].includes($earSlime.focus) and ($player.vaginaExist or $settings.analEnabled) and !playerIsPregnant() and $player.penisExist and $player.penissize gte 2 and $semen_volume gte 300 and !$earSlime.defyCooldown and $awareness gte 200>>
-		<<set $earSlime.event to `get your own sperm into your ${$player.vaginaExist ? "vagina" : "anus"}`>>
+	<<if $earSlime.pendingEvent is "masturbate to orgasm" and ["pregnancy", "mixed"].includes($earSlime.focus) and ($player.vaginaExist or $settings.analEnabled) and !playerIsPregnant() and $player.penisExist and $player.penissize gte 2 and $semen_volume gte 300 and !$earSlime.defyCooldown and $awareness gte 200>>
+		<<set $earSlime.pendingEvent to `get your own sperm into your ${$player.vaginaExist ? "vagina" : "anus"}`>>
 	<</if>>
 	<<set _tempEventHide to true>>
-	<<set _noSleep to $earSlime.event.includes("go running or swimming") or $earSlime.event.includes("study at the school") or $earSlime.event.includes("masturbate")>>
+	<<set _noSleep to $earSlime.pendingEvent.includes("go running or swimming") or $earSlime.pendingEvent.includes("study at the school") or $earSlime.pendingEvent.includes("masturbate")>>
 
-	<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">The slime in your head commands you to <<print $earSlime.event>><<if _noSleep>> before sleeping<</if>>.</span> It promises rewards if you comply<<if $earSlime.startedThreats>> and threatens consequences if you do not<</if>>.
+	<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">The slime in your head commands you to <<print $earSlime.pendingEvent>><<if _noSleep>> before sleeping<</if>>.</span> It promises rewards if you comply<<if $earSlime.startedThreats>> and threatens consequences if you do not<</if>>.
 
 	<br><br>
 	<<link [[Obey|SleepSlimeEventObey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -580,13 +581,17 @@
 	<<if $earSlime.startedThreats>>
 		<<link [[Defy|SleepSlimeEventDefy]]>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<sub 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
 	<<else>>
-		<<link [[Ignore|SleepSlimeEventDefy]]>><<set $phase to 1>><<unset $earSlime.event>><</link>>
+		<<link [[Ignore|SleepSlimeEventDefy]]>><<set $phase to 1>><<unset $earSlime.pendingEvent>><</link>>
 	<</if>>
 	<br>
 	<<exitAll>>
 <</widget>>
 
 <<widget "slimeEventResult">>
+	<<if $earSlime.pendingEvent>>
+		<<set $earSlime.event to $earSlime.pendingEvent>>
+		<<unset $earSlime.pendingEvent>>
+	<</if>>
 	<<set $earSlime.eventTimer to 4>>
 	<<if !$earSlime.bedExit>>
 		<<set $earSlime.bedExit to "Bed">>
@@ -800,7 +805,7 @@ You obey the slime's demand.
 <</if>>
 <<if $phase is 1>>
 	You ignore the slime's demand and get into bed without listening any further.
-	<<set $earSlime.event to "">>
+	<<set $earSlime.event to "">><<unset $earSlime.pendingEvent>>
 	<br><br>
 	<<link [[Next|$earSlime.bedExit]]>><<unset $earSlime.bedExit>><<unset $earSlime.bedroomExit>><<endevent>><</link>>
 <<elseif $earSlime.defyCooldown>>
@@ -810,7 +815,7 @@ You obey the slime's demand.
 	<<else>>
 		You try to defy the slime's demand and get into bed without listening any further. However, <span class="teal">it's still worn out from overpowering you earlier.</span> It tries <span class="green">but fails</span> to force your steps in the opposite direction.
 	<</if>>
-	<<set $earSlime.event to "">>
+	<<set $earSlime.event to "">><<unset $earSlime.pendingEvent>>
 	<br><br>
 	<<link [[Next|$earSlime.bedExit]]>><<unset $earSlime.bedExit>><<unset $earSlime.bedroomExit>><</link>>
 <<elseif $earSlime.corruption gte (currentSkillValue('willpower') / 10)>>
@@ -818,7 +823,7 @@ You obey the slime's demand.
 	<<slimeEventResult>>
 <<else>>
 	You are able to defy the slime's demand and get into bed without listening any further.
-	<<set $earSlime.event to "">><<set $earSlime.defyCooldown += 4>>
+	<<set $earSlime.event to "">><<unset $earSlime.pendingEvent>><<set $earSlime.defyCooldown += 4>>
 	<br><br>
 	<<link [[Next|$earSlime.bedExit]]>><<unset $earSlime.bedExit>><<unset $earSlime.bedroomExit>><</link>>
 <</if>>
