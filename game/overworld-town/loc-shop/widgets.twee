@@ -401,12 +401,13 @@
 		<hr>
 		<<if Time.dayState is "night" and Time.hour isnot 21>>
 			<<link [[Steal|$passage]]>>
-				<<for _itemInCart range Object.keys($shoppingBasket)>>
-					<<for _i to 0; _i lt $shoppingBasket[_itemInCart]; _i++>>
+				<<for _itemInCart, _amount range $shoppingBasket>>
+					<<if _amount lte 0>><<continue>><</if>>
+					<<for _i to 0; _i lt _amount; _i++>>
 						<<crimeUp `setup.foodstuff[_itemInCart].shop.sell_price * 2 / 100` "thievery">>
 					<</for>>
-					<<tending_give _itemInCart $shoppingBasket[_itemInCart]>>
-					<<set $foodstuff[_itemInCart].supermarket -= $shoppingBasket[_itemInCart]>>
+					<<tending_give _itemInCart _amount>>
+					<<set $foodstuff[_itemInCart].supermarket -= _amount>>
 				<</for>>
 				<<set $shoppingBasket to {}>>
 			<</link>>
@@ -415,10 +416,11 @@
 			<br>
 			<<if $money gte _totalCost>>
 				<<link [["Purchase"|$passage]]>>
-					<<for _itemInCart range Object.keys($shoppingBasket)>>
-						<<tending_give _itemInCart $shoppingBasket[_itemInCart]>>
-						<<money `-(setup.foodstuff[_itemInCart].shop.sell_price * $shoppingBasket[_itemInCart] * 2)` "supermarket">>
-						<<set $foodstuff[_itemInCart].supermarket -= $shoppingBasket[_itemInCart]>>
+					<<for _itemInCart, _amount range $shoppingBasket>>
+						<<if _amount lte 0>><<continue>><</if>>
+						<<tending_give _itemInCart _amount>>
+						<<money `-(setup.foodstuff[_itemInCart].shop.sell_price * _amount * 2)` "supermarket">>
+						<<set $foodstuff[_itemInCart].supermarket -= _amount>>
 					<</for>>
 					<<set $shoppingBasket to {}>>
 				<</link>>
