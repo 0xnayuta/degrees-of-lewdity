@@ -1099,3 +1099,14 @@ function getOrphanagePhotoLoss() {
 	return "noFolder";
 }
 window.getOrphanagePhotoLoss = getOrphanagePhotoLoss;
+
+/**
+ * Checks if all the prerequisite scenes for the romance state unlock have been seen
+ * Sets V.gwylan.timer.romance to 2 weeks after
+ */
+function gwylanRomancePrerequisiteCheck() {
+	if (Memories.Gwylan.hasAll("gwylanStoryTold", "reunionMissed", "loveAversion", "familiarCollar")) {
+		V.gwylan.timer.romance = new DateTime(Time.date).addDays(14).timeStamp;
+	}
+}
+window.gwylanRomancePrerequisiteCheck = gwylanRomancePrerequisiteCheck;

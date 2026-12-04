@@ -3330,200 +3330,229 @@
 		<</if>>
 
 	<<else>>
-		<<switch random(1,8)>>
-			<<case 1>>
+		<<cleareventpool>>
+
+		<<addinlineevent "fertiliser">>
+			You stop by a stall selling various gardening equipment. Nothing catches your eyes at first, but you then notice a single bag of fertiliser hidden under some other products. It's priced at <<printmoney 100000>>.
+			<br><br>
+
+			<<if $money gte 100000>>
+				<<gardenicon "fertiliser">><<link [[Buy it (£1000)|Connudatus Street]]>><<set $fertiliser.current += 1>><<money -100000>><<endevent>><</link>>
+			<<else>>
+				<span class="blue">You can't afford to buy it.</span>
+			<</if>>
+		<</addinlineevent>>
+
+		<<addinlineevent "milkBottle">>
+			<<wearProp "bottle of milk">>
+			You stop by a stall selling various farm products. To the side, you notice a few bottles of milk. Seems you can buy 3 bottles for <<printmoney 10000>>.
+			<br><br>
+
+			<<if $money gte 10000>>
+				<<foodstufficon "bottle_of_milk">><<link [[Buy it (£100)|Connudatus Street]]>><<tending_give bottle_of_milk 3>><<money -10000>><<endevent>><</link>>
+			<<else>>
+				<span class="blue">You can't afford to buy it.</span>
+			<</if>>
+		<</addinlineevent>>
+
+		<<addinlineevent "stealChange">>
+			<<set _change to random(100,500)>>
+
+			You notice a stall where the owner is organising the items on the back. There is <<printmoney _change>> in change on the counter. You could probably grab it if you wanted.
+			<br><br>
+
+			<<crimeicon "mark">><<link [[Steal the change|Connudatus Street]]>><<crimeUp 1 "petty">><<money _change>><<endevent>><</link>><<crime "petty">>
+		<</addinlineevent>>
+
+		<<addinlineevent "stealEggs">>
+			You notice a stall with some eggs on display and a 'Be back soon' sign on the table. You could probably steal some eggs if you wanted.
+			<br><br>
+
+			<<foodstufficon "chicken_egg">><<link [[Steal the eggs|Connudatus Street]]>><<crimeUp 1 "petty">><<tending_give chicken_egg 3>><<transform fox 1>><<endevent>><</link>><<crime "petty">>
+		<</addinlineevent>>
+
+		<<addinlineevent "clothes">>
+			You stop by a stall selling various hand made clothes. They are not quite to your taste, but some still catch your attention.
+			<br><br>
+
+			<<if $money gte 500>>
+				<<icon "clothes/straw-hat-acc.png" "infront">><<icon "clothes/straw-hat.png">><<link [[Buy the straw hat (£5)|Connudatus Street]]>><<headwear "straw hat">><<money -500>><<endevent>><</link>>
+				<br>
+
+				<<icon "clothes/patterned-dress-gingham.png" "infront">><<icon "clothes/patterned-dress.png">>
+				<<if setup.clothes.upper[38].reveal lt earSlimeCorruptionClothes()>>
+					<span class="red">The slime in your ear won't allow you to buy the gingham dress.</span>
+					<br>
+				<<elseif $earSlime.forcedDressing?.days gt 0 and setup.clothes.upper[38].gender isnot $earSlime.forcedDressing.type and setup.clothes.upper[38].gender isnot 'n'>>
+					<span class="red">The slime in your ear refuses to allow you to try on or buy the gingham dress as it is only permitting more <<print $earSlime.forcedDressing.type is "f" ? "feminine" : "masculine">> clothing.</span>
+					<br>
+				<<elseif $money gte 1500>>
+					<<link [[Buy the gingham dress (£15)|Connudatus Street]]>><<upperwear "patterned dress" "white" 0 "gingham">><<money -1500>><<endevent>><</link>>
+					<br>
+				<<else>>
+					<span class="blue">You can't afford to buy the gingham dress.</span>
+					<br>
+				<</if>>
+
+				<<icon "clothes/checkered-shirt.png">>
+				<<if $worn.lower.outfitSecondary and !$worn.lower.outfitSecondary.includes("split") and !$worn.under_lower.type.includes("lower_covering")>>
+					<span class="red">You can't buy the checkered shirt as removing your outfit would leave you exposed.</span>
+					<br>
+				<<elseif setup.clothes.upper[33].reveal lt earSlimeCorruptionClothes()>>
+					<span class="red">The slime in your ear won't allow you to buy the checkered shirt.</span>
+					<br>
+				<<elseif $earSlime.forcedDressing?.days gt 0 and setup.clothes.upper[33].gender isnot $earSlime.forcedDressing.type and setup.clothes.upper[38].gender isnot 'n'>>
+					<span class="red">The slime in your ear refuses to allow you to try on or buy the checkered shirt as it is only permitting more <<print $earSlime.forcedDressing.type is "f" ? "feminine" : "masculine">> clothing.</span>
+					<br>
+				<<elseif $money gte 3000>>
+					<<link [[Buy the checkered shirt (£30)|Connudatus Street]]>><<upperwear "checkered shirt">><<money -3000>><<endevent>><</link>>
+					<br>
+				<<else>>
+					<span class="blue">You can't afford to buy the checkered shirt.</span>
+					<br>
+				<</if>>
+
+			<<else>>
+				<span class="blue">You can't afford to buy any of it.</span>
+			<</if>>
+		<</addinlineevent>>
+
+		<<addinlineevent "gardening">>
+			<<if ["tomato", "cauliflower", "wheat", "chilli_pepper", "pepper", "spinach"].every(plant => $plants_known.includes(plant))>>
 				You stop by a stall selling various gardening equipment. Nothing catches your eyes at first, but you then notice a single bag of fertiliser hidden under some other products. It's priced at <<printmoney 100000>>.
 				<br><br>
 
 				<<if $money gte 100000>>
 					<<gardenicon "fertiliser">><<link [[Buy it (£1000)|Connudatus Street]]>><<set $fertiliser.current += 1>><<money -100000>><<endevent>><</link>>
+
 				<<else>>
 					<span class="blue">You can't afford to buy it.</span>
 				<</if>>
-
-			<<case 2>>
-				<<wearProp "bottle of milk">>
-				You stop by a stall selling various farm products. To the side, you notice a few bottles of milk. Seems you can buy 3 bottles for <<printmoney 10000>>.
+			<<else>>
+				You stop by a stall selling seeds at a big discount. People are gathered around it, buying the last remaining packets before they're gone. Several varieties catch your eye, but <span class="blue">there's only enough time to grab one</span>.
 				<br><br>
 
-				<<if $money gte 10000>>
-					<<foodstufficon "bottle_of_milk">><<link [[Buy it (£100)|Connudatus Street]]>><<tending_give bottle_of_milk 3>><<money -10000>><<endevent>><</link>>
-				<<else>>
-					<span class="blue">You can't afford to buy it.</span>
-				<</if>>
-
-			<<case 3>>
-				<<set _change to random(100,500)>>
-
-				You notice a stall where the owner is organising the items on the back. There is <<printmoney _change>> in change on the counter. You could probably grab it if you wanted.
-				<br><br>
-
-				<<crimeicon "mark">><<link [[Steal the change|Connudatus Street]]>><<crimeUp 1 "petty">><<money _change>><<endevent>><</link>><<crime "petty">>
-
-			<<case 4>>
-				You notice a stall with some eggs on display and a 'Be back soon' sign on the table. You could probably steal some eggs if you wanted.
-				<br><br>
-
-				<<foodstufficon "chicken_egg">><<link [[Steal the eggs|Connudatus Street]]>><<crimeUp 1 "petty">><<tending_give chicken_egg 3>><<transform fox 1>><<endevent>><</link>><<crime "petty">>
-
-			<<case 5>>
-				You stop by a stall selling various hand made clothes. They are not quite to your taste, but some still catch your attention.
-				<br><br>
-
-				<<if $money gte 500>>
-					<<icon "clothes/straw-hat-acc.png" "infront">><<icon "clothes/straw-hat.png">><<link [[Buy the straw hat (£5)|Connudatus Street]]>><<headwear "straw hat">><<money -500>><<endevent>><</link>>
-					<br>
-
-					<<icon "clothes/patterned-dress-gingham.png" "infront">><<icon "clothes/patterned-dress.png">>
-					<<if setup.clothes.upper[38].reveal lt earSlimeCorruptionClothes()>>
-						<span class="red">The slime in your ear won't allow you to buy the gingham dress.</span>
-						<br>
-					<<elseif $earSlime.forcedDressing?.days gt 0 and setup.clothes.upper[38].gender isnot $earSlime.forcedDressing.type and setup.clothes.upper[38].gender isnot 'n'>>
-						<span class="red">The slime in your ear refuses to allow you to try on or buy the gingham dress as it is only permitting more <<print $earSlime.forcedDressing.type is "f" ? "feminine" : "masculine">> clothing.</span>
-						<br>
-					<<elseif $money gte 1500>>
-						<<link [[Buy the gingham dress (£15)|Connudatus Street]]>><<upperwear "patterned dress" "white" 0 "gingham">><<money -1500>><<endevent>><</link>>
-						<br>
-					<<else>>
-						<span class="blue">You can't afford to buy the gingham dress.</span>
-						<br>
-					<</if>>
-
-					<<icon "clothes/checkered-shirt.png">>
-					<<if $worn.lower.outfitSecondary and !$worn.lower.outfitSecondary.includes("split") and !$worn.under_lower.type.includes("lower_covering")>>
-						<span class="red">You can't buy the checkered shirt as removing your outfit would leave you exposed.</span>
-						<br>
-					<<elseif setup.clothes.upper[33].reveal lt earSlimeCorruptionClothes()>>
-						<span class="red">The slime in your ear won't allow you to buy the checkered shirt.</span>
-						<br>
-					<<elseif $earSlime.forcedDressing?.days gt 0 and setup.clothes.upper[33].gender isnot $earSlime.forcedDressing.type and setup.clothes.upper[38].gender isnot 'n'>>
-						<span class="red">The slime in your ear refuses to allow you to try on or buy the checkered shirt as it is only permitting more <<print $earSlime.forcedDressing.type is "f" ? "feminine" : "masculine">> clothing.</span>
-						<br>
-					<<elseif $money gte 3000>>
-						<<link [[Buy the checkered shirt (£30)|Connudatus Street]]>><<upperwear "checkered shirt">><<money -3000>><<endevent>><</link>>
-						<br>
-					<<else>>
-						<span class="blue">You can't afford to buy the checkered shirt.</span>
-						<br>
-					<</if>>
-
-				<<else>>
-					<span class="blue">You can't afford to buy any of it.</span>
-				<</if>>
-			<<case 6>>
-				<<if ["tomato", "cauliflower", "wheat", "chilli_pepper", "pepper", "spinach"].every(plant => $plants_known.includes(plant))>>
-					You stop by a stall selling various gardening equipment. Nothing catches your eyes at first, but you then notice a single bag of fertiliser hidden under some other products. It's priced at <<printmoney 100000>>.
-					<br><br>
-
-					<<if $money gte 100000>>
-						<<gardenicon "fertiliser">><<link [[Buy it (£1000)|Connudatus Street]]>><<set $fertiliser.current += 1>><<money -100000>><<endevent>><</link>>
-
-					<<else>>
-						<span class="blue">You can't afford to buy it.</span>
-					<</if>>
-				<<else>>
-					You stop by a stall selling seeds at a big discount. People are gathered around it, buying the last remaining packets before they're gone. Several varieties catch your eye, but <span class="blue">there's only enough time to grab one</span>.
-					<br><br>
-
-					<<if $money gte 2000>>
-						<<if !$plants_known.includes("tomato")>>
-							<<foodstufficon "tomato">><<link [[Buy tomato seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("tomato")>><</link>>
-							<br>
-						<<else>>
-							<span class="blue">You already have tomato seeds.</span>
-							<br>
-						<</if>>
-
-						<<if !$plants_known.includes("cauliflower")>>
-							<<foodstufficon "cauliflower">><<link [[Buy cauliflower seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("cauliflower")>><</link>>
-							<br>
-						<<else>>
-							<span class="blue">You already have cauliflower seeds.</span>
-							<br>
-						<</if>>
-
-						<<if !$plants_known.includes("wheat")>>
-							<<foodstufficon "wheat">><<link [[Buy wheat seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("wheat")>><</link>>
-							<br>
-						<<else>>
-							<span class="blue">You already have wheat seeds.</span>
-							<br>
-						<</if>>
-
-						<<if !$plants_known.includes("chilli_pepper")>>
-							<<foodstufficon "chilli_pepper">><<link [[Buy chilli pepper seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("chilli_pepper")>><</link>>
-							<br>
-						<<else>>
-							<span class="blue">You already have chilli pepper seeds.</span>
-							<br>
-						<</if>>
-
-						<<if !$plants_known.includes("pepper")>>
-							<<foodstufficon "pepper">><<link [[Buy pepper seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("pepper")>><</link>>
-							<br>
-						<<else>>
-							<span class="blue">You already have pepper seeds.</span>
-							<br>
-						<</if>>
-
-						<<if !$plants_known.includes("spinach")>>
-							<<foodstufficon "spinach">><<link [[Buy spinach seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("spinach")>><</link>>
-							<br>
-						<<else>>
-							<span class="blue">You already have spinach seeds.</span>
-							<br>
-						<</if>>
-					<<else>>
-						<span class="blue">You can't afford to buy any.</span>
-						<br>
-					<</if>>
-				<</if>>
-			<<case 7>>
-				You stop by a stall selling bananas. <<printmoney 500>> a bushel.
-				<br><br>
-				<<if $money gte 500>>
-					<<link [[Buy 6 bananas (£5)|Connudatus Street]]>><<money -500>><<tending_give banana 6>><</link>>
-					<br>
-				<<else>>
-					<span class="blue">You can't afford to buy any.</span>
-					<br>
-				<</if>>
-				<<if $money gte 1000>>
-					<<link [[Buy 12 bananas (£10)|Connudatus Street]]>><<money -1000>><<tending_give banana 12>><</link>>
-					<br>
-				<</if>>
-				<<if $money gte 1500>>
-					<<link [[Buy 18 bananas (£15)|Connudatus Street]]>><<money -1500>><<tending_give banana 18>><</link>>
-					<br>
-				<</if>>
 				<<if $money gte 2000>>
-					<<link [[Buy 24 bananas (£20)|Connudatus Street]]>><<money -2000>><<tending_give banana 24>><</link>>
-					<br>
-				<</if>>
-			<<case 8>>
-				You stop by a stall selling oranges. <<printmoney 55.5>> each.
-				<br><br>
-				<<if $money gte 55.5>>
-					<<link [[Buy 1 orange (£0.55)|Connudatus Street]]>><<money -55.5>><<tending_give orange 1>><</link>>
-					<br>
+					<<if !$plants_known.includes("tomato")>>
+						<<foodstufficon "tomato">><<link [[Buy tomato seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("tomato")>><</link>>
+						<br>
+					<<else>>
+						<span class="blue">You already have tomato seeds.</span>
+						<br>
+					<</if>>
+
+					<<if !$plants_known.includes("cauliflower")>>
+						<<foodstufficon "cauliflower">><<link [[Buy cauliflower seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("cauliflower")>><</link>>
+						<br>
+					<<else>>
+						<span class="blue">You already have cauliflower seeds.</span>
+						<br>
+					<</if>>
+
+					<<if !$plants_known.includes("wheat")>>
+						<<foodstufficon "wheat">><<link [[Buy wheat seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("wheat")>><</link>>
+						<br>
+					<<else>>
+						<span class="blue">You already have wheat seeds.</span>
+						<br>
+					<</if>>
+
+					<<if !$plants_known.includes("chilli_pepper")>>
+						<<foodstufficon "chilli_pepper">><<link [[Buy chilli pepper seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("chilli_pepper")>><</link>>
+						<br>
+					<<else>>
+						<span class="blue">You already have chilli pepper seeds.</span>
+						<br>
+					<</if>>
+
+					<<if !$plants_known.includes("pepper")>>
+						<<foodstufficon "pepper">><<link [[Buy pepper seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("pepper")>><</link>>
+						<br>
+					<<else>>
+						<span class="blue">You already have pepper seeds.</span>
+						<br>
+					<</if>>
+
+					<<if !$plants_known.includes("spinach")>>
+						<<foodstufficon "spinach">><<link [[Buy spinach seeds (£20)|Connudatus Street]]>><<money -2000>><<set $plants_known.push("spinach")>><</link>>
+						<br>
+					<<else>>
+						<span class="blue">You already have spinach seeds.</span>
+						<br>
+					<</if>>
 				<<else>>
 					<span class="blue">You can't afford to buy any.</span>
 					<br>
 				<</if>>
-				<<if $money gte 111>>
-					<<link [[Buy 2 oranges (£1.10)|Connudatus Street]]>><<money -111>><<tending_give orange 2>><</link>>
-					<br>
-				<</if>>
-				<<if $money gte 166.5>>
-					<<link [[Buy 3 oranges (£1.65)|Connudatus Street]]>><<money -166.5>><<tending_give orange 3>><</link>>
-					<br>
-				<</if>>
-				<<if $money gte 222>>
-					<<link [[Buy 4 oranges (£2.20)|Connudatus Street]]>><<money -222>><<tending_give orange 4>><</link>>
-					<br>
-				<</if>>
-		<</switch>>
+			<</if>>
+		<</addinlineevent>>
+		
+		<<addinlineevent "bananas">>
+			You stop by a stall selling bananas. <<printmoney 500>> a bushel.
+			<br><br>
+			<<if $money gte 500>>
+				<<link [[Buy 6 bananas (£5)|Connudatus Street]]>><<money -500>><<tending_give banana 6>><</link>>
+				<br>
+			<<else>>
+				<span class="blue">You can't afford to buy any.</span>
+				<br>
+			<</if>>
+			<<if $money gte 1000>>
+				<<link [[Buy 12 bananas (£10)|Connudatus Street]]>><<money -1000>><<tending_give banana 12>><</link>>
+				<br>
+			<</if>>
+			<<if $money gte 1500>>
+				<<link [[Buy 18 bananas (£15)|Connudatus Street]]>><<money -1500>><<tending_give banana 18>><</link>>
+				<br>
+			<</if>>
+			<<if $money gte 2000>>
+				<<link [[Buy 24 bananas (£20)|Connudatus Street]]>><<money -2000>><<tending_give banana 24>><</link>>
+				<br>
+			<</if>>
+		<</addinlineevent>>
 
+		<<addinlineevent "oranges">>
+			You stop by a stall selling oranges. <<printmoney 55.5>> each.
+			<br><br>
+			<<if $money gte 55.5>>
+				<<link [[Buy 1 orange (£0.55)|Connudatus Street]]>><<money -55.5>><<tending_give orange 1>><</link>>
+				<br>
+			<<else>>
+				<span class="blue">You can't afford to buy any.</span>
+				<br>
+			<</if>>
+			<<if $money gte 111>>
+				<<link [[Buy 2 oranges (£1.10)|Connudatus Street]]>><<money -111>><<tending_give orange 2>><</link>>
+				<br>
+			<</if>>
+			<<if $money gte 166.5>>
+				<<link [[Buy 3 oranges (£1.65)|Connudatus Street]]>><<money -166.5>><<tending_give orange 3>><</link>>
+				<br>
+			<</if>>
+			<<if $money gte 222>>
+				<<link [[Buy 4 oranges (£2.20)|Connudatus Street]]>><<money -222>><<tending_give orange 4>><</link>>
+				<br>
+			<</if>>
+		<</addinlineevent>>
+
+		<<if !Memories.Gwylan.has("plumSaplingBought") and !$daily.gwylan.plumSapling>>
+			<<addinlineevent "plumSapling">>
+				<<set $daily.gwylan.plumSapling to true>>
+				You stop by a stall selling various plants. A plum tree sapling catches your eye.
+				<br><br>
+				<<if $foodstuff.plum_pudding.knownFavorite?.includes("Gwylan") and $money gte 5000>>
+					<span class="gold">Gwylan could probably fit this in <<nnpc_his "Gwylan">> garden.</span>
+					<br>
+					<<link [[Buy it (£50)|Connudatus Street]]>><<money -5000>><<endevent>><<run Memories.Gwylan.add("plumSaplingBought")>><</link>>
+				<<elseif $money gte 5000>>
+					<span class="blue">You can't afford it.</span>
+				<<else>>
+					<span class="blue">You don't have anywhere to plant this.</span>
+				<</if>>
+			<</addinlineevent>>
+		<</if>>
+
+		<<runeventpool>>
 	<</if>>
 	<br>
 	<<getouticon>><<link [[Leave|Connudatus Street]]>><<endevent>><</link>>

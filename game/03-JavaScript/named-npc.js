@@ -420,7 +420,7 @@ function gwylanStatusCheck() {
 	}
 
 	// return early if called before core vars are set
-	if (!V.gwylan?.clothesTalkedAbout) return (T.gwylanStatus = gwylanStatus);
+	if (!V.gwylan) return (T.gwylanStatus = gwylanStatus);
 
 	if (V.gwylan?.timer?.lastSeen) T.gwylanLastSeenDays = Math.abs(Time.date.dayDifference(new DateTime(V.gwylan.timer.lastSeen)));
 
@@ -483,8 +483,7 @@ function gwylanStatusCheck() {
 		gwylanStatus.push("aurigaScarConfront");
 	}
 	if (
-		V.badEndStats.last()?.source !== "Gwylan" &&
-		V.badEndStats.last()?.trackedStart >= V.gwylan.timer.lastSeen &&
+		((V.badEndStats.last()?.source !== "Gwylan" && V.badEndStats.last()?.trackedStart >= V.gwylan.timer.lastSeen) || Memories.Gwylan.has("loveInterest")) &&
 		T.gwylanLastSeenDays >= 14 &&
 		Memories.Gwylan.has("gardenDoor")
 	) {
@@ -612,7 +611,6 @@ function npcCanHunt(npc) {
 			// Wraith events can't start at 5 AM. Would result in possession immediately ending.
 			return Time.isBloodMoon() && Time.hour !== 5;
 		case "Gwylan":
-			statusCheck("Gwylan");
 			// Hunts in the outskirts normally, but will go beyond if they are actively looking for the player
 			return (
 				V.forest > 0 &&

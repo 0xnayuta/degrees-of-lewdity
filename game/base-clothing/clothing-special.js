@@ -869,8 +869,6 @@ function specialClothesRefresh() {
 
 	if (getUnlockedSpecialSets().length >= getSpecialSets().length / 2) wikifier("earnFeat", "'Curious Attire'");
 	if (getUnlockedSpecialSets().length >= getSpecialSets().length) wikifier("earnFeat", "'Wicked Wardrobe'");
-
-	statusCheck("Gwylan");
 }
 window.specialClothesRefresh = specialClothesRefresh;
 DefineMacro("specialClothesRefresh", specialClothesRefresh);

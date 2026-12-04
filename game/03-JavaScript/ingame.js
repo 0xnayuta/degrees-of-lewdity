@@ -3059,9 +3059,9 @@ window.hasSharpSenses = hasSharpSenses;
 
 /**
  * Whether to display a Defiant option in a list of responses.
- * 
+ *
  * @param {number} amount The player's current $submissive stat.
- * @returns {boolean} 
+ * @returns {boolean}
  */
 function displayDefiantOption(amount) {
 	if (isNaN(amount)) paramError("displayDefiantOption", "amount", amount, "Expected a number.");
@@ -3077,9 +3077,9 @@ window.displayDefiantOption = displayDefiantOption;
 
 /**
  * Whether to display a Submissive option in a list of responses.
- * 
+ *
  * @param {number} amount The player's current $submissive stat.
- * @returns {boolean} 
+ * @returns {boolean}
  */
 function displaySubmissiveOption(amount) {
 	if (isNaN(amount)) paramError("displaySubmissiveOption", "amount", amount, "Expected a number.");
@@ -3343,11 +3343,11 @@ DefineMacro("danceExcitement", danceExcitement);
 
 /**
  * Checks how many chalets bags the player can carry based on current housekeeping skill.
- * 
+ *
  * @returns {number}
  */
 function chaletsBagsAllowed() {
-	const housekeeping = currentSkillValue('housekeeping');
+	const housekeeping = currentSkillValue("housekeeping");
 	if (housekeeping >= 300) return 5;
 	else if (housekeeping >= 200) return 4;
 	else if (housekeeping >= 100) return 3;
