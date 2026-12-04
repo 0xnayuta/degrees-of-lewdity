@@ -856,6 +856,27 @@ const VALID_MEMORIES = {
 		// Not set anywhere yet
 		// Used to say "Devotion" instead of "Curiosity" in a combat hypnosis line
 		"devotion",
+
+		// If PC has bought the plum sapling
+		"plumSaplingBought",
+
+		// If PC has given Gwylan the plum sapling
+		"plumSaplingGiven",
+
+		// If Gwylan has told PC one of their stories
+		"gwylanStoryTold",
+
+		// If Gwylan has refused to tell PC one of their stories
+		// Because they were wary of PC
+		"gwylanStoryRefuseWary",
+		// Because they weren't fall enough along in their relationship
+		"gwylanStoryRefuseNonLI",
+
+		// If Gwylan accidentally told PC how much they missed them during reunion scene
+		"reunionMissed",
+
+		// If Gwylan has explained their aversion to love
+		"loveAversion",
 	],
 	Alex: [
 		// If Alex asked the PC their favourite flower in the sunflowers on the meadow date

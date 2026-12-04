@@ -76,6 +76,10 @@ declare global {
 		/** Has PC stolen, is reset on reunion and when the shop punishes PC */
 		steal: boolean;
 
+		/** The reason that Gwylan has started the SBE
+		 *  "scarred" is the only reason currently in game */
+		taken: "scarred";
+
 		/** How many times has PC has Gwylan's tea */
 		tea: number;
 

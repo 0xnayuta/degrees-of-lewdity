@@ -46,7 +46,11 @@
 			<<set $_linePool.push(`<<He>> avoids looking down. "Must be chilly in here.`)>>
 		<</if>>
 		<<if $worn.head.name is "rose" and $worn.head.colour.includes("pink")>>
-			<<set $_linePool.push(`<<He>> frowns upon seeing the pink rose in your hair. "Hello.`)>>
+			<<if Memories.Gwylan.has("romance")>>
+				<<set $_linePool.push(`<<He>> gives you a wide smile upon seeing the pink rose in your hair. "Hello, <<pcpetname "Gwylan">>.`)>>
+			<<else>>
+				<<set $_linePool.push(`<<He>> frowns upon seeing the pink rose in your hair. "Hello.`)>>
+			<</if>>
 		<<elseif $worn.head.name is "sage witch hat">>
 			<<set $_linePool.push(`"Nice hat.`)>>
 		<</if>>
@@ -346,6 +350,28 @@
 			<<icon "clothes/fox-mask.png">><<link [[Ask about the brown fox mask (0:05)|Gwylan Talk Brown Fox Mask]]>><<pass 5>><</link>>
 			<br>
 		<</if>>
+	<</if>>
+	<<if !Memories.Gwylan.has("loveAversion") and Memories.Gwylan.has("loveInterest")>>
+		<<set $_askbr to true>>
+		<<ind>><<link [[Ask <<him>> why <<he>> is so against loving|Gwylan Romance Aversion]]>><</link>>
+		<br>
+	<</if>>
+	<<if !Memories.Gwylan.has("gwylanStoryTold") and Memories.Gwylan.has("loveInterest") and !$gwylan.wary>>
+		<<set $_askbr to true>>
+		<<ind>><<link [[Ask <<him>> to tell you one of <<his>> stories|Gwylan Story Tell]]>><</link>>
+		<br>
+	<<elseif !Memories.Gwylan.hasAny("gwylanStoryRefuseWary", "gwylanStoryRefuseNonLI", "gwylanStoryTold") and _gwylanLovePercent gte 10>>
+		<<set $_askbr to true>>
+		<<ind>><<link [[Ask <<him>> to tell you one of <<his>> stories|Gwylan Story Refuse]]>><</link>>
+		<br>
+	<</if>>
+	<<if !Memories.Gwylan.has("romance") and $hypnosis_traits.devotion gte 5 and Time.date.dayDifference(new DateTime(V.gwylan.timer.romance)) lte 0>>
+		<<set $_askbr to true>>
+		<br>
+		<span class="blue"><<He>> looks like <<he>> has something on <<his>> mind.</span>
+		<br>
+		<<ind>><<link [[Ask <<him>> what's wrong|Gwylan Romance]]>><</link>>
+		<br>
 	<</if>>
 	<<if $_askbr>><br><</if>>
 <</widget>>
@@ -656,6 +682,10 @@
 			<</capture>>
 			<br>
 		<</for>>
+		<br>
+	<</if>>
+	<<if $location is "forest_shop" and Memories.Gwylan.has("plumSaplingBought") and !Memories.Gwylan.has("plumSaplingGiven")>>
+		<<icon "tending/plum.png">><<link [[Give Gwylan the plum tree sapling|Gwylan Gifts Sapling]]>><<npcincr Gwylan dom 10>><</link>><<gggyearning>>
 		<br>
 	<</if>>
 	<<if canGiftFood("Gwylan") and $location isnot "cliff">>
@@ -1380,7 +1410,6 @@
 	<</if>>
 	<<set $NPCList[0].skills.security to 600 + $_skillAdded + random(10, 100)>>
 	<<set $NPCList[0].skills.athletics to 600 + $_skillAdded + random(10, 100)>>
-	<<run statusCheck("Gwylan")>>
 	<<if _gwylanStatus.includes("wounded")>>
 		<<set $NPCList[0].skills.athletics -= 500>>
 	<</if>>
@@ -1429,7 +1458,6 @@
 	<</if>>
 	<<set $NPCList[0].skills.security to 600 + $_skillAdded + random(10, 100)>>
 	<<set $NPCList[0].skills.athletics to 600 + $_skillAdded + random(10, 100)>>
-	<<run statusCheck("Gwylan")>>
 	<<if _gwylanStatus.includes("wounded")>>
 		<<set $NPCList[0].skills.athletics -= 500>>
 	<</if>>
@@ -1886,7 +1914,6 @@
 <</widget>>
 
 <<widget "gwylanCombatInit">>
-	<<run statusCheck("Gwylan")>>
 	<<set $enemyarousalmax to 1200>>
 	<<set $enemyarousal += C.npc.Gwylan.lust>>
 	<<if _gwylanStatus.includes("heat")>>
@@ -2347,4 +2374,14 @@
 		<br>
 	<</if>>
 
+<</widget>>
+
+<<widget "gwylanForestShopReturnRequest">>
+	<<He>> looks back into the treeline one last time. "Would you like to walk back to the shop with me? It would be safer together."
+	<br><br>
+
+	<<link [[Yes|Forest Gwylan Walk Shop]]>><<set $phase to 1>><<if _args[0]>><<set $phase2 to "combatEnded">><</if>><<npcincr Gwylan dom 1>><</link>><<gyearning>>
+	<br>
+	<<link [[No|Forest Gwylan Walk Shop]]>><<set $phase to 2>><<if _args[0]>><<set $phase2 to "combatEnded">><</if>><</link>>
+	<br>
 <</widget>>

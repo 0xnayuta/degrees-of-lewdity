@@ -237,7 +237,6 @@
 		<<if !$daily.gwylan.spy and ["garden", "shop"].includes(gwylanSchedule())>>
 			<<addinlineevent "forestgwylanspy" 0.2>>
 				<<set $daily.gwylan.spy to true>>
-				<<run statusCheck("Gwylan")>>
 				You feel sharp eyes on you. You look up, expecting
 				<<if $syndromeeden gte 1 and $wolfPack.standing.stockholm>>
 					either Eden or the Black Wolf,
@@ -927,7 +926,6 @@
 				<<set $foresthunt += 2>>
 			<</if>>
 			<<if $forestHunter is "Gwylan">>
-				<<run statusCheck("Gwylan")>>
 				<<if $gwylan and isGwylanAbsent() isnot "nobody" and ["ritualMissed", "ritualMissedRomanceState"].includes($gwylan?.hunting) and ($islander_language gte 100 or hasSharpSenses())>>
 					<<set $gwylan.lureSong to 1>>
 				<<elseif $gwylan>>
@@ -1045,7 +1043,6 @@
 		<</if>>
 	<<elseif $forestHunter is "Gwylan">>
 		<<set $daily.gwylan.noHunt to true>>
-		<<run statusCheck("Gwylan")>>
 		<<if !_gwylanStatus?.includes("met")>>
 			<<npc Gwylan>><<person1>>
 			<<run Memories.Gwylan.add("caughtDuringSafeHunt")>><<set $daily.gwylan.firstMet to true>>
@@ -1825,7 +1822,6 @@
 		Gwylan is available based on how deep in the forest the player is, with conditions changing how deep they can rescue from
 		If Gwylan is Nobody, they're available as Nobody regardless of where in the forest the player is */
 	<<set $canRescue to []>>
-	<<run statusCheck("Gwylan")>>
 	<<if isGwylanAbsent() is "nobody">>
 		<<set $canRescue.push("Nobody")>>
 	<<elseif $forest lte gwylanForestRescueRange() and (!C.npc.Gwylan.init or C.npc.Gwylan.state is "active") and !_gwylanStatus?.includes("wounded") and !$npc.includes("Gwylan") and ["shop","garden","sleep"].includes(gwylanSchedule())>>
@@ -1902,7 +1898,7 @@
 	<<set $_forest to _args.includes("river") ? "water" : "forest">>
 	<<set $_backsOffAnd to _args.includes("snow") ? "kicks up fistfuls of snow as <<bhe>>" : "backs off in fear and">>
 	<<if $canRescue.includesAll("Eden","Gwylan")>> <!-- co-op rescue -->
-		<<gwylanRescueStats true $_type "Eden">><<run statusCheck("Gwylan")>>
+		<<gwylanRescueStats true $_type "Eden">>
 
 		<<if $_type is "plant">>
 			You hear a gun fire close by, and a bullet pierces the ground at the <<person1>><<persons>> feet. At the same time, a ?gwylanItem crashes into the <<persons>> face. <<He>> yelps and retracts <<his>> vines, burrowing into the earth.
@@ -2339,7 +2335,7 @@
 			<<forestCabinReturnLinks>>
 		<</if>>
 	<<elseif $canRescue.includes("Gwylan")>>
-		<<gwylanRescueStats true $_type>><<run statusCheck("Gwylan")>>
+		<<gwylanRescueStats true $_type>>
 		<<if $_type is "plant">>
 			<<set $_gwylanThrow to "item">>
 			The <<person1>><<person>> leans in, but is interrupted when a flying ?gwylanItem smacks <<him>> in the face. <<He>> yelps, retracting <<his>> vines to raise them defensively.
@@ -2663,13 +2659,7 @@
 		<<gwylanRescueNotice>>
 
 		<<if _gwylanStatus?.includes("reunion") or Time.dayState is "night">>
-			<<He>> looks back into the treeline one last time. "Would you like to walk back to the shop with me? It would be safer together."
-			<br><br>
-
-			<<link [[Yes|Forest Gwylan Walk Shop]]>><<set $phase to 1>><<set $phase2 to "combatEnded">><<npcincr Gwylan dom 1>><</link>><<gyearning>>
-			<br>
-			<<link [[No|Forest Gwylan Walk Shop]]>><<set $phase to 2>><<set $phase2 to "combatEnded">><</link>>
-			<br>
+			<<gwylanForestShopReturnRequest true>>
 		<<else>>
 			<<if $_gwylanThrow is "item">>
 				<<He>> gathers <<his>> items, then walks off in the direction of <<his>> shop.
