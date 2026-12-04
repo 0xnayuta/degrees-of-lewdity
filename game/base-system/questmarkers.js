@@ -253,6 +253,7 @@ Macro.add("questmarker", {
 		// pick a random event from highest priority ones
 		const pick = importants.filter(ev => ev.priority === topprio).random();
 		const div = document.createElement("div");
+		if (V.options.highlightReminders) div.classList.add("gold");
 		div.append(Wikifier.wikifyEval(pick.text));
 		this.output.append(div);
 		br();

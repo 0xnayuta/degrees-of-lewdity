@@ -766,6 +766,8 @@ function applyOptions(options) {
 	V.options.showCaptionText = options.showCaptionText ?? V.options.showCaptionText;
 	V.options.clothingCaption = options.clothingCaption ?? V.options.clothingCaption;
 	V.options.clothingReplacementWarning = options.clothingReplacementWarning ?? V.options.clothingReplacementWarning;
+	V.options.listboxOutfitsEnabled = options.listboxOutfitsEnabled ?? V.options.listboxOutfitsEnabled;
+	V.options.highlightReminders = options.highlightReminders ?? V.options.highlightReminders;
 	V.options.traitFilterMatchesAll = options.traitFilterMatchesAll ?? V.options.traitFilterMatchesAll;
 	V.options.sidebarStats = options.sidebarStats ?? V.options.sidebarStats;
 	V.options.sidebarTime = options.sidebarTime ?? V.options.sidebarTime;
@@ -994,6 +996,8 @@ function settingsToExportObject() {
 				showCaptionText: V.options.showCaptionText,
 				clothingCaption: V.options.clothingCaption,
 				clothingReplacementWarning: V.options.clothingReplacementWarning,
+				listboxOutfitsEnabled: V.options.listboxOutfitsEnabled,
+				highlightReminders: V.options.highlightReminders,
 				traitFilterMatchesAll: V.options.traitFilterMatchesAll,
 				sidebarStats: V.options.sidebarStats,
 				sidebarTime: V.options.sidebarTime,
@@ -1384,6 +1388,10 @@ window.settingNameFromVarName = function (varName) {
 			return "Show clothing description in sidebar";
 		case "clothingReplacementWarning":
 			return "Enable clothing replacement warning";
+		case "listboxOutfitsEnabled":
+			return "Switch between radiobuttons and a listbox for wakeup outfits";
+		case "highlightReminders":
+			return "Enable reminder highlighting in the side panel";
 		case "traitFilterMatchesAll":
 			return "Clothing filters match all ticked traits";
 		case "sidebarStats":
