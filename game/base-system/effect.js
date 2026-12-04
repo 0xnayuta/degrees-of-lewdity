@@ -1264,7 +1264,8 @@ function effects() {
 		}
 	}
 
-	if (V.cheatClothes) {
+	const clothingCheatsEnabled = V.cheatsEnabled || V.debug;
+	if (clothingCheatsEnabled && V.cheatClothes) {
 		const slots = ["upper", "lower", "under_upper", "under_lower", "over_upper", "over_lower", "genitals"];
 		if (V.worn.face.type.includesAny("face_covering", "gag", "mask")) {
 			slots.push("face");
@@ -1276,7 +1277,7 @@ function effects() {
 		});
 	}
 
-	if (V.cheatClothesAutoDry) {
+	if (clothingCheatsEnabled && V.cheatClothesAutoDry) {
 		const _clCheatAutoDrySlot = ["upper", "lower", "underupper", "underlower", "overupper", "overlower"];
 		_clCheatAutoDrySlot.forEach(slot => {
 			V[`${slot}wet`] = 0;
