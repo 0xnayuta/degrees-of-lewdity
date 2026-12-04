@@ -1,10 +1,8 @@
 :: Widgets Ear Slime Cleanup Migration [widget]
 <<widget "earSlimeCleanupMigration">>
-	<<set $daily.earSlime to {}>>
-	<<set $weekly.earSlime to {}>>
-	<<if !$earSlime>>
-		<<set $earSlime to {}>>
-	<</if>>
+	<<set $daily.earSlime ??= {}>>
+	<<set $weekly.earSlime ??= {}>>
+	<<set $earSlime ??= {}>>
 
 	<<set _earSlimeVarRenames to {
 		corruptionMasturbation: "forcedMasturbation",
@@ -34,12 +32,42 @@
 		slimePoundIgnored: "poundIgnored",
 		slimePoundTask: "poundTask",
 	}>>
-	<<run Object.entries(T.earSlimeVarRenames).forEach(property => {
-		if (V[property[0]] !== undefined) {
-			V.earSlime[property[1]] = V[property[0]];
-			delete V[property[0]];
+	<<set _earSlimeDailyRenames to {
+		corruptionSlimeClothes: "corruptionClothes",
+		earSlimeAsylum: "asylum",
+		earSlimeCheatExam: "cheatExam",
+		earSlimeGrassEating: "grassEating",
+		earSlimeMeadowRelax: "meadowRelax",
+		earSlimeOceanBreezeCafeEat: "oceanBreezeCafeEat",
+		earSlimePoundTask: "poundTask",
+		earSlimeShoppingCentre: "shoppingCentre",
+		earSlimeSkipLesson: "skipLesson",
+		earSlimeStroll: "stroll",
+		slimeFarmNaked: "farmNaked",
+	}>>
+	<<set _earSlimeWeeklyRenames to {
+		earSlimeGrassEating: "grassEating",
+		earSlimeShoppingCentre: "shoppingCentre",
+		earSlimeStreetBondage: "streetBondage",
+		earSlimeTentaclePlains: "tentaclePlains",
+		slimeWakeMasturbation: "wakeMasturbation",
+	}>>
+	<<run [
+		[V, V.earSlime, T.earSlimeVarRenames],
+		[V.daily, V.daily.earSlime, T.earSlimeDailyRenames],
+		[V.weekly, V.weekly.earSlime, T.earSlimeWeeklyRenames],
+	].forEach(([source, destination, renames]) => {
+		for (const [oldName, newName] of Object.entries(renames)) {
+			if (source[oldName] === undefined) continue;
+			if (destination[newName] === undefined) destination[newName] = source[oldName];
+			delete source[oldName];
 		}
 	})>>
+	<<if $weekly.earSlimeSkipLesson isnot undefined>>
+		<<set $weekly.earSlime.skipLesson ??= []>>
+		<<run $weekly.earSlime.skipLesson.pushUnique($weekly.earSlimeSkipLesson)>>
+		<<unset $weekly.earSlimeSkipLesson>>
+	<</if>>
 
 	/* Ancient variable that is read but not set anywhere currently */
 	<<unset $slime_tf>>
