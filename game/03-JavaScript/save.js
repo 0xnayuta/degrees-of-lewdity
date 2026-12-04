@@ -2638,9 +2638,16 @@ window.loadExternalExportFile = function () {
 /**
  * instantly moves changes made in the passage into save data without changing the passage
  * WARNING: the game __will__ re-apply passage effects after reload, be sure to account for that or avoid using it
+ *
+ * @param {...string} variableNames story variables to save, or none to save the whole moment
  */
-function updateMoment() {
-	State.history[State.activeIndex].variables = JSON.parse(JSON.stringify(V));
+function updateMoment(...variableNames) {
+	const moment = State.history[State.activeIndex];
+	if (!variableNames.length) {
+		moment.variables = JSON.parse(JSON.stringify(V));
+		return;
+	}
+	for (const name of variableNames) moment.variables[name] = clone(V[name]);
 }
 window.updateMoment = updateMoment;
 
