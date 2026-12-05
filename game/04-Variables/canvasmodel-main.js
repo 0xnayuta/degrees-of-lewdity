@@ -1595,7 +1595,18 @@ Renderer.CanvasModels.main = {
 					"cornrows",
 					"french curls",
 					"jellyfish bob",
-					"princess ponytail"
+					"princess ponytail",
+					"blowout",
+					"emo",
+					"half up half down",
+					"half up ponytail",
+					"horn buns",
+					"spiky",
+					"skunk stripes",
+					"unkept",
+					"voluminous curls",
+					"wavy",
+					"wolfcut",
 				];
 
 				const path = `img/hair/back/${options.hair_sides_type}`;
