@@ -1909,10 +1909,26 @@ Renderer.CanvasModels.main = {
 		 *
 		 *
 		 */
-		"angel_wings_right": genlayer_wings("right", "angel", false),
-		"angel_wings_left": genlayer_wings("left", "angel", false),
-		"angel_wings_right_back": genlayer_wings_back("right", "angel", false),
-		"angel_wings_left_back": genlayer_wings_back("left", "angel", false),
+		"angel_wings_right": genlayer_wings("right", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
+		"angel_wings_left": genlayer_wings("left", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
+		"angel_wings_right_back": genlayer_wings_back("right", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
+		"angel_wings_left_back": genlayer_wings_back("left", "angel", false, {
+			showfn(options) {
+				return showDivineWing(options, "angel")
+			},
+		}),
 		"angel_halo_back": genlayer_halo("back", "angel"),
 		"angel_halo_front": genlayer_halo("front", "angel"),
 		/***
@@ -1924,10 +1940,26 @@ Renderer.CanvasModels.main = {
 		 *
 		 *
 		 */
-		"fallen_wings_right": genlayer_wings("right", "fallen", false),
-		"fallen_wings_left": genlayer_wings("left", "fallen", false),
-		"fallen_wings_right_back": genlayer_wings_back("right", "fallen", false),
-		"fallen_wings_left_back": genlayer_wings_back("left", "fallen", false),
+		"fallen_wings_right": genlayer_wings("right", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
+		"fallen_wings_left": genlayer_wings("left", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
+		"fallen_wings_right_back": genlayer_wings_back("right", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
+		"fallen_wings_left_back": genlayer_wings_back("left", "fallen", false, {
+			showfn(options) {
+				return showDivineWing(options, "fallen")
+			},
+		}),
 		"fallen_halo_back": genlayer_halo("back", "fallen"),
 		"fallen_halo_front": genlayer_halo("front", "fallen"),
 
@@ -1948,10 +1980,7 @@ Renderer.CanvasModels.main = {
 				return `img/transformations/demon/wings-${options.demon_wings_state}/${options.demon_wings_type}.png`;
 			},
 			showfn(options) {
-				return options.show_tf
-					&& isPartEnabled(options.demon_wings_type)
-					&& !isPartEnabled(options.bird_wings_type)
-					&& !options.hide_all;
+				return showDivineWing(options, "demon")
 			},
 			zfn(options) {
 				if (["cover", "flaunt"].includes(options.demon_wings_state)) return ZIndices.tailPenisCover
@@ -5392,6 +5421,19 @@ function genlayer_tf(tf, folder, part, overrideOptions) {
 			&& !options.hide_all;
 		},
 	}, overrideOptions);
+}
+
+/**
+ * Bird wings take priority over divine wings
+ *
+ * @param {*} options
+ * @param {string} tf
+ */
+function showDivineWing(options, tf) {
+	return options.show_tf
+		&& isPartEnabled(options[`${tf}_wings_type`])
+		&& !isPartEnabled(options.bird_wings_type)
+		&& !options.hide_all;
 }
 
 function genlayer_wings(side, tf, hair, overrideOptions) {
