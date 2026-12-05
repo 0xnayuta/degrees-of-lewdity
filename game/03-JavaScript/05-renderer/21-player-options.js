@@ -1903,6 +1903,35 @@ class PlayerCombatMapper {
 		return options;
 	}
 
+	/* Transformation parts not listed here fall back to the default sprite in combat. */
+	/** @type {Record<string, Partial<Record<TransformationKeys, string[]>>>} */
+	static SUPPORTED_TF_PARTS = {
+		wings: {
+			angel: ["cherub", "classic"],
+			fallenAngel: ["torn", "cherub", "cherub-black", "cherub-fallenplus", "classic", "classic-fallenplus", "fallenplus"],
+			demon: ["succubus"],
+		},
+		halos: {
+			angel: ["celestial", "traditional"],
+			fallenAngel: ["traditional"],
+		},
+		horns: {
+			demon: ["classic", "succubus"],
+		},
+		ears: {
+			cow: ["spotted-black", "spotted-brown", "classic-spotted-black", "classic-spotted-brown"],
+			wolf: ["feral"],
+		},
+		tails: {
+			cow: ["black"],
+			demon: ["classic", "succubus"],
+			wolf: ["feral"],
+		},
+		cheeks: {
+			wolf: ["feral"],
+		},
+	};
+
 	/**
 	 * @param {CombatPlayerOptions} options
 	 * @returns {CombatPlayerOptions}
@@ -1965,6 +1994,7 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.wings?.[type]?.includes(parts.wings) ? parts.wings : "default";
 		switch (type) {
 			case "bird":
 			case "demon":
@@ -1978,10 +2008,18 @@ class PlayerCombatMapper {
 				}
 				break;
 		}
+		if (["demon", "angel", "fallenAngel"].includes(type) && isTransformationPartEnabled("bird", "wings")) {
+			return {
+				show: false,
+				type,
+				style: "disabled",
+				inFront: false,
+			};
+		}
 		return {
 			show: true,
 			type,
-			style: parts.wings,
+			style,
 			inFront: false,
 		};
 	}
@@ -2000,10 +2038,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.halos?.[type]?.includes(parts.halo) ? parts.halo : "default";
 		return {
 			show: true,
 			type,
-			style: parts.halo,
+			style,
 			inFront: false,
 		};
 	}
@@ -2022,6 +2061,7 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.horns?.[type]?.includes(parts.horns) ? parts.horns : "default";
 		switch (type) {
 			case "cow":
 				if (PlayerCombatMapper.isChimeraPartEnabled("demon", "cow", "demoncow", "horns")) {
@@ -2037,7 +2077,7 @@ class PlayerCombatMapper {
 		return {
 			show: true,
 			type,
-			style: parts.horns,
+			style,
 			inFront: false,
 		};
 	}
@@ -2056,10 +2096,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.ears?.[type]?.includes(parts.ears) ? parts.ears : "default";
 		return {
 			show: true,
 			type,
-			style: parts.ears,
+			style,
 			inFront: false,
 		};
 	}
@@ -2080,7 +2121,7 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
-		const style = ["default", "classic", "cat", "cow", "succubus"].includes(parts.tail) ? parts.tail : "default";
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.tails?.[type]?.includes(parts.tail) ? parts.tail : "default";
 		switch (type) {
 			case "demon":
 				if (PlayerCombatMapper.isChimeraPartEnabled("demon", "cat", "demoncat", "tail")) {
@@ -2107,7 +2148,7 @@ class PlayerCombatMapper {
 					return {
 						show: true,
 						type,
-						style: parts.tail + "-demon",
+						style: (PlayerCombatMapper.SUPPORTED_TF_PARTS.tails.cow?.includes(parts.tail) ? parts.tail : "default") + "-demon",
 						state: "default",
 						inFront: false,
 					};
@@ -2145,10 +2186,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.eyes?.[type]?.includes(parts.eyes) ? parts.eyes : "default";
 		return {
 			show: true,
 			type,
-			style: parts.eyes,
+			style,
 			inFront: false,
 		};
 	}
@@ -2167,10 +2209,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.cheeks?.[type]?.includes(parts.cheeks) ? parts.cheeks : "default";
 		return {
 			show: true,
 			type,
-			style: parts.cheeks,
+			style,
 			inFront: false,
 		};
 	}
@@ -2189,10 +2232,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.malar?.[type]?.includes(parts.malar) ? parts.malar : "default";
 		return {
 			show: true,
 			type,
-			style: parts.malar,
+			style,
 			inFront: false,
 		};
 	}
@@ -2211,10 +2255,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.pubes?.[type]?.includes(parts.pubes) ? parts.pubes : "default";
 		return {
 			show: true,
 			type,
-			style: parts.pubes,
+			style,
 			inFront: false,
 		};
 	}
@@ -2233,10 +2278,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.pits?.[type]?.includes(parts.pits) ? parts.pits : "default";
 		return {
 			show: true,
 			type,
-			style: parts.pits,
+			style,
 			inFront: false,
 		};
 	}
@@ -2255,10 +2301,11 @@ class PlayerCombatMapper {
 				inFront: false,
 			};
 		}
+		const style = PlayerCombatMapper.SUPPORTED_TF_PARTS.plumage?.[type]?.includes(parts.plumage) ? parts.plumage : "default";
 		return {
 			show: true,
 			type,
-			style: parts.plumage,
+			style,
 			inFront: false,
 		};
 	}
