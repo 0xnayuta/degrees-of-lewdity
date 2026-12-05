@@ -5107,9 +5107,11 @@ function genlayer_clothing_breasts_acc(slot, overrideOptions) {
 			const breastSize = typeof breastAccImg === 'object' ? breastAccImg[options.breast_size] : typeof breastImg === 'object' ? breastImg[options.breast_size] : Math.min(options.breast_size, 6);
 
 			const pattern = options.worn[slot].pattern && !["tertiary", "secondary"].includes(options.worn[slot].setup.pattern_layer) ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
-			const end = isAltPosition ? '-acc-alt' : '-acc';
+			const pattern_name = options.worn[slot].pattern && !["tertiary", "primary"].includes(options.worn[slot].setup.pattern_layer) ? "-" + options.worn[slot].pattern?.replace(/ /g,"-") : '';
+			const end = isAltPosition ? '-alt' : '';
 			const folder = normaliseFileName(slot);
-			return `img/clothes/${folder}/${setup.variable}/${breastSize}${pattern}${end}.png`;
+			
+			return `img/clothes/${folder}/${setup.variable}/${breastSize}${pattern}-acc${pattern_name}${end}.png`;
 		},
 		showfn(options) {
 			const breastAccImg = options.worn[slot].setup.breast_acc_img;
