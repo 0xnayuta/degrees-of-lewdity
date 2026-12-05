@@ -765,13 +765,14 @@ function effects() {
 				rebuyMessage[location].push(item);
 			});
 			Object.entries(rebuyMessage).forEach(([location, items]) => {
+				const names = items.map(item => item.name);
 				element(
 					"span",
-					`Your ${formatList(items, "and", true)} signal${items.length > 1 ? "" : "s"} for a replacement${
+					`Your ${formatList(names, "and", true)} signal${items.length > 1 || items[0].plural ? "" : "s"} for a replacement${
 						V.wardrobes[location]
 							? ` to the ${V.wardrobes[location].name}`
 							: `. (Likely One-off update error, no need to report unless seen multiple times in the same save) ${
-									Array.isArray(V.rebuy_success) ? JSON.stringify(V.rebuy_success) : ""
+									Array.isArray(V.rebuy_success) ? JSON.stringify(V.rebuy_success.map(([item, location]) => [item.name, location])) : ""
 							  }`
 					}.
 				`,
@@ -782,10 +783,11 @@ function effects() {
 		}
 
 		if (V.rebuy_failure.length) {
+			const names = V.rebuy_failure.map(item => item.name);
 			element(
 				"span",
-				`Your ${formatList(V.rebuy_failure, "and", true)} signal${
-					V.rebuy_failure.length > 1 ? "" : "s"
+				`Your ${formatList(names, "and", true)} signal${
+					V.rebuy_failure.length > 1 || V.rebuy_failure[0].plural ? "" : "s"
 				} for a replacement, but you don't have enough money.`,
 				"purple"
 			);
