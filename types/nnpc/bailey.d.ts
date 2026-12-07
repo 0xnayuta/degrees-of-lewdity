@@ -145,6 +145,8 @@ declare global {
 	export interface BaileyWeekly {
 		/** If the PC heard Bailey coming back to the flats with a partner this week. */
 		broughtPartnerToFlats?: true;
+		/** If the PC saw Bailey sending a partner away from the flats this week. */
+		sentPartnerFromFlats?: true;
 	}
 
 	/** Bailey's once-a-month flags, stored in `$monthly.bailey`. */

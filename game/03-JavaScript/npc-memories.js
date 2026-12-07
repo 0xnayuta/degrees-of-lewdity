@@ -910,8 +910,11 @@ const VALID_MEMORIES = {
 		// If the PC offered Bailey sex instead of rent money, which Bailey turns down
 		// Not accessible. Used for the Seduce option.
 		"pcOfferedSexForRent",
+		// If the PC saw Bailey's snake tattoo at the flats, while Bailey sent a one night stand away
+		// Used so the tattoo is only described the first time
+		"pcSawTattooAtFlats",
 		// If the PC saw Bailey kissing a one night stand at the flats
-		// Used so the next time it says it's a different partner
+		// Used so later scenes say it's a different partner, and to unlock the scene where Bailey sends one away
 		"pcSawWithPartnerAtFlats",
 		// If the PC helped another orphan fight off an attacker at the orphanage, with Bailey watching
 		// Used so Bailey only reacts and gains respect the first time

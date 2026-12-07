@@ -2174,6 +2174,15 @@ setup.feats = {
 		filter: ["All", "Special"],
 		hint: "Hint: Time and effort.",
 	},
+	Quietus: {
+		title: "Quietus",
+		desc: "Witnessed a debt being settled.",
+		difficulty: 3,
+		series: "",
+		hint: "Hint: Witness a last Christmas.",
+		filter: ["All", "Discoveries-Other"],
+		softLockable: true,
+	},
 };
 
 async function featsMergePre() {

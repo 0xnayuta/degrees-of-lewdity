@@ -1,0 +1,758 @@
+:: Widgets Quietus [widget]
+<<widget "quietusWalkHome">>
+	<<set $nextPassage to getQuietusWalkNext($passage)>>
+	<<set $nextPassageCheck to $nextPassage>>
+	<<switch $passage>>
+		<<case "Bedroom" "Orphanage Loft">>
+			<<set $ivoryWraith.hunt.exitTo to "home">>
+			<<unset $ivoryWraith.possession.controlHintShown>>
+		<<case "Mansion Garden">>
+			<<pass 1>>
+			<<set $nextPassageCheck to "Danube Street">>
+		<<case "Domus Street">>
+			<<pass 1>>
+			<<set $nextPassageCheck to "Orphanage">>
+		<<case "Lake Shore">>
+			<<pass 5>>
+			<<set $ivoryWraith.hunt.exitTo to "forest">>
+		<<case "Forest">>
+			<<pass 8>>
+			<<set $forest to Math.max(0, $forest - 15)>>
+			<<if $nextPassage is "Nightingale Street">>
+				<<set $ivoryWraith.hunt.exitTo to "town">>
+			<</if>>
+		<<default>>
+			<<pass 5>>
+	<</switch>>
+	<<done>><<run $("#passages").not(":has(.nextLink)").find(`a[data-passage="${V.nextPassageCheck}"]`).first().wrap('<span class="nextLink"></span>')>><</done>>
+<</widget>>
+
+<<widget "scream" container>>
+	<<set _screamTiming to `--scream-delay: ${(1.8 + Math.random() * 3.2).toFixed(2)}s; --scream-duration: ${(5 + Math.random() * 2).toFixed(2)}s`>>
+	<<set _screamLines to getScreamLines(_contents)>>
+	<<if !$options.textAnimsAll or window.matchMedia("(prefers-reduced-motion: reduce)").matches>>
+		<span class="quietus-scream quietus-scream-still"><<= _screamLines.join(" ")>></span>
+	<<elseif _screamLines.length gt 1>>
+		<span class="quietus-scream" @style="_screamTiming" @data-lines="JSON.stringify(_screamLines)"><<= _screamLines[0]>></span>
+	<<else>>
+		<span class="quietus-scream" @style="_screamTiming"><<= _contents>></span>
+	<</if>>
+<</widget>>
+
+<<widget "quietusStart">>
+	<<freezePlayerStats>>
+	<<visionPrepMorph>>
+	<<set $alternateCharacter to true>>
+	<<set $quietusRunning to true>>
+	<<unset $weekDayOffset>>
+	<<set $upperwet to 0>><<set $lowerwet to 0>><<set $underupperwet to 0>><<set $underlowerwet to 0>>
+
+	<<set $quietus to {subject: "", slotsLeft: 0, canGoOut: false, garden: 0, christmasPrep: 0, letter: false, tape: {}, company: {bailey: true, eden: true}, schoolCompany: {bailey: true, eden: true}, edenDissociating: false, seen: [], seenOn: {}, introduced: [], skipNextEvent: false, lessonScene: false, daily: {outCompanyRolled: false, homeActivities: 0, comforted: false, baileyLeavingForDocks: false, trayLeftAt: 0, trayChecked: false, roomEvents: [], christmasPrepped: false}, }>>
+	<<unset $possessed>>
+	<<canvas-model-override "clear">>
+	<<set $defaultSidebarMouth to "neutral">>
+	<<set $settings.condomLevel to 0>>
+	<<unset $condoms>>
+	<<unset $sexStats>>
+	<<physicalAdjustmentsInit>>
+	<<set $settings.playerPregnancyHumanEnabled to false>>
+	<<set $settings.playerPregnancyBeastEnabled to false>>
+	<<set $settings.npcPregnancyEnabled to false>>
+	<<set $settings.nnpcPregnancyEnabled to false>>
+	<<set $settings.parasitePregnancyEnabled to false>>
+	<<set $sciencetrait to 2>><<set $science to 400>>
+	<<set $englishtrait to 2>><<set $english to 400>>
+	<<set $mathstrait to 1>><<set $maths to 200>>
+	<<set $historytrait to 1>><<set $history to 200>>
+	<<set $school to $science + $english + $maths + $history>><<set $schooltrait to 1>>
+	<<set $housekeeping to 800>>
+	<<set $purity to 1000>>
+	<<set $awareness to 50>>
+	<<set $beauty to Math.floor($beautymax / 7 * 4.5)>>
+	<<set $tending to 850>>
+	<<set $swimmingskill to 450>>
+	<<set $athletics to 250>>
+	<<run Object.keys(V.transformationParts).forEach((tf) => {
+		Object.entries(V.transformationParts[tf]).forEach(([part, value]) => {
+			if (value !== 'disabled') {
+				V.transformationParts[tf][part] = 'disabled';
+			}
+		});
+	})>>
+	<<set $insecurity_penis_tiny to 0>><<set $insecurity_penis_small to 0>><<set $insecurity_penis_big to 0>>
+	<<set $insecurity_breasts_tiny to 0>><<set $insecurity_breasts_small to 0>><<set $insecurity_breasts_big to 0>>
+	<<set $insecurity_pregnancy to 0>>
+	<<updatePlayerTraumaState>><<control 0>>
+	<<set $player.breastsize to ($player.sex is "m" ? 0 : 3)>>
+	<<if $player.sex is "f">>
+		<<set $vaginastate to 0>>
+		<<set $vaginause to 0>>
+		<<set $penisstate to "none">>
+		<<set $penisuse to "none">>
+		<<set $player.vaginaExist to true>>
+		<<set $player.penisExist to false>>
+		<<set $player.ballsExist to false>>
+	<<elseif $player.sex is "m">>
+		<<set $penisstate to 0>>
+		<<set $penisuse to 0>>
+		<<set $vaginastate to "none">>
+		<<set $vaginause to "none">>
+		<<set $player.vaginaExist to false>>
+		<<set $player.penisExist to true>>
+		<<set $player.ballsExist to true>>
+	<<else>>
+		<<set $vaginastate to 0>>
+		<<set $vaginause to 0>>
+		<<set $penisstate to 0>>
+		<<set $penisuse to 0>>
+		<<set $player.vaginaExist to true>>
+		<<set $player.penisExist to true>>
+		<<set $player.ballsExist to false>>
+	<</if>>
+	<<if $player.penisExist is true>>
+		<<set $player.penissize to 3>>
+		<<set $semen_volume to 300>>
+		<<set $semen_amount to 300>>
+	<</if>>
+	<<set $milk_volume to 0>>
+	<<set $milk_amount to 0>>
+	<<set $lactating to 0>>
+	<<set $vaginaWetness to 0>>
+	<<set $penisWetness to 0>>
+	<<set $anusWetness to 0>>
+	<<set $player.virginity.vaginal to true>>
+	<<set $player.virginity.penile to true>>
+	<<set $player.virginity.anal to true>>
+	<<set $player.virginity.oral to true>>
+	<<set $player.virginity.kiss to true>>
+	<<set $player.virginity.temple to false>>
+	<<set $player.virginityDetails to {}>>
+	<<set $player.heldHandsWith to [
+		["flinty " + (C.npc.Bailey.pronoun is "m" ? "boy" : "girl"), {}],
+		["stoic " + (C.npc.Eden.pronoun is "m" ? "boy" : "girl"), {}]
+	]>>
+	<<unset $temple_rank>><<set $templePromised to "">>
+	<<dry_full>>
+	<<set $uncomfortable.hypnosis to true>>
+	<<set $uncomfortable.nude to true>>
+	<<set $uncomfortable.underwear to true>>
+	<<set Skin.color.natural to parentSkinColour(C.npc.Robin.skincolour)>>
+	<<set $player.skin.faceFreckles to true>>
+	<<set $leftEyeColour to "green">>
+	<<set $rightEyeColour to "green">>
+	<<set $heterochromia to 0>>
+	<<set $player.bodyshape to "curvy">>
+	<<set $facevariant to "default">>
+	<<set $bodysize to 1>>
+	<<set $physiquesize to 9000>>
+	<<set $physique to Math.floor($physiquesize / 7 * 1.5)>>
+	<<set $player.bottomsize to 1>>
+
+	<<set $naturalhaircolour to C.npc.Robin.hairColour>>
+	<<set $haircolour to C.npc.Robin.hairColour>>
+	<<set $hairColourStyle to "simple">>
+	<<set $hairfringecolour to C.npc.Robin.hairColour>>
+	<<set $hairFringeColourStyle to "simple">>
+	<<if $player.gender is "m">>
+		<<set $hairlength to 200>>
+		<<set $fringelength to 0>>
+	<<else>>
+		<<set $hairlength to 400>>
+		<<set $fringelength to 200>>
+	<</if>>
+	<<set $fringetype to "loose antenna">>
+	<<set $hairposition to "front">>
+	<<run calchairlengthstage()>>
+
+	<<set $makeup.lipstick = 0>>
+	<<set $makeup.eyeshadow = 0>>
+	<<set $makeup.eyelenses = {"left":0, "right":0}>>
+	<<set $makeup.blusher = 0>>
+	<<set $makeup.mascara = 0>>
+	<<set $makeup.mascara_running = 0>>
+	<<set $makeup.pbcolour = 0>>
+	<<set $makeup.browscolour = 0>>
+	<<set $makeup.concealer = 0>>
+	<<set $pbgrowth to 0>>
+	<<set $pblevel to 0>>
+	<<set $backgroundTraits to []>>
+	<<set $submissive to 1000>>
+	<<set $moonstate to 0>>
+	<<set $lowerTucked to 0>>
+	<<set $money to 0>>
+
+	<<quietusOutfit "school">>
+	<<generate1>><<saveNPC 0 "quietusCaretaker">><<endevent>>
+	<<generate1>><<generate2>><<saveNPC 0 "quietusQuinnStaff1">><<saveNPC 1 "quietusQuinnStaff2">><<endevent>>
+	<<generate1>><<generate2>><<saveNPC 0 "quietusQuinnStaff3">><<saveNPC 1 "quietusQuinnStaff4">><<endevent>>
+	<<generate1>><<saveNPC 0 "quietusScienceTeacher">><<endevent>>
+	<<run Time.timeTravel(getQuietusDay("start"))>>
+	<<set Weather.set("clear", true, 1000)>>
+	<<set $weatherObj.snow to 0>>
+	<<set $weatherObj.ice to {}>>
+	<<set $outside to 0>>
+	<<set $location to "home">>
+<</widget>>
+
+<<widget "quietusEnd">>
+	<<unset $quietus>>
+	<<clearNPC "quietusCaretaker">>
+	<<clearNPC "quietusQuinnStaff1">>
+	<<clearNPC "quietusQuinnStaff2">>
+	<<clearNPC "quietusQuinnStaff3">>
+	<<clearNPC "quietusQuinnStaff4">>
+	<<clearNPC "quietusScienceTeacher">>
+	<<unfreezePlayerStats>>
+	<<endcombat>>
+	<<passTimeUntil 6>>
+	<<canvas-model-override "clear">>
+<</widget>>
+
+<<widget "quietusPhotoText">>
+	<<if $saved_orphanage_picture is 2>>
+		You pull out the photo of you, Robin, and someone you can't remember.
+		<<if $hallucinations gte 2>>
+			<span class="blue">Though you can't make out the stranger's blurred face, they look like they're in anguish.</span>
+		<</if>>
+		Your thumb brushes against the edge, right where Bailey used to be before <<nnpc_he "Bailey">> cut <<nnpc_himself "Bailey">> out.
+	<<elseif $saved_orphanage_picture is 1>>
+		You pull out the photo of you, Robin, Bailey, and someone you can't remember.
+		<<if $hallucinations gte 2>>
+			<span class="blue">Though you can't make out the stranger's blurred face, they look like they're in anguish.</span>
+		<</if>>
+	<</if>>
+	After staring at it for a long moment, you tuck the photo away.
+	<br><br>
+<</widget>>
+
+<<widget "quietusStartText">>
+	<<quietusPhotoText>>
+	Your lips part on their own. "<span class="wraith">Let's go home, <<pcpetname "Wraith">>.</span>"
+	<br><br>
+<</widget>>
+
+<<widget "quietusControlHint">>
+	<br>
+	<i><span class="wraith">Or let it take you home.</span></i> <<note "You may be gone a while..." "red">>
+<</widget>>
+
+<<widget "bcrushName">><span class="quietus-name quietus-bcrush" aria-hidden="true"></span><</widget>>
+<<widget "gwylanName">><span class="quietus-name quietus-faded quietus-faded-name" aria-hidden="true"></span><</widget>>
+<<widget "gwylanPronoun">><<silently>>
+	<<set _isMale to C.npc.Gwylan.pronoun is "m">>
+	<<switch _args[0]>>
+		<<case "He">><<set _word to _isMale ? "He" : "She">>
+		<<case "he">><<set _word to _isMale ? "he" : "she">>
+		<<case "His">><<set _word to _isMale ? "His" : "Her">>
+		<<case "his">><<set _word to _isMale ? "his" : "her">>
+		<<case "Him">><<set _word to _isMale ? "Him" : "Her">>
+		<<case "him">><<set _word to _isMale ? "him" : "her">>
+		<<case "himself">><<set _word to _isMale ? "himself" : "herself">>
+		<<case "Hes">><<set _word to _isMale ? "He's" : "She's">>
+		<<case "hes">><<set _word to _isMale ? "he's" : "she's">>
+		<<default>>
+			<<set _word to "">>
+			<<error {
+				message	: `<<gwylanPronoun>> typo "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</silently>><span class="quietus-name quietus-faded" aria-hidden="true" @data-word="_word"></span><</widget>>
+<<widget "theFlinty">><<if $quietusSeen>>Bailey<<else>>the flinty <<nnpc_gendery "Bailey">><</if>><</widget>>
+<<widget "TheFlinty">><<if $quietusSeen>>Bailey<<else>>The flinty <<nnpc_gendery "Bailey">><</if>><</widget>>
+<<widget "theStoic">><<if $quietusSeen>>Eden<<else>>the stoic <<nnpc_gendery "Eden">><</if>><</widget>>
+<<widget "TheStoic">><<if $quietusSeen>>Eden<<else>>The stoic <<nnpc_gendery "Eden">><</if>><</widget>>
+<<widget "theBoisterous">><<if $quietusSeen>>Quinn<<else>>the boisterous <<nnpc_gender "Quinn">><</if>><</widget>>
+<<widget "TheBoisterous">><<if $quietusSeen>>Quinn<<else>>The boisterous <<nnpc_gender "Quinn">><</if>><</widget>>
+
+<<widget "quietusPeriodLink">>
+	<<set _period to getQuietusPeriod()>>
+	<<if isQuietusLunchNext()>>
+		<<set _lunchWait to (12 - Time.hour) * 60 - Time.minute>>
+		<<foodicon "eat">><<link `"Go to the canteen for lunch (" + getTimeString(_lunchWait + 59) + ")"` "Quietus School Canteen">><<pass _lunchWait>><</link>>
+		<br><br>
+	<<elseif _period.subject isnot "">>
+		<<set _lessonWait to _period.started ? 1 : (_period.hour - Time.hour) * 60 - Time.minute>>
+		<<quietusSubjectIcon _period.subject>><<link `"Go to your " + _period.subject + " lesson (" + getTimeString(_lessonWait) + ")"` "Quietus Classroom">><<set $quietus.subject to _period.subject>><<pass _lessonWait>><</link>>
+		<br><br>
+	<</if>>
+<</widget>>
+
+<<widget "quietusSubjectIcon">>
+	<<switch _args[0]>>
+		<<case "science">><<scienceicon>>
+		<<case "maths">><<mathicon>>
+		<<case "english">><<englishicon>>
+		<<case "history">><<historyicon>>
+		<<case "housekeeping">><<icon "housekeeping.png">>
+		<<default>>
+			<<error {
+				message	: `<<quietusSubjectIcon>> doesn't know the subject "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</widget>>
+
+/*
+	<<quietusOutfit "school">>, "winter", "winterIndoors", "christmas", "cabaret", "sleep" or "swim".
+*/
+<<widget "quietusOutfit">>
+	<<run setup.clothes_all_slots.forEach(slot => V.worn[slot] = clone(setup.clothes[slot][0]))>>
+	<<set $upperTucked to 0>>
+	<<set $hairtype to ($player.gender is "m" ? "ponytail" : "half up")>>
+	<<switch _args[0]>>
+		<<case "school">>
+			<<headwear "daisy">>
+			<<legswear "plain over-the-knee socks" "white">>
+			<<feetwear "wellies" "black">>
+			<<handheldwear "backpack" "denim">>
+			<<upperwear "school cardigan" "soft brown" "white">>
+			<<if $player.gender is "m">>
+				<<neckwear "necktie" "pale yellow" "yellow">>
+				<<lowerwear "school trousers" "black">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<neckwear "large ribbon tie" "pale yellow">>
+				<<lowerwear "long school skirt" "black">>
+				<<underupperwear "plain bra" "pale white">>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "winter" "winterIndoors">>
+			<<headwear "daisy">>
+			<<upperwear "flannel shirt">>
+			<<set $upperTucked to 1>>
+			<<set $worn.upper.altsleeve to "alt">>
+			<<legswear "plain over-the-knee socks" "white">>
+			<<feetwear "wellies" "black">>
+			<<if _args[0] is "winter">>
+				<<neckwear "flannel scarf" "soft brown" "soft brown">>
+				<<handswear "mittens" "denim">>
+			<</if>>
+			<<if $player.gender is "m">>
+				<<lowerwear "trousers" "black">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<lowerwear "long skirt" "black">>
+				<<underupperwear "plain bra" "pale white">>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "christmas">>
+			<<headwear "daisy">>
+			<<upperwear "festive jumper" "brown">>
+			<<legswear "plain over-the-knee socks" "white">>
+			<<feetwear "wellies" "black">>
+			<<if $player.gender is "m">>
+				<<lowerwear "trousers" "black">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<lowerwear "long skirt" "black">>
+				<<underupperwear "plain bra" "pale white">>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "cabaret">>
+			<<if $player.gender is "m">>
+				<<headwear "cabaret top hat">>
+				<<upperwear "feather vest">>
+				<<lowerwear "shorts with suspenders">>
+				<<feetwear "sequined shoes">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<headwear "feather headband">>
+				<<upperwear "sequin dress with boa">>
+				<<feetwear "open toe heels">>
+				<<underlowerwear "plain panties" "violet">>
+			<</if>>
+		<<case "sleep">>
+			<<set $hairtype to "sleek">>
+			<<upperwear "oversized graphic tee" "black" 0 "moon">>
+			<<feetwear "animal slippers" 0 0 "bunny">>
+			<<if $player.gender is "m">>
+				<<underlowerwear "briefs" "pale white">>
+			<<else>>
+				<<underlowerwear "plain panties" "pale white">>
+			<</if>>
+		<<case "swim">>
+			<<if $player.gender is "m">>
+				<<underlowerwear "school swim shorts" "pale yellow" "khaki">>
+			<<else>>
+				<<underupperwear "ruffled swimsuit" "pale yellow" "khaki">>
+				<<set $worn.under_lower.colour to "pale yellow">>
+			<</if>>
+		<<case "naked">>
+		<<default>>
+			<<error {
+				message	: "<<quietusOutfit>> doesn't know the outfit " + _args[0] + ". Please come to the Discord and share your save file in the #bug-reports channel."
+			}>>
+	<</switch>>
+<</widget>>
+
+<<widget "quietusRecordTape">>
+	<<set _saleDay to getQuietusDay(_args[0] is 1 ? "firstSale" : "secondSale")>>
+	<<set _saleTime to new DateTime(_saleDay.year, _saleDay.month, _saleDay.day, Time.hour, Time.minute)>>
+	<<set _quinn to "boisterous " + (C.npc.Quinn.pronoun is "m" ? "man" : "woman")>>
+	<<set _takers to {
+		vaginal: _quinn,
+		penile: _quinn,
+		kiss: _quinn,
+		oral: $per_npc[_args[0] is 1 ? "quietusQuinnStaff1" : "quietusQuinnStaff3"].fullDescription,
+		anal: $per_npc[_args[0] is 1 ? "quietusQuinnStaff2" : "quietusQuinnStaff4"].fullDescription
+	}>>
+	<<for _type, _taker range _takers>>
+		<<if (_type is "vaginal" and !$player.vaginaExist) or (_type is "penile" and !$player.penisExist) or (_type is "anal" and !$settings.analEnabled)>>
+			<<continue>>
+		<</if>>
+		<<if $player.virginity[_type] is true>>
+			<<set $player.virginity[_type] to "???">>
+			<<set $quietus.tape[_type] to {timestamp: _saleTime.timeStamp, passage: $passage, taker: _taker}>>
+		<</if>>
+	<</for>>
+<</widget>>
+
+<<widget "quietusRevealTape">>
+	<<for _type, _record range $quietus.tape>>
+		<<set $player.virginity[_type] to _record.taker>>
+		<<set $player.virginityDetails[_type] to {timestamp: _record.timestamp, taker: _record.taker, passage: _record.passage, consensual: false}>>
+	<</for>>
+<</widget>>
+
+<<widget "quietusAftermathQuestions">>
+	<<if !$quietus.aftermathAsked.includes("who")>>
+		<<socialiseicon "ask">><<link [[Ask who it is|Quietus Aftermath Ask]]>><<set $phase to "who">><<run $quietus.aftermathAsked.pushUnique("who")>><</link>>
+		<br>
+	<</if>>
+	<<if !$quietus.aftermathAsked.includes("what")>>
+		<<socialiseicon "ask">><<link [[Ask what happened to it|Quietus Aftermath Ask]]>><<set $phase to "what">><<run $quietus.aftermathAsked.pushUnique("what")>><</link>>
+		<br>
+	<</if>>
+	<<if !$quietus.aftermathAsked.includes("where")>>
+		<<socialiseicon "ask">><<link [[Ask where you are|Quietus Aftermath Ask]]>><<set $phase to "where">><<run $quietus.aftermathAsked.pushUnique("where")>><</link>>
+		<br>
+	<</if>>
+	<<if $quietus.aftermathAsked.length gte 3>>
+		<<link [[Next|Quietus Aftermath 2]]>><</link>>
+	<<else>>
+		<<ind>><<link [[Say nothing|Quietus Aftermath 2]]>><</link>>
+	<</if>>
+	<br>
+<</widget>>
+
+<<widget "quietusAftermathLook">>
+	<<canvas-model-override "left_eye" "blue possessed">><<canvas-model-override "right_eye" "blue possessed">>
+	<<canvas-model-override "mouth" "neutral">><<canvas-model-override "eyes_half" true>><<canvas-model-override "blink" false>>
+<</widget>>
+
+
+<<widget "bcrushPronoun">><<silently>>
+	<<set _isMale to $player.gender is "m">>
+	<<switch _args[0]>>
+		<<case "He">><<set _text_output to _isMale ? "He" : "She">>
+		<<case "he">><<set _text_output to _isMale ? "he" : "she">>
+		<<case "His">><<set _text_output to _isMale ? "His" : "Her">>
+		<<case "his">><<set _text_output to _isMale ? "his" : "her">>
+		<<case "Him">><<set _text_output to _isMale ? "Him" : "Her">>
+		<<case "him">><<set _text_output to _isMale ? "him" : "her">>
+		<<case "himself">><<set _text_output to _isMale ? "himself" : "herself">>
+		<<case "Hes">><<set _text_output to _isMale ? "He's" : "She's">>
+		<<case "hes">><<set _text_output to _isMale ? "he's" : "she's">>
+		<<default>>
+			<<set _text_output to "">>
+			<<error {
+				message	: `<<bcrushPronoun>> doesn't know the form "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</silently>><<print _text_output>><</widget>>
+
+<<widget "quietusPlace" container>>
+	<<cleareventpool>><<quietusEventList _args[0]>>
+	<<rng>>
+	<<set _quietusEvent to pickQuietusPlaceEvent(_eventpool, $rng, getQuietusPlaceChance(_args[0], _args[1], Time.date))>>
+	<<quietusFace>>
+	<<if _quietusEvent>>
+		<<run $quietus.daily.roomEvents.pushUnique(_args[0])>>
+		<<= _quietusEvent.content>>
+	<<else>>
+		<<= _contents>>
+	<</if>>
+<</widget>>
+
+/* "plain", "happy", "nervous", "scared", "sad", "crying", "sobbing", "numb", "broken" or "drugged". */
+<<widget "quietusFace">>
+	<<set _faceKeys to ["eyes_half", "trauma", "blink", "mouth", "brows", "blush", "tears"]>>
+	<<run _faceKeys.forEach(key => delete $modeloptionsOverride[key])>>
+	<<if _args[0]>>
+		<<set _quietusMood to _args[0]>>
+	<<elseif $drugged gte 1>>
+		<<set _quietusMood to "drugged">>
+	<<elseif getQuietusStage(Time.date) is "afterFifthSale" and !$quietus.apologyRead>>
+		<<set _quietusMood to "numb">>
+	<<elseif getQuietusStage(Time.date) is "afterFourthSale">>
+		<<set _quietusMood to "sad">>
+	<<elseif ["both", "eden"].includes(getQuietusCompanyState())>>
+		<<set _quietusMood to "happy">>
+	<<else>>
+		<<set _quietusMood to "plain">>
+	<</if>>
+	<<switch _quietusMood>>
+		<<case "plain">>
+		<<case "happy">>
+			<<canvas-model-override "mouth" "smile">>
+		<<case "nervous">>
+			<<canvas-model-override "mouth" "neutral">><<canvas-model-override "brows" "orgasm">>
+		<<case "scared">>
+			<<canvas-model-override "mouth" "frown">><<canvas-model-override "brows" "orgasm">>
+		<<case "sad">>
+			<<canvas-model-override "mouth" "frown">><<canvas-model-override "brows" "mid">>
+		<<case "crying">>
+			<<canvas-model-override "mouth" "frown">><<canvas-model-override "brows" "orgasm">><<canvas-model-override "tears" 2>>
+		<<case "sobbing">>
+			<<canvas-model-override "mouth" "cry">><<canvas-model-override "brows" "orgasm">><<canvas-model-override "tears" 4>>
+		<<case "numb">>
+			<<canvas-model-override "trauma" true>><<canvas-model-override "eyes_half" true>><<canvas-model-override "mouth" "neutral">>
+		<<case "broken">>
+			<<canvas-model-override "trauma" true>><<canvas-model-override "eyes_half" true>><<canvas-model-override "mouth" "neutral">><<canvas-model-override "tears" 4>>
+		<<case "drugged">>
+			<<canvas-model-override "eyes_half" true>><<canvas-model-override "trauma" true>><<canvas-model-override "blink" false>>
+			<<canvas-model-override "mouth" "neutral">><<canvas-model-override "blush" 1>>
+		<<default>>
+			<<error {
+				message	: "quietusFace: unknown mood " + _quietusMood + ". Please come to the Discord and share your save file in the #bug-reports channel."
+			}>>
+	<</switch>>
+	<<if !_args[0] and $quietus.apologyRead and _quietusMood isnot "drugged">>
+		<<canvas-model-override "trauma" false>>
+	<</if>>
+<</widget>>
+
+<<widget "quietusSetOutCompany">>
+	<<rng>>
+	<<set $quietus.company to getQuietusOutCompany(Time.date, $rng)>>
+	<<set $quietus.canGoOut to ($quietus.company.bailey or $quietus.company.eden) and !["afterFourthSale", "afterFifthSale"].includes(getQuietusStage(Time.date))>>
+<</widget>>
+
+<<widget "quietusMainHallText">>
+	You are in the main hall of the orphanage.
+	<<if Time.date.midnight.timeStamp lt getQuietusDay("teardown").midnight.timeStamp>>
+		<<if Time.date.midnight.timeStamp gte getQuietusDay("preparation1").midnight.timeStamp>>
+			The tree in the corner is covered in baubles and lights.
+		<<elseif Time.date.midnight.timeStamp gte getQuietusDay("decorating").midnight.timeStamp>>
+			An evergreen tree sits in the corner.
+		<</if>>
+		<<if $quietus.seen.includes("Quietus Christmas Prep Star")>>
+			A tin star sits at the top of the tree.
+		<</if>>
+		<<if $quietus.seen.includes("Quietus Christmas Prep Snowflakes")>>
+			Paper snowflakes cover the windows.
+		<</if>>
+		<<if Time.date.midnight.timeStamp gte getQuietusDay("pudding").midnight.timeStamp>>
+			A row of felt stockings hangs along the hallway, one for every orphan.
+		<</if>>
+	<</if>>
+	<br><br>
+<</widget>>
+
+<<widget "quietusOuting">>
+	<<link `_args[0] + " (3:00)"` _args[1]>><<set $quietus.slotsLeft -= 1>><<pass 180>><<stress -18>><<trauma -12>><</link>><<lllstress>><<lltrauma>>
+	<br>
+<</widget>>
+
+<<widget "quietusLesson">>
+	<<set $quietus.lessonScene to true>>
+	<<cleareventpool>><<quietusEventList _args[0]>>
+	<<set _quietusEvent to pickQuietusEvent(_eventpool)>>
+	<<if _quietusEvent>>
+		<<= _quietusEvent.content>>
+	<<else>> /* inaccessible */
+		<<link [[Next|Quietus Lesson]]>><</link>>
+		<br>
+	<</if>>
+<</widget>>
+
+<<widget "quietusScienceTeacher">><<silently>>
+	<<set _female to $per_npc.quietusScienceTeacher.pronoun is "f">>
+	<<switch _args[0]>>
+		<<case "he">><<set _text_output to _female ? "she" : "he">>
+		<<case "He">><<set _text_output to _female ? "She" : "He">>
+		<<case "him">><<set _text_output to _female ? "her" : "him">>
+		<<case "Him">><<set _text_output to _female ? "Her" : "Him">>
+		<<case "his">><<set _text_output to _female ? "her" : "his">>
+		<<case "His">><<set _text_output to _female ? "Her" : "His">>
+		<<case "himself">><<set _text_output to _female ? "herself" : "himself">>
+		<<case "hes">><<set _text_output to _female ? "she's" : "he's">>
+		<<case "Hes">><<set _text_output to _female ? "She's" : "He's">>
+		<<default>>
+			<<set _text_output to "">>
+			<<error {
+				message	: `<<quietusScienceTeacher>> doesn't know the form "${_args[0]}". Please come to the Discord and share your save file in the #bug-reports channel.`
+			}>>
+	<</switch>>
+<</silently>><<print _text_output>><</widget>>
+
+
+<<widget "theFidgety">><<if $quietusSeen>>Darryl<<else>><<if $quietus.introduced.includes("Darryl")>>the fidgety <<nnpc_gendery "Darryl">><<else>><<run $quietus.introduced.push("Darryl")>>a fidgety <<nnpc_gendery "Darryl">><</if>><</if>><</widget>>
+<<widget "TheFidgety">><<if $quietusSeen>>Darryl<<else>><<if $quietus.introduced.includes("Darryl")>>The fidgety <<nnpc_gendery "Darryl">><<else>><<run $quietus.introduced.push("Darryl")>>A fidgety <<nnpc_gendery "Darryl">><</if>><</if>><</widget>>
+<<widget "theSly">><<if $quietusSeen>>Briar<<else>><<if $quietus.introduced.includes("Briar")>>the sly <<nnpc_gendery "Briar">><<else>><<run $quietus.introduced.push("Briar")>>a sly <<nnpc_gendery "Briar">><</if>><</if>><</widget>>
+<<widget "TheSly">><<if $quietusSeen>>Briar<<else>><<if $quietus.introduced.includes("Briar")>>The sly <<nnpc_gendery "Briar">><<else>><<run $quietus.introduced.push("Briar")>>A sly <<nnpc_gendery "Briar">><</if>><</if>><</widget>>
+<<widget "theRowdy">><<if $quietusSeen>>Zephyr<<else>><<if $quietus.introduced.includes("Zephyr")>>the rowdy <<nnpc_gendery "Zephyr">><<else>><<run $quietus.introduced.push("Zephyr")>>a rowdy <<nnpc_gendery "Zephyr">><</if>><</if>><</widget>>
+<<widget "TheRowdy">><<if $quietusSeen>>Zephyr<<else>><<if $quietus.introduced.includes("Zephyr")>>The rowdy <<nnpc_gendery "Zephyr">><<else>><<run $quietus.introduced.push("Zephyr")>>A rowdy <<nnpc_gendery "Zephyr">><</if>><</if>><</widget>>
+<<widget "theStudious">><<if $quietusSeen>>Sirris<<else>><<if $quietus.introduced.includes("Sirris")>>the studious <<nnpc_gendery "Sirris">><<else>><<run $quietus.introduced.push("Sirris")>>a studious <<nnpc_gendery "Sirris">><</if>><</if>><</widget>>
+<<widget "TheStudious">><<if $quietusSeen>>Sirris<<else>><<if $quietus.introduced.includes("Sirris")>>The studious <<nnpc_gendery "Sirris">><<else>><<run $quietus.introduced.push("Sirris")>>A studious <<nnpc_gendery "Sirris">><</if>><</if>><</widget>>
+<<widget "theSweet">><<if $quietusSeen>>Doren<<else>><<if $quietus.introduced.includes("Doren")>>the sweet <<nnpc_gendery "Doren">><<else>><<run $quietus.introduced.push("Doren")>>a sweet <<nnpc_gendery "Doren">><</if>><</if>><</widget>>
+<<widget "TheSweet">><<if $quietusSeen>>Doren<<else>><<if $quietus.introduced.includes("Doren")>>The sweet <<nnpc_gendery "Doren">><<else>><<run $quietus.introduced.push("Doren")>>A sweet <<nnpc_gendery "Doren">><</if>><</if>><</widget>>
+<<widget "theWatchful">><<if $quietusSeen>>Landry<<else>><<if $quietus.introduced.includes("Landry")>>the watchful <<nnpc_gendery "Landry">><<else>><<run $quietus.introduced.push("Landry")>>a watchful <<nnpc_gendery "Landry">><</if>><</if>><</widget>>
+<<widget "TheWatchful">><<if $quietusSeen>>Landry<<else>><<if $quietus.introduced.includes("Landry")>>The watchful <<nnpc_gendery "Landry">><<else>><<run $quietus.introduced.push("Landry")>>A watchful <<nnpc_gendery "Landry">><</if>><</if>><</widget>>
+
+<<widget "quietusStartDay">>
+	<<set $quietus.daily to {outCompanyRolled: false, homeActivities: 0, comforted: false, baileyLeavingForDocks: false, trayLeftAt: 0, trayChecked: false, roomEvents: [], christmasPrepped: false}>>
+	<<set $quietus.slotsLeft to getQuietusOutingSlots(Time.date)>>
+	<<rng>><<set $quietus.edenDissociating to isQuietusEdenDissociating(Time.date, $rng)>>
+	<<if isQuietusDay("decorating", Time.date)>>
+		<<for _days to 0; _days lte 30 - Time.monthDay; _days++>>
+			<<run Weather.Temperature.set(-6, new DateTime(Time.date).addDays(_days))>>
+		<</for>>
+		<<run Weather.set("heavyPrecipitation", true, 4 * 60)>>
+	<</if>>
+	<<quietusFace>>
+	<<if Time.isSchoolDay(Time.date)>>
+		<<set $quietus.schoolCompany to getQuietusSchoolCompany(Time.date)>>
+		<<set $quietus.company to clone($quietus.schoolCompany)>>
+		<<quietusOutfit "school">>
+	<<else>>
+		<<quietusSetOutCompany>>
+		<<quietusOutfit "winter">>
+	<</if>>
+<</widget>>
+
+<<widget "quietusGardenWork">>
+	<<set _plotName to ["first", "second", "last"][getQuietusPlotsDone($quietus.garden)]>>
+	<<set _before to $quietus.garden>>
+	<<if _args[0] is "helped">>
+		<<set _gain to 2>>
+	<<else>>
+		<<set _edenHelps to $quietus.company.eden and !$quietus.edenDissociating>>
+		<<set _gain to 1 + ($quietus.company.bailey ? 1 : 0) + (_edenHelps ? 1 : 0)>>
+	<</if>>
+	<<set $quietus.garden += _gain>>
+	<<run addQuietusHomeActivity()>>
+	<<set _stage to getQuietusPlotStage(_before, $quietus.garden)>>
+	<<if Weather.precipitation is "rain">>
+		<<set _opener to "You endure the rain as you">>
+	<<elseif Weather.isSnow>>
+		<<set _opener to "You endure the cold as you">>
+	<<else>>
+		<<set _opener to "You">>
+	<</if>>
+	<<switch _stage>>
+		<<case "clearEarly" "clearLate">>
+			_opener pull the weeds and dead growth from the _plotName plot, digging them up at the roots.
+			<<= either(
+				"You drag them to the pile by the fence.",
+				"Some of the roots run deep, and need to be dug out.",
+				"Brambles catch at your sleeves."
+			)>>
+		<<case "digEarly" "digLate" "digAlmost">>
+			_opener dig over the _plotName plot, turning the soil with a spade.
+			<<= either(
+				"Stones come up with the soil. You toss them onto the pile.",
+				"The soil is heavy and wet, and clings to the spade.",
+				"You break up the clods with the edge of the spade."
+			)>>
+		<<case "done">>
+			_opener rake the soil of the _plotName plot until it's level.
+	<</switch>>
+	<br><br>
+	<<if _stage is "done">>
+		<<if isQuietusGardenDone($quietus.garden)>>
+			<span class="green">All three plots are finished, and ready for planting in spring!</span>
+		<<else>>
+			<span class="green">The _plotName plot is finished, and ready for planting in spring!</span>
+		<</if>>
+		<<stress -12>><<llstress>>
+	<<else>>
+		You make <<if _gain gte 2>>good<<else>>some<</if>> progress<<switch _stage>>
+			<<case "clearEarly">>, <span class="blue">but there's still a long way to go.</span>
+			<<case "clearLate">>. <span class="lblue">Most of the plot is clear.</span>
+			<<case "digEarly">>. <span class="lblue">The plot is clear, and you've started on the soil.</span>
+			<<case "digLate">>. <span class="lblue">Most of the soil is turned.</span>
+			<<case "digAlmost">>. <span class="teal">The plot is almost finished.</span>
+		<</switch>>
+	<</if>>
+	<br><br>
+<</widget>>
+
+<<widget "quietusGardenText">>
+	<<switch getQuietusPlotsDone($quietus.garden)>>
+		<<case 0>>
+			<<if $quietus.garden is 0>>
+				Three old garden plots sit in the corner, overgrown with weeds.
+			<<else>>
+				You've started clearing the first plot.
+			<</if>>
+		<<case 1>>
+			<<if $quietus.garden % 40 is 0>>
+				The first plot is finished. The other two are still overgrown.
+			<<else>>
+				The first plot is finished, and you've started on the second. The last is still overgrown.
+			<</if>>
+		<<case 2>>
+			<<if $quietus.garden % 40 is 0>>
+				Two plots are finished. The last is still overgrown.
+			<<else>>
+				Two plots are finished, and you've started on the last.
+			<</if>>
+		<<case 3>>
+			All three plots are finished, ready for planting in spring.
+	<</switch>>
+<</widget>>
+
+<<widget "quietusGardenJournal">>
+	<<switch getQuietusPlotsDone($quietus.garden)>>
+		<<case 0>>
+			<<if $quietus.garden is 0>>
+				The orphanage garden is overgrown. You could make something of it.
+			<<else>>
+				You've started clearing the first plot in the orphanage garden.
+			<</if>>
+		<<case 1>>One garden plot is finished. Two to go.
+		<<case 2>>Two garden plots are finished. One to go.
+		<<case 3>>All three garden plots are finished, ready for spring.
+	<</switch>>
+<</widget>>
+
+<<widget "quietusJournal">>
+	<<set _nextSale to getQuietusNextExpectedSaleDate(Time.date)>>
+	<<if _nextSale and !isQuietusDay("firstSale", _nextSale)>>
+		<<if _nextSale.midnight.timeStamp is Time.date.midnight.timeStamp>>
+			<li>You will be sold again <span class="red">today</span>.</li>
+		<<elseif _nextSale.year gt Time.year>>
+			<li><<TheBoisterous>> will be back in January.</li>
+		<<else>>
+			<li>You will likely be sold again on <span class="red"><<= getFormattedDate(_nextSale, true)>></span>.</li>
+		<</if>>
+	<</if>>
+	<<if Time.isSchoolDay(Time.date)>>
+		<<set _period to getQuietusPeriod()>>
+		<<if _period.subject isnot "">>
+			<li><<if _period.started>>Your _period.subject lesson started at<<else>>Your next lesson is _period.subject, at<</if>> <<ampm _period.hour 00>>.</li>
+		<</if>>
+	<</if>>
+	<<if Time.date.midnight.between(getQuietusDay("shoppingAsk").midnight, getQuietusDay("shoppingDay").midnight)>>
+		<<if isQuietusDay("shoppingDay", Time.date)>>
+			<li><<TheFlinty>> is coming shopping with you <span class="gold">today</span>.</li>
+		<<else>>
+			<li><<TheFlinty>> is coming shopping with you on <span class="gold"><<= getFormattedDate(getQuietusDay("shoppingDay"), true)>></span>.</li>
+		<</if>>
+	<</if>>
+	<<if Time.date.midnight.between(getQuietusDay("friendsSunday").midnight, getQuietusDay("christmas").midnight)>>
+		<<if isQuietusDay("christmas", Time.date)>>
+			<li>Nobody will be sold <span class="green">today</span>.</li>
+		<<else>>
+			<li>Nobody will be sold on <span class="green">Christmas Day</span>.</li>
+		<</if>>
+	<</if>>
+	<<if Time.date.midnight.between(getQuietusDay("festivalTalk").midnight, getQuietusDay("newYearsEve").midnight)>>
+		<<if isQuietusDay("newYearsEve", Time.date)>>
+			<li>You're going to the Starfish Street Festival with your friends <span class="gold">tonight</span>.</li>
+		<<else>>
+			<li>You're going to the Starfish Street Festival with your friends on <span class="gold">New Year's Eve</span>.</li>
+		<</if>>
+	<</if>>
+	<li><<quietusGardenJournal>></li>
+<</widget>>

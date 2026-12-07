@@ -4,6 +4,7 @@ interface ImageLocation {
 	emissive?: EmissiveSetting | { [key: string]: EmissiveSetting };
 	reflective?: ReflectiveSetting;
 	layerTop?: ImageSetting | { [key: string]: ImageSetting };
+	emissiveTop?: EmissiveSetting | { [key: string]: EmissiveSetting };
 	weather?: WeatherLocationSettings;
 	particles?: {};
 }
@@ -48,6 +49,7 @@ interface MaskSetting {
 	image: string;
 	alpha?: number | (() => number);
 	horizon?: number | (() => number);
+	reflectHeight?: number | (() => number);
 	waveShiftFactor?: number | (() => number);
 	animationCondition?: boolean | (() => boolean);
 	verticalDirection?: number | (() => number);

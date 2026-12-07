@@ -1,0 +1,642 @@
+:: Quietus School Gates
+<<set $outside to 1>><<set $location to "school">>
+<<if Time.hour lt 8 or (Time.hour is 8 and Time.minute lt 30)>><<passTimeUntil 8 30>><</if>>
+<<set _thermoDisable to true>><<effects>>
+<<if !isQuietusDistracted(Time.date)>>
+	You are at the school gates.
+<</if>>
+<<quietusPlace "gates" 50>>
+	<<if isQuietusDistracted(Time.date)>>
+		You are at the school gates.
+	<</if>>
+	Many students have already gathered and started socialising, despite school not officially beginning yet.
+	<br><br>
+	<<switch getQuietusCompanyState()>>
+		<<case "both">>
+			<<= either(
+				"<<TheFlinty>> scowls at the students crowding the gate. <<TheStoic>> stays close to your side.",
+				"<<TheStoic>> yawns. <<TheFlinty>> elbows <<nnpc_him 'Eden'>> awake."
+			)>>
+			<br><br>
+		<<case "bothEdenDissociating">>
+			<<TheStoic>> stands behind you, quiet. <<TheFlinty>> keeps glancing back at <<nnpc_him "Eden">>.
+			<br><br>
+		<<case "eden">>
+			<<TheStoic>> walks close to you.
+			<br><br>
+		<<case "edenDissociating">>
+			<<TheStoic>> trails a step behind you.
+			<br><br>
+		<<case "bailey">> /* inaccessible */
+			<<TheFlinty>> scowls at the students crowding the gate.
+			<br><br>
+	<</switch>>
+	<<schoolicon "building">><<link [[Enter the school (0:01)|Quietus School]]>><<pass 1>><</link>>
+	<br>
+<</quietusPlace>>
+
+
+:: Quietus School
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<if $passage is "Quietus Lesson">>
+	The bell rings, signifying the end of the lesson. You leave the classroom.
+	<br><br>
+<</if>>
+<<if getQuietusPeriod().state is "over">>
+	You are in the school hallways. Some students and faculty remain despite school finishing.
+	<br><br>
+	<<exiticon>><<link [[Leave through the gate (0:02)|Quietus School Exit]]>><<pass 2>><</link>>
+	<br>
+<<elseif getQuietusPeriod().started>>
+	You don't want to be late. You head over to your next class right away.
+	<br><br>
+	<<quietusPeriodLink>>
+<<else>>
+	<<quietusPlace "hallway" `getQuietusSchoolEventChance(33)`>>
+		You are in the school hallways.
+		<<if getQuietusPeriod().state is "morning">>
+			Students and faculty already move through the corridors, although school has not officially begun.
+		<<elseif getQuietusPeriod().state is "lunch">>
+			It is crowded with students on their lunch break.
+		<<elseif getQuietusPeriod().state is "afterSchool">>
+			Some students and faculty remain despite school finishing.
+		<<else>>
+			You hear speaking behind the various classroom doors.
+		<</if>>
+		<br><br>
+		<<if ["morning", "lunch"].includes(getQuietusPeriod().state)>>
+			<<switch getQuietusCompanyState()>>
+				<<case "both">>
+					<<= either(
+						"<<TheFlinty>> shoulders through the crowd. <<TheStoic>> and you follow behind <<nnpc_him 'Bailey'>>.",
+						"<<TheFlinty>> and <<theStoic>> walk on either side of you."
+					)>>
+					<br><br>
+				<<case "bothEdenDissociating">>
+					<<TheFlinty>> walks ahead. <<TheStoic>> drifts along behind you. You both have to stop and wait for <<nnpc_him "Eden">>.
+					<br><br>
+				<<case "eden">>
+					<<TheStoic>> walks beside you.
+					<br><br>
+				<<case "edenDissociating">>
+					<<TheStoic>> walks beside you. When someone bumps <<nnpc_his "Eden">> shoulder, <<nnpc_he "Eden">> doesn't look up.
+					<br><br>
+				<<case "bailey">> /* inaccessible */
+					<<TheFlinty>> shoulders through the crowd ahead of you.
+					<br><br>
+			<</switch>>
+		<<else>> /* empty hallway */
+			<<switch getQuietusCompanyState()>>
+				<<case "both">>
+					<<= either(
+						"<<TheFlinty>> and <<theStoic>> walk on either side of you.",
+						"<<TheFlinty>> drags <<nnpc_his 'Bailey'>> fingers along the lockers as you walk. <<TheStoic>> tells <<nnpc_him 'Bailey'>> to quit it."
+					)>>
+					<br><br>
+				<<case "bothEdenDissociating">>
+					<<TheFlinty>> walks ahead. <<TheStoic>> drifts along behind you. You both have to stop and wait for <<nnpc_him "Eden">>.
+					<br><br>
+				<<case "eden">>
+					<<TheStoic>> walks beside you down the empty corridor.
+					<br><br>
+				<<case "edenDissociating">>
+					<<TheStoic>> walks beside you, eyes on the floor.
+					<br><br>
+				<<case "bailey">> /* inaccessible */
+					<<TheFlinty>> walks ahead of you, glancing around.
+					<br><br>
+			<</switch>>
+		<</if>>
+		<<set _period to getQuietusPeriod()>>
+		<<if isQuietusLunchNext()>>
+			Lunch starts at <<ampm 12 00>>.
+			<br><br>
+		<<elseif _period.subject isnot "">>
+			<<if _period.started>>
+				Your _period.subject lesson started at <<ampm _period.hour 00>>!
+			<<else>>
+				Your _period.subject lesson starts at <<ampm _period.hour 00>>.
+			<</if>>
+			<br><br>
+		<</if>>
+		<<quietusPeriodLink>>
+		<<if getQuietusPeriod().subject is "">>
+			<<exiticon>><<link [[Leave through the gate (0:02)|Quietus School Exit]]>><<pass 2>><</link>>
+			<br><br>
+		<</if>>
+		Outside
+		<br>
+		<<schoolicon "courtyard">><<link [[Courtyard (0:02)|Quietus School Courtyard]]>><<pass 2>><</link>>
+		<br>
+		<<schoolicon "stump">><<link [[Green (0:02)|Quietus School Green]]>><<pass 2>><</link>>
+		<br><br>
+		Facilities
+		<br>
+		<<if !isQuietusLunchNext()>>
+			<<foodicon "eat">><<link [[Canteen (0:01)|Quietus School Canteen]]>><<pass 1>><</link>>
+			<br>
+		<</if>>
+		<<swimmingicon>><<link [[The closed pool (0:03)|Quietus School Pool]]>><<pass 3>><</link>>
+		<br>
+		<<if getQuietusPeriod().state is "afterSchool">>
+			<<schoolicon "library">><<link [[Library (0:15)|Quietus School Library]]>><<pass 15>><</link>>
+		<<else>>
+			<<schoolicon "library">><<link [[Library (0:02)|Quietus School Library]]>><<pass 2>><</link>>
+		<</if>>
+		<br>
+		<<schoolicon "infirmary">><<link [[Infirmary (0:02)|Quietus School Infirmary]]>><<pass 2>><</link>>
+		<br>
+		<<bathroomicon "toilet">><<link [[Toilets (0:02)|Quietus School Toilets]]>><<pass 2>><</link>>
+		<br>
+	<</quietusPlace>>
+<</if>>
+
+
+:: Quietus School Courtyard
+<<set $outside to 1>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<quietusPlace "courtyard" `getQuietusSchoolEventChance(33)`>>
+	<<if getQuietusPeriod().state is "morning">>
+		You are in the courtyard in front of the school. Many students have already gathered and started socialising, despite school not officially beginning yet.
+	<<elseif getQuietusPeriod().state is "lunch">>
+		You are in the courtyard in front of the school. It is crowded with students on their lunch break.
+	<<elseif ["afterSchool", "over"].includes(getQuietusPeriod().state)>>
+		You are in the courtyard in front of the school. Some students are running around and playing.
+	<<else>>
+		You are in the courtyard in front of the school. It's mostly empty while class is in session.
+	<</if>>
+	<br><br>
+	<<switch getQuietusCompanyState()>>
+		<<case "both">>
+			<<= either(
+				"<<TheStoic>> sits on a bench with <<nnpc_his 'Eden'>> legs stretched out. <<TheFlinty>> leans against the wall next to <<nnpc_him 'Eden'>>.",
+				"<<TheFlinty>> eyes a group of students. <<TheStoic>> nudges <<nnpc_him 'Bailey'>> to keep walking."
+			)>>
+			<br><br>
+		<<case "bothEdenDissociating">>
+			<<TheStoic>> sits on a bench, looking at nothing. <<TheFlinty>> sits beside <<nnpc_him "Eden">>, close enough that their shoulders touch.
+			<br><br>
+		<<case "eden">>
+			<<TheStoic>> sits on a bench, watching the birds.
+			<br><br>
+		<<case "edenDissociating">>
+			<<TheStoic>> sits on a bench, looking at nothing.
+			<br><br>
+		<<case "bailey">> /* inaccessible */
+			<<TheFlinty>> sits on a bench with <<nnpc_his "Bailey">> legs stretched out.
+			<br><br>
+	<</switch>>
+	<<schoolicon "hallways">><<link [[Back inside (0:02)|Quietus School]]>><<pass 2>><</link>>
+	<br>
+<</quietusPlace>>
+
+
+:: Quietus School Green
+<<set $outside to 1>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<quietusPlace "green" `getQuietusSchoolEventChance(33)`>>
+	<<if getQuietusPeriod().state is "morning">>
+		You are in the courtyard behind the school. Some students have already gathered and started socialising, despite school not officially beginning yet.
+	<<elseif getQuietusPeriod().state is "lunch">>
+		You are in the courtyard behind the school. It is crowded with students on their lunch break.
+	<<elseif ["afterSchool", "over"].includes(getQuietusPeriod().state)>>
+		You are in the courtyard behind the school. Some students are running around and playing.
+	<<else>>
+		You are in the courtyard behind the school. It's mostly empty while class is in session.
+	<</if>>
+	<br><br>
+	<<switch getQuietusCompanyState()>>
+		<<case "both">>
+			<<= either(
+				"<<TheStoic>> sits on the grass. <<TheFlinty>> lies back beside <<nnpc_him 'Eden'>> with <<nnpc_his 'Bailey'>> hands behind <<nnpc_his 'Bailey'>> head.",
+				"<<TheFlinty>> throws a pebble at <<theStoic>>. <<TheStoic>> throws it right back at <<nnpc_him 'Bailey'>>."
+			)>>
+			<br><br>
+		<<case "bothEdenDissociating">>
+			<<TheStoic>> sits on the grass, pulling up blades one at a time. <<TheFlinty>> lies back beside <<nnpc_him "Eden">> and doesn't say anything.
+			<br><br>
+		<<case "eden">>
+			<<TheStoic>> sits on the grass beside you.
+			<br><br>
+		<<case "edenDissociating">>
+			<<TheStoic>> sits on the grass, pulling up blades one at a time.
+			<br><br>
+		<<case "bailey">> /* inaccessible */
+			<<TheFlinty>> lies back on the grass with <<nnpc_his "Bailey">> hands behind <<nnpc_his "Bailey">> head.
+			<br><br>
+	<</switch>>
+	<<schoolicon "hallways">><<link [[Back inside (0:02)|Quietus School]]>><<pass 2>><</link>>
+	<br>
+<</quietusPlace>>
+
+
+:: Quietus School Canteen
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+You are in the school canteen.
+<<if getQuietusPeriod().state is "lunch">>
+	The room is packed with students chatting and eating their lunch.
+<<else>>
+	The room is empty, aside from a small group of students chatting around one of the tables.
+<</if>>
+<br><br>
+<<if getQuietusPeriod().state isnot "lunch">>
+	<<switch getQuietusCompanyState()>>
+		<<case "both">>
+			<<= either(
+				"<<TheFlinty>> and <<theStoic>> hover near the door. <<TheFlinty>> looks impatient.",
+				"<<TheStoic>> stands beside you, looking around at the empty tables. <<TheFlinty>> leans on the doorframe. \"Come on.\""
+			)>>
+			<br><br>
+		<<case "bothEdenDissociating">>
+			<<TheFlinty>> stands by the door. <<TheStoic>> stands next to <<nnpc_him "Bailey">>, looking at nothing in particular.
+			<br><br>
+		<<case "eden">>
+			<<TheStoic>> stands nearby, glancing between you and the empty tables.
+			<br><br>
+		<<case "edenDissociating">>
+			<<TheStoic>> stands nearby. <<nnpc_He "Eden">> doesn't ask why you're here.
+			<br><br>
+		<<case "bailey">> /* inaccessible */
+			<<TheFlinty>> lingers by the door, frowning. "What are we doing here?"
+			<br><br>
+	<</switch>>
+<</if>>
+<<quietusPlace "canteen" `getQuietusPeriod().state is "lunch" ? 100 : 33`>>
+	<<if getQuietusPeriod().state is "lunch">>
+		<<set _lunchLeft to 60 - Time.minute>>
+		<<schoolicon "hallways">><<link `"Leave (" + getTimeString(_lunchLeft) + ")"` "Quietus School">><<passTimeUntil 13>><</link>>
+	<<else>>
+		<<schoolicon "hallways">><<link [[Leave (0:01)|Quietus School]]>><<pass 1>><</link>>
+	<</if>>
+	<br>
+<</quietusPlace>>
+<<if $quietus.skipNextEvent and Time.hour is 12 and Time.minute lt 59>>
+	<<passTimeUntil 12 59>>
+<</if>>
+
+
+:: Quietus School Library
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<quietusPlace "library" `getQuietusPeriod().state is "afterSchool" ? 50 : 0`>>
+	You are in the school library.
+	<<if getQuietusPeriod().state is "lunch">>
+		The room is packed with students using their lunch break to catch up with homework.
+	<<else>>
+		Several students are present, working at the desks and searching among the bookshelves.
+	<</if>>
+	<br><br>
+	<<switch getQuietusCompanyState()>>
+		<<case "both">>
+			<<rng 8>>
+			<<switch $rng>>
+				<<case 1>>
+					<<TheStoic>> combs through a shelf, squinting in focus.
+					<br><br>
+
+					"Someone's borrowed it already," <<nnpc_he "Eden">> sighs, looking defeated.
+					<br><br>
+
+					"Tough luck." <<TheFlinty>> shrugs. The three of you find an empty corner to settle in.
+				<<case 2>>
+					You sit in an empty corner with your friends, each with your own book. <<TheFlinty>> flips through some practical nonfiction. You aren't sure what <<theStoic>> is reading, from how far <<nnpc_hes "Eden">> wedged <<nnpc_himself "Eden">> into the wall.
+				<<case 3>>
+					You and your friends find an empty corner to sit in. You lean over to see what <<theFlinty>> is reading, but <<nnpc_he "Bailey">> slams the book shut. Taking the hint, you shuffle back towards <<theStoic>>. <<TheFlinty>> looks oddly peeved.
+				<<case 4>>
+					You find a corner to read with your friends. A few minutes in, you notice <<theFlinty>> begin nodding off into <<nnpc_his "Bailey">> book.
+					<br><br>
+
+					"You must be tired," you whisper. "You could lean on me, you know. Take a nap."
+					<br><br>
+
+					<<nnpc_He "Bailey">> flinches awake and shakes <<nnpc_his "Bailey">> head.
+				<<case 5>>
+					<<TheStoic>> grabs <<print either("a shiny magazine", "a wrinkled magazine", "a damaged magazine", "a magazine with a strange monster-like creature on the cover", "a random magazine from a pile")>> to flip through. <<nnpc_He "Eden">> scribbles down something on a piece of paper.
+					<br><br>
+
+					"What's that?" you ask.
+					<br><br>
+
+					"A code." <<TheStoic>> folds the paper and puts it in <<nnpc_his "Eden">> pocket. "We should try it at the arcade next time."
+					<br><br>
+
+					"For what?" <<TheFlinty>> glances at the magazine. "We're better than that."
+					<br><br>
+
+					"It seems fun."
+					<br><br>
+
+					"Hmph."
+				<<case 6>>
+					<<TheStoic>> takes a scarlet book from the basket and opens it. The title written in decorative gold letters says "Raul and Janet". <<nnpc_He "Eden">> begins to blush as <<nnpc_he "Eden">> reads further.
+					<br><br>
+
+					"Why're you doing that?" <<TheFlinty>> walks up to <<theStoic>>, grabbing the book away from <<nnpc_him "Eden">>.
+					<br><br>
+
+					"Hey—!"
+					<br><br>
+
+					<<TheFlinty>> reads the passage and rolls <<nnpc_his "Bailey">> eyes. "You're sappy. Get over it."
+					<br><br>
+
+					<<TheStoic>> blushes even further.
+				<<case 7>>
+					<<TheStoic>> grabs <<print either("a thick book", "a book with a velvet cover", "a book with a watercolour painting on the cover", "a hardcover book", "an old-looking book")>> and opens it. <<nnpc_He "Eden">> shows you a passage. It's a poem about love. <<TheFlinty>> rolls <<nnpc_his "Bailey">> eyes.
+				<<case 8>>
+					<<TheStoic>> grabs <<print either("a thick book", "a book with a velvet cover", "a book with a watercolour painting on the cover", "a hardcover book", "an old-looking book")>> and opens it. <<nnpc_He "Eden">> glances worriedly at the students in the library.
+					<br><br>
+
+					<<TheFlinty>> notices. <<nnpc_He "Bailey">> sits next to <<theStoic>>, glaring at anyone who comes too close.
+			<</switch>>
+			<br><br>
+		<<case "eden">>
+			<<rng 3>>
+			<<if $rng is 1>>
+				<<TheStoic>> grabs <<print either("a shiny magazine", "a wrinkled magazine", "a damaged magazine", "a magazine with a strange monster-like creature on the cover", "a random magazine from a pile")>> to flip through.
+				<<rng 5>>
+				<<switch $rng>>
+					<<case 1>>
+						<<nnpc_He "Eden">> shows you an article about one of the games that you've played at the arcade before.
+					<<case 2>>
+						<<nnpc_He "Eden">> unfolds a poster that comes with the magazine.
+					<<case 3>>
+						<<nnpc_He "Eden">> scribbles down something on a piece of paper.
+						<br><br>
+
+						"What's that?" you ask.
+						<br><br>
+
+						"A code." <<TheStoic>> folds the paper and puts it in <<nnpc_his "Eden">> pocket. "We should try it at the arcade next time."
+					<<case 4>>
+						<<nnpc_He "Eden">> turns the pages carefully to not damage anything.
+					<<case 5>>
+						<<nnpc_He "Eden">> looks a long time at the illustrations. You peek at them as well. They're quite well made.
+				<</switch>>
+			<<elseif $rng is 2>>
+				<<rng 5>>
+				<<if $rng is 1>>
+					<<TheStoic>> takes a scarlet book from the basket and opens it. The title written in decorative gold letters says "Raul and Janet".
+				<<else>>
+					<<TheStoic>> grabs <<print either("a thick book", "a book with a velvet cover", "a book with a watercolour painting on the cover", "a hardcover book", "an old-looking book")>> and opens it.
+				<</if>>
+				<<switch $rng>>
+					<<case 1>>
+						<<nnpc_He "Eden">> begins to blush as <<nnpc_he "Eden">> reads further.
+					<<case 2>>
+						<<nnpc_He "Eden">> shows you a passage. It's a poem about love.
+					<<case 3>>
+						<<nnpc_He "Eden">> hums a little as <<nnpc_he "Eden">> reads.
+					<<case 4>>
+						<<nnpc_He "Eden">> sits contentedly with the book.
+					<<case 5>>
+						<<nnpc_He "Eden">> glances worriedly at the students in the library.
+				<</switch>>
+			<<else>>
+				You and <<theStoic>> make your way to a shelf of fiction.
+				<br><br>
+
+				"I really liked this one you recommended," you say, pointing out a book.
+				<br><br>
+
+				"You did?"
+				<br><br>
+
+				"Yeah, I liked thinking about what you would've thought while reading the same passage."
+				<br><br>
+
+				<<nnpc_He "Eden">> manages a small chuckle.
+			<</if>>
+			<br><br>
+		<<case "bothEdenDissociating">>
+			<<rng 3>>
+			<<switch $rng>>
+				<<case 1>>
+					<<TheStoic>> holds an open book. <<nnpc_He "Eden">> hasn't turned the page. <<TheFlinty>> sits across from <<nnpc_him "Eden">>, leg bouncing.
+				<<case 2>>
+					There's a stack of dusty novels on the return desk. You shake <<theStoic>> and point to the top of the pile. "Hey, it's the one you were looking for last week."
+					<br><br>
+
+					<<nnpc_He "Eden">> gives you a half-hearted nod.
+				<<case 3>>
+					You find a corner to read with your friends. A few minutes in, you notice <<theFlinty>> begin nodding off into <<nnpc_his "Bailey">> book.
+					<br><br>
+
+					"You must be tired," you whisper. "You could lean on me, you know. Take a nap."
+					<br><br>
+
+					<<nnpc_He "Bailey">> flinches awake and gives you a dismissive shake of the head.
+			<</switch>>
+			<br><br>
+		<<case "edenDissociating">>
+			<<rng 5>>
+			<<switch $rng>>
+				<<case 1>>
+					<<TheStoic>> holds an open book. <<nnpc_He "Eden">> hasn't turned the page.
+				<<case 2>>
+					There's a stack of dusty novels on the return desk. You gently shake <<theStoic>> and point to the top of the pile. "Hey, it's the one you were looking for last week. Lucky it's been returned so quick, huh?"
+					<br><br>
+
+					<<nnpc_He "Eden">> doesn't seem to hear you, returning only a half-hearted nod.
+				<<case 3>>
+					You and <<theStoic>> sit to read from the same book. You barely register the words, and have an inkling <<nnpc_he "Eden">> isn't processing them either.
+					<br><br>
+
+					You reach over to flip the page. <<nnpc_His "Eden">> eyes go wide and <<nnpc_he "Eden">> wrenches your wrist.<<pain 4>><<gpain>>
+					<br><br>
+
+					<<nnpc_He "Eden">> lets go just as fast, muttering, "Don't startle me."
+					<br><br>
+
+					You hold back a wince, rubbing your wrist.
+				<<case 4>>
+					You and <<theStoic>> drag your heavy steps to your usual corner. You leave an empty space beside you for <<theFlinty>>, knowing it isn't worth the effort. Your other friend stares ahead aimlessly, none of <<nnpc_his "Eden">> beloved books in hand. <<nnpc_He "Eden">> lets you lean a head on <<nnpc_his "Eden">> shoulder, and time passes in silence.
+				<<case 5>>
+					You head to your usual spot with <<theStoic>>. A shelf topples in the next aisle, the loud noise startling the both of you.
+					<br><br>
+
+					"Are you okay?" You turn to <<theStoic>>. <<nnpc_He "Eden">> has <<nnpc_his "Eden">> head squeezed between <<nnpc_his "Eden">> forearms, hands grabbing fistfuls of <<nnpc_his "Eden">> hair and trembling.<<stress 6>><<gstress>>
+					<br><br>
+
+					You lean down to put your arms around <<nnpc_him "Eden">>. The two of you stay together like that for a while.
+			<</switch>>
+			<br><br>
+		<<case "bailey">> /* inaccessible */
+			<<TheFlinty>> sighs and sits down to wait.
+			<br><br>
+	<</switch>>
+	<<schoolicon "hallways">><<link [[Leave (0:02)|Quietus School]]>><<pass 2>><</link>>
+	<br>
+<</quietusPlace>>
+
+
+:: Quietus School Toilets
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+You are in the antechamber outside the school toilets.
+<br><br>
+<<set _bcrushPronoun to ($player.gender is "m" ? "m" : "f")>>
+<<if $quietus.company.bailey and $quietus.company.eden>>
+	<<if C.npc.Bailey.pronoun is _bcrushPronoun and C.npc.Eden.pronoun is _bcrushPronoun>>
+		"Don't take too long," <<theFlinty>> calls out as you step forward, leaving <<nnpc_him "Bailey">> in the antechamber outside the school toilets.
+		<br><br>
+	<<elseif (_bcrushPronoun is "f" and (C.npc.Bailey.pronoun is "m" or C.npc.Eden.pronoun is "m")) or (_bcrushPronoun is "m" and (C.npc.Bailey.pronoun is "f" or C.npc.Eden.pronoun is "f"))>>
+		<<TheFlinty>> and <<theStoic>> linger outside, watching you as you step towards the doors.
+		<br><br>
+	<<else>> /* inaccessible */
+		<<TheFlinty>> and <<theStoic>> wait outside the toilets for you.
+		<br><br>
+	<</if>>
+<<elseif $quietus.company.bailey>> /* inaccessible */
+	<<TheFlinty>> leans against the wall nearby, keeping watch as you reach for the door.
+	<br><br>
+<<elseif $quietus.company.eden>>
+	<<TheStoic>> lingers a few steps back, quietly waiting in the hallway for you.
+	<br><br>
+<</if>>
+
+<<if $player.gender is "m">>
+	<<bathroomicon "toilet">><<link [[Boys' toilets|Quietus Toilet Main]]>><</link>>
+	<br>
+	<<bathroomicon "toilet">><<link "Girls' toilets" `$quietus.company.bailey or $quietus.company.eden ? "Quietus Toilet Wrong Door" : "Quietus Toilet Other"`>><</link>>
+	<br>
+<<else>>
+	<<bathroomicon "toilet">><<link [[Girls' toilets|Quietus Toilet Main]]>><</link>>
+	<br>
+	<<bathroomicon "toilet">><<link "Boys' toilets" `$quietus.company.bailey or $quietus.company.eden ? "Quietus Toilet Wrong Door" : "Quietus Toilet Other"`>><</link>>
+	<br>
+<</if>>
+<<schoolicon "hallways">><<link [[Leave (0:02)|Quietus School]]>><<pass 2>><</link>>
+<br>
+
+
+:: Quietus School Pool
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+You peek into the pool room. It's under construction.
+<br><br>
+<<switch getQuietusCompanyState()>>
+	<<case "both">>
+		<<TheFlinty>> peeks in over your shoulder. <<TheStoic>> stays by the door.
+		<br><br>
+	<<case "bothEdenDissociating">>
+		<<TheFlinty>> peeks in over your shoulder. <<TheStoic>> stays by the door.
+		<br><br>
+	<<case "eden">>
+		<<TheStoic>> peeks in over your shoulder.
+		<br><br>
+	<<case "edenDissociating">>
+		<<TheStoic>> stays by the door.
+		<br><br>
+	<<case "bailey">> /* inaccessible */
+		<<TheFlinty>> peeks in over your shoulder.
+		<br><br>
+<</switch>>
+<<schoolicon "hallways">><<link [[Leave (0:03)|Quietus School]]>><<pass 3>><</link>>
+<br>
+
+
+:: Quietus Classroom
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<set $quietus.company to getQuietusClassCompany($quietus.subject, $quietus.schoolCompany)>>
+<<set $quietus.lessonScene to false>>
+<<if isQuietusDistracted(Time.date)>>
+	<<quietusLesson $quietus.subject>>
+<<else>>
+	<<cleareventpool>><<quietusArrivalEventList $quietus.subject>>
+	<<= pickQuietusEvent(_eventpool).content>>
+<</if>>
+
+
+:: Quietus Lesson
+<<if $quietus.lessonScene>>
+	<<pass `59 - Time.minute`>>
+	<<set $quietus.company to clone($quietus.schoolCompany)>>
+	<<if $quietus.subject is "science" and isQuietusDay("lastNight", Time.date) and !$quietus.seen.includes("Quietus Science Epilogue Tutoring")>>
+		<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+		<<run recordQuietusEventSeen("Quietus Science Epilogue Tutoring")>>
+		<<include "Quietus Science Epilogue Tutoring">>
+	<<elseif $quietus.subject is "history" and getQuietusStage(Time.date) is "beforeLastSale" and !$quietus.seen.includes("Quietus History Epilogue Doren")>>
+		<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+		<<run recordQuietusEventSeen("Quietus History Epilogue Doren")>>
+		<<include "Quietus History Epilogue Doren">>
+	<<elseif $quietus.subject is "maths" and getQuietusStage(Time.date) is "beforeLastSale" and !$quietus.seen.includes("Quietus Maths Epilogue Landry")>>
+		<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+		<<run recordQuietusEventSeen("Quietus Maths Epilogue Landry")>>
+		<<include "Quietus Maths Epilogue Landry">>
+	<<else>>
+		<<include "Quietus School">>
+	<</if>>
+<<else>>
+	<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+	<<quietusLesson $quietus.subject>>
+<</if>>
+
+
+:: Quietus School Infirmary
+<<set $outside to 0>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<quietusPlace "infirmary" `getQuietusSchoolEventChance(100)`>>
+	You are alone in the school infirmary. The cabinets are filled with drugs and medical supplies. The nurse seems to be ignoring you.
+	<br><br>
+	<<switch getQuietusCompanyState()>>
+		<<case "both">>
+			<<TheFlinty>> and <<theStoic>> wait in the corridor outside.
+			<br><br>
+		<<case "bothEdenDissociating">>
+			<<TheFlinty>> and <<theStoic>> wait in the corridor outside.
+			<br><br>
+		<<case "eden">>
+			<<TheStoic>> waits in the corridor outside.
+			<br><br>
+		<<case "edenDissociating">>
+			<<TheStoic>> waits in the corridor outside.
+			<br><br>
+		<<case "bailey">> /* inaccessible */
+			<<TheFlinty>> waits in the corridor outside.
+			<br><br>
+	<</switch>>
+	<<schoolicon "hallways">><<link [[Leave (0:02)|Quietus School]]>><<pass 2>><</link>>
+	<br>
+<</quietusPlace>>
+
+
+:: Quietus School Exit
+<<set $outside to 1>><<set $location to "school">><<set _thermoDisable to true>><<effects>>
+<<if !$quietus.daily.outCompanyRolled>>
+	<<set $quietus.daily.outCompanyRolled to true>>
+	<<quietusSetOutCompany>>
+	<<if $quietus.schoolCompany.bailey and !$quietus.company.bailey and $quietus.company.eden>>
+		<<set $quietus.company.bailey to true>>
+		<<set $quietus.daily.baileyLeavingForDocks to true>>
+	<</if>>
+<</if>>
+<<if $quietus.darrylToilet and isQuietusFollowUpReady("Quietus Toilet Darryl Discovery", 0) and !isQuietusFollowUpReady("Quietus Toilet Darryl Discovery", 1) and !$quietus.seen.includes("Quietus Hallway After School Darryl Spot")>>
+	<<run recordQuietusEventSeen("Quietus Hallway After School Darryl Spot")>>
+	<<set $quietus.skipNextEvent to true>>
+	<<include "Quietus Hallway After School Darryl Spot">>
+<<elseif isQuietusDay("start", Time.date)>>
+	You are at the school gates. Some students are running around and playing.
+	<br><br>
+	<<link [[Next|Quietus Lake Friday]]>><</link>>
+	<br>
+<<else>>
+	<<quietusPlace "exit" 50>>
+		You are at the school gates. Some students are running around and playing.
+		<br><br>
+		<<switch getQuietusCompanyState()>>
+			<<case "both">>
+				<<TheFlinty>> and <<theStoic>> wait for you by the gate.
+				<br><br>
+			<<case "bothEdenDissociating">>
+				<<TheFlinty>> waits by the gate. <<TheStoic>> stands beside <<nnpc_him "Bailey">>, looking at nothing.
+				<br><br>
+			<<case "eden">>
+				<<TheStoic>> waits for you by the gate.
+				<br><br>
+			<<case "edenDissociating">>
+				<<TheStoic>> waits by the gate. You have to call <<nnpc_his "Eden">> name twice to get <<nnpc_his "Eden">> attention.
+				<br><br>
+			<<case "bailey">> /* inaccessible */
+				<<TheFlinty>> waits for you by the gate.
+				<br><br>
+		<</switch>>
+		<<link [[Next|Quietus Evening]]>><</link>>
+		<br>
+	<</quietusPlace>>
+<</if>>
+

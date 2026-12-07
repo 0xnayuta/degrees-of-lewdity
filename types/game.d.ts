@@ -5,6 +5,9 @@ declare module "twine-sugarcube" {
 		 * This is not guaranteed to be set.
 		 */
 		statFreeze?: boolean;
+		/** If the Quietus vision is running. Set by `<<quietusStart>>` and cleared by unfreezing.
+		 * Hides the PC's Statistics, shows the journal's Quietus section, and stops clothes getting wet. */
+		quietusRunning?: true;
 		gamemode?: "normal" | "hard" | "soft";
 		passage: string;
 		previousPassage?: string;

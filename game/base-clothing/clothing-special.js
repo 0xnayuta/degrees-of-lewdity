@@ -167,6 +167,14 @@ function initSpecialClothes() {
 
 		{ name: "sage witch hat", 				sets: ["sage_witch_hat"] },
 		{ name: "familiar collar",				sets: ["familiar_collar"] },
+
+		{ name: "sequin dress with boa",		sets: ["cabaret"] },
+		{ name: "feather vest",					sets: ["cabaret"] },
+		{ name: "shorts with suspenders",		sets: ["cabaret"] },
+		{ name: "cabaret top hat",					sets: ["cabaret"] },
+		{ name: "feather headband",				sets: ["cabaret"] },
+		{ name: "open toe heels",				sets: ["cabaret"] },
+		{ name: "sequined shoes",				sets: ["cabaret"] },
 	];
 
 	/* must match set names above.
@@ -802,6 +810,15 @@ function initSpecialClothes() {
 			feat: false,
 			icon: "clothes/fox-mask.png",
 		},
+		cabaret: {
+			text: "cabaret costumes",
+			requirements: () => V.quietusSeen >= 1,
+			hint: "let the wraith lead you home",
+			shop: ["forest"],
+			feat: true,
+			featCost: 5,
+			icon: "clothes/cabaret-top-hat.png",
+		},
 	};
 }
 window.initSpecialClothes = initSpecialClothes;
@@ -832,6 +849,13 @@ function specialClothesUpdate() {
 	if (!V.specialClothes.some(item => item.name === "butterfly eyepatch")) V.specialClothes.push({ name: "butterfly eyepatch", unlocked: 0 });
 	if (!V.specialClothes.some(item => item.name === "rose eyepatch")) V.specialClothes.push({ name: "rose eyepatch", unlocked: 0 });
 	if (!V.specialClothes.some(item => item.name === "mining helmet")) V.specialClothes.push({ name: "mining helmet", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "sequin dress with boa")) V.specialClothes.push({ name: "sequin dress with boa", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "feather vest")) V.specialClothes.push({ name: "feather vest", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "shorts with suspenders")) V.specialClothes.push({ name: "shorts with suspenders", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "cabaret top hat")) V.specialClothes.push({ name: "cabaret top hat", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "feather headband")) V.specialClothes.push({ name: "feather headband", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "open toe heels")) V.specialClothes.push({ name: "open toe heels", unlocked: 0 });
+	if (!V.specialClothes.some(item => item.name === "sequined shoes")) V.specialClothes.push({ name: "sequined shoes", unlocked: 0 });
 
 	// Delete any entries that do not have a matching setup object.
 	V.specialClothes.forEach((clothing, index) => {
@@ -1003,6 +1027,9 @@ function specialClothesUnlockText(toUnlock, group) {
 						break;
 					case "bird":
 						output += '<span class="brown">Feathered accessories</span> <span class="gold">are now available at the forest shop!</span><br><br>';
+						break;
+					case "cabaret":
+						output += '<span class="purple">Cabaret costumes</span> <span class="gold">are now available at the forest shop!</span><br><br>';
 						break;
 					default:
 						output +=
