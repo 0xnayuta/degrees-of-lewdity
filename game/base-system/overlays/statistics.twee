@@ -13,25 +13,33 @@
 			} else {
 				T[type + "VirginityColour"] = "";
 			}
+			/* ???: If PC/Bcrush doesn't know who took their virginities. */
+			if ($player.virginity[type] is true) {
+				T[type + "VirginityText"] = "Present";
+			} else if ($player.virginity[type] is "???") {
+				T[type + "VirginityText"] = "???";
+			} else {
+				T[type + "VirginityText"] = "Taken by " + ($player.virginity[type] is false ? "unknown" : $player.virginity[type]);
+			}
 		})>>
 		<<if $player.vaginaExist or $player.virginity.vaginal isnot true>>
-			Vaginal virginity: <span @class="_vaginalVirginityColour"><<print ($player.virginity.vaginal is true ? "Present" : "Taken by " + ($player.virginity.vaginal is false ? "unknown" : $player.virginity.vaginal))>></span>
+			Vaginal virginity: <span @class="_vaginalVirginityColour"><<print _vaginalVirginityText>></span>
 			<<virginityToolTip $player.virginityDetails.vaginal $player.virginity.vaginal "pc" "vaginal">>
 			<br>
 		<</if>>
 		<<if $player.penisExist or $player.virginity.penile isnot true>>
-			Penile virginity: <span @class="_penileVirginityColour"><<print ($player.virginity.penile is true ? "Present" : "Taken by " + ($player.virginity.penile is false ? "unknown" : $player.virginity.penile))>></span>
+			Penile virginity: <span @class="_penileVirginityColour"><<print _penileVirginityText>></span>
 			<<virginityToolTip $player.virginityDetails.penile $player.virginity.penile "pc" "penile">>
 			<br>
 		<</if>>
 
-		Anal virginity: <span @class="_analVirginityColour"><<print ($player.virginity.anal is true ? "Present" : "Taken by " + ($player.virginity.anal is false ? "unknown" : $player.virginity.anal))>></span>
+		Anal virginity: <span @class="_analVirginityColour"><<print _analVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.anal $player.virginity.anal "pc" "anal">>
 		<br>
-		Oral virginity: <span @class="_oralVirginityColour"><<print ($player.virginity.oral is true ? "Present" : "Taken by " + ($player.virginity.oral is false ? "unknown" : $player.virginity.oral))>></span>
+		Oral virginity: <span @class="_oralVirginityColour"><<print _oralVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.oral $player.virginity.oral "pc" "oral">>
 		<br>
-		First kiss: <span @class="_kissVirginityColour"><<print ($player.virginity.kiss is true ? "Present" : "Taken by " + ($player.virginity.kiss is false ? "unknown" : $player.virginity.kiss))>></span>
+		First kiss: <span @class="_kissVirginityColour"><<print _kissVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.kiss $player.virginity.kiss "pc" "kiss">>
 		<br>
 		<<if $temple_rank isnot undefined and $temple_rank isnot "prospective">>
@@ -40,6 +48,9 @@
 		<</if>>
 		<br>
 	<</foldout>>
+	<<if $quietusRunning>>
+		<<exit>>
+	<</if>>
 
 	<<foldout false "_virginitiesTakenFoldout">>
 		<span class="gold">Virginities taken</span>
@@ -1250,7 +1261,7 @@
 <</widget>>
 
 <<widget "statisticsTimeCompare">><<silently>>
-	<<if $statFreeze is true>>
+	<<if $statFreeze is true and !isQuietusTime(_args[0])>>
 		<<set $_text_output to "Not available when stats are being frozen">>
 	<<elseif _args[0]>>
 		<<set _difference to new DateTime(_args[0]).compareWith(_args[1] or Time.date)>>

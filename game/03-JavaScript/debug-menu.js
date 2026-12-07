@@ -1127,6 +1127,10 @@ setup.debugMenu.eventList = {
 			],
 		},
 		{
+			link: [`Quietus`, `Quietus Intro Loft 2`],
+			widgets: [`<<set $outside to 0>>`, `<<set $location to 'home'>>`],
+		},
+		{
 			link: [`Give Bleeding Ward Painting`, `Museum`],
 			widgets: [`<<updateMuseumAntiques>>`, `<<set $museumAntiques.paintings.paintingward to "museum">>`],
 		},

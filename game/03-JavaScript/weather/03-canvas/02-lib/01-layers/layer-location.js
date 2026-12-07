@@ -95,6 +95,22 @@ Weather.Renderer.Layers.add({
 				},
 			},
 		},
+		{
+			effect: "locationEmissive",
+			drawCondition() {
+				return setup.LocationImages[setup.Locations.get()].emissiveTop;
+			},
+			params: {
+				path: "img/misc/locations",
+				key: "emissiveTop",
+			},
+			bindings: {
+				location() {
+					const location = setup.Locations.get();
+					return setup.LocationImages[location];
+				},
+			},
+		},
 	],
 });
 

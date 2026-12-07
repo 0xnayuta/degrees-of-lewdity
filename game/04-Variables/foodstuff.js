@@ -3503,6 +3503,52 @@ function initFoodstuff() {
 				tags: ["vegetarian", "halloween", "drink"],
 			},
 		},
+		bread_sauce: {
+			name: "bread sauce",
+			singular: "serving of bread sauce",
+			plural: "servings of bread sauce",
+			icon: "bread-sauce.png",
+			category: "dish",
+			kitchen_item_type_icon: "recipe-food.png",
+			prop_folder: "food",
+			shop: {
+				sell_price: 125,
+			},
+			recipe: {
+				recipe_name: "bread sauce",
+				difficulty: 1,
+				cook_minutes: 20,
+				servings: 4,
+				ingredients: ["bread", "bottle_of_milk", "onion", "butter"],
+				tags: [],
+			},
+			food: {
+				tags: ["vegetarian"],
+			},
+		},
+		pigs_in_blankets: {
+			name: "pigs in blankets",
+			singular: "pig in a blanket",
+			plural: "pigs in blankets",
+			icon: "pigs-in-blankets.png",
+			category: "dish",
+			kitchen_item_type_icon: "recipe-food.png",
+			prop_folder: "food",
+			shop: {
+				sell_price: 100,
+			},
+			recipe: {
+				recipe_name: "pigs in blankets",
+				difficulty: 1,
+				cook_minutes: 30,
+				servings: 6,
+				ingredients: ["sausage", "bacon"],
+				tags: [],
+			},
+			food: {
+				tags: [],
+			},
+		},
 	};
 
 	setup.moddedFoodstuff = {};

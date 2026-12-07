@@ -301,6 +301,9 @@ declare global {
 		/** How many times the PC has struggled in "Schism Struggle".
 		 * From 2 the struggling is senseless. At 4 the PC can't struggle any more. Reaches 5 after the last round. Unset when the struggle ends. */
 		struggleRound?: 0 | 1 | 2 | 3 | 4 | 5;
+		/** How many blood moons the Ivory Wraith has sent the PC away because PC was not ready.
+		 * The vision needs trauma of 40% of `$traumamax`, minus 10% for each time turned away, down to 20%. */
+		timesPcNotReady: number;
 	}
 
 	/** The Ivory Wraith's once-a-day flags, stored in `$daily.ivoryWraith`. */

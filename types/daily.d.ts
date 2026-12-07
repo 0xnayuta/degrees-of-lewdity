@@ -56,6 +56,8 @@ declare global {
 		alex: AlexDaily;
 		/** Alex's farm's once-a-day values, unset at midnight. */
 		alexFarm: AlexFarmDaily;
+		/** Whether the PC has looked at the orphanage photo today, after seeing Quietus. */
+		quietusPhoto?: boolean;
 		/** The ear slime's once-a-day flags, unset at midnight. */
 		earSlime: EarSlimeDaily;
 	}

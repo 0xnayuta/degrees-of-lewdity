@@ -741,6 +741,68 @@ setup.LocationImages = {
 			},
 		},
 	},
+	beach_festival: {
+		folder: "beach-festival",
+		base: {
+			water: {
+				image: "water.png",
+			},
+			ship: {
+				image: "boat.png",
+			},
+		},
+		emissive: {
+			ship: {
+				image: "emissive-boat.png",
+				condition: () => Weather.lightsOn || Weather.bloodMoon,
+				size: 1,
+				blur: 0,
+			},
+		},
+		reflective: {
+			mask: {
+				image: "reflective.png",
+				alpha: 1,
+				compositeOperation: "overlay",
+				horizon: 50,
+				// max height for the sky is 142
+				reflectHeight: 85,
+			},
+		},
+		layerTop: {
+			promenade: {
+				image: "promenade.png",
+			},
+			snow: {
+				condition: () => Weather.isSnow,
+				image: "snow.png",
+			},
+		},
+		emissiveTop: {
+			lamp: {
+				image: "emissive.png",
+				condition: () => Weather.lightsOn || Weather.bloodMoon,
+				size: 1,
+				blur: 0,
+			},
+		},
+		weather: {
+			fogDistributionCurve: 1,
+			rainSplashEnabled: false,
+			fogEnabled: true,
+
+			groundBounds: {
+				splashes: {
+					top: 0,
+					bottom: 0,
+				},
+				fog: {
+					top: 21,
+					bottom: 0,
+				},
+			},
+		},
+	},
 	blitz: {
 		folder: "blitz",
 		base: {
@@ -2164,6 +2226,40 @@ setup.LocationImages = {
 				},
 				fog: {
 					top: 27,
+					bottom: 0,
+				},
+			},
+		},
+	},
+	starfish_street_festival: {
+		folder: "starfish-street-festival",
+		base: {
+			street: {
+				image: "base.png",
+			},
+			snow: {
+				condition: () => Weather.isSnow,
+				image: "snow.png",
+			},
+		},
+		emissive: {
+			image: "emissive.png",
+			condition: () => Weather.lightsOn || Weather.bloodMoon,
+			size: 1,
+			blur: 0,
+		},
+		weather: {
+			fogDistributionCurve: 1.5,
+			rainSplashEnabled: true,
+			fogEnabled: true,
+
+			groundBounds: {
+				splashes: {
+					top: 18,
+					bottom: 0,
+				},
+				fog: {
+					top: 23,
 					bottom: 0,
 				},
 			},

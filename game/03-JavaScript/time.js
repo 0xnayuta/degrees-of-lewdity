@@ -2399,6 +2399,7 @@ function dailyDockEffects() {
 }
 
 function passWater(passMinutes) {
+	if (V.quietusRunning) return;
 	/* To be reworked */
 	/* Tie wetness to clothing items - can dry differently depending on their warmth
 	   dryingFactor, sun/no sun, temperature
