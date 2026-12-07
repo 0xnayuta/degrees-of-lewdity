@@ -157,29 +157,35 @@ const Time = (() => {
 			if (minutes < minsToNextHour) {
 				minutePassed(minutes);
 			} else {
-				minutePassed(minsToNextHour);
-				// temporarily update Time with just enough accuracy to be useful in hourPassed
-				set(V.timeStamp + minsToNextHour * 60);
 				const hoursToNextDay = 24 - prevDate.hour;
 				if (hours < hoursToNextDay) {
-					hourPassed(hours);
+					passHours(hours, minsToNextHour);
 				} else {
-					hourPassed(hoursToNextDay);
+					passHours(hoursToNextDay, minsToNextHour);
+					const startDate = Time.startDate;
 					// todo: maybe do it in a better order than week -> day -> year
 					for (let day = 0; day < days; ++day) {
 						if (day !== 0) {
 							// we're here for a long haul, give pc some rest
 							statChange.tiredness(-120);
-							hourPassed(24);
+							passHours(24);
 							statChange.tiredness(-120);
 						}
-						if (prevDate.weekDay === 7 && currentDate.weekDay === 1) weekPassed();
-						dayPassed(days);
-						if (prevDate.month !== currentDate.month) monthPassed();
-						if (prevDate.yearDay < Time.startDate.yearDay && currentDate.yearDay >= Time.startDate.yearDay) yearPassed();
+						if (currentDate.weekDay === 1) weekPassed();
+						dayPassed();
+						if (currentDate.day === 1) monthPassed();
+						const isAnniversary = currentDate.month === startDate.month && currentDate.day === startDate.day;
+						// Keep the March 1 reset for legacy starts on February 29 in non-leap years.
+						const isLeapDayRollover =
+							startDate.month === 2 &&
+							startDate.day === 29 &&
+							currentDate.month === 3 &&
+							currentDate.day === 1 &&
+							!DateTime.isLeapYear(currentDate.year);
+						if (isAnniversary || isLeapDayRollover) yearPassed();
 					}
 					// pass the remaining hours
-					hourPassed((hours - hoursToNextDay) % 24);
+					passHours((hours - hoursToNextDay) % 24);
 				}
 				// pass the remaining minutes
 				minutePassed((minutes - minsToNextHour) % 60);
@@ -190,6 +196,19 @@ const Time = (() => {
 			// finally, set the time where it should be
 			setDate(new DateTime(prevDate.timeStamp + seconds));
 		}
+	}
+
+	/**
+	 * Advances time in hourly steps starting by reaching the first new hour.
+	 *
+	 * @param {number} hours number of hourly ticks to run
+	 * @param {number} [minutesToFirstHour=60] minutes until the first hour boundary
+	 */
+	function passHours(hours, minutesToFirstHour = 60) {
+		if (!hours) return;
+		minutePassed(minutesToFirstHour);
+		set(V.timeStamp + minutesToFirstHour * 60 - currentDate.second);
+		hourPassed(hours);
 	}
 
 	function getNextSchoolTermStartDate(date) {
@@ -1029,10 +1048,12 @@ function dayPassed() {
 function hourPassed(hours) {
 	if (V.statFreeze) {
 		// minutes still need to pass
-		if (hours > 1) minutePassed((hours - 1) * 60);
+		if (hours > 1) {
+			minutePassed((hours - 1) * 60);
+			Time.set(V.timeStamp + (hours - 1) * 3600);
+		}
 		return;
 	}
-	if (!hours) return;
 
 	// reset hourly vars
 	V.hourly = {};
