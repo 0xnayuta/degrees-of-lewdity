@@ -170,7 +170,7 @@ function rollFishPopulation(location) {
 window.rollFishPopulation = rollFishPopulation;
 
 /**
- * Rolls a fish for a given location, taking into account everything that contributes to the weights of the different fish, and generates the the size of the fish that gets rolled.
+ * Rolls a fish for a given location, taking into account everything that contributes to the weights of the different fish, and generates the size of the fish that gets rolled.
  *
  * @param {FishingLocationKey} bus
  * @returns {FishingHookedFish}
