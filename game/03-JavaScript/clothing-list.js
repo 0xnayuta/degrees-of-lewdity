@@ -59,7 +59,7 @@ function isInClothingSet(name, clothingSetIndex) {
 }
 
 /**
- * Whether an entry passes the search box and every filter. Ticked traits must all match when $options.traitFilterMatchesAll is on, otherwise it filters based on any ticked trait.
+ * Whether an entry passes the search box and every filter. Ticked traits are checked with the All/Any/None choice in $options.traitFilterMatch.
  *
  * @param {ClothingListEntry} entry
  * @param {ClothingListFilters} filters
@@ -72,10 +72,19 @@ function isClothingEntryMatch(entry, filters) {
 	}
 	if (filters.colours.length && !entry.colours.some(colour => filters.colours.includes(colour))) return false;
 	if (filters.traits.length) {
-		const isTraitMatch = V.options.traitFilterMatchesAll
-			? filters.traits.every(trait => entry.traits.includes(trait))
-			: entry.traits.some(trait => filters.traits.includes(trait));
-		if (!isTraitMatch) return false;
+		switch (V.options.traitFilterMatch) {
+			case "all":
+				if (!filters.traits.every(trait => entry.traits.includes(trait))) return false;
+				break;
+			case "any":
+				if (!filters.traits.some(trait => entry.traits.includes(trait))) return false;
+				break;
+			case "none":
+				if (filters.traits.some(trait => entry.traits.includes(trait))) return false;
+				break;
+			default:
+				throw new Error(`Unknown $options.traitFilterMatch: ${V.options.traitFilterMatch}`);
+		}
 	}
 	if (!isInClothingRange(entry.reveal, filters.reveal)) return false;
 	if (filters.gender.length && !filters.gender.includes(entry.gender)) return false;
