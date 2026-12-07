@@ -203,7 +203,7 @@ declare global {
 		climbedIntoPcBed?: boolean;
 		/** Which kitchen Robin's morning kitchen scene started in so that PC is returned there when the scene is over. Unset afterwards. */
 		kitchenToReturnTo?: "Kitchen" | "Orphanage Loft Kitchen";
-		/** If the PC knows Robin is in the bath,  either from seeing the note on Robin's door or from walking in on them.
+		/** If the PC knows Robin is in the bath, either from seeing the note on Robin's door or from walking in on them.
 		 * Adds "Robin is in the bath." to the bathroom link. Unset once Robin is out of the bath. */
 		pcKnowsRobinInBath?: true;
 		/** If Robin waters the PC's orphanage garden plots. Robin heads out at 4:30pm and waters at 5pm. The PC can ask Robin to start or stop. At trauma 50+, Robin does not water the garden. */

@@ -353,7 +353,7 @@ const VALID_MEMORIES = {
 		// If the PC has kissed Gwylan at the pub while they're sulking
 		"pubSulkKiss",
 
-		// If the PC has has found Gwylan in the shop
+		// If the PC has found Gwylan in the shop
 		// Used so the intro lines when finding them the first time plays once
 		"findGwylanIntro",
 
@@ -1059,9 +1059,6 @@ const VALID_MEMORIES = {
 		// If the PC broke down in Charlie's car and talked about Bailey after breaking down at a dance job
 		// Used to unlock asking Charlie for more dangerous work, and so Charlie offers a lift straight away after later break downs.
 		"pcToldAboutBailey",
-		// If the PC pulled their hands away when Charlie went to hold them in a dance lesson
-		// Used so Charlie remembers the PC is shy about it the next time they pull away
-		"pcRefusedHandholding",
 	],
 	Briar: [
 		// If Briar's thugs grabbed the PC for selling sex outside the brothel and drove them to Briar in a van
