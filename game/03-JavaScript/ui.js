@@ -194,6 +194,7 @@ function updateOptions() {
 
 		if (!State.restore(true)) return; // don't do anything if state couldn't be restored
 		V.options = optionsData;
+		window.updateMoment("options");
 		State.show();
 
 		T.key = tmpKey;
