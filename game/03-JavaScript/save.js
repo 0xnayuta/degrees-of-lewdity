@@ -768,7 +768,7 @@ function applyOptions(options) {
 	V.options.clothingReplacementWarning = options.clothingReplacementWarning ?? V.options.clothingReplacementWarning;
 	V.options.listboxOutfitsEnabled = options.listboxOutfitsEnabled ?? V.options.listboxOutfitsEnabled;
 	V.options.highlightReminders = options.highlightReminders ?? V.options.highlightReminders;
-	V.options.traitFilterMatchesAll = options.traitFilterMatchesAll ?? V.options.traitFilterMatchesAll;
+	V.options.traitFilterMatch = options.traitFilterMatch ?? V.options.traitFilterMatch;
 	V.options.sidebarStats = options.sidebarStats ?? V.options.sidebarStats;
 	V.options.sidebarTime = options.sidebarTime ?? V.options.sidebarTime;
 	V.options.combatControls = options.combatControls ?? V.options.combatControls;
@@ -998,7 +998,7 @@ function settingsToExportObject() {
 				clothingReplacementWarning: V.options.clothingReplacementWarning,
 				listboxOutfitsEnabled: V.options.listboxOutfitsEnabled,
 				highlightReminders: V.options.highlightReminders,
-				traitFilterMatchesAll: V.options.traitFilterMatchesAll,
+				traitFilterMatch: V.options.traitFilterMatch,
 				sidebarStats: V.options.sidebarStats,
 				sidebarTime: V.options.sidebarTime,
 				combatControls: V.options.combatControls,
@@ -1392,8 +1392,8 @@ window.settingNameFromVarName = function (varName) {
 			return "Switch between radiobuttons and a listbox for wakeup outfits";
 		case "highlightReminders":
 			return "Enable reminder highlighting in the side panel";
-		case "traitFilterMatchesAll":
-			return "Clothing filters match all ticked traits";
+		case "traitFilterMatch":
+			return "Clothing trait filter";
 		case "sidebarStats":
 			return "Closed sidebar stats";
 		case "sidebarTime":
@@ -2434,6 +2434,8 @@ function settingValueNameFromValue(varName, value) {
 			return value + (value === 1 ? " month" : " months");
 		case "wolfPregnancyWeeks":
 			return value + (value === 1 ? " week" : " weeks");
+		case "traitFilterMatch":
+			return value.toUpperFirst();
 	}
 
 	switch (value) {
