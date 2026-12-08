@@ -104,9 +104,18 @@ $(document).on("change", ".hairTraitOption", event => {
 });
 
 $(document).on("click", "#hairGrid .gridItem", event => {
+	const wasAccessoryHair = hasHairAccessory(V.hairtype);
 	setWornHairStyle(event.currentTarget.dataset.hairStyle);
 	V.isHairRuffleProof = false;
 	$("#hairGrid .selectedHair").removeClass("selectedHair");
 	$(event.currentTarget).addClass("selectedHair");
 	wikifier("hairMirrorRefresh");
+
+	// The ribbon colour picker is only shown for hairstyles with an accessory; refresh it when the choice changes.
+	if (wasAccessoryHair !== hasHairAccessory(V.hairtype)) wikifier("hairAccessoryPickerRefresh");
+});
+
+// The ribbon colour picker should only be visible on the Sides tab; show/hide it whenever the active tab changes.
+$(document).on("click", "#hairContainer .tab button", () => {
+	setTimeout(() => wikifier("hairAccessoryPickerRefresh"), 0);
 });
