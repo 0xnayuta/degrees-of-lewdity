@@ -483,6 +483,8 @@ module.exports = {
 		getWornHairStyle: "readonly",
 		hasHairAccessory: "readonly",
 		setHairAccessoryColour: "readonly",
+		createHairAccessoryColourWheel: "readonly",
+		getHairAccessoryColourCustom: "readonly",
 		getOutfitPieces: "readonly",
 		removeFromWardrobe: "readonly",
 		discardWardrobeItems: "readonly",
