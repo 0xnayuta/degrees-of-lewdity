@@ -101,6 +101,8 @@ declare module "twine-sugarcube" {
 			/** Every item from every slot, built by init.js. */
 			all: ClothesItem[];
 		};
+		/** Hair accessories (ribbons) that can be recoloured, keyed by hairstyle variable. */
+		hairAccessoryTypes: Record<string, { name: string; colours: string[] }>;
 		moddedClothes: {
 			[x in ClothesSlots]: ClothesItem[];
 		};

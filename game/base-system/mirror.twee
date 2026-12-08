@@ -1247,6 +1247,21 @@
 	<</if>>
 <</widget>>
 
+<<widget "hairAccessoryPickerRefresh">>
+	<<if $("#hairAccessoryColourPicker").length>>
+		<<replace "#hairAccessoryColourPicker">><<hairAccessoryColourPicker>><</replace>>
+	<</if>>
+<</widget>>
+
+<<widget "mirrorHairRefresh">>
+	<<updatesidebarimg>>
+	<<replace #hairDescription>><<hairDescription>><</replace>>
+	<<replace #hairgelLinks>><<hairgelLinks>><</replace>>
+	<<if $("#hairAccessoryColourPicker").length>>
+		<<replace #hairAccessoryColourPicker>><<hairAccessoryColourPicker>><</replace>>
+	<</if>>
+<</widget>>
+
 <<widget "hairPositionLinks">>
 	<div class="no-numberify">
 		<<link "Randomise your hairstyle">>
@@ -1413,6 +1428,7 @@
 		</div>
 		<<mirrorhairdisplay "sides">>
 	</div>
+
 	<br><br>
 <</widget>>
 
@@ -1459,6 +1475,11 @@
 	<div id="hairContainerPages" class="no-numberify">
 		<<mirrorhairControls>>
 	</div>
+	<<if _args[0] is "sides">>
+		<div id="hairAccessoryColourPicker" class="no-numberify">
+			<<hairAccessoryColourPicker>>
+		</div>
+	<</if>>
 <</widget>>
 
 <<widget "mirrorhairControls">>
@@ -1572,6 +1593,13 @@
 							<<set _modeloptions.hair_fringe_type to _mirrorHairStyle.variable>>
 							<<set _modeloptions.hair_sides_type to $hairtype>>
 						<</if>>
+						<<if setup.hairAccessoryTypes[_modeloptions.hair_sides_type]>>
+							<<if $hairAccessoryColour is "custom">>
+								<<set _modeloptions.sides_accessory to { colour: "custom", colourCustom: getHairAccessoryColourCustom(), variable: _modeloptions.hair_sides_type }>>
+							<<else>>
+								<<set _modeloptions.sides_accessory to { colour: $hairAccessoryColour, variable: _modeloptions.hair_sides_type }>>
+							<</if>>
+						<</if>>
 						<<set _modeloptions.ears_position to $earsposition>>
 						<<rendermodel "hairstyleMannequin">>
 						<br>
@@ -1581,6 +1609,36 @@
 			<</capture>>
 		<</for>>
 	</div>
+<</widget>>
+
+<<widget "hairAccessoryColourPicker">>
+	<<if hasHairAccessory() and getHairMirrorView().category is "sides">>
+		<br>
+		<span class="gold bold">Ribbon Colour:</span>
+		<div class="hairGrid no-numberify">
+			<<for _colour range setup.hairAccessoryTypes[$hairtype].colours>>
+				<<capture _colour>>
+					<div @id="'hairAccessoryColour-' + _colour.replace(/ /g, '')" @class="'gridItem' + (_colour is $hairAccessoryColour ? ' selectedHair' : '')" @onclick="`wikifier('mirrorHairAccessoryColourClick', '${_colour}');`">
+						<<if _colour is "custom">>Custom<<else>><<print setup.colourName(_colour)>><</if>>
+					</div>
+				<</capture>>
+			<</for>>
+		</div>
+		<<if $hairAccessoryColour is "custom">>
+			<div class="pt-1-em pc-c fw-wrap custom-colour hair-accessory">
+				<!-- Same picker as the clothes shop's custom colours, but saving the accessory's own colour -->
+				<<hairAccessoryCustomColourWheel>>
+			</div>
+		<</if>>
+	<</if>>
+<</widget>>
+
+<<widget "mirrorHairAccessoryColourClick">>
+	<<if _args[0] isnot undefined>>
+		<<if setHairAccessoryColour(_args[0])>>
+			<<mirrorHairRefresh>>
+		<</if>>
+	<</if>>
 <</widget>>
 
 <<widget "mirrorhairdisplaySave">>
@@ -1595,7 +1653,7 @@
 <<widget "mirrorHairSaveOptions">>
 		<<if !$savedHairStyles>>
 			<<set $savedHairStyles to {
-				Default: { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition }
+				Default: { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? getHairAccessoryColourCustom() : undefined) }
 			}>>
 		<</if>>
 		<div class="no-numberify saveHair">
@@ -1627,13 +1685,26 @@
 			<<set $hairtype to $savedHairStyles[_selectedSavedHairStyle].hairtype>>
 			<<set $fringetype to $savedHairStyles[_selectedSavedHairStyle].fringetype>>
 			<<set $hairposition to $savedHairStyles[_selectedSavedHairStyle].hairposition>>
+			<<set _savedAccessoryColour to $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColour>>
+			<<if typeof _savedAccessoryColour is "string">>
+				<<if setHairAccessoryColour(_savedAccessoryColour)>>
+					<<if _savedAccessoryColour is "custom">>
+						<<set _savedAccessoryCustom to $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColourCustom>>
+						<<if typeof _savedAccessoryCustom is "string">>
+							<<set V.hairAccessoryColourCustom to _savedAccessoryCustom>>
+						<</if>>
+					<</if>>
+				<</if>>
+			<</if>>
 			<<set $isHairRuffleProof to false>>
-			<<updatesidebarimg>>
+			<<mirrorHairRefresh>>
 		<</button>>
 		<<button '<span class="fa-icon fa-overwrite"></span> Overwrite'>>
 			<<set $savedHairStyles[_selectedSavedHairStyle].hairtype to $hairtype>>
 			<<set $savedHairStyles[_selectedSavedHairStyle].fringetype to $fringetype>>
 			<<set $savedHairStyles[_selectedSavedHairStyle].hairposition to $hairposition>>
+			<<set $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColour to $hairAccessoryColour>>
+			<<set $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColourCustom to ($hairAccessoryColour is "custom" ? getHairAccessoryColourCustom() : undefined)>>
 			<<updatesidebarimg>>
 		<</button>>
 		<<button '<span class="fa-icon fa-delete"></span> Delete'>>
@@ -1654,7 +1725,7 @@
 			<<else>>
 				<<replace "#textbox-error">><</replace>>
 				<<set _hairStyleName to _hairStyleName.replace(/[^a-zA-Z\u4e00-\u9fa50-9_-]+/g,"").substring(0,30)>>
-				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition }>>
+				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? getHairAccessoryColourCustom() : undefined) }>>
 				<<replace #hairContainerHairstyle>><<mirrorHairSaveOptions>><</replace>>
 			<</if>>
 		<</button>>
@@ -1667,7 +1738,7 @@
 			<<else>>
 				<<replace "#textbox-error">><</replace>>
 				<<set _hairStyleName to _hairStyleName.replace(/[^a-zA-Z\u4e00-\u9fa50-9_-]+/g,"").substring(0,30)>>
-				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition }>>
+				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? getHairAccessoryColourCustom() : undefined) }>>
 				<<replace #hairContainerHairstyle>><<mirrorHairSaveOptions>><</replace>>
 			<</if>>
 		<</button>>

@@ -110,6 +110,18 @@ DefineMacro("modelprepare-player-body", function () {
 	T.modeloptions.hair_fringe_length = V.fringelengthstage;
 	T.modeloptions.hair_fringe_type = V.fringetype;
 
+	if (hasHairAccessory()) {
+		if (V.hairAccessoryColour === "custom") {
+			T.modeloptions.sides_accessory = {
+				colour: "custom",
+				colourCustom: getHairAccessoryColourCustom(),
+				variable: V.hairtype,
+			};
+		} else {
+			T.modeloptions.sides_accessory = { colour: V.hairAccessoryColour, variable: V.hairtype };
+		}
+	}
+
 	/*
 			█████  ██████  ███    ███ ███████
 			██   ██ ██   ██ ████  ████ ██

@@ -87,6 +87,14 @@ declare module "twine-sugarcube" {
 		fringelengthstage: string;
 		hairtype: string;
 		fringetype: string;
+		/** Colour of the accessories worn with a hairstyle that has a hair accessory. */
+		hairAccessoryColour: string;
+		/**
+		 * The hair accessory's custom colour as a CSS filter string, e.g. "filter: hue-rotate(61deg) ...",
+		 * in the same format as a garment's `.colourCustom`. Lazily seeded with a default (orangeish) when the colour
+		 * is first set to "custom", so it is undefined until then.
+		 */
+		hairAccessoryColourCustom?: string;
 		/** True while hair gel or hairdresser prevents the PC's hair from being ruffled. Choosing a new hairstyle sets it back to false. */
 		isHairRuffleProof: boolean;
 		hairColourStyle: "simple" | "gradient";
