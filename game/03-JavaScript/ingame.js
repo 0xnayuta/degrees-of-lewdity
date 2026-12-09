@@ -1600,7 +1600,7 @@ function npcClothes(npc, type) {
 window.npcClothes = npcClothes;
 
 function waterproofCheck(clothing) {
-	return clothing.type.includesAny("swim", "stealthy", "rainproof", "waterproof") || V.cheatClothesAutoDry;
+	return clothing.type.includesAny("swim", "stealthy", "rainproof", "waterproof") || ((V.cheatsEnabled || V.debug) && V.cheatClothesAutoDry);
 }
 window.waterproofCheck = waterproofCheck;
 
@@ -2668,12 +2668,13 @@ function fixIntegrityMax(slot, value) {
 window.fixIntegrityMax = fixIntegrityMax;
 
 function formatMoney(amount) {
-	const integerPart = Math.floor(amount / 100);
-	let formattedAmount = Math.abs(integerPart).toLocaleString("en-GB");
-	if (Math.abs(integerPart) <= 9999) {
-		const decimalPart = amount % 100;
+	const magnitude = Math.abs(amount);
+	const integerPart = Math.floor(magnitude / 100);
+	let formattedAmount = integerPart.toLocaleString("en-GB");
+	if (integerPart <= 9999) {
+		const decimalPart = magnitude % 100;
 		if (decimalPart) {
-			formattedAmount += "." + ("0" + Math.floor(Math.abs(decimalPart))).slice(-2);
+			formattedAmount += "." + ("0" + Math.floor(decimalPart)).slice(-2);
 		}
 	}
 	T.printmoney = (amount >= 0 ? "" : "-") + "£" + formattedAmount;
