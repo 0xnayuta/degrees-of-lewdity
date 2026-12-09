@@ -1600,7 +1600,7 @@ function npcClothes(npc, type) {
 window.npcClothes = npcClothes;
 
 function waterproofCheck(clothing) {
-	return clothing.type.includesAny("swim", "stealthy", "rainproof", "waterproof") || Boolean((V.cheatsEnabled || V.debug) && V.cheatClothesAutoDry);
+	return clothing.type.includesAny("swim", "stealthy", "rainproof", "waterproof") || ((V.cheatsEnabled || V.debug) && V.cheatClothesAutoDry);
 }
 window.waterproofCheck = waterproofCheck;
 
