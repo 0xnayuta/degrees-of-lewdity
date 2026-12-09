@@ -3902,10 +3902,10 @@ Renderer.CanvasModels.main = {
 				return options.hood_mask ? ZIndices.collar : ZIndices.neck;
 			},
 			dyfn(options) {
-				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -5 : options.worn.upper.setup.has_collar === 2 ? -3 : 0;
+				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -5 : options.worn.upper.setup.has_collar === 2 && options.worn.neck.setup.has_collar === 1 ? -3 : 0;
 			},
 			dxfn(options) {
-				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -2 : options.worn.upper.setup.has_collar === 2 ? -1 : 0;
+				return (options.worn.upper.setup.has_collar === 2 && (options.worn.neck.name === "ribbon tie" || options.worn.neck.name === "large ribbon tie")) ? -2 : options.worn.upper.setup.has_collar === 2 && options.worn.neck.setup.has_collar === 1 ? -1 : 0;
 			},
 
 		}),
