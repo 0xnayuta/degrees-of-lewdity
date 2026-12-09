@@ -371,6 +371,7 @@ module.exports = {
 		migrateChildFeatures: "readonly",
 		migrateInflightPregnanciesToRecords: "readonly",
 		parentSkinColour: "readonly",
+		npcIsPregnant: "readonly",
 		// Skin Tone Functions
 		randomSkinTone: "readonly",
 		skinToneSettingsFromDarkChance: "readonly",
