@@ -1,10 +1,12 @@
 :: Widgets NNPC Cleanup Migration Robin [widget]
 <<widget "nnpcCleanupMigrationRobin">>
 	<!-- Robin's variables renamed to camelCase -->
-	<<if $robin.stayup isnot undefined>>
-		<<set $robin.stayedUp to $robin.stayup>>
-		<<run delete $robin.stayup>>
+	<<if $robin.stayup is 1>>
+		<<set $robin.stayedUp to "tonight">>
+	<<elseif $robin.stayup is 2>>
+		<<set $robin.stayedUp to "lastNight">>
 	<</if>>
+	<<run delete $robin.stayup>>
 
 	<!-- Robin's one-time flags and $robinSeen moved into Robin's memories -->
 	<<if $robinSeen>>
@@ -66,7 +68,7 @@
 	<<run delete $robin.wateringIntro>>
 
 	<!-- Robin's weekly flags moved into $weekly.robin. -->
-	<<set $weekly.robin ??= {}>>
+	<<set $weekly.robin to {}>>
 	<<for _oldName, _newName range { robinBrothel: "cameToBrothel", robinCafeVisit: "hadCafeVisitChance", robinGift: "gavePcThermos", robinMemory: "punishmentTalkHealed", gardenBirdRobin: "pcSawRobinWithBird" }>>
 		<<if $weekly[_oldName] isnot undefined>>
 			<<set $weekly.robin[_newName] to $weekly[_oldName]>>
@@ -94,14 +96,12 @@
 		<</if>>
 	<</for>>
 	<<unset $robinromance $robinlocationoverride $robinTraumaMultiplier>>
-	<<if $robin.timer isnot undefined>>
-		<<set $robin.hurt to { daysLeft: $robin.timer.hurt, reasons: $robin.hurtReason isnot "nothing" ? [$robin.hurtReason] : [] }>>
-		<<set $robin.money to { savings: $robinmoney, balloonStandBonus: $robin.moneyModifier, balloonStandDaysUntilTalk: $robin.timer.customer }>>
-		<<run delete $robin.timer>>
-		<<run delete $robin.hurtReason>>
-		<<run delete $robin.moneyModifier>>
-		<<unset $robinmoney>>
-	<</if>>
+	<<set $robin.hurt to { daysLeft: $robin.timer.hurt, reasons: $robin.hurtReason isnot "nothing" ? [$robin.hurtReason] : [] }>>
+	<<set $robin.money to { savings: $robinmoney, balloonStandBonus: $robin.moneyModifier, balloonStandDaysUntilTalk: $robin.timer.customer }>>
+	<<run delete $robin.timer>>
+	<<run delete $robin.hurtReason>>
+	<<run delete $robin.moneyModifier>>
+	<<unset $robinmoney>>
 
 	<!-- Fixes for saves stuck by old bugs, has to be read from the old variables before they move -->
 	<!-- Bug fix: Robin's punishment days kept counting after the pillory, so Robin was inactive in town and couldn't be punished for rent -->
@@ -117,7 +117,7 @@
 		<<unset $robinmistknown>>
 	<</if>>
 
-	<<set $robin.rent ??= {}>>
+	<<set $robin.rent to {}>>
 	<<for _oldName, _newName range { robindebt: "missedPayments", robindebtlimit: "missedPaymentLimit", inRobinsRoom: "collectedInRobinsRoom" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.rent[_newName] to V[_oldName]>>
@@ -137,7 +137,7 @@
 		<<run delete $robin.weeksSinceProtector>>
 	<</if>>
 
-	<<set $robin.punishment ??= {}>>
+	<<set $robin.punishment to {}>>
 	<<if $robinPillory>>
 		<<for _name range ["known", "distracted", "lockpicked"]>>
 			<<if $robinPillory[_name] is 1>>
@@ -160,6 +160,9 @@
 			<<run delete V[_oldName]>>
 		<</if>>
 	<</for>>
+	<<if $robin.punishment.current is 0>>
+		<<set $robin.punishment.current to "none">>
+	<</if>>
 	<<for _oldName, _newName range { robin_injured: "injuredAtDocks", robinmist: "inLandfillMistFight", robinmistknown: "pcKnowsRobinAtLandfill" }>>
 		<<if V[_oldName] is 1>>
 			<<set $robin.punishment[_newName] to true>>
@@ -175,8 +178,8 @@
 	<</if>>
 	<<run delete $robin.abandoned>>
 
-	<<set $robin.room ??= {}>>
-	<<set $robin.room.visit ??= {}>>
+	<<set $robin.room to {}>>
+	<<set $robin.room.visit to {}>>
 	<<for _oldName, _newName range { robincrycount: "timesPcCried", fromRobinRoom: "pcJustLeft", robindestination: "whereToGoAfterHearingRobinCrying" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.room[_newName] to V[_oldName]>>
@@ -200,7 +203,7 @@
 		<<run delete V[_oldName]>>
 	<</for>>
 
-	<<set $robin.orphanage ??= {}>>
+	<<set $robin.orphanage to {}>>
 	<<for _oldName, _newName range { passageRobinKitchen: "kitchenToReturnTo", robinBathKnown: "pcKnowsRobinInBath", robinbed: "whoseBedTonight" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.orphanage[_newName] to V[_oldName]>>
@@ -218,7 +221,7 @@
 		<<run delete $robin.autoWater>>
 	<</if>>
 
-	<<set $robin.outings ??= {}>>
+	<<set $robin.outings to {}>>
 	<<if $robin_amusements?.slot_win isnot undefined>>
 		<<set $robin_amusements.slotWin to $robin_amusements.slot_win is 1>>
 		<<run delete $robin_amusements.slot_win>>
@@ -230,13 +233,25 @@
 		<</if>>
 	<</for>>
 
-	<<set $robin.school ??= {}>>
-	<<for _oldName, _newName range { robinhistory: "historyClassStatus", robinexit: "canteenGoodbye", robinCDI: "infirmaryCrossdressingScene" }>>
-		<<if V[_oldName] isnot undefined>>
-			<<set $robin.school[_newName] to V[_oldName]>>
-			<<run delete V[_oldName]>>
-		<</if>>
-	<</for>>
+	<<set $robin.school to {}>>
+	<<if $robinCDI isnot undefined>>
+		<<set $robin.school.infirmaryCrossdressingScene to $robinCDI>>
+		<<unset $robinCDI>>
+	<</if>>
+	<<if $robinhistory isnot undefined>>
+		<<set $robin.school.historyClassStatus to { active: "acrossRoom", seat: "nextToPc", missing: "absent" }[$robinhistory]>>
+		<<unset $robinhistory>>
+	<</if>>
+	<<if $robinexit isnot undefined>>
+		<<set $robin.school.canteenGoodbye to {
+			leave: "pcStayingInCanteen",
+			library: "pcGoingToLibrary",
+			class: "goingToClassTogether",
+			"whitney leave": "warnedAboutWhitney",
+			"whitney concern": "worriedAboutWhitney",
+		}[$robinexit]>>
+		<<unset $robinexit>>
+	<</if>>
 	<<if $robin.stopmastur is 1>>
 		<<set $robin.school.stoppedPcMasturbatingInHistory to true>>
 	<<elseif $robin.stopmastur is 0>>
@@ -244,15 +259,20 @@
 	<</if>>
 	<<run delete $robin.stopmastur>>
 
-	<<set $robin.sex ??= {}>>
-	<<for _oldName, _newName range { robinUniqueComments: "encounterLinesSaid", robinWatchingMasturbation: "pcOrgasmsWhileWatched", robinWatchingMasturbationCount: "timesWatchedPcMasturbate" }>>
+	<<set $robin.sex to {}>>
+	<<for _oldName, _newName range { robinUniqueComments: "encounterLinesSaid", robinWatchingMasturbationCount: "timesWatchedPcMasturbate" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.sex[_newName] to V[_oldName]>>
 			<<run delete V[_oldName]>>
 		<</if>>
 	<</for>>
+	<<if $robinWatchingMasturbation gte 1>>
+		<<set $robin.sex.watchingPcMasturbate to true>>
+		<<set $robin.sex.pcOrgasmsWhileWatched to $robinWatchingMasturbation - 1>>
+	<</if>>
+	<<unset $robinWatchingMasturbation>>
 
-	<<set $robin.reunion ??= {}>>
+	<<set $robin.reunion to {}>>
 	<<for _oldName, _newName range { robinReunionScene: "whichToPlay", robinPostMortem: "pcCanTellAboutUb" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.reunion[_newName] to V[_oldName]>>
@@ -260,7 +280,7 @@
 		<</if>>
 	<</for>>
 
-	<<set $robin.ub ??= {}>>
+	<<set $robin.ub to {}>>
 	<<for _oldName, _newName range { robinTattoo: "tattoos", robinBeast: "huntBeast", robinDice: "numberOfDiceApproachers", robinDungeonKiss: "inKissEncounter", robinMachineSpeed: "machineSpeed", robinMetal: "inMetalScene", undergroundbrothelwithRobin: "arrivedWithPc" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.ub[_newName] to V[_oldName]>>
@@ -278,13 +298,27 @@
 	<</if>>
 	<<unset $robinFucked>>
 
-	<<set $robin.christmas ??= {}>>
+	<<set $robin.christmas to {}>>
 	<<for _oldName, _newName range { christmas_gift_robin: "giftFromPc", christmas_gift_robin_given: "pcGaveGift", christmas_robin_gift_received: "pcFoundCookies" }>>
 		<<if V[_oldName] isnot undefined>>
 			<<set $robin.christmas[_newName] to V[_oldName]>>
 			<<run delete V[_oldName]>>
 		<</if>>
 	<</for>>
+	<!-- The gift ended in "_unwrapped" until wrapped. Whether it's wrapped is pcWrappedGift, so only the item is kept -->
+	<<if $robin.christmas.giftFromPc isnot undefined>>
+		<<set _robinGiftRenames to {
+			shirt_unwrapped: "shirt",
+			sundress_unwrapped: "sundress",
+			kimono_unwrapped: "kimono",
+			tuxedo_set_unwrapped: "tuxedo",
+			gothic_gown_unwrapped: "gothicGown",
+			christmas_unwrapped: "christmasOutfit",
+			"gothic gown": "gothicGown",
+			christmas: "christmasOutfit",
+		}>>
+		<<set $robin.christmas.giftFromPc to _robinGiftRenames[$robin.christmas.giftFromPc] ?? $robin.christmas.giftFromPc>>
+	<</if>>
 	<<for _oldName, _newName range { christmas_gift_robin_wrapped: "pcWrappedGift", christmas_robin_lewd: "invitedPcToUnwrap" }>>
 		<<if V[_oldName] is 1>>
 			<<set $robin.christmas[_newName] to true>>
@@ -299,7 +333,7 @@
 		<<unset $christmas_robin_visit>>
 	<</if>>
 
-	<<set $robin.halloween ??= {}>>
+	<<set $robin.halloween to {}>>
 	<<if $forest_costume?.cd isnot undefined>>
 		<<set $forest_costume.crossdressing to $forest_costume.cd>>
 		<<run delete $forest_costume.cd>>
@@ -375,4 +409,27 @@
 	<<run delete $daily.robin.studycompany>>
 	<<run delete $daily.robin.wateringAsk>>
 	<<run delete $daily.robin.watered>>
+
+	<<if C.npc.Robin.lovestage isnot undefined>>
+		<<set $robin.loveMilestone to C.npc.Robin.lovestage>>
+	<</if>>
+	<<set $robin.crossdressingStory to { step: C.npc.Robin.cdquest ?? 0 }>>
+	<<if C.npc.Robin.crossdress isnot undefined>>
+		<<set $robin.crossdressingStory.comfortableAt to ["inPrivate", "atOrphanage", "atOrphanage", "inPublic", "atSchool", "atSchool"][C.npc.Robin.crossdress - 1]>>
+	<</if>>
+	<<if C.npc.Robin.cdstart isnot undefined>>
+		<<set $robin.crossdressingStory.startedAt to C.npc.Robin.cdstart>>
+	<</if>>
+	<<if C.npc.Robin.cdstanddenial is 1>>
+		<<run Memories.Robin.add("pcDiscouragedCrossdressingAtStand")>>
+	<</if>>
+	<<if C.npc.Robin.lovewake is 1>>
+		<<set $robin.orphanage.wakingPc to true>>
+	<</if>>
+	<<if C.npc.Robin.comforted is 0>>
+		<<set $robin.punishment.awaitingComfort to true>>
+	<</if>>
+	<<for _oldKey range ["lovestage", "cdquest", "crossdress", "cdstart", "cdstanddenial", "lovewake", "comforted"]>>
+		<<run delete C.npc.Robin[_oldKey]>>
+	<</for>>
 <</widget>>

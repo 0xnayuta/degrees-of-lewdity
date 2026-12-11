@@ -9,15 +9,13 @@ declare global {
 	export interface WinterState {
 		/** How far Winter's lake research has gone. Unset until the PC first asks about it.
 		 *
-		 * 0: only for a moment the first time the PC asks, before it becomes 1.
+		 * "channelExplained": Winter found the channel north of the lake is partly man-made and wants someone to follow the brook.
 		 *
-		 * 1: Winter found the channel north of the lake is partly man-made and wants someone to follow the brook.
+		 * "bogScouted": the PC scouted the bog and Winter is sending a team.
 		 *
-		 * 2: the PC scouted the bog and Winter is sending a team.
-		 *
-		 * 3: the team came back with samples.
+		 * "bogTeamFormed": the team came back with samples and the bog team formed.
 		 */
-		lakeResearchStage?: 0 | 1 | 2 | 3;
+		lakeResearchStage?: "channelExplained" | "bogScouted" | "bogTeamFormed";
 		/** If Winter searched the history classroom's cupboards during a lesson this Halloween.
 		 * Stops the scene playing again until Halloween ends.
 		 * TODO: Nothing follows this up yet. */

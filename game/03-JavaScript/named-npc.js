@@ -632,7 +632,7 @@ function npcCanHunt(npc) {
 window.npcCanHunt = npcCanHunt;
 
 function wraithSleepEventCheck() {
-	return V.ivoryWraith.state !== "" && V.ivoryWraith.hunt.nightmare === "tonight" && npcCanHunt("Ivory Wraith");
+	return V.ivoryWraith.state && V.ivoryWraith.hunt.nightmare === "tonight" && npcCanHunt("Ivory Wraith");
 }
 window.wraithSleepEventCheck = wraithSleepEventCheck;
 

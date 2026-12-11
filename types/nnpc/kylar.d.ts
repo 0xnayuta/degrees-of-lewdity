@@ -59,11 +59,11 @@ declare global {
 		school: {
 			/**
 			 * Where Kylar sits in English. Unset until the PC's first English lesson with Kylar.
-			 * - 0: across the room, staring at the PC.
-			 * - 1: after $kylar.romance, ready to move next to the PC once Kylar's love is 60+.
-			 * - 2: next to the PC.
+			 * - "apart": across the room, staring at the PC.
+			 * - "willMoveNextToPc": after $kylar.romance, ready to move next to the PC once Kylar's love is 60+.
+			 * - "sitsNextToPc": next to the PC.
 			 */
-			englishSeat?: 0 | 1 | 2;
+			englishSeat?: "apart" | "willMoveNextToPc" | "sitsNextToPc";
 			/**
 			 * Where Kylar is in the current English lesson. Set at the start of each lesson.
 			 * - `"acrossRoom"`: staring at the PC from across the classroom.

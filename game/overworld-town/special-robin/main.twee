@@ -1,6 +1,6 @@
 :: Robin's Room Entrance
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _robin to statusCheck("Robin")>>
+<<run getRobinLocation()>>
 
 <<if $robin.rent.missedPayments gte $robin.rent.missedPaymentLimit and !Memories.Robin.has("firstDebtPunishment") and !$robin.rent.pcPaysForRobin>>
 	<<set $robin.room.hasConsole to false>>
@@ -24,7 +24,7 @@
 	<<endevent>>
 	<<main_hall_icon>><<link [[Main hall (0:01)|Orphanage]]>><<pass 1>><</link>>
 	<br>
-<<elseif $robin.punishment.current isnot 0>>
+<<elseif $robin.punishment.current isnot "none">>
 	You go to Robin's room. You knock, but there's no response, nor is there a note on the door. You peek inside. There's no one there.
 	<br><br>
 	<<if $robin.punishment.current is "pillory" and !$robin.punishment.pillory.known and Time.hour gte 7 and Time.hour lte 15 and $robin.punishment.pillory.active>>
@@ -57,7 +57,7 @@
 	<br>
 <<elseif _robin_location is "sleep">>
 	You go to Robin's room. There's a note on the door. "Sleeping!"
-	<<if $robin.stayedUp is 1 and Time.hour is 21>>
+	<<if $robin.stayedUp is "tonight" and Time.hour is 21>>
 		<br><br>
 		You can hear a shuffle of papers inside.
 		<br><br>
@@ -118,7 +118,7 @@
 	<br><br>
 	<<main_hall_icon>><<link [[Main hall (0:01)|Orphanage]]>><<pass 1>><<endevent>><</link>>
 	<br>
-<<elseif Time.hour is 17 and _robin.trauma lte 60 and $daily.robin.homework isnot "stoppedForPc" and Time.schoolTerm>>
+<<elseif Time.hour is 17 and C.npc.Robin.trauma lte 60 and $daily.robin.homework isnot "stoppedForPc" and Time.schoolTerm>>
 	<<npc Robin>><<person1>>
 	<<if $daily.robin.homework isnot "toldPc">>
 		<<set $daily.robin.homework to "toldPc">>
@@ -218,7 +218,7 @@ You tell Robin you want to hang out with <<him>>.
 <<else>>
 	<<if C.npc.Robin.dom gte 40>>
 		<<if $trauma gte ($traumamax / 2)>>
-			<<set $daily.robin.homework to "stoppedForPc">><<set $robin.stayedUp to 1>>
+			<<set $daily.robin.homework to "stoppedForPc">><<set $robin.stayedUp to "tonight">>
 			Robin looks at you with concern. "Are you alright?" <<he>> asks. <<He>> takes you into <<his>> room.
 			<br><br>
 			<<robinoptions>>
@@ -228,7 +228,7 @@ You tell Robin you want to hang out with <<him>>.
 			<<link [[Leave|Orphanage]]>><<endevent>><</link>>
 		<</if>>
 	<<else>>
-		<<set $daily.robin.homework to "stoppedForPc">><<set $robin.stayedUp to 1>>
+		<<set $daily.robin.homework to "stoppedForPc">><<set $robin.stayedUp to "tonight">>
 		Robin looks conflicted. "O-okay," <<he>> agrees after much hesitation. "If you want." You enter <<his>> room.
 		<br><br>
 		<<robinoptions>>
@@ -237,7 +237,7 @@ You tell Robin you want to hang out with <<him>>.
 
 :: Robin Study Ask Break
 <<effects>>
-<<set $daily.robin.homework to "stoppedForPc">><<set $robin.stayedUp to 1>>
+<<set $daily.robin.homework to "stoppedForPc">><<set $robin.stayedUp to "tonight">>
 Robin's coldness and your inner wounds overwhelm you. You burst into tears in front of the door, telling Robin you need <<him>>.
 <br><br>
 The door opens again. Robin looks conflicted, <<his>> face guilty. "Oh, I... It's okay, come in." <<He>> invites you into <<his>> room.<<stress -3>><<lstress>>
@@ -578,7 +578,7 @@ You tell Robin the problem you're facing. <<He>> sketches a timeline, which help
 	"Do you know how I can get better at kissing?" you ask.
 <</if>><<promiscuityMessage 2>>
 <<if $robin.romance and C.npc.Robin.lust gte 40>>
-	<<set $robin.stayedUp to 1>>
+	<<set $robin.stayedUp to "tonight">>
 	<<if C.npc.Robin.dom gte 60>>
 		Robin chuckles, "What are you thinking about instead of studying?" <<he>> says, and pokes your forehead.
 	<<else>>
@@ -711,7 +711,7 @@ You hold the slip of paper out of <<his>> reach, tickling <<him>> while <<hes>> 
 
 :: Robin Study Hide Notes
 <<effects>><<wearProp "paper note">>
-<<set $robin.stayedUp to 1>>
+<<set $robin.stayedUp to "tonight">>
 You shove the note <<if !$worn.under_lower.type.includes("naked")>>into your $worn.under_lower.name<<else>>between your legs<</if>> before Robin can touch it. Robin's hand freezes in mid-air. <<He>> looks confused.
 <br><br>
 <<if $speech_attitude is "meek">>
@@ -763,7 +763,7 @@ You shove the note <<if !$worn.under_lower.type.includes("naked")>>into your $wo
 	<<set $masturbationstat += 1>>
 	<<masturbationstart>>
 	<<set $timer to 10>>
-	<<set $robin.stayedUp to 1>>
+	<<set $robin.stayedUp to "tonight">>
 	You begin to pleasure yourself.
 	<br><br>
 	Robin notices and blushes bright red, "Wh-what are you doing?" <<he>> stammers.
@@ -891,7 +891,7 @@ You shove the note <<if !$worn.under_lower.type.includes("naked")>>into your $wo
 <<if $phase gte 2>>
 	You've managed to keep Robin's attention on you. There may be no studying tonight. <<if $phase is 2>><<npcincr Robin lust 5>><<glust>><</if>>
 <<else>>
-	<<if $robin.stayedUp isnot 1>>
+	<<if $robin.stayedUp isnot "tonight">>
 		You and Robin have both finished your homework. It's a relief to have things done.
 	<<else>>
 		You finish your homework. Robin looks distracted. Finally, <<he>> closes the book with a sigh.
@@ -1198,7 +1198,7 @@ Finally, you stand victorious outside of Robin's room,
 <</if>>
 <br><br>
 
-<<if Memories.Robin.has("pcVisitedRoomNaked") or ($robin.rent.missedPayments gte $robin.rent.missedPaymentLimit and !Memories.Robin.has("firstDebtPunishment") and !$robin.rent.pcPaysForRobin) or $robin.punishment.current isnot 0>>
+<<if Memories.Robin.has("pcVisitedRoomNaked") or ($robin.rent.missedPayments gte $robin.rent.missedPaymentLimit and !Memories.Robin.has("firstDebtPunishment") and !$robin.rent.pcPaysForRobin) or $robin.punishment.current isnot "none">>
 	<<link [[Next|Robin's Room Entrance]]>><</link>>
 <<elseif $robin.room.refusedNakedPc>>
 	<<link [[Next|Robin Room Naked Fail]]>><<npc Robin>><</link>>
@@ -1209,7 +1209,6 @@ Finally, you stand victorious outside of Robin's room,
 
 :: Robin Room Naked 2
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if !$robin.romance>>
 
@@ -1619,7 +1618,6 @@ You return Robin's affections and nibble <<his>> neck as <<he>> guides you towar
 
 :: Robin Room Naked Sex
 
-<<set _robin to statusCheck("Robin")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -2321,7 +2319,6 @@ The doctor turns away and types something into <<person3>><<his>> computer. Robi
 
 :: Robin Trauma Talk
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<run statusCheck("Robin")>>
 
 <<if $rng gte 51>>
 	<<set _topic to $robin.punishment.last>>
@@ -2463,7 +2460,6 @@ Once home, Robin gives you a surprise hug. "Thank you," <<he>> says. <<Hes>> tea
 
 :: Robin Walk School
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if $tutorial is 0 and !$debug>>
 	<<endevent>>
@@ -2480,7 +2476,7 @@ Once home, Robin gives you a surprise hug. "Thank you," <<he>> says. <<Hes>> tea
 	<<if !$worn.face.type.includes("gag")>>
 		<<if C.npc.Robin.trauma gte 80>>
 		<<elseif C.npc.Robin.trauma gte 40>>
-		<<elseif $robin.stayedUp is 2>>
+		<<elseif $robin.stayedUp is "lastNight">>
 			Robin starts to nod off as <<he>> walks. You are worried <<he>> will bump into something, but luckily you are holding <<his>> hand.
 		<<else>>
 			You chat with <<him>> as you walk.
@@ -2504,7 +2500,7 @@ Once home, Robin gives you a surprise hug. "Thank you," <<he>> says. <<Hes>> tea
 			You chat with <<him>> on the way, though <<he>> falls silent when there are other people near.
 		<<else>>
 			You chat with <<him>> on the way.
-			<<if $robin.stayedUp is 2>>
+			<<if $robin.stayedUp is "lastNight">>
 				Robin starts to nod off as <<he>> walks. You are worried <<he>> will bump into something.
 			<</if>>
 			<<ltrauma>><<lstress>><<lrtrauma>><<trauma -2>><<stress -4>><<npcincr Robin trauma -2>>
@@ -2598,7 +2594,6 @@ You nod, continuing to walk to the school with Robin. The rest of the trip is un
 
 :: Robin Walk Home
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<npc Robin>><<person1>>You run up to Robin.
 
@@ -3026,7 +3021,7 @@ Before they manage to fire it up and flee, the masked people already hop onboard
 :: Docks_Robin Swap
 <<location "sea">><<effects>>
 
-<<set $robin.punishment.daysLeft to 0>><<set $robin.punishment.current to 0>>
+<<set $robin.punishment.daysLeft to 0>><<set $robin.punishment.current to "none">>
 <<run Memories.Robin.add("rescuedFromDocksAlone")>>
 
 The <<person1>><<person>> unties Robin, who doesn't seem to be aware of what's happening. They shove you on the table instead, and soon have you bound.
@@ -3117,7 +3112,7 @@ They argue for a while, the topic of conversation moving away from you. You're l
 
 :: Docks_Robin Rescue
 <<set $outside to 1>><<set $location to "docks">><<effects>>
-<<npc Robin>><<person1>><<set $robin.punishment.daysLeft to 0>><<set $robin.punishment.current to 0>>
+<<npc Robin>><<person1>><<set $robin.punishment.daysLeft to 0>><<set $robin.punishment.current to "none">>
 You hold Robin close and move away from the docks. You're trying to work out where to find something to keep Robin warm when a car pulls up. <span class="purple">It's Bailey.</span>
 <br><br>
 
@@ -3699,7 +3694,6 @@ You pull away again, this time turning aside so <<his>> kiss lands on your cheek
 :: Robin Stroke
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
-<<set _robin to statusCheck("Robin")>>
 
 <<if $robin.romance and random(0,100) gte C.npc.Robin.lust>>
 	<<He>> makes a satisfied sound. "I feel so safe with you," <<he>> says with a sigh.
@@ -3738,7 +3732,7 @@ You pull away again, this time turning aside so <<his>> kiss lands on your cheek
 	<<if C.npc.Robin.lust gte 80>>
 		After another minute or two of this, you realise that <<hes>> slowly begun pressing <<his>> head against your crotch.
 		<<if C.npc.Robin.penis isnot "none" and C.npc.Robin.penissize gte 2>>
-			As you look down, your eyes are drawn to a bulge forming in Robin's <<npcClothesText _robin "lower">>.
+			As you look down, your eyes are drawn to a bulge forming in Robin's <<npcClothesText `C.npc.Robin` "lower">>.
 			<<if C.npc.Robin.penissize is 3>>
 				It's big.
 			<<elseif C.npc.Robin.penissize gte 4>>
@@ -3865,7 +3859,7 @@ One of them, a <<generatey1>><<person1>><<person>>, laughs. "Aww, is this your <
 	You sit down next to Robin. The other students at the table pick up their food and leave, afraid of being seen with you. Robin doesn't care. "Hey," <<he>> says.
 
 <<else>>
-	<<if $robin.stayedUp is 2>>
+	<<if $robin.stayedUp is "lastNight">>
 		You sit next to Robin, who waves at you. There's dark circles under <<his>> eyes. "Hey," <<he>> greets you. Robin starts to doze off with the fork in <<his>> mouth, almost dropping <<his>> head into <<his>> lunch. <<He>> tries <<his>> best to reply to your conversation.
 		<br><br>
 	<<elseif $rng gte 91>>
@@ -3968,8 +3962,8 @@ _skin_array.includes("right_cheek") and !["tattoo", "brand", "magic"].includes($
 	<<endevent>>
 
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <<elseif C.npc.Kylar.state is "active" and C.npc.Kylar.love gte 60 and random(1, 100) gte 50>>
 	<<endevent>><<npc Kylar>><<person1>>
@@ -3985,7 +3979,7 @@ _skin_array.includes("right_cheek") and !["tattoo", "brand", "magic"].includes($
 <<elseif $robin.romance and C.npc.Robin.trauma lte 10>>
 	<<link [[Eat|Canteen Lunch Robin End]]>><</link>>
 	<br>
-	<<if $robin.stayedUp isnot 2>>
+	<<if $robin.stayedUp isnot "lastNight">>
 		<<link [[Tease under the table|Canteen Lunch Robin Tease 1]]>><<npcincr Robin lust 1>><</link>><<promiscuityLabel 1>><<glust>>
 	<</if>>
 	<br>
@@ -4024,8 +4018,8 @@ _skin_array.includes("right_cheek") and !["tattoo", "brand", "magic"].includes($
 	<<endevent>>
 
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<unset $kylar.school.canteenGoodbye>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <<else>>
 	You have a pleasant chat with <<him>> while eating. "I'm going to wait in the classroom," <<he>> says when you're done. "I don't like being late." <<He>> hugs you. "Do you want to come with me?"
@@ -4039,8 +4033,8 @@ _skin_array.includes("right_cheek") and !["tattoo", "brand", "magic"].includes($
 	<<endevent>>
 
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<unset $kylar.school.canteenGoodbye>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <</if>>
 
@@ -4078,8 +4072,8 @@ _skin_array.includes("right_cheek") and !["tattoo", "brand", "magic"].includes($
 	<<endevent>>
 
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<unset $kylar.school.canteenGoodbye>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <<else>>
 	You and Robin have a pleasant chat while eating. "I'm going to wait in the classroom," <<he>> says when you're done. "I don't like being late." <<He>> hugs you. "Do you want to come with me?"
@@ -4092,8 +4086,8 @@ _skin_array.includes("right_cheek") and !["tattoo", "brand", "magic"].includes($
 	<</if>>
 	<<endevent>>
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 <</if>>
 
@@ -4475,8 +4469,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 <br><br>
 <<endevent>>
 <<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 <br>
 
 :: Canteen Lunch Fight
@@ -4551,8 +4545,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 	<<endcombat>>
 	<<endevent>>
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 
 <<elseif $enemyhealth lte 0>>
@@ -4572,8 +4566,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 	<<silently>><<clotheson>><</silently>>
 	<<endcombat>>
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 	<br>
 
 <<elseif $alarm is 1 and $rescue gte 1>>
@@ -4615,8 +4609,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 	<<ltrauma>><<lstress>><<trauma -2>><<stress -4>><<pass 20>>
 	<br><br>
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "whitney concern">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "whitney concern">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "worriedAboutWhitney">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "worriedAboutWhitney">><<set $phase2 to "canteen">><</link>>
 	<br>
 
 <<else>>
@@ -4657,8 +4651,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 		<<endevent>>
 		<br><br>
 		<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-		<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-		<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+		<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+		<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 		<br>
 
 	<<case 2>>
@@ -4674,8 +4668,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 		<<endevent>>
 		<br><br>
 		<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-		<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-		<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+		<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+		<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 		<br>
 	<<default>>
 		"Okay... you'll take care of yourself, right?" You go back to the table and chat with Robin while eating. <<He>> tries to follow your conversation but keeps getting distracted by the bruise on the back of your hand. <<ltrauma>><<lstress>><<trauma -2>><<stress -4>><<pass 20>>
@@ -4684,8 +4678,8 @@ As you watch Robin from behind, you notice <<person2>><<his>> shoulders shaking 
 		<<endevent>>
 		<br><br>
 		<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-		<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "library">><<set $phase2 to "library">><</link>><br>
-		<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "leave">><<set $phase2 to "canteen">><</link>>
+		<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcGoingToLibrary">><<set $phase2 to "library">><</link>><br>
+		<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to "pcStayingInCanteen">><<set $phase2 to "canteen">><</link>>
 		<br>
 <</switch>>
 
@@ -4858,7 +4852,6 @@ When it's done, Robin looks a little relieved. "Are you feeling better now?" <<h
 
 :: Robin Room Bed Intro
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<set $robin.orphanage.whoseBedTonight to "theirs">><<set $bedGuest to "Robin">>
 
 <<if $robin.romance and C.npc.Robin.trauma lt 50>>
@@ -4877,7 +4870,6 @@ When it's done, Robin looks a little relieved. "Are you feeling better now?" <<h
 
 :: Robin Room Bed
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<wearoutfit>>
 
 <<if $robin.romance and C.npc.Robin.trauma lt 50>>
@@ -5887,8 +5879,8 @@ Robin looks down, then at you, waiting for your response.
 	<<link [[Next|Canteen]]>><<endevent>><</link>>
 <<else>>
 	<<historyicon>><<link [[Go with Robin to your history lesson (0:01)|History Classroom]]>><<set $justEntered to true>><<set $daily.robin.walkingToHistoryClass to true>><<pass 1>><</link>><br>
-	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to $phase is 0 ? "whitney concern" : "whitney leave">><<set $phase2 to "library">><</link>><br>
-	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to $phase is 0 ? "whitney concern" : "whitney leave">><<set $phase2 to "canteen">><</link>>
+	<<schoolicon "library">><<link [[Say you'd rather go to the library|Canteen Stay]]>><<set $robin.school.canteenGoodbye to $phase is 0 ? "worriedAboutWhitney" : "warnedAboutWhitney">><<set $phase2 to "library">><</link>><br>
+	<<foodicon "eat">><<link [[Stay in the canteen|Canteen Stay]]>><<set $robin.school.canteenGoodbye to $phase is 0 ? "worriedAboutWhitney" : "warnedAboutWhitney">><<set $phase2 to "canteen">><</link>>
 <</if>>
 <br>
 
@@ -6644,7 +6636,6 @@ You notice a look of disgust on Robin's face. Furrowing <<his>> eyebrows, <<he>>
 
 :: Robin Brothel 2
 <<set $outside to 0>><<set $location to "brothel">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if Memories.Robin.has("confrontedPcAtBrothel")>>
 	You take a seat at the edge of the bed and stare down in shame. Robin smiles, though you can tell there's some pain behind it.
@@ -6756,7 +6747,6 @@ You notice a look of disgust on Robin's face. Furrowing <<his>> eyebrows, <<he>>
 
 :: Robin Brothel 3
 <<set $outside to 0>><<set $location to "brothel">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if $phase is 0>>
 	Robin smiles. "Thank you."
@@ -6855,7 +6845,6 @@ You notice a look of disgust on Robin's face. Furrowing <<his>> eyebrows, <<he>>
 
 :: Robin Brothel Home
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 You arrive at the orphanage and step off the bus. Robin walks you to your room.
 <br><br>
@@ -6926,7 +6915,6 @@ You arrive at the orphanage and step off the bus. Robin walks you to your room.
 
 :: Robin Brothel Sleep
 <<set $outside to 0>><<set $location to "home">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if $phase is 0>>
 	<<if C.npc.Robin.trauma gte 50>>
@@ -6976,7 +6964,6 @@ You arrive at the orphanage and step off the bus. Robin walks you to your room.
 :: Robin Room Wake
 <<set $outside to 0>><<set $location to "home">><<effects>>
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 <!-- Phase 0: Robin's still asleep / Phase 1: Robin wakes up with the player / Phase 2: Robin's already awake / Phase 3: Robin is not present -->
 <<if $phase is 3>>
 	<<storeon "bed">>
@@ -7051,7 +7038,6 @@ You arrive at the orphanage and step off the bus. Robin walks you to your room.
 :: Robin Mist Intro
 <<set $location to "landfill">><<set $outside to 1>><<effects>>
 <<npc Robin>><<person1>>
-<<run statusCheck("Robin")>>
 <<run Memories.Robin.add("foundAtLandfill")>>
 
 You desperately call out Robin's name again as you enter the deepest parts of the landfill. Your voice gets hoarse.
@@ -7120,7 +7106,6 @@ Robin's grip on your hand trembles, then tightens. <<His>> arm reaches up yours,
 <br><br>
 
 :: Robin Mist Fight
-<<run statusCheck("Robin")>>
 <<if $molestationstart is 1>>
 	<<set $robin.punishment.inLandfillMistFight to true>>
 	<<set $noBodyWriting to true>>
@@ -7153,7 +7138,6 @@ Robin's grip on your hand trembles, then tightens. <<His>> arm reaches up yours,
 <<set $location to "landfill">><<set $outside to 1>><<effects>>
 <<unset $robin.punishment.inLandfillMistFight>>
 <<run Memories.Robin.add("rapedPcUnderLandfillMist")>>
-<<set _robin to statusCheck("Robin")>>
 <<if C.npc.Robin.trauma lt 25>>
 	<<set C.npc.Robin.trauma to 25>>
 <</if>>
@@ -7192,9 +7176,8 @@ Robin's grip on your hand trembles, then tightens. <<His>> arm reaches up yours,
 :: Robin Mist Rescue
 <<set $location to "landfill">><<set $outside to 1>><<effects>>
 <<set $robin.punishment.daysLeft to 0>>
-<<set $robin.punishment.current to 0>>
+<<set $robin.punishment.current to "none">>
 <<unset $robin.punishment.pcKnowsRobinAtLandfill>>
-<<set _robin to statusCheck("Robin")>>
 <<npc Robin>><<person1>>
 
 <<if $robin.romance>>"I'm so sorry! Are you okay?" Robin is crying, still naked. <<His>> words broken by the occasional choked sob.<<else>>"No! No, I'm so sorry! Are you okay?" Robin is crying, still naked. <<He>> looks terrified, but you can't help your wariness, your eyes tracking <<his>> movements.<</if>>
@@ -7398,7 +7381,6 @@ They nod in response. Reluctantly, the orphans scatter, heading back to their ro
 
 :: Robin Pillory Watch
 <<set $outside to 1>><<set $location to "town">><<effects>><<set $bus to "cliff">>
-<<set _robin to statusCheck("Robin")>>
 <<npc Robin>><<person1>>
 
 You join the crowd around the pillory on Cliff Street. Robin is locked in the town pillory. A small group watches as <<he>> is forced prone.
@@ -7453,7 +7435,7 @@ You join the crowd around the pillory on Cliff Street. Robin is locked in the to
 		Robin cries out, begging for them to stop. They don't listen.
 	<</if>>
 	<<if $robin.punishment.pillory.danger lte 5>>
-		<<His>> <<npcClothesText _robin "lower">> have been pulled down, revealing <<his>> <<if C.npc.Robin.pronoun is "f">>pink heart print boyshorts<<else>>baby blue briefs<</if>>
+		<<His>> <<npcClothesText `C.npc.Robin` "lower">> have been pulled down, revealing <<his>> <<if C.npc.Robin.pronoun is "f">>pink heart print boyshorts<<else>>baby blue briefs<</if>>
 		to the crowd.
 	<<else>>
 		<<His>> ass has been exposed, making <<his>> <<if C.npc.Robin.penis isnot "none">>penis<<else>>vagina<</if>> visible to all.
@@ -7569,7 +7551,6 @@ remaining before Robin can be freed.
 
 :: Robin Pillory Failure
 <<set $outside to 1>><<set $location to "town">><<effects>><<set $bus to "cliff">>
-<<set _robin to statusCheck("Robin")>>
 <<set $robin.punishment.pillory.rescueFailed to true>>
 <<npc Robin>><<person1>>
 <<robinPilloryFailure>>
@@ -7666,7 +7647,6 @@ And all hope vanishes from <<his>> voice as <<he>> touches a bruise on <<his>> f
 
 :: Robin Pillory Failure Optimism
 <<set $outside to 1>><<set $location to "town">><<effects>><<set $bus to "cliff">>
-<<run statusCheck("Robin")>>
 
 <<if $speech_attitude is "meek">>
 	"Come what may, we can do this. Together." You smile softly.
@@ -7691,7 +7671,6 @@ You gently put <<him>> down on <<his>> bed and tuck <<him>> in. "Good night Robi
 
 :: Robin Pillory Failure Pessimism
 <<set $outside to 1>><<set $location to "town">><<effects>><<set $bus to "cliff">>
-<<run statusCheck("Robin")>>
 
 <<if $speech_attitude is "meek">>
 	"The world is cruel, and being safe in it is... hard," your voice trembles slightly.
@@ -7714,7 +7693,6 @@ You gently put <<him>> down on <<his>> bed and tuck <<him>> in. "Good night Robi
 
 :: Robin Pillory Lockpick
 <<set $outside to 1>><<set $location to "town">><<effects>><<set $bus to "cliff">>
-<<set _robin to statusCheck("Robin")>>
 <<npc Robin>><<person1>>
 <<set $robin.punishment.pillory.distracted to false>>
 <<wearProp "lockpick">>
@@ -8040,7 +8018,6 @@ You run off to a nearby gardening store and start looking for something that wil
 
 :: Robin Pillory Escape End
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<person1>>
 <<if $stalk_end is "confront">>
@@ -8182,7 +8159,6 @@ You run off to a nearby gardening store and start looking for something that wil
 <<link [[Next|Robin Pillory Escape Orphanage]]>><<endevent>><<set $phase to 0>><</link>>
 
 :: Robin Pillory Escape Orphanage
-<<set _robin to statusCheck("Robin")>>
 <<set $outside to 0>><<set $location to "home">><<effects>>
 <<run Memories.Robin.add("rescuedFromPillory")>>
 <<npc Robin>><<person1>>
@@ -8244,7 +8220,6 @@ You run off to a nearby gardening store and start looking for something that wil
 <br>
 
 :: Robin Pillory Bath
-<<set _robin to statusCheck("Robin")>>
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
 <<if !$robin.punishment.pillory.naked>>
@@ -8306,7 +8281,6 @@ Once Robin is squeaky clean you help <<him>> get dressed in a towel and you both
 
 
 :: Robin Pillory Bath Wait
-<<run statusCheck("Robin")>>
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
 <<if $speech_attitude is "meek">>
@@ -8327,7 +8301,6 @@ Eventually, you hear the water begin to drain, and Robin exits the bathroom in a
 
 :: Robin Pillory Finish
 <<unset $robin.punishment.pillory>>
-<<set _robin to statusCheck("Robin")>>
 <<set $outside to 0>><<set $location to "home">><<effects>>
 
 Once inside, Robin sits down on <<his>> bed and you sit next to <<him>>.
@@ -8347,14 +8320,14 @@ Robin's breathing slows as <<he>> softly falls asleep. You keep holding <<him>> 
 
 You gently put <<him>> down on <<his>> bed and tuck <<him>> in. "Good night, Robin," you whisper before closing the door.
 
-<<set $robin.punishment.current to 0>><<set $robin.punishment.daysLeft to 0>>
+<<set $robin.punishment.current to "none">><<set $robin.punishment.daysLeft to 0>>
 <<run setRobinLocationOverride("sleep", numbersBetween(1, 24))>>
 <br><br>
 
 <<main_hall_icon>><<link [[Main hall (0:01)|Orphanage]]>><<pass 1>><<endevent>><</link>>
 
 :: Robin Mischief
-<<effects>><<set _robin to statusCheck("Robin")>>
+<<effects>>
 <<npc Robin>><<person1>>
 
 You open the door and take a look inside.
@@ -8386,7 +8359,7 @@ You're about to enter when the cover slides down, <<npcRevealText $NPCList[0] "l
 <</if>>
 
 :: Robin Mischief Watch
-<<effects>><<set _robin to statusCheck("Robin")>>
+<<effects>>
 
 <<He>> keeps working <<his>> <<personPenis>> while standing on all fours. <<His>> half-clothed body jerks with each movement of <<his>> hand. After a few minutes, <<his>> back arches and
 <<if C.npc.Robin.penis isnot "none">>
@@ -8457,7 +8430,7 @@ You apologise and close the door. You hear Robin call out to you, before giving 
 <<link [[Next|Orphanage]]>><<endevent>><</link>>
 
 :: Robin Mischief Enter
-<<effects>><<set _robin to statusCheck("Robin")>>
+<<effects>>
 
 You enter, closing the door on your way in. Robin pats a spot on <<his>> bed next to <<him>> and you sit down.
 <br><br>
@@ -8484,7 +8457,6 @@ You get up from the bed and leave the room. Robin doesn't look at you.
 <<link [[Next|Orphanage]]>><<endevent>><</link>>
 
 :: Robin Mischief Sex
-<<set _robin to statusCheck("Robin")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -8781,7 +8753,6 @@ Robin exits the bath and wraps <<himself>> in a towel. "I'll wait for you in my 
 <<link [[Next|Bath Finish]]>><<endevent>><</link>>
 
 :: Robin Bath Sex
-<<set _robin to statusCheck("Robin")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>

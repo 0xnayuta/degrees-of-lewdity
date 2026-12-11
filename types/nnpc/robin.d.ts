@@ -59,10 +59,48 @@ declare global {
 		christmas: RobinChristmas;
 		/** Robin at Halloween. `time.js` resets it to `{}` when Halloween ends. */
 		halloween: RobinHalloween;
-		/** 1: Robin stayed up late tonight.
+		/** "tonight": Robin is staying up late tonight.
 		 *
-		 * 2: Robin is tired the next day. If set when the week rolls over, Robin earns 250 that week instead of 300. */
-		stayedUp?: 0 | 1 | 2;
+		 * "lastNight": Robin is tired the next day. If set when the week rolls over, Robin earns 250 that week instead of 300.
+		 *
+		 * Unset otherwise. */
+		stayedUp?: "tonight" | "lastNight";
+		/**
+		 * The last friendship/love line Robin has said in their room. Unset until Robin's love reaches 5.
+		 * Gates Robin's flirt responses.
+		 */
+		loveMilestone?: number;
+		/** Robin's crossdressing story. */
+		crossdressingStory: RobinCrossdressingStory;
+	}
+
+	/** Robin's crossdressing story, stored in `$robin.crossdressingStory`. */
+	export interface RobinCrossdressingStory {
+		/**
+		 * The last scene of the story the PC has seen.
+		 * - 0: not started. Starts at 0 when Robin is met.
+		 * - 1: the PC walked in on Robin crossdressing and encouraged them (Robin CD Encourage).
+		 * - 2: someone knocked while Robin was crossdressing with the PC, and the PC encouraged them (Robin CD Door Encourage).
+		 * - 3: the PC went over to Robin crossdressing at the orphanage (Robin CD Socialise).
+		 * - 4: the PC stood up for Robin crossdressing at their stand (Robin's Stand CD Intervene or Robin's Stand CD Reassure).
+		 * - 5: the PC agreed to Robin crossdressing at school (Robin School CD Accept).
+		 * - 6: the PC ate lunch with Robin crossdressing in the canteen (Canteen Lunch Robin CD 1).
+		 * - 7: finished, in the school infirmary (School Infirmary Robin CD Intro). Earns the "Robin's Song" feat.
+		 */
+		step: number;
+		/**
+		 * Where Robin is comfortable crossdressing.
+		 *
+		 * - "inPrivate": only alone in their room
+		 * - "atOrphanage": around the orphanage
+		 * - "inPublic": also at the park and beach
+		 * - "atSchool": also at school.
+		 *
+		 * Read by `robinCrossdressesHere()` to determine what Robin is wearing.
+		 */
+		comfortableAt?: "inPrivate" | "atOrphanage" | "inPublic" | "atSchool";
+		/** Whether the story started from Robin's Christmas gift or Robin's Halloween costume. */
+		startedAt?: "christmas" | "halloween";
 	}
 
 	/** Robin being upset with the PC, stored in `$robin.hurt`. Add to it with `addRobinHurt`. */
@@ -131,8 +169,8 @@ declare global {
 
 	/** Where Bailey has sent Robin and what happened there, stored in `$robin.punishment`. */
 	export interface RobinPunishment {
-		/** Where Robin has been taken as punishment. 0 when Robin is home. */
-		current: 0 | RobinPunishmentPlace;
+		/** Where Robin has been taken as punishment. "none" when Robin is home. */
+		current: "none" | RobinPunishmentPlace;
 		/** Days left of Robin's current punishment, 0 to 30. Robin comes home at 0, or sooner if the PC rescues Robin. */
 		daysLeft?: number;
 		/** Robin's most recent punishment.
@@ -159,6 +197,9 @@ declare global {
 		 * Set up each time Robin is sent there, and removed when the PC frees Robin or at midnight after a failed rescue.
 		 */
 		pillory?: RobinPillory;
+		/** If Robin is back from a punishment and the PC hasn't comforted Robin yet.
+		 * Set when a punishment starts, unset when the PC next knocks on Robin's door. */
+		awaitingComfort?: true;
 	}
 
 	/** Robin's room, stored in `$robin.room`. */
@@ -201,6 +242,9 @@ declare global {
 	export interface RobinOrphanage {
 		/** If Robin has already climbed into the PC's bed tonight. Reset at noon. */
 		climbedIntoPcBed?: boolean;
+		/** If Robin interrupted the PC's sleep to climb into bed with them.
+		 * Plays a wake up scene, then it's unset. */
+		wakingPc?: true;
 		/** Which kitchen Robin's morning kitchen scene started in so that PC is returned there when the scene is over. Unset afterwards. */
 		kitchenToReturnTo?: "Kitchen" | "Orphanage Loft Kitchen";
 		/** If the PC knows Robin is in the bath, either from seeing the note on Robin's door or from walking in on them.
@@ -233,19 +277,21 @@ declare global {
 		/**
 		 * Robin in History class.
 		 *
-		 * "active": in class.
+		 * "acrossRoom": in class, not sitting with the PC.
 		 *
-		 * "missing": absent, or sent out by Winter.
+		 * "absent": absent, or sent out by Winter.
 		 *
-		 * "seat": sitting next to the PC.
+		 * "nextToPc": sitting next to the PC.
 		 */
-		historyClassStatus?: "active" | "missing" | "seat";
+		historyClassStatus?: "acrossRoom" | "absent" | "nextToPc";
 		/** Robin's goodbye line when the PC stays in the canteen.
 		 *
-		 * "leave"/"library": Robin heads to class.
+		 * "pcStayingInCanteen"/"pcGoingToLibrary": Robin heads to class alone.
 		 *
-		 * "whitney concern"/"whitney leave": after a scene with Whitney. */
-		canteenGoodbye?: "library" | "leave" | "whitney concern" | "whitney leave";
+		 * "goingToClassTogether": the PC walks to History with Robin.
+		 *
+		 * "worriedAboutWhitney"/"warnedAboutWhitney": after a scene with Whitney. */
+		canteenGoodbye?: "pcStayingInCanteen" | "pcGoingToLibrary" | "goingToClassTogether" | "worriedAboutWhitney" | "warnedAboutWhitney";
 		/** If Robin stopped the PC masturbating in History. Gives the PC the option to masturbate during Robin's next study session at promiscuity 4+, then it's set to false. */
 		stoppedPcMasturbatingInHistory?: boolean;
 		/** Progress of the school infirmary crossdressing scene. Unset when it ends. */
@@ -273,7 +319,9 @@ declare global {
 			| "traumaHealFromIdleLine"
 			| "traumaHealFromPcMoan"
 		)[];
-		/** Set to 1 when Robin starts watching the PC masturbate, plus one per PC orgasm. Robin gains 3 lust per point, up to 15. Unset when the scene ends. */
+		/** If Robin is watching the PC masturbate in their bedroom. Unset when the scene ends. */
+		watchingPcMasturbate?: true;
+		/** How many times the PC has orgasmed while Robin watches. Robin gains 3 lust for watching plus 3 per orgasm, up to 15, when the scene ends. Unset then. */
 		pcOrgasmsWhileWatched?: number;
 		/** Times Robin has watched the PC masturbate.
 		 * Not currently used. */
@@ -317,20 +365,8 @@ declare global {
 
 	/** Robin during Christmas, stored in `$robin.christmas`. `time.js` resets it to `{}` when Christmas ends. */
 	export interface RobinChristmas {
-		/** The Christmas present the PC bought for Robin. Ends in "_unwrapped" until the PC wraps it. */
-		giftFromPc?:
-			| "shirt_unwrapped"
-			| "sundress_unwrapped"
-			| "kimono_unwrapped"
-			| "tuxedo_set_unwrapped"
-			| "gothic_gown_unwrapped"
-			| "christmas_unwrapped"
-			| "shirt"
-			| "sundress"
-			| "kimono"
-			| "tuxedo"
-			| "gothic gown"
-			| "christmas";
+		/** The Christmas present the PC bought for Robin. Whether it's wrapped yet is `pcWrappedGift`. */
+		giftFromPc?: "shirt" | "sundress" | "kimono" | "tuxedo" | "gothicGown" | "christmasOutfit";
 		/** If the PC has wrapped Robin's present. */
 		pcWrappedGift?: true;
 		/** If the PC gave Robin their present on Christmas. */

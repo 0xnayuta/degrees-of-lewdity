@@ -131,6 +131,10 @@ const VALID_MEMORIES = {
 		// Used so the apology only plays once
 		"apologisedForTellingBailey",
 
+		// If the PC refused or discouraged Robin crossdressing at their stand
+		// Used to change how Robin asks the next time they want to crossdress at the stand
+		"pcDiscouragedCrossdressingAtStand",
+
 		// If the PC found Robin sobbing under the covers in their room, whether or not they went in
 		// Used so it only plays the first time
 		"pcHeardRobinCrying",

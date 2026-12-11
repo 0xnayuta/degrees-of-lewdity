@@ -13,14 +13,14 @@ declare global {
 		/** The Ivory Wraith's state, updated by `<<checkWraith>>` during the blood moon and whenever the Ivory Wraith appears. Only starts once `Time.days` is 32 or more.
 		 * It isn't updated while `Time.monthName` is "October", so an autumn start first meets the Ivory Wraith at the November blood moon instead of on Halloween.
 		 *
-		 * "": not active yet or if the Ivory Wraith has been sent away.
+		 * Unset: not active yet, or the Ivory Wraith has been sent away.
 		 *
 		 * "active": the ivory necklace is still in the lake ruin.
 		 *
 		 * "haunt": the PC took the ivory necklace.
 		 *
 		 * "despair": a diver took the ivory necklace. */
-		state: "" | "active" | "haunt" | "despair";
+		state?: "active" | "haunt" | "despair";
 		/** Nights since the Ivory Wraith became active.
 		 * `compound.chance` can only build up once this is 31 or more.
 		 */
@@ -96,8 +96,8 @@ declare global {
 
 	/** The Ivory Wraith pretending to be one of the PC's love interests. */
 	export interface IvoryWraithMimic {
-		/** Who the Ivory Wraith is pretending to be, or "" if it's not pretending to be anyone. */
-		npc: "" | "Eden" | "Robin" | "Kylar";
+		/** Who the Ivory Wraith is pretending to be. Unset when it's not pretending to be anyone. */
+		npc?: "Eden" | "Robin" | "Kylar";
 		/** If the PC realised the Ivory Wraith isn't the real NPC.
 		 * Set back to false when the encounter ends. */
 		pcSawThrough: boolean;
@@ -151,12 +151,12 @@ declare global {
 		chance: number;
 		/** The Ivory Wraith waking the PC from sleep at a blood moon.
 		 *
-		 * "none": nothing planned.
+		 * Unset: nothing planned.
 		 *
 		 * "tonight": it will wake the PC tonight.
 		 *
 		 * "wokePc": it did and the PC will see the nightmare and wake up possessed. */
-		nightmare: "none" | "tonight" | "wokePc";
+		nightmare?: "tonight" | "wokePc";
 		/** If the roll for the nightmare has already succeeded.
 		 * Unset by `<<clearWraith>>`. */
 		nightmareRolled?: true;
@@ -173,15 +173,14 @@ declare global {
 		 * They can only do it once until the next `<<clearWraith>>`. */
 		pcApologised?: true;
 		/** If `<<checkWraith>>` should leave `state` alone until the next `<<clearWraith>>`.
-		 * Usually set together with `state` = "" when the Ivory Wraith is sent away. */
+		 * Usually set when `state` is unset because the Ivory Wraith is sent away. */
 		sentAway?: true;
-		/** Where `<<exitWraith>>` sends the PC when an encounter or possession ends, or "" for nowhere.
+		/** Where `<<exitWraith>>` sends the PC when an encounter or possession ends. Unset for nowhere.
 		 *
 		 * `<<wraithPossess>>` with no argument keeps whatever was set before.
 		 *
 		 * `<<exitWraith>>` has cases for "moor" and "forest_shop", but nothing sets them. */
-		exitTo:
-			| ""
+		exitTo?:
 			| "home"
 			| "sleep"
 			| "cabin"
@@ -204,12 +203,12 @@ declare global {
 	/** The ivory necklace being taken from the lake ruin.
 	 * The Schism vision replays the time and weather of that moment. */
 	export interface IvoryWraithNecklace {
-		/** Who took the necklace, or "" if it's still in the lake ruin.
+		/** Who took the necklace. Unset while it's still in the lake ruin.
 		 *
 		 * "pc": the PC took it.
 		 *
 		 * "diver": a diver took it after the PC paid for the lake field office at the town hall. */
-		takenBy: "" | "pc" | "diver";
+		takenBy?: "pc" | "diver";
 		/** Timestamp of when the necklace was taken. */
 		takenAt?: TimeStamp;
 		/** The weather when the necklace was taken. */
@@ -224,7 +223,7 @@ declare global {
 	export interface IvoryWraithOffspring {
 		/** What last happened to the PC's pale offspring.
 		 *
-		 * "": nothing yet, or the Ivory Wraith has calmed down.
+		 * Unset: nothing yet, or the Ivory Wraith has calmed down.
 		 *
 		 * "alive": the Ivory Wraith has appeared over a living one.
 		 *
@@ -232,9 +231,9 @@ declare global {
 		 *
 		 * "sold": the PC sold it.
 		 *
-		 * Goes back to "" when `angerDaysLeft` runs out, or when the Ivory Wraith frees them from the Elk compound. */
-		status: "" | "alive" | "dead" | "sold";
-		/** Days before `status` goes back to "".
+		 * Unset again when `angerDaysLeft` runs out, or when the Ivory Wraith frees them from the Elk compound. */
+		status?: "alive" | "dead" | "sold";
+		/** Days before `status` is unset again.
 		 *
 		 * 30 when a pale offspring dies
 		 *
