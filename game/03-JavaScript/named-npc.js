@@ -157,7 +157,7 @@ function sydneySchedule() {
 				break;
 			case 11:
 			case 12:
-				V.sydney_templeWork = Time.weekDay === 1 && V.daily.massAttended !== 1 ? "mass" : "pray";
+				V.sydney_templeWork = Time.weekDay === 1 && !V.daily.massAttended ? "mass" : "pray";
 				break;
 			case 13:
 			case 14:
