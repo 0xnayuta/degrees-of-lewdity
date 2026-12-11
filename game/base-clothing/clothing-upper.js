@@ -15603,7 +15603,7 @@ function initUpper() {
 			colour_sidebar: 0,
 			exposed: 0,
 			exposed_base: 0,
-			type: ["costume", "dance", "bellyShow"],
+			type: ["costume", "formal", "dance", "bellyShow"],
 			set: "upper",
 			gender: "m",
 			femininity: -100,

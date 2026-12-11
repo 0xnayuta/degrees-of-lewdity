@@ -917,6 +917,9 @@ const VALID_MEMORIES = {
 		// If the PC saw Bailey's snake tattoo at the flats, while Bailey sent a one night stand away
 		// Used so the tattoo is only described the first time
 		"pcSawTattooAtFlats",
+		// If the PC walked in on Bailey asking Winter about the coiled serpent knife at the museum, a week or more after donating it
+		// Used so the museum scene only plays once
+		"pcSawWithKnifeAtMuseum",
 		// If the PC saw Bailey kissing a one night stand at the flats
 		// Used so later scenes say it's a different partner, and to unlock the scene where Bailey sends one away
 		"pcSawWithPartnerAtFlats",

@@ -28,12 +28,14 @@ const quietusWalkRoute = {
 
 /**
  * Whether the wraith walks the possessed PC to the orphanage for Quietus, on a blood moon night.
+ * False for the rest of a possession once the player chose "Lake.", until <<clearWraith>> resets it.
  *
  * @returns {boolean}
  */
 function canStartQuietus() {
 	return (
 		!V.quietusSeen &&
+		!V.ivoryWraith.possession.pcChoseLake &&
 		V.saved_orphanage_picture >= 1 &&
 		!!V.avery_fate &&
 		V.loft_known === 1 &&

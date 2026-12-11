@@ -1127,8 +1127,14 @@ setup.debugMenu.eventList = {
 			],
 		},
 		{
-			link: [`Quietus`, `Quietus Intro Loft 2`],
-			widgets: [`<<set $outside to 0>>`, `<<set $location to 'home'>>`],
+			link: [`Witness Quietus`, `Quietus Arrival`],
+			widgets: [
+				`<<run Time.timeTravel(new DateTime(Time.year, Time.month, Time.lastDayOfMonth, 21, 0))>>`,
+				`<<set $moonstate to "evening">>`,
+				`<<set $outside to 0>>`,
+				`<<set $location to 'home'>>`,
+				`<<wraithPossess "home">>`,
+			],
 		},
 		{
 			link: [`Give Bleeding Ward Painting`, `Museum`],
