@@ -1908,7 +1908,7 @@ class PlayerCombatMapper {
 	static SUPPORTED_TF_PARTS = {
 		wings: {
 			angel: ["cherub", "classic"],
-			fallenAngel: ["torn", "cherub", "cherub-black", "cherub-fallenplus", "classic", "classic-fallenplus", "fallenplus"],
+			fallenAngel: ["torn", "cherub", "cherub-black", "cherub-fallenplus", "classic", "fallenplus"],
 			demon: ["succubus"],
 		},
 		halos: {

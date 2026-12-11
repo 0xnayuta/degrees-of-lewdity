@@ -541,9 +541,10 @@ function updateClothesItem(slot, item, debug) {
 			break;
 		case "slacks":
 			item.type = ["formal", "school"];
-		case "lace up heels":
-			item.name = "lace-up heels";
+			break;
+		case "lace-up heels":
 			item.name_cap = "Lace-up heels";
+			break;
 	}
 
 	if (debug) console.log("updateClothesItem:", slot, itemOld, clone(item));
