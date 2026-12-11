@@ -13411,7 +13411,7 @@ function initLower() {
 			accessory_colour_sidebar: 1,
 			outfitSecondary: ["upper", "split evening gown"],
 			notuck: 1,
-			iconFile: "eveninggown-split.png",
+			iconFile: "evening_gown.png",
 		}),
 		new ClothesItem({
 			index: 244,

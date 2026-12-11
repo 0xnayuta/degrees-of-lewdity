@@ -15266,7 +15266,7 @@ function initUpper() {
 			notuck: 1,
 			sleeve_img: 0,
 			outfitPrimary: { lower: "split evening gown skirt" },
-			iconFile: "eveninggown-split.png",
+			iconFile: "evening_gown.png",
 		}),
 		new ClothesItem({
 			index: 268,
