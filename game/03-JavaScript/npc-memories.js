@@ -1303,6 +1303,9 @@ const VALID_MEMORIES = {
 		// If Harper introduced themselves to the PC at Remy's farm
 		// Used for Harper's introductions when they meet again
 		"metAtRemysFarm",
+		// If the PC accepted the genital inspection during Asylum Harper Grope
+		// Used so the checkup's ending dialogue differs on repeat examinations
+		"asylumGropeGenitalsAccept",
 	],
 };
 
