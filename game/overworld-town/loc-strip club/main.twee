@@ -465,23 +465,85 @@ You get to work supplying the patrons with overpriced drinks and snacks. <<if $d
 	<<set $tip += 200>>
 <</if>>
 
+/*
+	dangerEvent() is used for events leading to catcalls or sexual advances
+	- For "normal" bartending, this is bad since it diffuses the guaranteed tip and can be dangerous
+	- For "vip" bartending, this is good since it is a money-making opportunity
+	- For "listen" bartending, this is bad since you hear less information
+*/
+<<rng>>
 <<if dangerEvent()>>
-	<<eventsbartending>>
+	<<if $bartendaction is "vip">>
+		<<eventsBartendingVIP>>
+	<<else>>
+		<<eventsBartendingNormal>>
+	<</if>>
 <<elseif $bartendaction is "listen" and $rng gte 51>>
-	<<eventsbartendinglisten>>
+	<<eventsBartendingListen>>
 <<else>>
-
 	Some patrons eye you up, but they're mostly distracted by the dancers. <<tipreceive "stripClubBartender">>
 	<br><br>
 
 	<<link [[Next|Strip Club]]>><<endevent>><<pass 30>><</link>>
-
 <</if>>
 
 :: Widgets Events Bartending [widget]
-<<widget "eventsbartending">>
-	<<rng>>
-	<<if $rng gte 100>>
+<<widget "eventsBartendingNormal">>
+	<<cleareventpool>>
+
+	<<addinlineevent "bartendingNormalSimple" 6.9>> /* weights add up to 10 (100%) since the rare VIP is 0.1 (1%) */
+		<<generate1>><<person1>>A <<person>> leaves you a tip. <<tipreceive "stripClubBartender">>
+		<br><br>
+
+		<<link [[Next|Strip Club]]>><<endevent>><<pass 30>><</link>>
+	<</addinlineevent>>
+
+	<<addinlineevent "bartendingNormalFlash" 2>>
+		<<generate1>><<person1>>One patron seems more interested in you than in any of the dancers. After a few minutes of staring, <<he>> speaks.
+
+		<<if $worn.upper.exposed gte 2>>
+			"Why don't you give us a little twirl? I'll make it worth your while."
+			<br><br>
+
+			<<link [[Comply|Strip Club Bartending Flash]]>><<set $phase to 1>><</link>><<exhibitionismLabel 1>>
+			<br>
+
+			<<link [[Refuse|Strip Club Bartending Flash]]>><<set $phase to 0>><</link>>
+
+		<<elseif $player.gender_appearance is "m">>
+			"You're a fine-looking young man, aren't you." <<He>> eyes up your chest. "How about you let me see a little bit more of you? I'll reward you."
+			<br><br>
+
+			<<if hasSexStat("exhibitionism", 2)>>
+				<<link [[Comply|Strip Club Bartending Flash]]>><<set $phase to 2>><</link>><<exhibitionismLabel 2>>
+				<br>
+			<</if>>
+			<<link [[Refuse|Strip Club Bartending Flash]]>><<set $phase to 0>><</link>>
+
+		<<else>>
+			"You're a sexy little thing. How about you get your tits out? I'll give you something in return."
+			<br><br>
+
+			<<if hasSexStat("exhibitionism", 4)>>
+				<<link [[Comply|Strip Club Bartending Flash]]>><<set $phase to 3>><</link>><<exhibitionismLabel 4>>
+				<br>
+			<</if>>
+			<<link [[Refuse|Strip Club Bartending Flash]]>><<set $phase to 0>><</link>>
+
+		<</if>>
+	<</addinlineevent>>
+
+	<<addinlineevent "bartendingNormalDarryl" 1>>
+		<<npc Darryl>><<person1>>Darryl takes a seat at the bar and orders a drink. <<He>> looks dispirited.
+		<br><br>
+
+		<<link [[Focus on working|Strip Club Bartending Darryl]]>><<set $phase to 0>><</link>>
+		<br>
+		<<link [[Try to talk|Strip Club Bartending Darryl]]>><<set $phase to 1>><</link>>
+		<br>
+	<</addinlineevent>>
+
+	<<addinlineevent "bartendingNormalRareVIP" 0.1>>
 		<<generate1>><<person1>>"Hey," says a voice behind you. You turn to the counter and see a <<person>> leaning against it. <<He>> wears an expensive <<if $pronoun is "f">>dress.<<else>>suit.<</if>> "Why don't you bring that ass closer? I might have something in my pocket."
 		<br><br>
 
@@ -494,8 +556,15 @@ You get to work supplying the patrons with overpriced drinks and snacks. <<if $d
 			<<link [[Walk over|Bartending VIP Patron]]>><<set $phase to 0>><</link>><<promiscuityLabel 2>>
 		<</if>>
 		<br>
+	<</addinlineevent>>
 
-	<<elseif $rng gte 81 and $bartendaction is "vip">>
+	<<runeventpool>>
+<</widget>>
+
+<<widget "eventsBartendingVIP">>
+	<<cleareventpool>>
+
+	<<addinlineevent "bartendingVIP1" 3>>
 		<<generate1>><<generate2>>
 		<<if maleChance() gte 1 and $player.gender_appearance is "m">>
 			<<generatem3>>
@@ -518,8 +587,9 @@ You get to work supplying the patrons with overpriced drinks and snacks. <<if $d
 			<<link [[Compete for their attention|Bartending VIP Compete]]>><</link>><<exhibitionismLabel 2>>
 			<br>
 		<</if>>
+	<</addinlineevent>>
 
-	<<elseif $rng gte 61 and $bartendaction is "vip">>
+	<<addinlineevent "bartendingVIP2" 3>>
 		<<if maleChance() gte 1 and $player.gender_appearance is "m">>
 			<<generatem1>>
 		<<elseif maleChance() lte 99 and $player.gender_appearance is "f">>
@@ -538,8 +608,9 @@ You get to work supplying the patrons with overpriced drinks and snacks. <<if $d
 		<</if>>
 		<<link [[Continue working|Bartending VIP Work]]>><</link>>
 		<br>
+	<</addinlineevent>>
 
-	<<elseif $rng gte 41 and $bartendaction is "vip">>
+	<<addinlineevent "bartendingVIP3" 3>>
 		<<generate1>><<person1>>"Hey," says a voice behind you. You turn to the counter and see a <<person>> leaning against it. <<He>> wears an expensive <<if $pronoun is "f">>dress.<<else>>suit.<</if>> "Why don't you bring that ass closer? I might have something in my pocket."
 		<br><br>
 
@@ -552,114 +623,80 @@ You get to work supplying the patrons with overpriced drinks and snacks. <<if $d
 			<<link [[Walk over|Bartending VIP Patron]]>><<set $phase to 0>><</link>><<promiscuityLabel 2>>
 		<</if>>
 		<br>
+	<</addinlineevent>>
 
-	<<elseif $rng gte 31>>
+	<<addinlineevent "bartendingVIPNormalEvent" 1>>
+		<<eventsBartendingNormal>>
+	<</addinlineevent>>
 
-		<<generate1>><<person1>>A <<person>> leaves you a tip. <<tipreceive "stripClubBartender">>
-		<br><br>
-
-		<<link [[Next|Strip Club]]>><<endevent>><<pass 30>><</link>>
-
-
-	<<elseif $rng gte 11>>
-		<<set $phase to 0>>
-		<<generate1>><<person1>>One patron seems more interested in you than in any of the dancers. After a few minutes of staring, <<he>> speaks.
-
-		<<if $worn.upper.exposed gte 2>>
-			"Why don't you give us a little twirl? I'll make it worth your while."
-			<br><br>
-
-			<<link [[Comply|Strip Club Bartending Flash]]>><<set $phase to 1>><</link>><<exhibitionismLabel 1>>
-			<br>
-
-			<<link [[Refuse|Strip Club Bartending Flash]]>><</link>>
-
-		<<elseif $player.gender_appearance is "m">>
-			"You're a fine-looking young man, aren't you." <<He>> eyes up your chest. "How about you let me see a little bit more of you? I'll reward you."
-			<br><br>
-
-			<<if hasSexStat("exhibitionism", 2)>>
-				<<link [[Comply|Strip Club Bartending Flash]]>><<set $phase to 2>><</link>><<exhibitionismLabel 2>>
-				<br>
-			<</if>>
-			<<link [[Refuse|Strip Club Bartending Flash]]>><</link>>
-
-		<<else>>
-			"You're a sexy little thing. How about you get your tits out? I'll give you something in return."
-			<br><br>
-
-			<<if hasSexStat("exhibitionism", 4)>>
-				<<link [[Comply|Strip Club Bartending Flash]]>><<set $phase to 3>><</link>><<exhibitionismLabel 4>>
-				<br>
-			<</if>>
-			<<link [[Refuse|Strip Club Bartending Flash]]>><</link>>
-
-		<</if>>
-
-	<<else>>
-
-		<<npc Darryl>><<person1>>Darryl takes a seat at the bar and orders a drink. <<He>> looks dispirited.
-		<br><br>
-
-		<<link [[Focus on working|Strip Club Bartending Darryl]]>><</link>>
-		<br>
-		<<link [[Try to talk|Strip Club Bartending Darryl]]>><<set $phase to 1>><</link>>
-		<br>
-
-	<</if>>
+	<<runeventpool>>
 <</widget>>
 
-<<widget "eventsbartendinglisten">>
-	<<rng>>
-	<<if $rng gte 71 and $smuggler_known is undefined>>
-		You overhear a <<generate1>><<person1>><<person>> leaning close to a <<generate2>><<person2>><<person>>. <<He>> whispers something about smuggling.
-		<br><br>
-		<<set $skulduggerydifficulty to 100>>
-		<<link [[Eavesdrop|Bartending Listen Smuggling]]>><</link>><<skulduggerydifficulty>>
-		<br>
-		<<link [[Just keep working|Bartending Listen Work]]>><</link>>
-		<br>
+<<widget "eventsBartendingListen">>
+	<<cleareventpool>>
 
-	<<elseif $rng gte 41 and $per_npc.bartend and $bartend_info is undefined>>
-		<<set $bartend_info to 0>>
-		<<loadNPC 0 bartend>><<generate2>><<generate3>><<person2>>
-		You overhear a <<person>> and <<person3>><<person>> discussing another patron. You realise with a sinking feeling that they're talking about the <<person1>><<person>> who harassed you earlier.
-		<br><br>
-		"Apparently... someone upset <<him>>," the <<person2>><<person>> says between sips. "Now they're out for blood. Want to set up an ambush for the poor fucker. Trying to rope others in..."
-		<br><br>
-		<span class="red">They're talking about you.</span>
-		<br><br>
-		<<endevent>>
-		<<link [[Tell Darryl|Bartending VIP Darryl]]>><</link>>
-		<br>
-		<<link [[Don't tell anyone|Bartending VIP Darryl Refuse]]>><</link>>
-		<br>
-	<<elseif $rng gte 21 and $bartend_info_other is undefined>>
-		<<set $bartend_info_other to 0>>
-		<<generate1>><<generate2>><<generatev3>>
-		You overhear a <<person1>><<person>> and <<person2>><<person>>. "Such a hot one," the <<person1>><<person>> says. The <<person2>><<person>> nods. They're leering at a <<person3>><<person>> dancing on a nearby stage.
-		<br><br>
+	<<if $smuggler_known is undefined>>
+		<<addinlineevent "bartendingListenSmuggling" 3>>
+			You overhear a <<generate1>><<person1>><<person>> leaning close to a <<generate2>><<person2>><<person>>. <<He>> whispers something about smuggling.
+			<br><br>
+			<<set $skulduggerydifficulty to 100>>
+			<<link [[Eavesdrop|Bartending Listen Smuggling]]>><</link>><<skulduggerydifficulty>>
+			<br>
+			<<link [[Just keep working|Bartending Listen Work]]>><</link>>
+			<br>
+		<</addinlineevent>>
+	<</if>>
 
-		"How's about we buy <<him>> then? Can't be too expensive."
-		<br><br>
+	<<if $per_npc.bartend and $bartend_info is undefined>>
+		<<addinlineevent "bartendingListenAmbush" 3>>
+			<<set $bartend_info to 0>>
+			<<loadNPC 0 bartend>><<generate2>><<generate3>><<person2>>
+			You overhear a <<person>> and <<person3>><<person>> discussing another patron. You realise with a sinking feeling that they're talking about the <<person1>><<person>> who harassed you earlier.
+			<br><br>
+			"Apparently... someone upset <<him>>," the <<person2>><<person>> says between sips. "Now they're out for blood. Want to set up an ambush for the poor fucker. Trying to rope others in..."
+			<br><br>
+			<span class="red">They're talking about you.</span>
+			<br><br>
+			<<endevent>>
+			<<link [[Tell Darryl|Bartending VIP Darryl]]>><</link>>
+			<br>
+			<<link [[Don't tell anyone|Bartending VIP Darryl Refuse]]>><</link>>
+			<br>
+		<</addinlineevent>>
+	<</if>>
 
-		The <<person1>><<person>> laughs. "Nah. Let's just follow <<person3>><<him>> home when <<he>> finishes work. Take it for free."
-		<br><br>
+	<<if $bartend_info_other is undefined>>
+		<<addinlineevent "bartendingListenStalkers" 2>>
+			<<set $bartend_info_other to 0>>
+			<<generate1>><<generate2>><<generatev3>>
+			You overhear a <<person1>><<person>> and <<person2>><<person>>. "Such a hot one," the <<person1>><<person>> says. The <<person2>><<person>> nods. They're leering at a <<person3>><<person>> dancing on a nearby stage.
+			<br><br>
 
-		They both laugh. You're not sure if they're serious, but maybe you should inform Darryl.
-		<br><br>
-		<<endevent>>
-		<<link [[Tell Darryl|Bartending Listen Darryl]]>><</link>>
-		<br>
-		<<link [[Don't tell anyone|Bartending Listen Darryl Refuse]]>><</link>>
-		<br>
-	<<else>>
+			"How's about we buy <<him>> then? Can't be too expensive."
+			<br><br>
+
+			The <<person1>><<person>> laughs. "Nah. Let's just follow <<person3>><<him>> home when <<he>> finishes work. Take it for free."
+			<br><br>
+
+			They both laugh. You're not sure if they're serious, but maybe you should inform Darryl.
+			<br><br>
+			<<endevent>>
+			<<link [[Tell Darryl|Bartending Listen Darryl]]>><</link>>
+			<br>
+			<<link [[Don't tell anyone|Bartending Listen Darryl Refuse]]>><</link>>
+			<br>
+		<</addinlineevent>>
+	<</if>>
+
+	<<addinlineevent "bartendingListenNothing" 2>>
 		You don't hear anything interesting. Some patrons eye you up, but they're mostly distracted by the dancers. <<tipreceive "stripClubBartender">>
 		<br><br>
 
 		<<link [[Next|Strip Club]]>><<endevent>><<pass 30>><</link>>
 		<br>
-	<</if>>
+	<</addinlineevent>>
+
+	<<runeventpool>>
 <</widget>>
 
 <<widget "timeTrackingEndStripclub">>
