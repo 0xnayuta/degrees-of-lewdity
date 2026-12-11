@@ -552,7 +552,7 @@ function weekPassed() {
 		V.robin.rent.pcThinksOfPayingBaileyForRobin = true;
 		V.robin.rent.missedPayments = 0;
 	}
-	V.robin.money.savings += (V.robin.stayedUp >= 1 ? 250 : 300) + V.robin.money.balloonStandBonus;
+	V.robin.money.savings += (V.robin.stayedUp ? 250 : 300) + V.robin.money.balloonStandBonus;
 	if (V.robin.money.savings > 4000) V.robin.money.savings = 4000;
 	if (V.edenfreedom >= 1 && V.edenshopping === 2) V.edenshopping = 0;
 	if (V.loft_kylar) V.loft_spray = 0;
@@ -716,7 +716,8 @@ function dayPassed() {
 	if (V.robin.money.balloonStandDaysUntilTalk >= 1) V.robin.money.balloonStandDaysUntilTalk--;
 	if (V.robin.hurt.daysLeft >= 1) V.robin.hurt.daysLeft--;
 
-	V.robin.stayedUp = V.robin.stayedUp === 1 ? 2 : 0;
+	if (V.robin.stayedUp === "tonight") V.robin.stayedUp = "lastNight";
+	else delete V.robin.stayedUp;
 
 	if (numberOfEarSlime()) {
 		// Daily Corruption
@@ -1373,7 +1374,7 @@ function dailyNPCEffects() {
 		}
 	}
 	if (C.npc.Robin.trauma > 0) wikifier("npcincr", "Robin", "trauma", -1);
-	if (V.robin.punishment.daysLeft === 0 && V.robin.punishment.current !== "underground") V.robin.punishment.current = 0;
+	if (V.robin.punishment.daysLeft === 0 && V.robin.punishment.current !== "underground") V.robin.punishment.current = "none";
 	if (V.robin.rent.pcPaysForRobin) {
 		// Edge case for when the PC is in combat at midnight.
 		if (V.combat === 1) statChange.trauma(-25, "combat");
@@ -1640,7 +1641,7 @@ function dailyNPCEffects() {
 		if (V.ivoryWraith.offspring.angerDaysLeft) {
 			V.ivoryWraith.offspring.angerDaysLeft--;
 			if (V.ivoryWraith.offspring.angerDaysLeft <= 0) {
-				V.ivoryWraith.offspring.status = "";
+				delete V.ivoryWraith.offspring.status;
 				delete V.ivoryWraith.offspring.angerDaysLeft;
 			}
 		}
@@ -1689,7 +1690,7 @@ function dailyNPCEffects() {
 						V.hypnosis_devotion_message = "request";
 					}
 					V.effectsmessage = 1;
-					V.gwylan.request.missed = 1;
+					V.gwylan.request.missed = true;
 				}
 				if (V.gwylan.request.timer < Time.date.timeStamp && ["meetAtShop", "meetAtCafe"].includes(V.gwylan.request.event)) {
 					V.gwylan.hunting = "meetupMissed";

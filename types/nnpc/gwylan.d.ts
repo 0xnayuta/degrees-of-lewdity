@@ -202,8 +202,10 @@ declare global {
 		/** Unlocked the jasper necklace that day */
 		jasper: boolean;
 
-		/** How many times PC has asked to (un)lock the collar that day */
-		collarLock: 1 | 2;
+		/** "locked": Gwylan locked the familiar collar today.
+		 *
+		 * "refusedRelock": the PC asked to lock it again after unlocking it, so Gwylan refused until tomorrow. */
+		collarLock?: "locked" | "refusedRelock";
 
 		/** PC asked to do the ritual before breakfast that day */
 		ritualRequestBlocked: boolean;

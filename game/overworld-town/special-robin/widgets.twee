@@ -2,7 +2,7 @@
 
 <<widget "robinroom">>
 	<<npc Robin>><<person1>>
-	<<set _robin to statusCheck("Robin")>>
+	<<run getRobinLocation()>>
 	<<if $robin.rent.pcThinksOfPayingBaileyForRobin>>
 		<<set $robin.rent.pcThinksOfPayingBaileyForRobin to false>>
 		<i>As long as Robin has to pay Bailey, <<hes>> going to keep getting hurt and ending up like this. Maybe you should speak to Bailey about it.</i>
@@ -36,14 +36,14 @@
 		<<unset $robin.reunion.whichToPlay>>
 		You knock on the door. Robin opens it up.
 
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			You can see that <<his>> eyes are red from crying. <<He>> quietly pulls you inside.
 		<<else>>
 			<<Hes>> surprised to see you. "Oh! Come in," <<he>> says, pulling you inside.
 		<</if>>
 		<br><br>
 
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I thought the doctors took you away. I would've tried to get you something had I known you were c-coming back," Robin's voice quivers.
 		<<else>>
 			"I thought you were staying at the doctor's for a while. I would've prepared something had I known you were coming back," Robin explains.
@@ -54,7 +54,7 @@
 		You shake your head, telling <<him>> that they weren't going to help you, so you "checked" out early. Robin seems confused, but <<he>> nods regardless. <<He>> gives you a hug.
 		<br>
 
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"Well, I'm glad you're free," <<he>> mumbles, holding you tight.
 		<<else>>
 			"Well, I'm glad you're home! Come on."
@@ -64,7 +64,7 @@
 		You're taken to <<his>> bed, where <<he>><<if $robin.room.hasConsole>> picks up a controller and<</if>> sits beside you.
 		<br><br>
 
-	<<elseif _robin.trauma gte 95>>
+	<<elseif C.npc.Robin.trauma gte 95>>
 		You knock on the door. There's a pause for a moment, then Robin opens it. <<He>> stares right through you, <<his>> eyes glazed.
 		<br><br>
 		<<He>> doesn't stop you entering and sitting on the bed. "Come sit with me," you say.
@@ -80,11 +80,11 @@
 		<<hospitalicon>><<link [[Take Robin to the hospital (1:00)|Robin Hospital]]>><<unset $robin.punishment.injuredAtDocks>><<pass 1 hour>><<npcincr Robin love 1>><<npcincr Robin dom -1>><<npcincr Robin trauma -16>><</link>><<glove>><<ldom>>
 		<br><br>
 
-	<<elseif _robin.trauma gte 40>>
+	<<elseif C.npc.Robin.trauma gte 40>>
 		You knock on the door. Robin opens it and smiles. <<His>> eyes are red. "Hey," <<he>> says. "Come in." You enter and sit on the bed. <<He>> sits beside you.
 		<br><br>
 
-	<<elseif $robin.rent.pcPaysForRobin and !$weekly.robin.gavePcSavings and $robin.money.savings gte 20 and _robin.love gte 80 and _robin.trauma lte 20 and $robin.hurt.daysLeft is 0>>
+	<<elseif $robin.rent.pcPaysForRobin and !$weekly.robin.gavePcSavings and $robin.money.savings gte 20 and C.npc.Robin.love gte 80 and C.npc.Robin.trauma lte 20 and $robin.hurt.daysLeft is 0>>
 		<<robinPayout>>
 		<br><br>
 
@@ -104,8 +104,8 @@
 		<</if>>
 		<br><br>
 	<!-- If Robin just came back from a punishment -->
-	<<elseif _robin.comforted is 0>>
-		<<set _robin.comforted to 1>>
+	<<elseif $robin.punishment.awaitingComfort>>
+		<<unset $robin.punishment.awaitingComfort>>
 
 		You knock on the door. Robin throws it open and <<print $robin.hurt.daysLeft gte 1 ? "stares blankly at you" : "hugs you, though <<he>> looks upset">>.
 		<<switch $robin.punishment.last>>
@@ -125,13 +125,13 @@
 				"So glad to be home. I was afraid I'd never see the sun again." <<He>> smiles at you. "Thank you, I don't know if I would've had the strength to do it alone."
 			<<case "mansion">>
 				"They took me to a mansion on Danube Street and made me clean," <<he>> says. "The hosts were... grabby. And they put me in a maid dress."
-				<<if _robin.pronoun is (_robin.crossdressing gte 2 ? "m" : "f")>>
+				<<if C.npc.Robin.pronoun is (C.npc.Robin.crossdressing gte 2 ? "m" : "f")>>
 					<<Hes>> quiet for a few seconds. "I sort of wish they let me keep it," <<he>> admits, hiding <<his>> face.
 				<</if>>
 		<</switch>>
 		<br><br>
 
-	<<elseif _robin.trauma gte 10>>
+	<<elseif C.npc.Robin.trauma gte 10>>
 		You knock on the door. <<robinOpen>> You enter and sit on the bed. <<He>> sits beside you.
 		<br><br>
 		<<if !Memories.Robin.has("thankedForEverything")>>
@@ -163,7 +163,7 @@
 			"Everything's fine, honest," <<he>> says. <<He>> stares at <<his>> knees.
 			<br><br>
 		<!-- Lowest Special Priority (Random Events when Robin is in their room/not doing anything special) -->
-		<<elseif $rng gte 86 and _robin.lovestage gte 3 and _robin.crossdress gte 1 and !$daily.robin.crossdressingStoryAdvanced and _robin.cdquest lte 0 and _robin.trauma lte 20>>
+		<<elseif $rng gte 86 and $robin.loveMilestone gte 3 and $robin.crossdressingStory.comfortableAt isnot undefined and !$daily.robin.crossdressingStoryAdvanced and $robin.crossdressingStory.step lte 0 and C.npc.Robin.trauma lte 20>>
 			You go to Robin's room. There's a note on the door. "Please don't enter!"
 			<br><br>
 
@@ -174,10 +174,10 @@
 			<br>
 			<<main_hall_icon>><<link [[Main hall (0:01)|Orphanage]]>><<pass 1>><<set $robin.room.pcJustLeft to true>><<endevent>><</link>>
 			<br>
-		<<elseif !$daily.robin.crossdressingStoryAdvanced and _robin.cdquest is 4 and Time.hour lte 9 and Time.schoolDay and _robin.trauma lte 20>>
+		<<elseif !$daily.robin.crossdressingStoryAdvanced and $robin.crossdressingStory.step is 4 and Time.hour lte 9 and Time.schoolDay and C.npc.Robin.trauma lte 20>>
 			<<set $daily.robin.crossdressingStoryAdvanced to true>>
 			You enter Robin's room. You see <<him>> standing in front of <<his>> mirror holding a
-			<<print (_robin.pronoun is "m" ? "girl's" : "boy's")>> school uniform in front of <<him>>.
+			<<print (C.npc.Robin.pronoun is "m" ? "girl's" : "boy's")>> school uniform in front of <<him>>.
 			<<He>> seems focused on how <<he>> looks and doesn't notice you at first.
 			<br><br>
 
@@ -193,22 +193,22 @@
 		<!-- Normal Robin events -->
 		<<elseif $robin.hurt.daysLeft gte 1>>
 			You knock on the door. <<robinOpen>> <<He>> sits on the bed beside the television and picks up the controller.
-			<<if _robin.crossdressing gte 2>>
-				<<if _robin.pronoun is "f">>
+			<<if C.npc.Robin.crossdressing gte 2>>
+				<<if C.npc.Robin.pronoun is "f">>
 					It looks like <<hes>> wearing <<his>> chest binder today.
 				<<else>>
-					You take note of <<his>> <<npcClothesText _robin "upper">>.
+					You take note of <<his>> <<npcClothesText `C.npc.Robin` "upper">>.
 				<</if>>
 			<</if>>
 			<br><br>
 
 		<<elseif $robin.room.hasConsole is false>>
 			You knock on the door. <<robinOpen>> <<He>> sits on the bed and stares at the spot <<his>> console used to fill.
-			<<if _robin.crossdressing gte 2>>
-				<<if _robin.pronoun is "f">>
+			<<if C.npc.Robin.crossdressing gte 2>>
+				<<if C.npc.Robin.pronoun is "f">>
 					It looks like <<hes>> wearing <<his>> chest binder today.
 				<<else>>
-					You take note of <<his>> <<npcClothesText _robin "upper">>.
+					You take note of <<his>> <<npcClothesText `C.npc.Robin` "upper">>.
 				<</if>>
 			<</if>>
 			<br><br>
@@ -293,15 +293,15 @@
 		<<else>>
 			You knock on the door. <<robinOpen>>
 			<<He>> sits on the bed beside the television and picks up the controller.
-			<<if _robin.crossdressing gte 2>>
-				<<if _robin.pronoun is "f">>
+			<<if C.npc.Robin.crossdressing gte 2>>
+				<<if C.npc.Robin.pronoun is "f">>
 					It looks like <<hes>> wearing <<his>> chest binder today.
 				<<else>>
-					You take note of <<his>> <<npcClothesText _robin "upper">>.
+					You take note of <<his>> <<npcClothesText `C.npc.Robin` "upper">>.
 				<</if>>
 			<</if>>
 			<<if Time.hour is 6 and Time.minute lte random(1,60)>>
-				<<He>> yawns <<print (random(1,100) lte _robin.dom and _robin.trauma lte 20 ? "loudly" : "softly")>>.
+				<<He>> yawns <<print (random(1,100) lte C.npc.Robin.dom and C.npc.Robin.trauma lte 20 ? "loudly" : "softly")>>.
 			<</if>>
 			<br><br>
 		<</if>>
@@ -312,7 +312,7 @@
 <</widget>>
 
 <<widget "robinoptions">>
-	<<set _robin to statusCheck("Robin")>>
+	<<run getRobinLocation()>>
 	<<storeon "Robin's Room" "check">>
 	<<set _anyItemsInRoom to _store_check is 1 and $store.upper.find(item => item.location is "Robin's Room") and $store.lower.find(item => item.location is "Robin's Room")>>
 	<<if $worn.neck.name is "love locket" and C.npc.Robin.love gte 10 and $robin.hurt.daysLeft is 0 and $rng gte 91 and !$daily.robin.noticedPcLoveLocket>>
@@ -321,9 +321,9 @@
 		Robin notices your love locket.
 		<br><br>
 		<<if C.npc.Robin.trauma gte 40>>
-			"Is that?" <<he>> asks, looking at it with curiosity.<<if Memories.Robin.has("confessionNoteRead") and !$robin.romance>> <<He>> seems to have something on <<his>> mind, but hesitates to bring it up.<<elseif _robin.lovestage gte 5>> <<He>> blushes, and turns <<his>> curious eyes on you.<</if>>
+			"Is that?" <<he>> asks, looking at it with curiosity.<<if Memories.Robin.has("confessionNoteRead") and !$robin.romance>> <<He>> seems to have something on <<his>> mind, but hesitates to bring it up.<<elseif $robin.loveMilestone gte 5>> <<He>> blushes, and turns <<his>> curious eyes on you.<</if>>
 		<<else>>
-			"That's a cute locket!" <<He>> looks at it with great interest.<<if Memories.Robin.has("confessionNoteRead") and !$robin.romance>> There's something on <<his>> mind.<<elseif _robin.lovestage gte 5>> Something seems to cross <<his>> mind, and <<he>> blushes a little.<</if>>
+			"That's a cute locket!" <<He>> looks at it with great interest.<<if Memories.Robin.has("confessionNoteRead") and !$robin.romance>> There's something on <<his>> mind.<<elseif $robin.loveMilestone gte 5>> Something seems to cross <<his>> mind, and <<he>> blushes a little.<</if>>
 		<</if>>
 		<br><br>
 		<<neckstrip>><<wearProp "love locket" $carried.neck.colour>>
@@ -335,7 +335,7 @@
 	<<elseif Time.schoolDay and Time.hour gte 8 and Time.hour lte 12>>
 		/* Only checks up to noon because if there's a set of actions that can lead past noon there's something else wrong and it shouldn't be masked by this case */
 		<<if $gwylan?.robinInterest gte 10 and !between($chef_state, 7, 8) and false>> /* WARNING! Re-enable later for Gwybin cafe */
-			<<if _robin.trauma gte 80>>
+			<<if C.npc.Robin.trauma gte 80>>
 				Robin looks at the clock on the wall.
 				<<if Time.minute gte 30>>
 					"Gwylan's probably left already," <<he>> says.
@@ -347,7 +347,7 @@
 				<<if $trauma gte ($traumamax / 5) * 4>>
 					Neither do you. You both sit in silence for a few moments, staring at the floor. "But I guess we have no choice." <<He>> sighs.
 				<<else>>
-					<<if _robin.crossdress gte 2 and _robin.crossdress lte 4>>
+					<<if ["atOrphanage", "inPublic"].includes($robin.crossdressingStory.comfortableAt)>>
 						You hug <<him>>. "Everything will be fine," you say. "I'll give you room to get changed."
 					<<else>>
 						You hug <<him>>. "Everything will be fine," you say.
@@ -375,7 +375,7 @@
 				<br>
 			<<else>>
 				Robin looks at the clock on the wall.
-				<<if _robin.crossdress gte 2 and _robin.crossdress lte 4>>
+				<<if ["atOrphanage", "inPublic"].includes($robin.crossdressingStory.comfortableAt)>>
 					<<if Time.minute gte 30>>
 						"Oh no! Gwylan's probably waiting for us! I need to get changed," <<he>> says. <<if $exposed lte 0>>"Come on, we have to hurry!"<<else>>"Hurry, you need to get dressed too!" <<He>> blushes.<</if>>
 					<<else>>
@@ -398,7 +398,7 @@
 				<</if>>
 			<</if>>
 		<<else>>
-			<<if _robin.trauma gte 80>>
+			<<if C.npc.Robin.trauma gte 80>>
 				Robin looks at the clock on the wall.
 				<<if Time.hour gte 9>>
 					"We're late for school," <<he>> says.
@@ -410,7 +410,7 @@
 				<<if $trauma gte ($traumamax / 5) * 4>>
 					Neither do you. You both sit in silence for a few moments, staring at the floor. "But I guess we have no choice." <<He>> sighs.
 				<<else>>
-					<<if _robin.crossdress gte 2 and _robin.crossdress lte 4>>
+					<<if ["atOrphanage", "inPublic"].includes($robin.crossdressingStory.comfortableAt)>>
 						You hug <<him>>. "Everything will be fine," you say. "I'll give you room to get changed."
 					<<else>>
 						You hug <<him>>. "Everything will be fine," you say.
@@ -438,7 +438,7 @@
 				<br>
 			<<else>>
 				Robin looks at the clock on the wall.
-				<<if _robin.crossdress gte 2 and _robin.crossdress lte 4>>
+				<<if ["atOrphanage", "inPublic"].includes($robin.crossdressingStory.comfortableAt)>>
 					<<if Time.hour gte 9>>
 						"We're late for school! I need to get changed," <<he>> says. <<if $exposed lte 0>>"Come on, we have to hurry!"<<else>>"Hurry, you need to get dressed too!" <<He>> blushes.<</if>>
 					<<else>>
@@ -477,12 +477,12 @@
 	<<elseif Time.hour gte 21 or Time.hour lte 5>>
 		Robin looks at the clock on the wall.
 		<<if $robin.hurt.daysLeft gte 1>>
-			"<<print _robin.trauma lte 30 ? "It's past my bed time," : "I-I should probably go to sleep,">>" <<he>> says. "<<print $robin.hurt.daysLeft gte 1 ? "I'd rather sleep alone tonight, if you don't mind" : "You should get some sleep too">>."
-		<<elseif $robin.stayedUp is 1>>
+			"<<print C.npc.Robin.trauma lte 30 ? "It's past my bed time," : "I-I should probably go to sleep,">>" <<he>> says. "<<print $robin.hurt.daysLeft gte 1 ? "I'd rather sleep alone tonight, if you don't mind" : "You should get some sleep too">>."
+		<<elseif $robin.stayedUp is "tonight">>
 			"It's late," <<he>> says. <<He>> hugs you. "You should get some sleep." <<He>> closes the door somewhat anxiously, as if <<he>> has something else to do.
-		<<elseif _robin.trauma lte 30>>
+		<<elseif C.npc.Robin.trauma lte 30>>
 			"It's past my bed time," <<he>> says. <<He>> hugs you. "Good night."
-		<<elseif _robin.trauma lte 60>>
+		<<elseif C.npc.Robin.trauma lte 60>>
 			"I-I should probably go to sleep," <<he>> says. <<He>> hugs you before reluctantly letting go. "Good night."
 		<<elseif $daily.robin.askedPcForCompany>>
 			Robin hugs you for a long time before letting go. "G-good night... stay safe."
@@ -493,7 +493,7 @@
 		<br><br>
 		<<if _robinrequest is 1>>
 			<<bedroomicon>><<link [[Stay with Robin|Robin Room Bed Intro]]>><<npcincr Robin trauma -3>><<npcincr Robin love 1>><</link>><<glove>><<lrtrauma>>
-		<<elseif $robin.hurt.daysLeft is 0 and $robin.stayedUp isnot 1 and ($robin.romance or _robin.trauma gt 30)>>
+		<<elseif $robin.hurt.daysLeft is 0 and $robin.stayedUp isnot "tonight" and ($robin.romance or C.npc.Robin.trauma gt 30)>>
 			<<if $earSlime.alwaysSleepNaked and !$hypnosis_traits.silence and !$robin.romance>>
 				<<icon "cross.png" "infront">><<bedroomicon>><span class="purple">Robin would be uncomfortable if you stayed since the slime in your head is forcing you to sleep naked.</span>
 			<<else>>
@@ -507,7 +507,7 @@
 			<<main_hall_icon>><<link [[Main hall (0:01)|Orphanage]]>><<pass 1>><<set $robin.room.pcJustLeft to true>><<if $exposed gte 1 and _anyItemsInRoom>><<storeon "Robin's Room">><</if>><<endevent>><</link>>
 		<</if>>
 		<br>
-	<<elseif Time.hour is 17 and C.npc.Robin.trauma lte 60 and $daily.robin.homework isnot "stoppedForPc" and $robin.stayedUp isnot 1 and Time.schoolTerm>>
+	<<elseif Time.hour is 17 and C.npc.Robin.trauma lte 60 and $daily.robin.homework isnot "stoppedForPc" and $robin.stayedUp isnot "tonight" and Time.schoolTerm>>
 		Robin looks at the clock on the wall.
 		<br><br>
 		"I should work on Winter's assignment now," <<he>> says. <<if C.npc.Robin.trauma gte 20>><<He>> looks weary at the idea. <</if>>"Would you like to join me?"
@@ -534,9 +534,9 @@
 		<</if>>
 
 		<<link [[Leave|Orphanage]]>><<endevent>><</link>>
-	<<elseif Time.isWeekEnd() and Time.hour gte 9 and Time.hour lt 16 and Weather.precipitation !== "rain" and _robin.trauma lt 80>>
+	<<elseif Time.isWeekEnd() and Time.hour gte 9 and Time.hour lt 16 and Weather.precipitation !== "rain" and C.npc.Robin.trauma lt 80>>
 		<<set _standType to Time.season is "winter" ? "Chocolate" : "Lemonade">>
-		<<if _robin.cdquest is 3 and !$daily.robin.crossdressingStoryAdvanced and _robin.trauma lte 20>>
+		<<if $robin.crossdressingStory.step is 3 and !$daily.robin.crossdressingStoryAdvanced and C.npc.Robin.trauma lte 20>>
 			<<if _standType is "Chocolate">>
 				Robin looks at the clock on the wall and sighs. "I need to get my hot chocolate stand set up."
 				<<He>> slowly gets up. "I'll get changed, then I'll be in the park if you want to see me."
@@ -546,7 +546,7 @@
 			<</if>>
 			<<if $exposed lte 0>>
 				<br><br>
-				<<if _robin.lovestage gte 5>>
+				<<if $robin.loveMilestone gte 5>>
 					<<ind>><<link [[Ask what's wrong|Robin's Stand CD Explain Full]]>><<npcincr Robin love 3>><</link>><<gglove>>
 				<<else>>
 					<<ind>><<link [[Ask what's wrong|Robin's Stand CD Explain Demo]]>><</link>>
@@ -555,13 +555,13 @@
 			<br>
 		<<else>>
 			<<if _standType is "Chocolate">>
-				<<if _robin.trauma gte 40>>
+				<<if C.npc.Robin.trauma gte 40>>
 					Robin sighs. "I should go set up my hot chocolate stand," <<he>> says. "Come see me in the park if you like."
 				<<else>>
 					"I need to get my hot chocolate stand set up," <<he>> says. "Come see me in the park if you like."
 				<</if>>
 			<<else>>
-				<<if _robin.trauma gte 40>>
+				<<if C.npc.Robin.trauma gte 40>>
 					Robin sighs. "I should go set up my lemonade stand," <<he>> says. "Come see me on the beach if you like."
 				<<else>>
 					"I need to get my lemonade stand set up," <<he>> says. "Come see me on the beach if you like."
@@ -663,33 +663,33 @@
 
 		<<robinoptions>>
 	<<else>>
-		<<if _robin.trauma lt 80 and $robin.hurt.daysLeft is 0>>
-			<<if _robin.love gte 5 and _robin.lovestage is undefined>>
-				<<set _robin.lovestage to 0>>
+		<<if C.npc.Robin.trauma lt 80 and $robin.hurt.daysLeft is 0>>
+			<<if C.npc.Robin.love gte 5 and $robin.loveMilestone is undefined>>
+				<<set $robin.loveMilestone to 0>>
 				"Thanks for spending time with me," <<he>> says. "It's less fun alone."
 				<br><br>
-			<<elseif _robin.love gte 10 and _robin.lovestage is 0>>
-				<<set _robin.lovestage to 1>>
+			<<elseif C.npc.Robin.love gte 10 and $robin.loveMilestone is 0>>
+				<<set $robin.loveMilestone to 1>>
 				"I'll have to teach you how to make lemonade sometime," <<he>> says.
 				<br><br>
-			<<elseif _robin.love gte 20 and _robin.lovestage is 1>>
-				<<set _robin.lovestage to 2>>
+			<<elseif C.npc.Robin.love gte 20 and $robin.loveMilestone is 1>>
+				<<set $robin.loveMilestone to 2>>
 				<<if $robin.room.hasConsole>>
 					"Let me know if there's a game you'd like to play," <<he>> says. "You always let me choose."
 				<<else>>
 					"I like spending time with you," <<he>> says. "I'd choose your company over my console every day."
 				<</if>>
 				<br><br>
-			<<elseif _robin.love gte 40 and _robin.lovestage is 2>>
-				<<set _robin.lovestage to 3>>
+			<<elseif C.npc.Robin.love gte 40 and $robin.loveMilestone is 2>>
+				<<set $robin.loveMilestone to 3>>
 				"It's good Bailey doesn't mind us meeting like this," <<he>> says.
 				<br><br>
-			<<elseif _robin.love gte 60 and _robin.lovestage is 3>>
-				<<set _robin.lovestage to 4>>
+			<<elseif C.npc.Robin.love gte 60 and $robin.loveMilestone is 3>>
+				<<set $robin.loveMilestone to 4>>
 				"I'm so lucky to have you as a friend," <<he>> says out of nowhere.
 				<br><br>
-			<<elseif _robin.love gte 100 and _robin.lovestage is 4>>
-				<<set _robin.lovestage to 5>>
+			<<elseif C.npc.Robin.love gte 100 and $robin.loveMilestone is 4>>
+				<<set $robin.loveMilestone to 5>>
 				<<He>> hugs you. "You're the best," <<he>> says.
 				<br><br>
 			<</if>>
@@ -718,7 +718,7 @@
 
 		<<if Time.schoolDay and (Time.hour is 8 or Time.hour is 7)>>
 			<<set _schoolTime to 20>>
-			<<if _robin.trauma gte 80>><<set _schoolTime += 20>><</if>>
+			<<if C.npc.Robin.trauma gte 80>><<set _schoolTime += 20>><</if>>
 			/* <<if $exposed gte 1 and _anyItemsInRoom>><<set _schoolTime += 5>><</if>> */
 			<<if $exposed lte 0>>
 				<<schoolicon "building">><<link [["Walk to school (0:" + _schoolTime + ")"|Robin Walk School]]>><<run setRobinLocationOverride("school", 7)>><<pass _schoolTime>><</link>>
@@ -729,11 +729,11 @@
 			<</if>>
 		<</if>>
 
-		<<if _robin.trauma gte 1>>
+		<<if C.npc.Robin.trauma gte 1>>
 			<<socialiseicon>><<link [[Talk (0:30)|Robin Trauma Talk]]>><<set $robin.room.visit.doneGreeting to true>><<pass 30>><<stress 3>><<npcincr Robin trauma -1>><<npcincr Robin love 1>><<npcincr Robin dom -1>><</link>><<glove>><<lrtrauma>><<ldom>><<gstress>>
 			<br>
 		<</if>>
-		<<if _robin.trauma lt 80 and (!$daily.robin.forestWalkUsed or ($robin.halloween.firstRoomVisit and $robin.halloween.costumeWorn is "ghost") or ( _robin.love gte 20 and $money gte 1500 and !$daily.robin.wentOnOuting)) and $passage isnot "Robin Walk" and $exposed lte 0>>
+		<<if C.npc.Robin.trauma lt 80 and (!$daily.robin.forestWalkUsed or ($robin.halloween.firstRoomVisit and $robin.halloween.costumeWorn is "ghost") or ( C.npc.Robin.love gte 20 and $money gte 1500 and !$daily.robin.wentOnOuting)) and $passage isnot "Robin Walk" and $exposed lte 0>>
 			<<walkicon>><<link [[Go somewhere together|Robin Walk]]>><<set $robin.room.visit.doneGreeting to true>><<set $robin.room.visit.pcHuggingRobin to false>><</link>>
 			<br><br>
 		<</if>>
@@ -742,23 +742,23 @@
 			<br>
 			<<robinicon "controller">><<link [[Play with Robin (0:30)|Robin Play]]>><<set $robin.room.visit.doneGreeting to true>><<set $robin.room.visit.pcHuggingRobin to false>><<trauma -3>><<pass 30>><<npcincr Robin love 1>><</link>><<glove>><<ltrauma>>
 			<br>
-		<<elseif $money gte 40000 and _robin.trauma lt 80 and $robin.room.hasConsole is false and $exposed lte 0>>
+		<<elseif $money gte 40000 and C.npc.Robin.trauma lt 80 and $robin.room.hasConsole is false and $exposed lte 0>>
 			<<robinicon "controller">><<link [[Buy Robin a new console (£400 0:30)|Robin Console]]>><<set $robin.room.visit.pcHuggingRobin to false>><<pass 30>><<npcincr Robin love 10>><<npcincr Robin dom -1>><<set $robin.room.hasConsole to true>><<money -40000 "robin">><</link>><<glove>><<ldom>>
 			<br>
 		<</if>>
-		<<if _robin.trauma lt 80 and $trauma gte 1000 and !$robin.room.visit.pcHuggingRobin>>
+		<<if C.npc.Robin.trauma lt 80 and $trauma gte 1000 and !$robin.room.visit.pcHuggingRobin>>
 			<<loveicon "hug">><<link [[Hug (0:05)|Robin Hug]]>><<pass 5>><<trauma -1>><<stress -1>><<npcincr Robin love 1>><</link>><<ltrauma>><<lstress>><<glove>>
 			<br>
 		<</if>>
-		<<if _robin.trauma lt 20 and $cat gte 6>>
+		<<if C.npc.Robin.trauma lt 20 and $cat gte 6>>
 			<<tficon "cat">><<link [[Request headpats (0:20)|Robin Cat]]>><<pass 20>><<trauma -2>><<stress -2>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<cat>><<gdom>><<glove>><<ltrauma>><<lstress>>
 			<br>
 		<</if>>
-		<<if _robin.trauma lt 80 and $livestock.robin gte 1 and $cow gte 6>>
+		<<if C.npc.Robin.trauma lt 80 and $livestock.robin gte 1 and $cow gte 6>>
 			<<tficon "cow">><<link [[Moo for attention (0:20)|Robin Cow]]>><<transform cow 1>><<pass 20>><<trauma -2>><<stress -2>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<cow>><<gdom>><<glove>><<ltrauma>><<lstress>>
 			<br>
 		<</if>>
-		<<if _robin.trauma lt 80 and $harpy gte 6>>
+		<<if C.npc.Robin.trauma lt 80 and $harpy gte 6>>
 			<<if $halloween is 1>>
 				<<birdicon "sing">><<link [[Sing with Robin (0:20)|Robin Harpy]]>><<pass 20>><<trauma -2>><<stress -2>><<npcincr Robin love 1>><<npcincr Robin dom -2>><</link>><<harpy>><<ldom>><<glove>><<ltrauma>><<lstress>>
 				<br>
@@ -767,19 +767,19 @@
 				<br>
 			<</if>>
 		<</if>>
-		<<if _robin.trauma lt 20 and $wolfgirl gte 6>>
+		<<if C.npc.Robin.trauma lt 20 and $wolfgirl gte 6>>
 			<<tficon "wolf">><<link [[Present belly (0:20)|Robin Wolf]]>><<pass 20>><<trauma -2>><<stress -2>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<wolfgirl>><<gdom>><<glove>><<ltrauma>><<lstress>>
 			<br>
 		<</if>>
-		<<if _robin.trauma lt 20 and $fox gte 6 and $transformationParts.fox.tail isnot "hidden">>
+		<<if C.npc.Robin.trauma lt 20 and $fox gte 6 and $transformationParts.fox.tail isnot "hidden">>
 			<<tficon "fox">><<link [[Swish tail (0:20)|Robin Fox]]>><<pass 20>><<trauma -2>><<stress -2>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<fox>><<gdom>><<glove>><<ltrauma>><<lstress>>
 			<br>
 		<</if>>
-		<<if _robin.lovestage gte 3 and _robin.trauma lte 20>>
+		<<if $robin.loveMilestone gte 3 and C.npc.Robin.trauma lte 20>>
 			<<brothelicon>><<link [[Flirt (0:15)|Robin Flirt Room]]>><<pass 15>><<npcincr Robin love 1>><</link>><<promiscuityLabel 1>><<glove>>
 			<br>
 		<</if>>
-		<<if Memories.Robin.has("offeredToWaterGarden") and _robin.trauma lt 50>>
+		<<if Memories.Robin.has("offeredToWaterGarden") and C.npc.Robin.trauma lt 50>>
 			<<if !$daily.robin.timesPcAskedAboutWatering>>
 				<<set $daily.robin.timesPcAskedAboutWatering to 0>>
 			<</if>>
@@ -793,11 +793,11 @@
 				<br>
 			<</if>>
 		<</if>>
-		<<if _robin.lovestage gte 1 and $milkshake gte 2>>
+		<<if $robin.loveMilestone gte 1 and $milkshake gte 2>>
 			<<foodicon "milkshake">><<link [[Offer milkshake (0:20)|Robin Give Milkshake]]>><<pass 20>><<set $milkshake -= 2>><<stress -5>> <</link>><<lstress>><<glove>>
 			<br>
 		<</if>>
-		<<if _robin.lovestage gte 2 and $milkshake gte 1>>
+		<<if $robin.loveMilestone gte 2 and $milkshake gte 1>>
 			<<foodicon "milkshake">><<link [[Share milkshake (0:20)|Robin Share Milkshake]]>><<pass 20>><<set $milkshake -= 1>><<stress -10>><</link>><<lstress>><<gglove>>
 			<br>
 		<</if>>
@@ -917,8 +917,8 @@
 
 <<widget "robinbrothelappear">>
 	<<unset $robin.outings.canShowUpAtBrothel>>
-	<<set _robin to statusCheck("Robin")>>
-	<<if $robin.romance and (_robin_location is "orphanage" or _robin_location is "sleep") and $fame.prostitution gte 600 and _robin.dom gte 50 and !$weekly.robin.cameToBrothel>>
+	<<run getRobinLocation()>>
+	<<if $robin.romance and (_robin_location is "orphanage" or _robin_location is "sleep") and $fame.prostitution gte 600 and C.npc.Robin.dom gte 50 and !$weekly.robin.cameToBrothel>>
 		<<set $robin.outings.canShowUpAtBrothel to true>>
 	<</if>>
 <</widget>>
@@ -955,7 +955,7 @@
 	<<set $robin.punishment.placesSentTo.pushUnique(_event)>>
 	<<set $robin.punishment.last to _event>>
 	<<set $robin.punishment.current to _event>>
-	<<set C.npc.Robin.comforted to 0>>
+	<<set $robin.punishment.awaitingComfort to true>>
 	<<robinTraumaMultiplierDecay>>
 <</widget>>
 
@@ -986,7 +986,7 @@
 <</widget>>
 
 <<widget "robinPilloryFailure">>
-	<<set $robin.punishment.current to 0>><<set $robin.punishment.daysLeft to 0>><<set $robin.punishment.pillory.rescueFailed to true>>
+	<<set $robin.punishment.current to "none">><<set $robin.punishment.daysLeft to 0>><<set $robin.punishment.pillory.rescueFailed to true>>
 	<<if C.npc.Robin.trauma lte 80>>
 		<<set C.npc.Robin.trauma to 80>>
 	<</if>>
@@ -1000,7 +1000,7 @@
 <</widget>>
 
 <<widget "robinRentUnsafeMessage">>
-	<<set $bailey.rent.nextBuyer to 0>>
+	<<set $bailey.rent.nextBuyer to "danubeMansion">>
 	<i>You've proven to Bailey that <<nnpc_he "Bailey">> can't simply expect you to pay <<nnpc_him "Bailey">> on time.
 	<span class="red">Robin will no longer be safe from Bailey, unless you can hold Bailey off.</span></i>
 	<br><br>

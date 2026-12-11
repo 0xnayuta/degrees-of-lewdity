@@ -558,7 +558,7 @@ You fondle yourself. Robin glances at you, then swats your hands away from your 
 	<<set $masturbationstat += 1>>
 
 	You want to touch yourself, here in the middle of your history lesson. You look around. Everyone's distracted. No one would notice.
-	<<if $robin.school.historyClassStatus is "seat">>
+	<<if $robin.school.historyClassStatus is "nextToPc">>
 		Except for Robin.
 		<<exhibitionismMessage 5>>
 	<<else>>
@@ -572,7 +572,7 @@ You fondle yourself. Robin glances at you, then swats your hands away from your 
 
 You continue to fondle yourself.
 
-<<if $robin.school.historyClassStatus is "seat">>
+<<if $robin.school.historyClassStatus is "nextToPc">>
 	<<if $timer is 20>>
 		Robin glances at you and blushes as <<nnpc_he Robin>> realises what you're up to. "You can't do that here!" <<nnpc_he Robin>> says.
 		<br><br>
@@ -598,7 +598,7 @@ The other students are so near, they could so easily see what you're doing.
 <br>
 <<masturbationeffects>>
 <<masturbationactions>>
-<<masturbationControls `"timer|arousal100" + ($robin.school.historyClassStatus is "seat" ? "|robinSeat" : "")`>>
+<<masturbationControls `"timer|arousal100" + ($robin.school.historyClassStatus is "nextToPc" ? "|robinSeat" : "")`>>
 
 :: History Lesson Masturbate Finish
 <<set $outside to 0>><<set $location to "school">><<effects>>
@@ -643,7 +643,7 @@ The other students are so near, they could so easily see what you're doing.
 	<<else>>
 		Not wanting to risk it further, you rearrange your clothing and sit upright. You don't think anyone noticed.
 	<</if>>
-	<<if $robin.school.historyClassStatus is "seat">>
+	<<if $robin.school.historyClassStatus is "nextToPc">>
 		Robin looks relieved.
 	<</if>>
 	<br><br>
@@ -1252,7 +1252,7 @@ You fondle yourself. <<if $phase2 is 1>>They watch<<else>>The <<person1>><<perso
 <!-- This passage contains contextual elements which require it to be used in conjunction with furniture.
 	See: [[Masturbate in bed|Home Masturbation]] -->
 :: Home Masturbation
-<<set $outside to 0>><<set $location to "home">><<effects>><<set _robin to statusCheck("Robin")>>
+<<set $outside to 0>><<set $location to "home">><<effects>><<run getRobinLocation()>>
 
 <<if $masturbationstart is 1>>
 	You sink into the plush mattress and let your hands roam.
@@ -1268,11 +1268,12 @@ You fondle yourself. <<if $phase2 is 1>>They watch<<else>>The <<person1>><<perso
 	<<masturbationstart>>
 <</if>>
 <<masturbationeffects>>
-<<if C.npc.Robin.init is 1 and !$daily.robin.walkedInOnPcMasturbating and $rng gte 91 and _robin_location is "orphanage" and _robin.lust gte 2 and _robin.love gte 50 and _robin.trauma lt 20>>
+<<if C.npc.Robin.init is 1 and !$daily.robin.walkedInOnPcMasturbating and $rng gte 91 and _robin_location is "orphanage" and C.npc.Robin.lust gte 2 and C.npc.Robin.love gte 50 and C.npc.Robin.trauma lt 20>>
 	<<set $daily.robin.walkedInOnPcMasturbating to true>>
-	<<if $robin.romance and _robin.lust gte 30 and _robin.love gte 80>>
+	<<if $robin.romance and C.npc.Robin.lust gte 30 and C.npc.Robin.love gte 80>>
 		<<set $timer to 20>>
-		<<set $robin.sex.pcOrgasmsWhileWatched to 1>>
+		<<set $robin.sex.watchingPcMasturbate to true>>
+		<<set $robin.sex.pcOrgasmsWhileWatched to 0>>
 		<<set $robin.sex.timesWatchedPcMasturbate to ($robin.sex.timesWatchedPcMasturbate or 0) + 1>>
 	<<else>>
 		<<npc Robin>><<person1>>
@@ -1300,20 +1301,21 @@ You fondle yourself. <<if $phase2 is 1>>They watch<<else>>The <<person1>><<perso
 		<br><br>
 	<</if>>
 <</if>>
-<<if $robin.sex.pcOrgasmsWhileWatched and $timer gt 0>>
+<<if $robin.sex.watchingPcMasturbate and $timer gt 0>>
 	<span class="lewd">You feel like you're being watched.</span>
 	<br><br>
 <</if>>
 <<masturbationactions>>
-<<if $robin.sex.pcOrgasmsWhileWatched and $timer gt 0 and $orgasmdown is 3>><<set $robin.sex.pcOrgasmsWhileWatched++>><</if>>
+<<if $robin.sex.watchingPcMasturbate and $timer gt 0 and $orgasmdown is 3>><<set $robin.sex.pcOrgasmsWhileWatched++>><</if>>
 
 <<masturbationControls "robinWatching">>
 
 :: Home Masturbation Finish
 <<effects>>
-<<npcincr Robin lust `Math.clamp(($robin.sex.pcOrgasmsWhileWatched or 0) * 3, 0, 15)`>>
+<!-- 3 lust for watching, plus 3 for each orgasm, up to 15 -->
+<<if $robin.sex.watchingPcMasturbate>><<npcincr Robin lust `Math.clamp(($robin.sex.pcOrgasmsWhileWatched + 1) * 3, 0, 15)`>><</if>>
 
-<<if $robin.sex.pcOrgasmsWhileWatched and $timer gt 0>>
+<<if $robin.sex.watchingPcMasturbate and $timer gt 0>>
 	As you finish, you can hear the door close. You wonder who was there? <<arousal 500>><<garousal>><<if !hasSexStat("exhibitionism", 4)>><<stress 2>><<gstress>><</if>>
 	<br><br>
 	<<endmasturbation>>
@@ -1335,7 +1337,7 @@ You fondle yourself. <<if $phase2 is 1>>They watch<<else>>The <<person1>><<perso
 	<<link [[Next|Bedroom]]>><<clotheson>><</link>>
 	<br>
 <</if>>
-<<unset $robin.sex.pcOrgasmsWhileWatched>>
+<<unset $robin.sex.watchingPcMasturbate $robin.sex.pcOrgasmsWhileWatched>>
 
 :: Farm Shower Masturbation
 

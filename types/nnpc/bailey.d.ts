@@ -62,13 +62,13 @@ declare global {
 			/** Bailey's extra charge for the PC's children at the orphanage (in pence).
 			 * £100 for each child the PC interacted with fewer than 6 times since the last collection, with one child's fee taken off for every 7 milk bottles given to the orphanage. */
 			extraForChildren?: number;
-			/** Which buyer Bailey sells the PC to next. Cycles 0 to 3.
+			/** Which buyer Bailey sells the PC to next. Cycles in this order, and unset counts as "danubeMansion".
 			 *
-			 * - `0`: Danube Street mansion, or tutorial guy if PC has not left the orphanage
-			 * - `1`: Eden, or Gwylan if the PC wears the familiar's collar.
-			 * - `2`: Remy's farm
-			 * - `3`: the underground brothel. */
-			nextBuyer?: 0 | 1 | 2 | 3;
+			 * - "danubeMansion": Danube Street mansion, or tutorial guy if PC has not left the orphanage.
+			 * - "eden": Eden, or Gwylan if the PC wears the familiar's collar.
+			 * - "remy": Remy's farm.
+			 * - "undergroundBrothel": the underground brothel. */
+			nextBuyer?: "danubeMansion" | "eden" | "remy" | "undergroundBrothel";
 			/** Payments the PC has made in a row. Reset to 0 when they refuse or can't pay.
 			 * Below 2, or while rent is overdue, Bailey brings Robin to collections if Robin is home and Bailey has already used Robin as leverage.
 			 * Unset until the PC first pays, refuses or can't pay. */

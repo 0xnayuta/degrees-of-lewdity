@@ -83,28 +83,20 @@ function setRobinLocationOverride(loc, hour) {
 window.setRobinLocationOverride = setRobinLocationOverride;
 
 /**
- * If Robin will crossdress at the current location. On the `crossdressing` scale `npcClothes` reads 2 for always and 0 for not at all.
- * A Robin with >=40 trauma will not crossdress at all.
+ * If Robin crossdresses where they are right now.
+ * Robin won't crossdress anywhere with 40 or more trauma.
  *
- * @param {number} crossdressLevel how comfortable Robin is with crossdressing (`C.npc.Robin.crossdress`)
- * @returns {0|2}
+ * @returns {boolean}
  */
-function getRobinCrossdressingStatus(crossdressLevel) {
-	if (C.npc.Robin.init !== 1 || C.npc.Robin.trauma >= 40) return 0;
-	switch (getRobinLocation()) {
-		case "orphanage":
-		case "sleep":
-			return crossdressLevel >= 2 ? 2 : 0;
-		case "park":
-		case "beach":
-			return crossdressLevel >= 4 ? 2 : 0;
-		case "school":
-			return crossdressLevel >= 5 ? 2 : 0;
-		default:
-			return 0;
-	}
+function robinCrossdressesHere() {
+	if (C.npc.Robin.init !== 1 || C.npc.Robin.trauma >= 40) return false;
+	// From least to most comfortable.
+	const comfortLevels = ["inPrivate", "atOrphanage", "inPublic", "atSchool"];
+	const comfortNeeded = { orphanage: "atOrphanage", sleep: "atOrphanage", park: "inPublic", beach: "inPublic", school: "atSchool" }[getRobinLocation()];
+	if (!comfortNeeded) return false;
+	return comfortLevels.indexOf(V.robin.crossdressingStory.comfortableAt) >= comfortLevels.indexOf(comfortNeeded);
 }
-window.getRobinCrossdressingStatus = getRobinCrossdressingStatus;
+window.robinCrossdressesHere = robinCrossdressesHere;
 
 /**
  * Makes Robin upset with the PC for up to 30 days. Adds the reason to the list Robin is upset about. A hurt that starts after the last one ran out starts a fresh list.

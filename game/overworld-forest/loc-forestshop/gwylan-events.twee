@@ -333,7 +333,6 @@ It doesn't take long for you to arrive at the cafe.
 
 :: Gwylan Walk Cafe Robin
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if ["walking_to_cafe", "cafe"].includes(gwylanSchedule())>>
 	You leave the orphanage with Robin and wait for Gwylan.
@@ -552,12 +551,12 @@ You soon arrive at the front gates.
 <<gwylanOptions>>
 
 :: Gwylan Walk School Robin
-<<set $outside to 1>><<set $location to "town">><<effects>><<set _robin to statusCheck("Robin")>><<set _gwylan to [0, 1].includes($phase) ? "gwylan" : "none">><<set _robin to $daily.robin.inCafe ? "robin" : "none">>
+<<set $outside to 1>><<set $location to "town">><<effects>><<set _gwylan to [0, 1].includes($phase) ? "gwylan" : "none">><<set _robinWalking to $daily.robin.inCafe ? "robin" : "none">>
 
 <span class="red">ERROR: Unfinished scene. You're not supposed to get here. Please report this bug.</span>
 <br><br>
 
-<<schoolWalkChat _gwylan _robin>>
+<<schoolWalkChat _gwylan _robinWalking>>
 
 You soon arrive at the front gates.
 <<if C.npc.Gwylan.dom gte random(10, 200) and [0, 1].includes($phase)>>
@@ -853,7 +852,7 @@ Robin walks ahead, wanting to get a head start on studying.
 <</if>>
 
 :: Gwylan Ocean Breeze Watch
-<<effects>><<set _robin to statusCheck("Robin")>><<set _robinPresent to $location is "cafe" and $daily.robin.inCafe>><<silently>><<seagullFood>><</silently>>
+<<effects>><<set _robinPresent to $location is "cafe" and $daily.robin.inCafe>><<silently>><<seagullFood>><</silently>>
 <<if $phase2 is 1>>
 	<<switch $phase>>
 		<<case "fruity ale">>
@@ -901,7 +900,7 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 		<</if>>
 		<br><br>
 
-		Robin does a quick <<if _robin.pronoun is "m">>bow<<else>>curtsy<</if>> and exits the balcony. Gwylan turns <<his>> attention back to you.
+		Robin does a quick <<if C.npc.Robin.pronoun is "m">>bow<<else>>curtsy<</if>> and exits the balcony. Gwylan turns <<his>> attention back to you.
 		<br><br>
 	<</if>>
 	"I told you I needed to know something," <<he>> says. "I <i>need</i> to know. You've already told me so much, but I..."
@@ -1149,8 +1148,8 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 	<</if>>
 
 	/* Robin arrives here if the player went to the cafe early. */
-	<<if Memories.Gwylan.has("walkedToCafeWithRobin") and $robin.hurt.daysLeft is 0 and !$daily.robin.inCafe and $robin.punishment.current is 0 and !$robin.locationOverride and Time.schoolDay and Time.hour gte 8 and false>> /* WARNING! Re-enable later for Gwybin cafe */
-		<<set $daily.robin.inCafe to true>><<set _robin to statusCheck("Robin")>><<set _robinPresent to true>><<npc Robin 2>><<person2>>
+	<<if Memories.Gwylan.has("walkedToCafeWithRobin") and $robin.hurt.daysLeft is 0 and !$daily.robin.inCafe and $robin.punishment.current is "none" and !$robin.locationOverride and Time.schoolDay and Time.hour gte 8 and false>> /* WARNING! Re-enable later for Gwybin cafe */
+		<<set $daily.robin.inCafe to true>><<set _robinPresent to true>><<npc Robin 2>><<person2>>
 		The door to the cafe proper opens, and Robin steps out onto the balcony.
 
 		<<if false>> /* If Robin hasn't seen PC in a long time */
@@ -1165,12 +1164,12 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 			<br><br>
 
 			<<He>> composes <<himself>>, and smiles at you. Gwylan smiles too. "You have a very loyal friend, <<pcpetname "Gwylan">>. Be sure to take care of <<him>> like <<he>> takes care of you."
-		<<elseif _robin.trauma gte 80>>
+		<<elseif C.npc.Robin.trauma gte 80>>
 			<<He>> doesn't say a word as <<he>> sits down, slumped forward and expressionless.
 			<br><br>
 
 			You and Gwylan share a worried look, but don't press <<him>> on the matter.
-		<<elseif _robin.dom gte 60 and _robin.trauma lt 40>>
+		<<elseif C.npc.Robin.dom gte 60 and C.npc.Robin.trauma lt 40>>
 			<<He>> waves at Gwylan and turns to you.
 			<br><br>
 
@@ -1204,7 +1203,7 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 		<<if _robinPresent>> /* Robin-exclusive events */
 			<<if $phase2 is 1 and !$daily.robin.hadCafeFood>>
 				<<addinlineevent "gwylan_watch_sea_robin_hungry" 1>>
-					<<set $daily.robin.hadCafeFood to true>><<set _noOptions to true>><<set _wouldBuy to ($robin.money.savings + (_robin.dom * 2) + ($robin.rent.pcPaysForRobin ? 200 : 0)) / 10 gte random(0, 100)>><<generateRole 2 0 "waiter/waitress">><<person2>>
+					<<set $daily.robin.hadCafeFood to true>><<set _noOptions to true>><<set _wouldBuy to ($robin.money.savings + (C.npc.Robin.dom * 2) + ($robin.rent.pcPaysForRobin ? 200 : 0)) / 10 gte random(0, 100)>><<generateRole 2 0 "waiter/waitress">><<person2>>
 					You're halfway through your $phase when you hear Robin's stomach rumble.
 					<<switch $phase>>
 						<<case "coffee">>
@@ -1215,7 +1214,7 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 								<span class="red">TODO: Robin</span>
 							<</if>>
 						<<case "fruity ale" "shandy" "autumn ale" "winter ale">>
-							<<if !npcIsPregnant("Robin") and $robin.money.savings gte 7 and (_wouldBuy or _robin.trauma gte random(80, 105))>>
+							<<if !npcIsPregnant("Robin") and $robin.money.savings gte 7 and (_wouldBuy or C.npc.Robin.trauma gte random(80, 105))>>
 								<<set _isBuying to true>><<set _foodCost to 7>>
 								<span class="red">TODO: Robin</span>
 							<<elseif npcIsPregnant("Robin")>>
@@ -1387,10 +1386,10 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 				<</addinlineevent>>
 			<</if>>
 
-			<<if _robin.crossdressing gte 2 and _robin.crossdressing lte 4 and _robin.dom lt 80 and !$weekly.gwylan.robinCrossdressingTalk>>
+			<<if C.npc.Robin.crossdressing gte 2 and C.npc.Robin.crossdressing lte 4 and C.npc.Robin.dom lt 80 and !$weekly.gwylan.robinCrossdressingTalk>>
 				<<addinlineevent "gwylan_watch_sea_robin_crossdressing" 1>>
 					<<set $weekly.gwylan.robinCrossdressingTalk to true>>
-					Robin awkwardly adjusts <<person2>><<if Time.schoolDay>>the waistband of <<his>> school <<if $pronoun is "m">>skirt<<else>>shorts<</if>><<else>><<his>> <<npcClothesText _robin "upper">><</if>>. <<His>> attempts to be subtle clearly didn't work, as Gwylan quickly perks up.
+					Robin awkwardly adjusts <<person2>><<if Time.schoolDay>>the waistband of <<his>> school <<if $pronoun is "m">>skirt<<else>>shorts<</if>><<else>><<his>> <<npcClothesText `C.npc.Robin` "upper">><</if>>. <<His>> attempts to be subtle clearly didn't work, as Gwylan quickly perks up.
 					<br><br>
 
 					"That fits you really well, you know?"
@@ -2002,7 +2001,7 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 <</if>>
 
 :: Gwylan Ocean Breeze Robin Buy
-<<effects>><<set _robin to statusCheck("Robin")>>
+<<effects>>
 <<if $phase2 is 2 or $phase2 is 5 or $phase2 is 7>> /* Buy */
 	<<if $phase2 is 2>> /* Robin did nothing */
 		You signal for a <<person3>><<person>>.
@@ -2038,16 +2037,16 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 	<<switch $phase>>
 		<<case "coffee">>
 			The coffee arrives promptly, served with a light drizzle of creamer.
-			<<if $robin.stayedUp is 2>>
-				<<set $robin.stayedUp to 1>>
+			<<if $robin.stayedUp is "lastNight">>
+				<<set $robin.stayedUp to "tonight">>
 				Robin doesn't even wait for it to cool down. <<He>> downs the coffee like <<he>>'d been trapped in a desert the past week. "God, I really needed that.<<if $phase2 isnot 7>> Thank you.<</if>>" <<He>> sighs contentedly.
 			<<else>>
-				<<set $robin.stayedUp to 0>>
+				<<unset $robin.stayedUp>>
 				"There's some schoolwork I need to get caught up on, so I could use the pick-me-up." <<He>> raises the cup. "Cheers."
 			<</if>>
 		<<case "fruity ale" "shandy" "autumn ale" "winter ale">>
 			A tall glass of $phase arrives quickly.
-			<<if _robin.trauma gte 60>>
+			<<if C.npc.Robin.trauma gte 60>>
 				<<run Memories.Gwylan.add("badDayDrinking")>>
 				Robin immediately takes a big gulp. <<He>> winces, then sets the glass down and coughs. "That's—" <<He>> coughs again. "That's strong..."
 				<br><br>
@@ -2173,11 +2172,11 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 
 	<<switch $phase>>
 		<<case "coffee">>
-			<<if $robin.stayedUp is 2>>
-				<<set $robin.stayedUp to 1>>
+			<<if $robin.stayedUp is "lastNight">>
+				<<set $robin.stayedUp to "tonight">>
 				<<He>> downs the remainder of the coffee like <<he>>'d been trapped in a desert the past week. "God, I really needed that. Thank you." <<He>> sighs contentedly.
 			<<else>>
-				<<set $robin.stayedUp to 0>>
+				<<unset $robin.stayedUp>>
 				"There's some schoolwork I need to get caught up on, so I could use the pick-me-up." <<He>> raises the cup. "Cheers."
 			<</if>>
 		<<case "fruity ale" "shandy" "autumn ale" "winter ale">>
@@ -2198,7 +2197,7 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 
 	The three of you make some small talk as Robin finishes up.
 <<elseif $phase2 is 4>> /* Discourage */
-	<<set _success to (_robin.love + _robin.trauma - _robin.dom) gte random(20, 90)>>
+	<<set _success to (C.npc.Robin.love + C.npc.Robin.trauma - C.npc.Robin.dom) gte random(20, 90)>>
 	You glance at Robin with disapproval. <<He>> freezes up as <<he>> seems to sense your gaze.
 	<br><br>
 
@@ -2251,21 +2250,21 @@ You stare out at the ocean with Gwylan<<if _robinPresent>> and Robin<</if>>, <<p
 		<</switch>>
 		<<His>> nose scrunches a bit. "<span class="red">But you're having $phase?</span>
 		<<if $robin.rent.pcPaysForRobin>>
-			<<if _robin.love gte 60 and _robin.trauma lt 60>>
+			<<if C.npc.Robin.love gte 60 and C.npc.Robin.trauma lt 60>>
 				Just because you're paying my debt doesn't mean I'm not allowed to enjoy myself too..."
-			<<elseif _robin.trauma lt 60>>
+			<<elseif C.npc.Robin.trauma lt 60>>
 				I know you're paying for me, but I'm still my own person with wants and needs, so just let me have this."
 			<<else>>
 				Sure, you're paying for me, but that doesn't mean you control me. If you're going to hold that over my head then why did you even bother to take my debt in the first place?"
 			<</if>>
 		<<elseif Memories.Robin.has("pcKnowsRobinPaysBailey")>>
-			<<if _robin.love gte 60>>
+			<<if C.npc.Robin.love gte 60>>
 				Look, you need to stop worrying about me so much. I can handle myself."
 			<<else>>
 				Look, I'm not a child. I can handle myself, and I don't appreciate you talking down to me."
 			<</if>>
 		<<else>>
-			<<if _robin.love gte 60>>
+			<<if C.npc.Robin.love gte 60>>
 				You're worrying over nothing."
 			<<else>>
 				Anyway, I can make my own purchasing decisions, thank you very much."

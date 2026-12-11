@@ -69,15 +69,16 @@ function masturbationRobinWatching() {
 		C.npc.Robin.init === 1 &&
 		!V.daily.robin.walkedInOnPcMasturbating &&
 		random(0, 100) >= 91 &&
-		T.robin_location === "orphanage" &&
-		T.robin.lust >= 2 &&
-		T.robin.love >= 50 &&
-		T.robin.trauma < 20
+		getRobinLocation() === "orphanage" &&
+		C.npc.Robin.lust >= 2 &&
+		C.npc.Robin.love >= 50 &&
+		C.npc.Robin.trauma < 20
 	) {
 		V.daily.robin.walkedInOnPcMasturbating = true;
-		if (V.robin.romance && T.robin.lust >= 30 && T.robin.love >= 80 && V.daily.test) {
+		if (V.robin.romance && C.npc.Robin.lust >= 30 && C.npc.Robin.love >= 80) {
 			V.timer = 20;
-			V.robin.sex.pcOrgasmsWhileWatched = 1;
+			V.robin.sex.watchingPcMasturbate = true;
+			V.robin.sex.pcOrgasmsWhileWatched = 0;
 			V.robin.sex.timesWatchedPcMasturbate = (V.robin.sex.timesWatchedPcMasturbate || 0) + 1;
 		} else if (V.worn.over_lower.vagina_exposed >= 1 && V.worn.lower.vagina_exposed >= 1 && V.worn.under_lower.vagina_exposed >= 1) {
 			wikifier("arousal", 500);

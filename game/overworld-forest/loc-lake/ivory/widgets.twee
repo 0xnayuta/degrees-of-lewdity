@@ -229,7 +229,7 @@
 	<<run delete $ivoryWraith.fight.debugForm>>
 	<<run delete $ivoryWraith.fight.form>>
 	<<unset $ivoryWraith.fight.formsLeft>>
-	<<set $ivoryWraith.mimic.npc to "">>
+	<<run delete $ivoryWraith.mimic.npc>>
 	<<unset $ivoryWraith.fight.fightsInARow>>
 	<<unset $ivoryWraith.fight.fightsInARowLimit>>
 	<<set $ivoryWraith.mimic.pcSawThrough to false>>
@@ -238,7 +238,7 @@
 		<<unset $ivoryWraith.possession.pcControlBefore>>
 	<</if>>
 	<<if $ivoryWraith.hunt.nightmare is "wokePc">>
-		<<set $ivoryWraith.hunt.nightmare to "none">>
+		<<run delete $ivoryWraith.hunt.nightmare>>
 	<</if>>
 	<<if $possessed>>
 		<<set $ivoryWraith.timesPossessedPc++>>
@@ -320,11 +320,11 @@
 		<</if>>
 	<</if>>
 	<<if _args[0]>>
-		<<if $ivoryWraith.state isnot "" and !$ivoryWraith.hunt.nightmareRolled and $ivoryWraith.hunt.nightmare is "none" and (random(0,2) is 2 or $ivoryWraith.state is "haunt" or $ivoryWraith.offspring.status is "dead")>>
+		<<if $ivoryWraith.state and !$ivoryWraith.hunt.nightmareRolled and !$ivoryWraith.hunt.nightmare and (random(0,2) is 2 or $ivoryWraith.state is "haunt" or $ivoryWraith.offspring.status is "dead")>>
 			<<set $ivoryWraith.hunt.nightmare to "tonight">>
 			<<set $ivoryWraith.hunt.nightmareRolled to true>>
 		<</if>>
-		<<if $moonstate isnot "morning" and $ivoryWraith.state isnot "" and $ivoryWraith.hunt.chance lte 0>>
+		<<if $moonstate isnot "morning" and $ivoryWraith.state and $ivoryWraith.hunt.chance lte 0>>
 			<<set $ivoryWraith.hunt.chance to C.npc["Ivory Wraith"].lust>>
 		<</if>>
 	<</if>>
@@ -334,9 +334,9 @@
 	<<if $foresthunt gte 1 and $forestHunter is "Ivory Wraith">>
 		<<set $foresthunt to 0>>
 	<</if>>
-	<<set $ivoryWraith.mimic.npc to "">>
-	<<set $ivoryWraith.hunt.exitTo to "">>
-	<<set $ivoryWraith.hunt.nightmare to "none">>
+	<<run delete $ivoryWraith.mimic.npc>>
+	<<run delete $ivoryWraith.hunt.exitTo>>
+	<<run delete $ivoryWraith.hunt.nightmare>>
 	<<set $ivoryWraith.hunt.progress to 0>>
 	<<set $ivoryWraith.hunt.chance to 0>>
 	<<set $ivoryWraith.hunt.timesPcEscaped to 0>>
@@ -503,7 +503,7 @@
 			<<if C.npc.Robin.trauma gte 20>>
 				<<run _linePool.pushUnique("I'm sorry that you put your trust in <<phim>>.")>>
 			<</if>>
-			<<if C.npc.Robin.cdquest gte 7>>
+			<<if $robin.crossdressingStory.step gte 7>>
 				<<run _linePool.pushUnique("New skin. Same sin.")>>
 			<</if>>
 		<</if>>
@@ -682,15 +682,15 @@
 		<<else>>
 			<<set _speechWraith to "You _speak. \"_line1\"">>
 		<</if>>
-	<<elseif $ivoryWraith.state is "" and _args[0] isnot "lines">>
+	<<elseif !$ivoryWraith.state and _args[0] isnot "lines">>
 		<<set _pSpeech to ["The <<person>> whispers incoherently.","The <<person>> giggles quietly.","The <<person>> speaks in a language you don't understand.","The <<person>> opens <<his>> mouth, and your ears begin ringing.","The <<person>> says something, but you immediately forget what it was.","The <<person>> doesn't speak."]>>
-		<<if $ivoryWraith.necklace.takenBy isnot ''>>
+		<<if $ivoryWraith.necklace.takenBy>>
 			<<set _pSpeech.push("The <<person>> presses <<his>> hand to <<his>> neck.")>>
 		<<else>>
 			<<set _pSpeech.push("The <<person>> holds <<his>> necklace tightly.")>>
 		<</if>>
 		<<set _speechWraith to _pSpeech.pluck()>>
-	<<elseif $ivoryWraith.mimic.npc isnot "" and $ivoryWraith.mimic.pcSawThrough is false and _args[0] isnot "lines">>
+	<<elseif $ivoryWraith.mimic.npc and $ivoryWraith.mimic.pcSawThrough is false and _args[0] isnot "lines">>
 		<<switch $ivoryWraith.mimic.npc>>
 			<<case "Sydney">>
 				<<set _speechWraith to either(
@@ -852,7 +852,7 @@
 				<<run _linePool.pushUnique("Have you not stolen enough from me?")>>
 			<</if>>
 		<</if>>
-		<<if $ivoryWraith.mimic.npc isnot "">>
+		<<if $ivoryWraith.mimic.npc>>
 			<<run _linePool.pushUnique(
 				"Pretender.",
 				"$ivoryWraith.mimic.npc $ivoryWraith.mimic.npc $ivoryWraith.mimic.npc $ivoryWraith.mimic.npc $ivoryWraith.mimic.npc $ivoryWraith.mimic.npc $ivoryWraith.mimic.npc $ivoryWraith.mimic.npc."
@@ -860,7 +860,7 @@
 		<<else>>
 			<<run _linePool.pushUnique("No one else. Alone. Desolate. Disappear. Drown.")>>
 		<</if>>
-		<<if $ivoryWraith.mimic.npc is "Sydney" or ($ivoryWraith.mimic.npc is "" and isLoveInterest("Sydney"))>>
+		<<if $ivoryWraith.mimic.npc is "Sydney" or (!$ivoryWraith.mimic.npc and isLoveInterest("Sydney"))>>
 			<<run _linePool.pushUnique(
 				"I was <<nnpc_his \"Sydney\">> only friend, in that dark place beyond the trees.",
 				"You think you can trust <<nnpc_him \"Sydney\">>. That's hilarious, but no one's laughing.",
@@ -1617,7 +1617,7 @@
 		<<if ($hallucinations gte 1 and _rngWraithSocial gte Math.ceil(Math.random() * 100)) or Time.isBloodMoon()>>
 			<<set _wraithEventSocial to true>>
 		<</if>>
-		<<if $ivoryWraith.mimic.npc isnot "" and $ivoryWraith.mimic.pcSawThrough>>
+		<<if $ivoryWraith.mimic.npc and $ivoryWraith.mimic.pcSawThrough>>
 			<<set _wraithTitle to "pretender">>
 		<<else>>
 			<<switch $ivoryWraith.fight.form>>
@@ -2276,30 +2276,22 @@
 <!-- The Ivory Wraith's default variables. Called from <<variablesStart2>> for new saves and at the top of <<backComp>> for old saves -->
 <<widget "initIvoryWraithVariables">>
 	<<set $ivoryWraith to {
-		state: "",
 		daysActive: 0,
 		timesMetPc: 0,
 		timesPcWonFight: 0,
 		timesPossessedPc: 0,
 		compound: {},
 		mimic: {
-			npc: "",
 			pcSawThrough: false
 		},
 		fight: {},
 		hunt: {
 			progress: 0,
 			chance: 0,
-			nightmare: "none",
-			timesPcEscaped: 0,
-			exitTo: ""
+			timesPcEscaped: 0
 		},
-		necklace: {
-			takenBy: ""
-		},
-		offspring: {
-			status: ""
-		},
+		necklace: {},
+		offspring: {},
 		possession: {},
 		prison: {},
 		schism: {
