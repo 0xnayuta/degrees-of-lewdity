@@ -49,7 +49,16 @@ declare global {
 		/** Whether the player is forced to dress feminine or masculine. Set to a specific time based on corruption and decays daily. */
 		forcedDressing: EarSlimeForcedDressing;
 		/** Whether the player is forced to displace their clothing during a street exhibitionism fame event. Set to a specific time based on corruption and decays daily. */
-		forcedExposure: "flaunt" | "flashSkirt1" | "flashSkirt2" | "flashSkirt3" | "flashBottom1" | "flashBottom2" | "flashBottom3" | "flashBreasts1" | "flashBreasts2";
+		forcedExposure:
+			| "flaunt"
+			| "flashSkirt1"
+			| "flashSkirt2"
+			| "flashSkirt3"
+			| "flashBottom1"
+			| "flashBottom2"
+			| "flashBottom3"
+			| "flashBreasts1"
+			| "flashBreasts2";
 		/** The ear slime is currently forcing the player to masturbate. */
 		forcedMasturbation: true;
 		/** The number of times the player needs to reach orgasm because they are allowed to stop masturbating, scaling with growth. */
@@ -98,7 +107,7 @@ declare global {
 		/** How much vibration the ear slime is applying, arousing the player. */
 		vibration: number;
 	}
-	
+
 	export interface EarSlimeDaily {
 		/** The player was encouraged to perform an action at the asylum. Prevents doing this again. */
 		asylum: true;
@@ -145,7 +154,7 @@ declare global {
 
 	export type EarSlimeSchoolLessonsSkipped = "english" | "history" | "housekeeping" | "maths" | "science" | "swimming";
 
-	export type EarSlimeForcedDressing = {type: "f" | "m", days: number};
+	export type EarSlimeForcedDressing = { type: "f" | "m"; days: number };
 
 	export type EarSlimeOrigin = "landfill" | "Wraith";
 }
