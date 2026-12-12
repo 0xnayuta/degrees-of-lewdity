@@ -473,6 +473,7 @@ module.exports = {
 		setShopPageBounds: "readonly",
 		startShopListRender: "readonly",
 		isShopOutfit: "readonly",
+		canRollSleeves: "readonly",
 		getWarmthScalePercent: "readonly",
 		getWarmthIndicatorPercent: "readonly",
 		getWarmthWithShopChoice: "readonly",

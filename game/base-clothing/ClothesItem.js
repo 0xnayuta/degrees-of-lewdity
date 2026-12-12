@@ -195,6 +195,9 @@ class ClothesItem {
 	/* Allows for a sleeve acc to be rolled alongside the main sleeve sprite with 1. | INT */
 	altAccRolled;
 
+	/* The altposition ("none" or "alt") the sleeves can be rolled in. Unset means both. | STRING */
+	altsleeveOnlyIn;
+
 	/* */
 	has_collar;
 

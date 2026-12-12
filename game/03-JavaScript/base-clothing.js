@@ -409,6 +409,7 @@ function getClothingOptionsItem(slot, item, stage) {
 		integrity: integrityKeyword(item, slot),
 		colour: item.colour,
 		alt: item.altposition,
+		altsleeve: item.altsleeve,
 		pattern: item.pattern,
 		pattern_layer: item.pattern_layer,
 	};
@@ -538,3 +539,16 @@ function wearingSchoolOutfit() {
 }
 
 window.wearingSchoolOutfit = wearingSchoolOutfit;
+
+/**
+ * Whether an item's sleeves can be rolled up in this position.
+ *
+ * @param {ClothesItem} item
+ * @param {string} altposition "none" or "alt"
+ * @returns {boolean}
+ */
+function canRollSleeves(item, altposition) {
+	if (item.altsleeve === undefined) return false;
+	return item.altsleeveOnlyIn === undefined || item.altsleeveOnlyIn === altposition;
+}
+window.canRollSleeves = canRollSleeves;

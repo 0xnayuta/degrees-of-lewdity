@@ -2,20 +2,20 @@
 /* The clothing shop's search, filters, sort and page. */
 
 /**
- * The shop's search, filters, sort and whether it lists outfits. Lasts until the passage changes.
+ * The shop's search, filters, sort and whether it lists outfits. Each shop starts fresh when you go into a different one.
  *
  * @returns {ShopView}
  */
 function getShopView() {
-	if (!T.shopView)
-		T.shopView = {
+	if (V.shopView?.shop !== V.shopName)
+		V.shopView = {
+			shop: V.shopName,
 			...getEmptyClothingFilters(),
 			sort: { property: "none", isDescending: false },
 			isPanelOpen: false,
 			showOutfitsOnly: false,
-			pageCount: 1,
 		};
-	return T.shopView;
+	return V.shopView;
 }
 window.getShopView = getShopView;
 
@@ -141,7 +141,7 @@ function clearShopFilters() {
  */
 function setShopPageBounds(bounds) {
 	V.shopPage = bounds.page;
-	getShopView().pageCount = bounds.pageCount;
+	T.shopPageCount = bounds.pageCount;
 }
 window.setShopPageBounds = setShopPageBounds;
 
@@ -189,7 +189,8 @@ const onShopSearchInput = $.debounce(150, input => {
 });
 
 $(document)
-	.on("change", ".shopHideToggle input", () => onShopViewChanged())
+	// Stays on the same page
+	.on("change", ".shopHideToggle input", () => $("#shopItemList").empty().wiki("<<clothingShopList>>"))
 	.on("input", "#shopSearchInput", event => onShopSearchInput(event.target))
 	.on("change", "#shopSortDropdown .clothingFilterOption", event => {
 		const view = getShopView();

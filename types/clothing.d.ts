@@ -1,5 +1,6 @@
 declare module "twine-sugarcube" {
 	export interface SugarCubeStoryVariables {
+		shopView?: ShopView;
 		worn: {
 			butt_plug?: SexToy;
 		} & {
@@ -126,7 +127,7 @@ declare module "twine-sugarcube" {
 
 	export interface SugarCubeTemporaryVariables {
 		wardrobeView?: WardrobeView;
-		shopView?: ShopView;
+		shopPageCount?: number;
 		hairMirrorView?: HairMirrorView;
 	}
 }
@@ -447,6 +448,10 @@ declare global {
 		 * if 1, arm acc searches for a rolled variant in case altsleeve is valid
 		 */
 		altAccRolled?: 0 | 1;
+		/**
+		 * The altposition the sleeves can be rolled in, for items missing rolled sprites in the other. Unset means both.
+		 */
+		altsleeveOnlyIn?: "none" | "alt";
 		altposition?: string;
 		altdisabled?: string[];
 		zip?: 0 | 1;
@@ -625,10 +630,10 @@ declare global {
 	}
 
 	interface ShopView extends ClothingListFilters {
+		shop: string;
 		sort: ShopSort;
 		isPanelOpen: boolean;
 		showOutfitsOnly: boolean;
-		pageCount: number;
 	}
 
 	type WardrobeLocation =

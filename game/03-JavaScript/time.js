@@ -1218,7 +1218,8 @@ function minutePassed(minutes) {
 	}
 
 	// Tanning
-	Skin.applyTanningGain(minutes);
+	// Turned off for visions
+	if (!V.alternateCharacter) Skin.applyTanningGain(minutes);
 
 	// Body temperature
 	const temperature = V.outside ? Weather.apparentTemperature : Weather.insideTemperature;
