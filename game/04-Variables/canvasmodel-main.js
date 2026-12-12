@@ -947,14 +947,6 @@ Renderer.CanvasModels.main = {
 			options.upperMask.push(options.upper_fitted_clip_src)
 		};
 
-
-		/* clothes whose sleeves cannot be rolled up */
-		if ((options.worn.upper.setup.variable === "schoolcardigan" && options.worn.upper.alt !== "alt")
-			|| (options.worn.upper.setup.variable === "flannel shirt and t-shirt" && options.worn.upper.alt == "alt")) {
-			options.alt_sleeve_state = null;
-		} else {
-			options.alt_sleeve_state = true;
-		}
 		T.canvasOptions = options;
 	},
 	postprocess(options) {
@@ -981,6 +973,7 @@ Renderer.CanvasModels.main = {
 								index: Number(props.index),
 								integrity: props.integrity ?? "full",
 								alt: props.alt,
+								altsleeve: props.altsleeve,
 								pattern: props.pattern,
 								colour: props.colour || "black",
 								accColour: props.accColour || "black",
@@ -1048,6 +1041,7 @@ Renderer.CanvasModels.main = {
 						index: obj.worn.index,
 						  ...(obj.worn.integrity !== "full" && { integrity: obj.worn.integrity }),
 						  ...(obj.worn.alt !== undefined && { alt: obj.worn.alt }),
+						  ...(options.worn[obj.worn.slot].altsleeve === "alt" && canRollSleeves(options.worn[obj.worn.slot].setup, obj.worn.alt) && { altsleeve: "alt" }),
 						  ...(options.worn[obj.worn.slot].pattern !== undefined && { pattern: options.worn[obj.worn.slot].pattern }),
 						};
 					return acc;
@@ -5300,8 +5294,8 @@ function genlayer_clothing_arm(arm, slot, overrideOptions) {
 				&& options.worn[slot].alt === 'alt'
 				&& !setup.altdisabled.includes('sleeves');
 			const isAltSleeve = !options.alt_override
-				&& options.alt_sleeve_state
-				&& V.worn[slot]?.altsleeve === 'alt';
+				&& options.worn[slot].altsleeve === "alt"
+				&& canRollSleeves(setup, options.worn[slot].alt);
 
 			const alt = isAltPosition ? "-alt" : '';
 			const rolled = isAltSleeve ? '-rolled' : '';
@@ -5360,8 +5354,8 @@ function genlayer_clothing_arm_acc(arm, slot, overrideOptions) {
 			const setup = options.worn[slot].setup;
 
 			const isAltSleeve = !options.alt_override
-				&& options.alt_sleeve_state
-				&& V.worn[slot]?.altsleeve === 'alt'
+				&& options.worn[slot].altsleeve === "alt"
+				&& canRollSleeves(setup, options.worn[slot].alt)
 				&& options.altAccRolled != 0;
 			const rolled = isAltSleeve ? '-rolled' : '';
 

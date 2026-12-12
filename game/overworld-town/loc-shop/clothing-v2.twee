@@ -114,7 +114,7 @@
 	<<set _items = setup.clothes[$clothingShopSlot].filter(x => x.shop.includes($shopName) and x.outfitSecondary is undefined
 		and ($clothingShopSlot === 'all' or isShopOutfit(x) is getShopView().showOutfitsOnly)
 		and (!V.shopDefaults.hideUnavailable or !(
-			(setup.clothingLayer.torso.includes(V.clothingShopSlot) and x.reveal < earSlimeCorruptionClothes() and !x.type.includesAny("school", "event")) or
+			(setup.clothingLayer.torso.includes(x.slot) and x.reveal < earSlimeCorruptionClothes() and !x.type.includesAny("school", "event")) or
 			(V.earSlime.forcedDressing and V.earSlime.forcedDressing.days gt 0 and x.gender isnot V.earSlime.forcedDressing.type and x.gender isnot "n" and !x.type.includesAny("event")) or
 			(playerBellySize() >= 12 and x.type.includes("constricting")) or
 			$specialClothes.find(item => item.name === x.name)?.unlocked is 0
@@ -171,7 +171,7 @@
 <</widget>>
 
 <<widget "shopPager">>
-	<<clothingPager $shopPage `getShopView().pageCount`>>
+	<<clothingPager $shopPage _shopPageCount>>
 <</widget>>
 
 <<widget "generateshoppage">>
@@ -766,7 +766,7 @@
 					<<if ["lower"].includes($shopItemSlot) and $player.bodyshape is "soft" and $worn.lower.name isnot "naked" and (!setup.clothes.lower[clothesIndex("lower",$worn.lower)].outfitSecondary or setup.clothes.lower[clothesIndex("lower",$worn.lower)]?.outfitSecondary[1] isnot $worn.upper.name)>>
 						<div class="try-button div-link"><<toggleBellyTuck>></div>
 					<</if>>
-					<<if _temp_choice.variable is $worn[$shopItemSlot].variable and _temp_choice.altsleeve and !($worn.upper.variable is "schoolcardigan" and $worn.upper.altposition isnot "alt") and !($worn.upper.variable is "flannel shirt and t-shirt" and $worn.upper.altposition is "alt")>>
+					<<if _temp_choice.variable is $worn[$shopItemSlot].variable and canRollSleeves(_temp_choice, $worn.upper.altposition)>>
 						<div class="try-button div-link"><<toggleAltSleeve>></div>
 						<br>
 					<</if>>
