@@ -24,9 +24,6 @@ function statusCheck(name) {
 			case "Robin":
 				getRobinLocation();
 				break;
-			case "Kylar":
-				kylarStatusCheck(nnpc);
-				break;
 			case "Sydney":
 				sydneyStatusCheck();
 				break;
@@ -354,39 +351,38 @@ function averySchedule() {
 window.averySchedule = averySchedule;
 DefineMacro("averySchedule", averySchedule);
 
-function kylarStatusCheck(kylar) {
-	const kylarStatus = [];
-	// USAGE:
-	// if Kylar's love is 50+:  <<if _kylarStatus.includes("Love")>>
-	// if Kylar's love is 0-50: <<if !_kylarStatus.includes("Love")>>
-	if (kylar.love >= 50) {
-		kylarStatus.push("Love");
-	}
-	// USAGE:
-	// if Kylar's lust is 60+:  <<if _kylarStatus.includes("Lust")>>
-	// if Kylar's lust is 0-60: <<if !_kylarStatus.includes("Lust")>>
-	if (kylar.lust >= 60) {
-		kylarStatus.push("Lust");
-	}
-	// USAGE:
-	// if Kylar's jealousy is 90+:   <<if _kylarStatus.includes("MaxRage")>>
-	if (kylar.rage >= 90) {
-		kylarStatus.push("MaxRage");
-	}
-
-	// USAGE:
-	// if Kylar's jealousy is 60+:   <<if _kylarStatus.includes("Rage")>>. Not mutually exclusive with 90+
-	// if Kylar's jealousy is 30-59: <<if _kylarStatus.includes("Sus")>>
-	// if Kylar's jealousy is 0-30:  <<if _kylarStatus.includes("Calm")>>
-	if (kylar.rage >= 60) {
-		kylarStatus.push("Rage");
-	} else if (kylar.rage >= 30) {
-		kylarStatus.push("Sus");
-	} else {
-		kylarStatus.push("Calm");
-	}
-	return (T.kylarStatus = kylarStatus);
+/**
+ * If Kylar's stats are past a threshold, checked by name.
+ * You can pass several tags to check that all of them apply, for example `kylarStatus("Love", "Lust")`.
+ * - "Love": love 50+
+ * - "Lust": lust 60+
+ * - "Calm": jealousy (rage) under 30
+ * - "Sus": jealousy 30 to 59
+ * - "Rage": jealousy 60+, so also true at 90+
+ * - "MaxRage": jealousy 90+
+ *
+ * @param {...("Love"|"Lust"|"Calm"|"Sus"|"Rage"|"MaxRage")} tags
+ * @returns {boolean}
+ */
+function kylarStatus(...tags) {
+	const { love, lust, rage } = C.npc.Kylar;
+	const thresholds = {
+		Love: love >= 50,
+		Lust: lust >= 60,
+		Calm: rage < 30,
+		Sus: rage >= 30 && rage < 60,
+		Rage: rage >= 60,
+		MaxRage: rage >= 90,
+	};
+	return tags.every(tag => {
+		if (!(tag in thresholds)) {
+			Errors.report(`kylarStatus received an unknown tag "${tag}".`);
+			return false;
+		}
+		return thresholds[tag];
+	});
 }
+window.kylarStatus = kylarStatus;
 
 function understandsBirdBehaviour() {
 	return V.harpy >= 6 || V.tending >= 600;
