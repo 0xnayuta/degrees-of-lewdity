@@ -1649,9 +1649,11 @@
 						<br>
 						<<set $NPCList[$_index].masturbating to 1>>
 						The <<print $NPCList[$_index].fullDescription>> shakes as <<he>> reaches climax.
+						<<set $_caught to false>>
 						<<if $NPCList[$_index].penis isnot "none" and !npcHasStrapon($_index)>>
 							A thick rope of cum erupts from <<his>> <<npcPenis>>.
 							<<if $dance_place is $_index or $dance.action is "atone">>
+								<<set $_caught to true>>
 								<<if $dance.action is "provocative">>
 									<<set $audiencemod += 3>>
 								<<elseif $dance.action isnot "cool">>
@@ -1682,6 +1684,7 @@
 						<<else>>
 							A powerful squirt spills from <<his>> <<npcVagina>>.
 							<<if $dance_place is $_index or $dance.action is "atone">>
+								<<set $_caught to true>>
 								<<if $dance.action is "provocative">>
 									<<set $audiencemod += 3>>
 								<<elseif $dance.action isnot "cool">>
@@ -1706,6 +1709,46 @@
 								It splatters the <span class="red">stage.</span>
 								<<danceStageGoo 1>>
 							<</if>>
+						<</if>>
+						
+						<<if $_caught>>
+							<<He>> throws a tip at you.
+						<<else>>
+							<<He>> throws a small tip at you.
+						<</if>>
+						<<if $venuemod is 0>>
+							They won't let you keep it.
+						<<else>>
+							<<set $dance.tip to (5+random(0,10))>>
+							<<set $_venuemod to $venuemod>>
+							<<if $dance.action is "sophisticated">>
+								<<set $venuemod += 1>>
+							<<elseif $dance.action is "steady">>
+								<<set $venuemod *= 2/3>>
+							<</if>>
+							<<set $dance.tip *= $venuemod>> 
+							<<set $venuemod to $_venuemod>>
+							<<if $worn.feet.type.includes("heels")>>
+								<<set $dance.tip *= (1 + $worn.feet.reveal * 2 / 8000)>> 
+								/* Up to ~20% more money from dancing with heels (800 max reveal), but introduces additional events that increase tiredness */
+							<</if>>
+							<<set $dance.tip *= 1 + ($mathstrait / 4)>>
+							<<if $_caught>>
+								<<set $dance.tip *= 5>>
+							<</if>>
+							<<set $dance.totalTip += $dance.tip>>
+							You've gained <<printmoney $dance.tip>>. 
+							<<if $dancelocation>>
+								<<switch $dancelocation>>
+									<<case "stage">><<set _tipSource to "danube">>
+									<<case "club">><<set _tipSource to "stripClub">>
+									<<default>><<set _tipSource to $dancelocation>>
+								<</switch>>
+								<<set _tipSource += "DanceTips">>
+							<<else>>
+								<<set _tipSource to "danceTips">>
+							<</if>>
+							<<money $dance.tip _tipSource>>
 						<</if>>
 					<</if>>
 				<</if>>
@@ -1890,7 +1933,8 @@
 <</widget>>
 
 <<widget "danceGainStyle">>
-	<<if $audiencemod gte 10>>
+	<<if $audiencemod gte 7 or $dancelocation is "wren_heist" or $dancelocation is "pirate_cruise">>
+		/* Should be obtainable with exhibitionism 3. */
 		<<switch $dancelocation>>
 			<<case "club">>
 				<<if !$dance.known.includes("seductive")>>
