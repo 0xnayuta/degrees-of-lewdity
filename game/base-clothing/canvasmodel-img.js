@@ -114,7 +114,7 @@ DefineMacro("modelprepare-player-body", function () {
 		if (V.hairAccessoryColour === "custom") {
 			T.modeloptions.sides_accessory = {
 				colour: "custom",
-				colourCustom: getHairAccessoryColourCustom(),
+				colourCustom: V.hairAccessoryColourCustom,
 				variable: V.hairtype,
 			};
 		} else {
