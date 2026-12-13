@@ -4363,7 +4363,7 @@ Renderer.CanvasModels.main = {
 		"wraithFlash": {
 			animation: "wraithFlash",
 			showfn(options) {
-				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat) return false;
+				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat || V.statFreeze) return false;
 				// V.daily.ivoryWraith.flashedOnSidebar is reused by the accent animation to make sure they always run together.
 				if (V.daily.ivoryWraith.flashedOnSidebar) return false;
 				if (random(1, 70) === 1) {
@@ -4385,7 +4385,7 @@ Renderer.CanvasModels.main = {
 		"wraithFlashAccent": {
 			animation: "wraithFlashAccent",
 			showfn(options) {
-				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat) return false;
+				if (!options.wraithFlash || !Time.isBloodMoon() || V.combat|| V.statFreeze) return false;
 				const hasBlueEyes = !["haunt", "despair"].includes(V.ivoryWraith.state);
 				return !hasBlueEyes && V.daily.ivoryWraith.flashedOnSidebar;
 			},
