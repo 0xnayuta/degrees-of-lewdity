@@ -1,27 +1,25 @@
 // @ts-check
 
 /**
- * Hair accessories the player can recolour in the mirror. Hairstyles qualify when their
- * `type` contains the "ribbon" trait..
+ * Hair accessories the player can recolour in the mirror. The index name should match the variable property of the hairstyle.
  *
  * When the colour is "custom", the filter is stored as a CSS filter string in
  * `V.hairAccessoryColourCustom` — the same mechanism clothes use (a garment's `.colourCustom`
  * string, e.g. "filter: hue-rotate(61deg) saturate(0.6016) brightness(3.08) contrast(1.46)
  * sepia(0)"), used by `getCustomClothesColourCanvasFilter()` for rendering.
  */
+const HAIR_ACCESSORY_DEFAULT_COLOURS = ["black", "blue", "brown", "green", "pink", "purple", "red", "tangerine", "teal", "white", "yellow", "custom"];
+
 setup.hairAccessoryTypes = {
 	"little doll": {
 		name: "little doll ribbons",
-		colours: ["black", "blue", "brown", "green", "pink", "purple", "red", "tangerine", "teal", "white", "yellow", "custom"],
+		colours: HAIR_ACCESSORY_DEFAULT_COLOURS,
 	},
 	"magical curls": {
 		name: "magical curls ribbons",
-		colours: ["black", "blue", "brown", "green", "pink", "purple", "red", "tangerine", "teal", "white", "yellow", "custom"],
+		colours: HAIR_ACCESSORY_DEFAULT_COLOURS,
 	},
 };
-
-/** Default custom filter for the hair accessory, matches shop default. */
-const HAIR_ACCESSORY_DEFAULT_CUSTOM_COLOUR = "filter: hue-rotate(61deg) saturate(0.6016) brightness(3.08) contrast(1.46) sepia(0)";
 
 /**
  * Whether the given hairstyle has an accessory.
@@ -43,12 +41,6 @@ window.hasHairAccessory = hasHairAccessory;
  * @returns {boolean} whether the colour was applied
  */
 function setHairAccessoryColour(colour) {
-	if (typeof colour !== "string") return false;
-	if (colour === "custom") {
-		V.hairAccessoryColour = "custom";
-		V.hairAccessoryColourCustom ??= HAIR_ACCESSORY_DEFAULT_CUSTOM_COLOUR;
-		return true;
-	}
 	if (!Object.values(setup.hairAccessoryTypes).some(a => a.colours.includes(colour))) return false;
 
 	V.hairAccessoryColour = colour;
@@ -59,30 +51,92 @@ DefineMacro("setHairAccessoryColour", setHairAccessoryColour);
 window.setHairAccessoryColour = setHairAccessoryColour;
 
 /**
- * The hair accessory's custom colour filter string, in the same format as clothes' `.colourCustom`
- * (see `customColour()` in ui.js).
- *
- * @returns {string}
+ * Live iro.js colour picker instance; reassigned on every picker render.
  */
-function getHairAccessoryColourCustom() {
-	V.hairAccessoryColourCustom ??= HAIR_ACCESSORY_DEFAULT_CUSTOM_COLOUR;
-	return V.hairAccessoryColourCustom;
-}
-window.getHairAccessoryColourCustom = getHairAccessoryColourCustom;
+let hairAccessoryColourPicker;
 
 /**
- * Creates the colour wheel for the hair accessory custom colour. Reuses the shop's iro.js picker
- * (`shopClothCustomColorWheel` in clothing-shop-v2.js) so the accessory gets the same picker as
- * clothes, but saves the result as the accessory's own CSS filter string in
- * `V.hairAccessoryColourCustom` instead of the shared `V.customColors` sliders.
+ * Applies the accessory colour picker's filter string (shop-format parameters).
  *
- * Should be refactored in the future.
+ * @param {number} hue 0..360
+ * @param {number} saturation 0..4
+ * @param {number} brightness 0..4
+ * @param {number} [contrast]
+ */
+function applyHairAccessoryCustomColour(hue, saturation, brightness, contrast = 1.46) {
+	V.hairAccessoryColourCustom = customColour(Math.round(hue), saturation, brightness, contrast, 0);
+}
+window.applyHairAccessoryCustomColour = applyHairAccessoryCustomColour;
+
+/**
+ * Syncs the dropdown selection to T.hairAccessoryPresetChoice and toggles the delete button's disabled class.
+ */
+function refreshHairAccessoryPresetRowState() {
+	const select = $("#hairAccessoryPresetSelect");
+	const choice = T.hairAccessoryPresetChoice;
+	select.val(V.customColors.presets[choice] ? choice : "---");
+	$("#hairAccessoryPresetRowContainer").find(".delete-preset").toggleClass("disabled", !V.customColors.presets[choice]);
+}
+window.refreshHairAccessoryPresetRowState = refreshHairAccessoryPresetRowState;
+
+/**
+ * Re-populates the preset dropdown.
+ */
+function rebuildPresetOptions() {
+	const select = $("#hairAccessoryPresetSelect");
+	select.empty();
+	const options = getColourPresetOptions();
+	for (const [label, name] of Object.entries(options)) {
+		$(`<option value="${name}">${label}</option>`).appendTo(select);
+	}
+	refreshHairAccessoryPresetRowState();
+}
+window.rebuildPresetOptions = rebuildPresetOptions;
+
+/**
+ * Moves the picker sliders to the accessory's current custom filter.
+ */
+function setHairAccessoryColourPickerToCurrentCustomColour() {
+	const saved = parseCSSFilter(V.hairAccessoryColourCustom);
+	// Inverse saturation conversion matching the shop's.
+	const saturation = (((+saved[2] / 32) * 100) / 4) * 100;
+	const hsv = rgbToHsv(getCustomColourRGB(+saved[1], +saved[2], +saved[3], +saved[4], +saved[5]));
+	hairAccessoryColourPicker.color.hue = hsv.h;
+	hairAccessoryColourPicker.color.saturation = saturation;
+	hairAccessoryColourPicker.color.value = hsv.v;
+}
+window.setHairAccessoryColourPickerToCurrentCustomColour = setHairAccessoryColourPickerToCurrentCustomColour;
+
+/**
+ * Refreshes the mirror hair mannequin grid.
+ *
+ * ToDo: mirror refactor so mannequins don't need to be redrawn in full. As well as refactoring usage of <<replace>>.
+ */
+function refreshHairGridAccessoryColour() {
+	wikifier("hairGridRefresh");
+}
+window.refreshHairGridAccessoryColour = refreshHairGridAccessoryColour;
+
+/**
+ * Applies accessory picker changes.
+ */
+function applyWornHairstyleAccessoryRefresh() {
+	if (hasHairAccessory() && V.hairAccessoryColour === "custom") setHairAccessoryColourPickerToCurrentCustomColour();
+	wikifier("hairAccessoryPickerRefresh");
+	refreshHairGridAccessoryColour();
+}
+window.applyWornHairstyleAccessoryRefresh = applyWornHairstyleAccessoryRefresh;
+
+/**
+ * Creates the colour picker for the hair accessory custom colour. Uses the same preset custom colours as clothes.
+ *
+ * ToDo: Should be refactored in the future.
  *
  * @returns {HTMLElement} container element to append into the page
  */
-function createHairAccessoryColourWheel() {
+function createHairAccessoryColourPicker() {
 	const container = document.createElement("label");
-	const picker = new iro.ColorPicker(container, {
+	hairAccessoryColourPicker = new iro.ColorPicker(container, {
 		width: adaptSliderWidth(),
 		layout: [
 			{ component: iro.ui.Slider, options: { sliderType: "hue" } },
@@ -91,28 +145,155 @@ function createHairAccessoryColourWheel() {
 		],
 	});
 
-	// Initialise the wheel from the saved filter string, defaulting to the shop's default custom colour.
-	const saved = parseCSSFilter(getHairAccessoryColourCustom());
-	const hsv = rgbToHsv(getCustomColourRGB(+saved[1], +saved[2], +saved[3], +saved[4], +saved[5]));
+	setHairAccessoryColourPickerToCurrentCustomColour();
 
-	picker.color.hue = hsv.h;
-	picker.color.saturation = hsv.s;
-	picker.color.value = hsv.v;
-	picker.on(["color:init", "color:change"], function (colour) {
+	hairAccessoryColourPicker.on(["color:init", "color:change"], function (colour) {
 		const brightness = (colour.hsl.l * 4) / 100;
-		V.hairAccessoryColourCustom = customColour(Math.round(colour.hue), (((colour.saturation * 32) / 100) * 4) / 100, brightness, 1.46, 0);
-		if (V.hairAccessoryColour !== "custom") return;
-
+		const saturation = (((colour.saturation * 32) / 100) * 4) / 100;
+		applyHairAccessoryCustomColour(colour.hue, saturation, brightness);
 		wikifier("updatesidebarimg");
-		wikifier("hairGridRefresh");
 	});
+	hairAccessoryColourPicker.on("input:end", refreshHairGridAccessoryColour);
 	return container;
 }
-window.createHairAccessoryColourWheel = createHairAccessoryColourWheel;
+window.createHairAccessoryColourPicker = createHairAccessoryColourPicker;
 
-Macro.add("hairAccessoryCustomColourWheel", {
+/**
+ * Saves the current accessory custom colour as a preset.
+ *
+ * @returns {string | null} the new preset's name, or null if nothing was saved
+ */
+function saveHairAccessoryColourPreset() {
+	let name = prompt("Enter new colour preset name", "New preset");
+	while (name === "") {
+		name = prompt("Name cannot be empty. Enter new colour preset name", "New preset");
+	}
+
+	if (name === null) return null;
+
+	if (name in V.customColors.presets) {
+		alert("Preset '" + name + "' already exists!");
+		return null;
+	}
+
+	const saved = parseCSSFilter(V.hairAccessoryColourCustom);
+	V.customColors.presets[name] = {
+		ver: 3,
+		color: +saved[1],
+		value: hairAccessoryColourPicker.color.value,
+		brightness: +saved[3],
+		saturation: +saved[2],
+		contrast: +saved[4],
+	};
+	return name;
+}
+window.saveHairAccessoryColourPreset = saveHairAccessoryColourPreset;
+
+/**
+ * Loads the named preset into the accessory's custom colour and moves the picker settings to it.
+ *
+ * @param {string} name preset name
+ */
+function loadHairAccessoryColourPreset(name) {
+	const preset = V.customColors.presets[name];
+	T.hairAccessoryPresetChoice = name;
+	setHairAccessoryColour("custom");
+
+	hairAccessoryColourPicker.color.hue = preset.color;
+	hairAccessoryColourPicker.color.saturation = (((preset.saturation / 32) * 100) / 4) * 100;
+	hairAccessoryColourPicker.color.value = preset.value;
+	refreshHairAccessoryPresetRowState();
+	refreshHairGridAccessoryColour();
+}
+window.loadHairAccessoryColourPreset = loadHairAccessoryColourPreset;
+
+/**
+ * Bind dropdown selection changed and Save/delete/import/export click events.
+ *
+ * These bindings are hacky as is the existing implementation of the buttons.
+ * ToDo: refactor (probably in conjunction with better colourpicker and colour handling)
+ */
+function attachHairAccessoryPresetHooks() {
+	$(document)
+		.off("change.hairAccessoryPresets", "#hairAccessoryPresetSelect")
+		.on("change.hairAccessoryPresets", "#hairAccessoryPresetSelect", function () {
+			const selected = $(this).val();
+			if (selected !== "---" && V.customColors.presets[selected]) {
+				loadHairAccessoryColourPreset(selected);
+			} else {
+				T.hairAccessoryPresetChoice = undefined;
+				refreshHairAccessoryPresetRowState();
+			}
+		});
+}
+window.attachHairAccessoryPresetHooks = attachHairAccessoryPresetHooks;
+
+/** Adapted from importCustomColour() */
+function importHairAccessoryColourPreset() {
+	const customCode = prompt("Enter custom code", "");
+	if (customCode != null) {
+		let color;
+		try {
+			color = JSON.parse(window.atob(customCode));
+		} catch (e) {
+			document.getElementById("export-custom-colour-box").outerHTML = `
+			<div id="export-custom-colour-box">
+				<span class="export-custom-colour-error">Invalid string, make sure you copied it correctly without any spaces around it.</span>
+			</div>`;
+			return;
+		}
+		const colourProperties = Object.getOwnPropertyNames(color);
+
+		if (colourProperties.sort().join(",") === ["color", "saturation", "value", "brightness", "contrast"].sort().join(",")) {
+			hairAccessoryColourPicker.color.hue = color.color;
+			hairAccessoryColourPicker.color.saturation = (((color.saturation / 32) * 100) / 4) * 100;
+			hairAccessoryColourPicker.color.value = color.value;
+
+			document.getElementById("export-custom-colour-box").outerHTML = `
+			<div id="export-custom-colour-box">
+				<span class="export-custom-colour-alert">Imported!</span>
+			</div>`;
+			window.setTimeout(() => {
+				if (document.getElementById("export-custom-colour-box"))
+					document.getElementById("export-custom-colour-box").classList.add("successfully-exported");
+			}, 100);
+			wikifier("updatesidebarimg");
+			refreshHairGridAccessoryColour();
+		} else {
+			document.getElementById("export-custom-colour-box").outerHTML = `
+			<div id="export-custom-colour-box">
+				<span class="export-custom-colour-error">Invalid code.</span>
+			</div>`;
+		}
+	}
+}
+window.importHairAccessoryColourPreset = importHairAccessoryColourPreset;
+
+/** Adapted from exportCustomColour() */
+function exportHairAccessoryColourPreset() {
+	const saved = parseCSSFilter(V.hairAccessoryColourCustom);
+	const obj = {
+		color: +saved[1],
+		saturation: +saved[2],
+		value: hairAccessoryColourPicker.color.value,
+		brightness: +saved[3],
+		contrast: +saved[4],
+	};
+
+	navigator.clipboard.writeText(window.btoa(JSON.stringify(obj)));
+	document.getElementById("export-custom-colour-box").outerHTML = `
+	<div id="export-custom-colour-box">
+		<span class="export-custom-colour-alert">Copied to clipboard!</span>
+	</div>`;
+	window.setTimeout(() => {
+		if (document.getElementById("export-custom-colour-box")) document.getElementById("export-custom-colour-box").classList.add("successfully-exported");
+	}, 100);
+}
+window.exportHairAccessoryColourPreset = exportHairAccessoryColourPreset;
+
+Macro.add("hairAccessoryCustomColourPicker", {
 	handler() {
-		const resp = createHairAccessoryColourWheel();
+		const resp = createHairAccessoryColourPicker();
 		this.output.append(resp.children[0]);
 	},
 });

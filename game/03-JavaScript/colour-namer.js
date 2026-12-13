@@ -135,6 +135,20 @@ window.parseCSSFilter = function (filter) {
 	return result;
 };
 
+/**
+ * Builds preset dropdown options for <<optionsfrom getColourPresetOptions()>>;
+ * legacy (ver < 2) presets get an [L] prefix.
+ */
+function getColourPresetOptions() {
+	const options = { "---": "---" };
+	for (const name of Object.keys(V.customColors.presets)) {
+		options[(V.customColors.presets[name].ver >= 2 ? "" : "[L] ") + name] = name;
+	}
+	return options;
+}
+
+window.getColourPresetOptions = getColourPresetOptions;
+
 window.getCustomColourName = function (hue, saturation, brightness, contrast) {
 	if (arguments.length === 1 && typeof arguments[0] === "string") {
 		const match = parseCSSFilter(arguments[0]);
