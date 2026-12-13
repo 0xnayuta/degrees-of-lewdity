@@ -754,7 +754,6 @@ setup.debugMenu.eventList = {
 				`<<set $outside to 0>>`,
 				`<<set $location to "hotel">>`,
 				`<<undressSleep "averyhotel">>`,
-				`<<set $uppertemp to "init">>`,
 				`<<upperwear "babydoll lingerie">>`,
 				`<<set $worn.upper.colour to either("black", "blue", "brown", "green", "pink", "purple", "red", "tangerine")>>`,
 				`<<set $phase to 1>>`,
@@ -1800,10 +1799,6 @@ setup.debugMenu.eventList = {
 		{
 			link: [`Demon build down`, stayOnPassageFn],
 			widgets: [`<<set $demonbuild -= 40>>`],
-		},
-		{
-			link: [`Undertemp off`, stayOnPassageFn],
-			widgets: [`<<set $undertemp to 0>>`],
 		},
 		{
 			link: [`Goo Me`, stayOnPassageFn],
