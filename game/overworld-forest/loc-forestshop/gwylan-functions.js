@@ -731,9 +731,17 @@ function gwylanRequestIngredients() {
 
 	// Remove baitfish-requiring fish until the player has caught enough to know what they're doing
 	if (numberOfFishCaught() < 25) {
-		removeIngredient("cod");
-		removeIngredient("pike");
-		removeIngredient("eel");
+		if (numberOfFishCaughtOfType("cod") < 3) {
+			removeIngredient("cod");
+		}
+
+		if (numberOfFishCaughtOfType("pike") < 3) {
+			removeIngredient("pike");
+		}
+
+		if (numberOfFishCaughtOfType("eel") < 3) {
+			removeIngredient("eel");
+		}
 	}
 
 	for (const [ingredientKey] of [...eligibleIngredientKeys]) {

@@ -2626,7 +2626,7 @@ function earnHourlyFeats() {
 	if (V.compound.discovered) earnFeat("Illicit Science");
 
 	const fishKeys = Object.keys(setup.fishing.lootTables.fish);
-	if (fishKeys.every(key => V.fishing.record[key]?.numCaught > 0)) {
+	if (fishKeys.every(key => numberOfFishCaughtOfType(key) > 0)) {
 		earnFeat("Wet Rod");
 	}
 
