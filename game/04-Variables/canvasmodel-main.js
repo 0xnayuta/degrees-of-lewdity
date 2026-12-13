@@ -1624,7 +1624,7 @@ Renderer.CanvasModels.main = {
 					"horn buns",
 					"spiky",
 					"skunk stripes",
-					"unkept",
+					"unkempt",
 					"voluminous curls",
 					"wavy",
 					"wolfcut",
