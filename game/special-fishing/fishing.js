@@ -338,6 +338,17 @@ function numberOfFishCaught() {
 window.numberOfFishCaught = numberOfFishCaught;
 
 /**
+ * The number of fish of a given type the player has caught in all time
+ *
+ * @param {FishingFishKey} fishKey
+ * @returns {number}
+ */
+function numberOfFishCaughtOfType(fishKey) {
+	return V.fishing.record[fishKey]?.numCaught ?? 0;
+}
+window.numberOfFishCaughtOfType = numberOfFishCaughtOfType;
+
+/**
  * Whether the player has a fishing rod in hand or stored in a wardrobe
  *
  * @returns {boolean}

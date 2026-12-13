@@ -197,6 +197,7 @@ module.exports = {
 		npcMakeNaked: "readonly",
 		npcPregnancyCycle: "readonly",
 		numberOfEarSlime: "readonly",
+		numberOfFishCaughtOfType: "readonly",
 		ordinalSuffixOf: "readonly",
 		hasExceptionalAnalPregnancy: "readonly",
 		hasPregnancyTattoo: "readonly",
