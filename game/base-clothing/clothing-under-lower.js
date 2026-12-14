@@ -2754,7 +2754,7 @@ function initUnderLower() {
 			name: "reverse bunny suit bottom",
 			variable: "reverse-bunny",
 			combat: {
-				reference: "trousers",
+				reference: "longjohns",
 			},
 			state: "waist",
 			state_base: "waist",

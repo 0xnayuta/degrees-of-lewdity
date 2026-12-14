@@ -2226,11 +2226,12 @@ function initUnderUpper() {
 			name_cap: "Reverse bunny suit",
 			variable: "reverse-bunny",
 			combat: {
-				reference: "regularshirt",
+				reference: "undershirt",
 				hasMainImg: false,
 				accessory: false,
 				hasSleevesAcc: false,
 				hasBreasts: false,
+				hasBreastsAcc: false,
 			},
 			state: "waist",
 			state_base: "waist",
