@@ -10,7 +10,7 @@ const StartConfig = {
 	debug: false,
 	enableImages: true,
 	enableLinkNumberify: true,
-	version: "0.5.14.2",
+	version: "0.5.14.3",
 	versionName: `"Quietus" edition`,
 	sneaky: true,
 	socialMediaEnabled: true,
