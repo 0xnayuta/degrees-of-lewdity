@@ -878,9 +878,6 @@ const VALID_MEMORIES = {
 
 		// If Gwylan accidentally told PC how much they missed them during reunion scene
 		"reunionMissed",
-
-		// If Gwylan has explained their aversion to love
-		"loveAversion",
 	],
 	Alex: [
 		// If Alex asked the PC their favourite flower in the sunflowers on the meadow date

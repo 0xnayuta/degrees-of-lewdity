@@ -814,6 +814,11 @@ Config.navigation.override = function (dest) {
 				V.mirrorMenu = "locket";
 				return V.passage_mirror ?? "Mirror";
 
+			case "Gwylan Romance Aversion":
+			case "Gwylan Romance":
+			case "Gwylan Romance 2":
+				return "Forest Shop Entrance";
+
 			default:
 				return false;
 		}

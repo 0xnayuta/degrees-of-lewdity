@@ -163,7 +163,6 @@ module.exports = {
 		getTrueWarmth: "readonly",
 		getVisibleClothesList: "readonly",
 		gwylanHypnoMax: "readonly",
-		gwylanRomancePrerequisiteCheck: "readonly",
 		hairLengthStringToNumber: "readonly",
 		hasSharpSenses: "readonly",
 		inDOM: "readonly",
