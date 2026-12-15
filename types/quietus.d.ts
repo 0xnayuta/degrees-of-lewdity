@@ -21,6 +21,8 @@ interface QuietusState {
 		comforted: boolean;
 		/** Whether Bailey leaves for the docks. */
 		baileyLeavingForDocks: boolean;
+		/** Whether Btrio meets Avery and Remy on the walk home. */
+		meetingAveryAndRemy: boolean;
 		/** The hour Bcrush left food outside Eden's door, or 0 if they haven't. */
 		trayLeftAt: number;
 		/** Whether Bcrush has checked the tray. */
