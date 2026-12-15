@@ -68,8 +68,10 @@ const quietusDays = {
 	start: [2004, 11, 5],
 	firstSale: [2004, 11, 6],
 	consoleSunday: [2004, 11, 7],
+	averyRemyFirst: [2004, 11, 8],
 	secondSale: [2004, 11, 13],
 	edenReturn: [2004, 11, 14],
+	averyRemyLast: [2004, 11, 19],
 	thirdSale: [2004, 11, 20],
 	flintyInjuredBy: [2004, 11, 25],
 	fourthSale: [2004, 11, 27],
@@ -471,6 +473,25 @@ function getQuietusOutCompany(date, baileyRoll) {
 	}
 }
 window.getQuietusOutCompany = getQuietusOutCompany;
+
+/**
+ * Whether today is the day Btrio meets Avery and Remy on the walk home.
+ *
+ * @param {DateTime} date
+ * @param {number} roll 1 to 100, from <<rng>>.
+ * @returns {boolean}
+ */
+function isQuietusAveryRemyDay(date, roll) {
+	const lastDay = getQuietusDay("averyRemyLast").midnight.timeStamp;
+	if (date.midnight.timeStamp < getQuietusDay("averyRemyFirst").midnight.timeStamp || date.midnight.timeStamp > lastDay) return false;
+
+	let schoolDaysLeft = 0;
+	for (const day = new DateTime(date); day.midnight.timeStamp <= lastDay; day.addDays(1)) {
+		if (Time.isSchoolDay(day)) schoolDaysLeft++;
+	}
+	return roll <= 100 / schoolDaysLeft;
+}
+window.isQuietusAveryRemyDay = isQuietusAveryRemyDay;
 
 /**
  * Whether Eden is dissociating.
