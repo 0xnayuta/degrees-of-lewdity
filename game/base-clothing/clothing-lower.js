@@ -12761,6 +12761,7 @@ function initLower() {
 			gender: "f",
 			femininity: 200,
 			warmth: 4,
+			notuck: 1,
 			cost: 4500,
 			description: "Prim and proper.",
 			shop: ["clothing", "school"],
