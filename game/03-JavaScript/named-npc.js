@@ -409,7 +409,7 @@ function gwylanStatusCheck() {
 	if (
 		Memories.Gwylan.has("forestShopIntro") ||
 		Memories.Gwylan.has("forestRescue") ||
-		Memories.Gwylan.has("cafeIntro") ||
+		Memories.Gwylan.has("cafeSeen") ||
 		Memories.Gwylan.has("caughtDuringSafeHunt")
 	) {
 		gwylanStatus.push("met");

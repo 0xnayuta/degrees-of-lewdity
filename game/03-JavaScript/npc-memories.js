@@ -408,8 +408,11 @@ const VALID_MEMORIES = {
 		// Used to allow PC in the shop without the shop letting PC in as Gwylan
 		"bloodMoon",
 
-		// If Gwylan has asked or been to the cafe with PC
+		// If the PC has joined Gwylan at the cafe
 		"cafeIntro",
+
+		// If the PC has seen Gwylan at the Cafe
+		"cafeSeen",
 
 		// If Gwylan has asked PC about the cream buns
 		"cafeCreamBunsAsk",
