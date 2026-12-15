@@ -142,6 +142,8 @@ var colors = {
   "orangered": ["#FF4500", "hue-rotate(297deg) brightness(115%) saturate(122%) contrast(160%)", "orange-red"],
   "papayawhip": ["#FFEFD5", "hue-rotate(341deg) brightness(199%) saturate(11%) contrast(220%)", "papaya whip"],
   "peachpuff": ["#FFDAB9", "hue-rotate(312deg) brightness(190%) saturate(12%) contrast(270%)", "peachpuff"],
+  "omenblack": ["#000000", "hue-rotate(0deg) brightness(100%) saturate(0%) contrast(170%)", "black"],
+  "omenbrown": ["#A52A2A", "hue-rotate(297deg) brightness(100%) saturate(70%) contrast(177%)", "brown"],
   "omenpink": ["#FFC0CB", "hue-rotate(299deg) brightness(180%) saturate(15%) contrast(270%)", "pink"],
   "omenred": ["#FF0000", "hue-rotate(306deg) brightness(85%) saturate(190%) contrast(200%)", "red"],
   "seashell": ["#FFF5EE", "hue-rotate(1deg) brightness(199%) saturate(5%) contrast(220%)", "seashell"],
