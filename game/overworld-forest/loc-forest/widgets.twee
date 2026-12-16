@@ -59,7 +59,11 @@
 		<<heelsicon "hobble">><<link [[Hobble towards town (0:30)|Forest]]>><<set $forestmod to 3>><<set $forest -= 5>><<pass 30>><<set $forestmove to "hobble">><<if $foresthunt gte 1>><<set $foresthunt += 2>><</if>><</link>><<gharass>>
 	<<else>>
 		<<travelSpeedInfo>>
-		<<forestTravelIcon "town">><<link `'Go towards town (<span class="travelTime">' + _travelTimeString + '</span>)'` "Forest">><<forestTravel "town">><</link>>
+		<<if $possessed and ["Forest", "Nightingale Street"].includes($nextPassageCheck)>>
+			<span class="nextLink"><<forestTravelIcon "town">><<link [[Town.|Forest]]>><</link>></span>
+		<<else>>
+			<<forestTravelIcon "town">><<link `'Go towards town (<span class="travelTime">' + _travelTimeString + '</span>)'` "Forest">><<forestTravel "town">><</link>>
+		<</if>>
 		<<if $nextPassageCheck is "Forest Blood Less Deep">>
 			<br>
 			<span class="nextLink"><<walkicon>><<link [[The lake.|Forest Blood Less Deep]]>><<set $forestmod to 1.5>><<set $forest -= 5>><<set $forestmove to "normally">><</link>></span>
@@ -68,7 +72,7 @@
 <</widget>>
 
 <<widget "eventforestoutskirts">>
-	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $wraith.state and ($wraith.hunt or $wraith.timer gte random(0, 40))>>
+	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $ivoryWraith.state and ($ivoryWraith.hunt.progress or $ivoryWraith.hunt.chance gte random(0, 40))>>
 		<<wHunt "forest">>
 	<<else>>
 		<<cleareventpool>>
@@ -80,8 +84,8 @@
 				<span class="lewd">You feel the slime in your head command you to give yourself to the pair.</span> It promises rewards if you comply and threatens consequences if you do not.
 				<br><br>
 
-				<<if hasSexStat("promiscuity", 4) and $submissive gte 1900>>
-					<<link [[Submit willingly|Forest Slime Pair Submit willingly]]>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><</link>><<promiscuous4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>>
+				<<if hasSexStat("promiscuity", 4) and displaySubmissiveOption(1900)>>
+					<<link [[Submit willingly|Forest Slime Pair Submit willingly]]>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<wolfSubmissive 1900>><<sub 2>><</link>><<submissiveText 1900>><<promiscuityLabel 4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>>
 					<br>
 				<</if>>
 				<<link [[Obey|Forest Slime Pair Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 2>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -99,10 +103,10 @@
 
 						<<rng>>
 						<<if $rng gte 61>>
-							<<link [[Stick to the trail|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionist3>>
+							<<link [[Stick to the trail|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionismLabel 3>>
 							<br>
 						<<else>>
-							<<link [[Stick to the trail|Forest Avoid]]>><<set $phase to 2>><</link>><<exhibitionist3>>
+							<<link [[Stick to the trail|Forest Avoid]]>><<set $phase to 2>><</link>><<exhibitionismLabel 3>>
 							<br>
 						<</if>>
 						<<link [[Avoid them (0:20)|Forest Avoid]]>><<set $phase to 0>><<set $eventskip to 1>><<pass 20>><<if $foresthunt gte 1>><<set $foresthunt += 2>><</if>><</link>>
@@ -121,10 +125,10 @@
 						<br><br>
 
 						<<if $rng gte 41>>
-							<<link [[Stick to the trail|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionist5>>
+							<<link [[Stick to the trail|Forest Molestation]]>><<set $molestationstart to 1>><</link>><<exhibitionismLabel 5>>
 							<br>
 						<<else>>
-							<<link [[Stick to the trail|Forest Avoid]]>><<set $phase to 3>><</link>><<exhibitionist5>>
+							<<link [[Stick to the trail|Forest Avoid]]>><<set $phase to 3>><</link>><<exhibitionismLabel 5>>
 							<br>
 						<</if>>
 						<<link [[Avoid them (0:20)|Forest Avoid]]>><<set $phase to 0>><<set $eventskip to 1>><<pass 20>><<if $foresthunt gte 1>><<set $foresthunt += 2>><</if>><</link>>
@@ -200,18 +204,18 @@
 			<<addevent "forestcharms" 0.15>>
 		<</if>>
 		<<if $foresthunt lte 0 and npcCanHunt("Gwylan")>>
-			<<set $_gwylanHuntChance to $gwylan?.hunting || 1>>
+			<<set $_gwylanHuntChance to { meetupMissed: 1, ritualMissed: 2, ritualMissedRomanceState: 3 }[$gwylan?.hunting] ?? 1>>
 			<<addinlineevent "forestgwylanhunt" $_gwylanHuntChance>>
 				/* Gwylan uses unique hunt start chance in shallow forest. */
 				<<foresthuntstart "Gwylan">>
 			<</addinlineevent>>
 		<</if>>
-		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or $fox gte 6 or $wolfgirl gte 6 or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylanNoLure>>
+		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or $fox gte 6 or $wolfgirl gte 6 or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylan.noLure>>
 			<<if npcCanHunt("Gwylan") and ["garden", "shop"].includes(gwylanSchedule()) and !Time.isBloodMoon()>>
 				<<set _lureChance to ($hypnosis_traits.devotion / 2) || 0.5>>
 				<<addevent "forestgwylanlure" _lureChance>>
 			<</if>>
-		<<elseif $foresthunt lte 0 and !$weekly.forestLullaby and ["garden", "shop"].includes(gwylanSchedule()) and (!$gwylanSeen?.includes("ritual_beast") or $gwylan?.ritualMissed)>>
+		<<elseif $foresthunt lte 0 and !$weekly.forestLullaby and ["garden", "shop"].includes(gwylanSchedule()) and (!Memories.Gwylan.has("ritualBeast") or $gwylan?.ritualMissed)>>
 			<<addinlineevent "forestlullaby" 0.2>>
 				<<set $weekly.forestLullaby to true>>
 				You hear singing in the distance. It's faint,
@@ -222,7 +226,7 @@
 				<</if>>
 				<br><br>
 
-				<<if $gwylanSeen?.includes("ritual_beast")>>
+				<<if Memories.Gwylan.has("ritualBeast")>>
 					After a moment of listening, you realise that it sounds like Gwylan.
 				<<else>>
 					The tune is mesmerising, and <span class="teal">faintly familiar</span>.
@@ -237,23 +241,22 @@
 		<<if !$daily.gwylan.spy and ["garden", "shop"].includes(gwylanSchedule())>>
 			<<addinlineevent "forestgwylanspy" 0.2>>
 				<<set $daily.gwylan.spy to true>>
-				<<run statusCheck("Gwylan")>>
 				You feel sharp eyes on you. You look up, expecting
-				<<if $syndromeeden gte 1 and $syndromewolves gte 1>>
+				<<if $syndromeeden gte 1 and $wolfPack.standing.stockholm>>
 					either Eden or the Black Wolf,
 				<<elseif $syndromeeden gte 1>>
 					Eden,
-				<<elseif $syndromewolves gte 1>>
+				<<elseif $wolfPack.standing.stockholm>>
 					the Black Wolf,
 				<<else>>
 					an animal,
 				<</if>>
-				<<if !$gwylanSeen or $hallucinations gte 2 and random(1, 4) is 1 or isGwylanAbsent()>>
+				<<if !$gwylan or $hallucinations gte 2 and random(1, 4) is 1 or isGwylanAbsent()>>
 					and instead see three green eyes staring at you through the foliage. The moment you make eye contact with them, the creature behind them darts away. <<stress 12>><<ggstress>>
 				<<else>>
 					<<npc Gwylan>><<person1>>
 					but you see Gwylan instead.
-					<<set _gwylanBeingWeirdChance to 1 + $gwylanSeen.count("ritual_sex") + $gwylanSeen.count("yearning") + $gwylanSeen.count("partners") + $gwylanSeen.count("romance")>>
+					<<set _gwylanBeingWeirdChance to 1 + $npcMemories.Gwylan.count("ritualSex") + $npcMemories.Gwylan.count("yearning") + $npcMemories.Gwylan.count("loveInterest") + $npcMemories.Gwylan.count("romance")>>
 					<<if _gwylanBeingWeirdChance gte random(1, 7) or $forestHunter is "Gwylan">>
 						<<He>> is watching you, <<his>> expression mostly blank. <<His>> head tilts in curiosity, before <<he>> takes a single step backwards, vanishing into the trees as if <<he>> were a part of them. <<stress 3>><<gstress>>
 					<<else>>
@@ -274,7 +277,7 @@
 <</widget>>
 
 <<widget "eventforest">>
-	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $wraith.state and ($wraith.hunt or $wraith.timer gte random(0, 40))>>
+	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $ivoryWraith.state and ($ivoryWraith.hunt.progress or $ivoryWraith.hunt.chance gte random(0, 40))>>
 		<<wHunt "forest">>
 	<<elseif $foresthunt lte 0 and random(1, 12) is 1 and npcCanHunt("forest trio")>>
 		/* 1 in 12 gives a 5% trigger rate when searching at max allure (given the 60% chance of calling eventforest).
@@ -313,7 +316,7 @@
 		<<if Weather.isSnow>>
 			<<addevent "forestsnow" 0.33>>
 		<</if>>
-		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or $fox gte 6 or $wolfgirl gte 6 or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylanNoLure>>
+		<<if $foresthunt lte 0 and ($hypnosis_traits.devotion gte 2 or $fox gte 6 or $wolfgirl gte 6 or $dryad gte 6) and $gwylan?.ritualMissed and !$weekly.gwylan.noLure>>
 			<<if npcCanHunt("Gwylan") and ["garden", "shop"].includes(gwylanSchedule()) and !Time.isBloodMoon()>>
 				<<set _lureChance to ($hypnosis_traits.devotion / 3) || 0.3>>
 				<<addevent "forestgwylanlure" _lureChance>>
@@ -324,7 +327,7 @@
 <</widget>>
 
 <<widget "eventforestdeep">>
-	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $wraith.state and ($wraith.hunt or $wraith.timer gte random(0, 20))>>
+	<<if $foresthunt lte 0 and npcCanHunt("Ivory Wraith") and $ivoryWraith.state and ($ivoryWraith.hunt.progress or $ivoryWraith.hunt.chance gte random(0, 20))>>
 		<<wHunt "forest">>
 	<<elseif $foresthunt lte 0 and random(1, 6) is 1 and npcCanHunt("forest trio")>>
 		/* 1 in 6 gives a 10% trigger rate when searching at max allure (given a 60% chance of calling eventforestdeep).
@@ -366,13 +369,13 @@
 		<<addevent "forestbear">>
 		<<if $settings.tentaclesEnabled and $settings.voreEnabled and ($hallucinations gte 2 or $backgroundTraits.includes("plantlover"))>>
 			<<addinlineevent "deepforest_slimecontrol">>
-				You walk through a dense thicket. The air is thick with pollen, but you don't see any flowers. You begin to feel lightheaded, and steady yourself against a trunk. A white haze lingers in the air.
+				You walk through a dense thicket. The air is thick with pollen, but you don't see any flowers. You begin to feel lightheaded and steady yourself against a trunk. A white haze lingers in the air.
 				<br><br>
 				<<if numberOfEarSlime() and $earSlime.growth gte 50>>
 					<span class="lewd">You feel the slime in your head command you to continue moving in a specific direction.</span> It promises rewards if you comply and threatens consequences if you do not.
 					<br><br>
 
-					<<link [[Obey|Forest Pitcher Slime Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><<set $slimeObey to true>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
+					<<link [[Obey|Forest Pitcher Slime Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><<set $earSlime.obey to true>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
 					<br>
 					<<link [[Defy|Forest Pitcher Slime Defy]]>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
 					<br>
@@ -390,13 +393,13 @@
 			<<addevent "forestplant_kiss">>
 			<<addevent "forestplant_snare">>
 			<<addinlineevent "deepforest_roots">>
-				Something grabs your ankle, causing you to trip and fall. You look back, and see a tree root coiling round you. Several others snake through the undergrowth.
+				Something grabs your ankle, causing you to trip and fall. You look back and see a tree root coiling round you. Several others snake through the undergrowth.
 				<br><br>
 
 				<<link [[Struggle|Forest Tentacles]]>><<set $molestationstart to 1>><</link>>
 				<br>
 				<<if hasSexStat("deviancy", 5)>>
-					<<link [[Allow them to surround you|Forest Tentacles]]>><<set $molestationstart to 2>><</link>><<deviant5>>
+					<<link [[Allow them to surround you|Forest Tentacles]]>><<set $molestationstart to 2>><</link>><<deviancyLabel 5>>
 				<</if>>
 			<</addinlineevent>>
 		<</if>>
@@ -569,11 +572,11 @@
 	<<beastNEWinit 1 wolf>>
 	<!-- Modified for monster people -->
 	<<if numberOfEarSlime() and beastSexEnabledForType("wolf", $monster is 1) and ($earSlime.growth gte 80 - ($earSlime.deviancy * 10))>>
-		<span class="lewd">You feel the slime in your head command you to drop to all fours.</span> It promises rewards if you comply, and threatens consequences if you do not.
+		<span class="lewd">You feel the slime in your head command you to drop to all fours.</span> It promises rewards if you comply and threatens consequences if you do not.
 		<br><br>
 
-		<<if hasSexStat("deviancy", 4) and $submissive gte 1900>>
-			<<link [[Submit willingly|Forest Slime Wolf Submit willingly]]>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<sub 2>><</link>><<deviant4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>>
+		<<if hasSexStat("deviancy", 4) and displaySubmissiveOption(1900)>>
+			<<link [[Submit willingly|Forest Slime Wolf Submit willingly]]>><<corruption 3>><<pain -8>><<stress -12>><<trauma -24>><<wolfSubmissive 1900>><<sub 2>><</link>><<submissiveText 1900>><<deviancyLabel 4>><<ggcorruption>><<llpain>><<llltrauma>><<llstress>>
 			<br>
 		<</if>>
 		<<link [[Obey|Forest Slime Wolf Obey]]>><<corruption 1>><<pain -4>><<stress -6>><<trauma -12>><<sub 1>><</link>><<gcorruption>><<lpain>><<lltrauma>><<lstress>>
@@ -583,7 +586,7 @@
 
 	<<else>>
 		<<if hasSexStat("deviancy", 2) and beastSexEnabledForType("wolf", $monster is 1)>>
-			<<link [[Adopt mating posture|Forest Wolf Mate]]>><</link>><<deviant2>>
+			<<link [[Adopt mating posture|Forest Wolf Mate]]>><</link>><<deviancyLabel 2>>
 			<br>
 		<</if>>
 		<<if $wolfgirl gte 6>>
@@ -602,7 +605,7 @@
 
 	<<beastNEWinit 2 wolf>>
 	<<if hasSexStat("deviancy", 3) and beastSexEnabledForType("wolf", $monster is 1)>>
-		<<link [[Adopt mating posture|Forest Wolf Mate2]]>><</link>><<deviant3>>
+		<<link [[Adopt mating posture|Forest Wolf Mate2]]>><</link>><<deviancyLabel 3>>
 		<br>
 	<</if>>
 	<<if $wolfgirl gte 6>>
@@ -622,12 +625,12 @@
 
 		<<if $exposed gte 2>>
 			<<if hasSexStat("exhibitionism", 5)>>
-				<<link [[Let <<him>> see you|Forest Cutter Exhibitionism]]>><<set $phase to 2>><</link>><<exhibitionist5>>
+				<<link [[Let <<him>> see you|Forest Cutter Exhibitionism]]>><<set $phase to 2>><</link>><<exhibitionismLabel 5>>
 				<br>
 			<</if>>
 		<<else>>
 			<<if hasSexStat("exhibitionism", 3)>>
-				<<link [[Let <<him>> see you|Forest Cutter Exhibitionism]]>><<set $phase to 1>><</link>><<exhibitionist3>>
+				<<link [[Let <<him>> see you|Forest Cutter Exhibitionism]]>><<set $phase to 1>><</link>><<exhibitionismLabel 3>>
 				<br>
 			<</if>>
 		<</if>>
@@ -739,7 +742,7 @@
 <<widget "forestspider">>
 	You're walking across the top of a dell when the ground gives way. Your stomach lurches as you tumble down the slope.
 	<<if $rng gte 71 and $settings.spidersEnabled>>
-		You come to a sudden stop. It takes a moment to get your bearings, as it feels like you're suspended in the air. You try to move, but cannot. You glance around, and realise you're <span class="red">stuck to a giant web.</span>
+		You come to a sudden stop. It takes a moment to get your bearings, as it feels like you're suspended in the air. You try to move, but cannot. You glance around and realise you're <span class="red">stuck to a giant web.</span>
 		<<gtrauma>><<gstress>><<trauma 6>><<stress 6>>
 		<br><br>
 
@@ -777,12 +780,12 @@
 	<<if $settings.analEnabled>>
 		It's loudest behind you, but before you can turn, a dark shape shoots from the canopy and lands on your <<bottom>>.
 	<<else>>
-		Two shapes drop from the canopy, and fly towards you.
+		Two shapes drop from the canopy and fly towards you.
 	<</if>>
 	<br><br>
 
 	<<if hasSexStat("deviancy", 4) and $exposed lt 2>>
-		<<link [[Strip clothes|Forest Wasps Strip]]>><</link>><<deviant4>>
+		<<link [[Strip clothes|Forest Wasps Strip]]>><</link>><<deviancyLabel 4>>
 		<br>
 	<</if>>
 	<<link [[Freeze|Forest Wasps]]>><<set $struggle_start to 1>><</link>>
@@ -807,14 +810,14 @@
 	<br><br>
 
 	<<if $backgroundTraits.includes("plantlover") and $nectar_timer lte 14>>
-		<span class="pink">You know <<hes>> a <<personsimple>>. You can smell the nectar on <<his>> lips from here.</span> Your heart races, and you can barely think. You need <<his>> nectar. You need more of the sweet, intoxicating nectar.
+		<span class="pink">You know <<hes>> a <<personSimple>>. You can smell the nectar on <<his>> lips from here.</span> Your heart races, and you can barely think. You need <<his>> nectar. You need more of the sweet, intoxicating nectar.
 		<br><br>
 
-		<<link [[Kiss <<him>>|Forest Plant Kiss]]>><</link>><<promiscuous1>><<kissvirginitywarning>>
+		<<link [[Kiss <<him>>|Forest Plant Kiss]]>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>>
 		<br>
 		<<link [[Refuse|Forest Plant Kiss Refuse]]>><<stress 12>><</link>><<ggstress>>
 	<<else>>
-		<<link [[Kiss <<him>>|Forest Plant Kiss]]>><</link>><<promiscuous1>><<kissvirginitywarning>>
+		<<link [[Kiss <<him>>|Forest Plant Kiss]]>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>>
 		<br>
 		<<link [[Refuse|Forest Plant Kiss Refuse]]>><</link>>
 	<</if>>
@@ -823,7 +826,7 @@
 <<widget "forestplant_snare">>
 	<<generatePlant1>><<person1>>
 	<<if currentSkillValue('skulduggery') gte random(200,700)>>
-		You <span class="green">notice something out of the corner of your eye</span>, and look down. A snare trap made of vines is hidden in the ground. A vine leads across the ground into a nearby bush.
+		You <span class="green">notice something out of the corner of your eye</span> and look down. A snare trap made of vines is hidden in the ground. A vine leads across the ground into a nearby bush.
 		<br><br>
 
 		<<link [[Step over it|Forest Plant Snare]]>><<set $phase to 0>><</link>>
@@ -845,7 +848,7 @@
 	You tread on something hard. You kneel and pull it from the forest detritus. It's an ancient dagger, worn beyond use. A collector might pay for this.
 	<br><br>
 
-	<<set $antiquemoney += 40>><<museumAntiqueStatus "antiqueforestdagger" "found">>
+	<<set $antiqueMoney += 40>><<museumAntiqueStatus "antiqueforestdagger" "found">>
 	<<link [[Next|Forest]]>><<handheldon>><<set $eventskip to 1>><</link>>
 	<br>
 <</widget>>
@@ -859,7 +862,7 @@
 	It's a translucent green gemstone. A collector might pay for it.
 	<br><br>
 
-	<<set $antiquemoney += 100>><<museumAntiqueStatus "antiqueforestgem" "found">>
+	<<set $antiqueMoney += 100>><<museumAntiqueStatus "antiqueforestgem" "found">>
 	<<link [[Next|Forest]]>><<handheldon>><<set $eventskip to 1>><</link>>
 	<br>
 <</widget>>
@@ -869,7 +872,7 @@
 	You spot a decaying metal shard amongst the fallen bark at your feet. It's an arrowhead. A collector might pay for it.
 	<br><br>
 
-	<<set $antiquemoney += 20>><<museumAntiqueStatus "antiqueforestarrow" "found">>
+	<<set $antiqueMoney += 20>><<museumAntiqueStatus "antiqueforestarrow" "found">>
 	<<link [[Next|Forest]]>><<handheldon>><<set $eventskip to 1>><</link>>
 	<br>
 <</widget>>
@@ -927,11 +930,10 @@
 				<<set $foresthunt += 2>>
 			<</if>>
 			<<if $forestHunter is "Gwylan">>
-				<<run statusCheck("Gwylan")>>
-				<<if $gwylan and isGwylanAbsent() isnot "nobody" and $gwylan?.hunting gte 2 and ($islander_language gte 100 or hasSharpSenses())>>
-					<<set $gwylan.lureSong to 1>>
+				<<if $gwylan and isGwylanAbsent() isnot "nobody" and ["ritualMissed", "ritualMissedRomanceState"].includes($gwylan?.hunting) and ($islander_language gte 100 or hasSharpSenses())>>
+					<<set $gwylan.lureSongVerse to 1>>
 				<<elseif $gwylan>>
-					<<set $gwylan.lureSong to 0>>
+					<<run delete $gwylan.lureSongVerse>>
 				<</if>>
 				<<if $forest lte 25>>
 					/* If hunt starts in forest outskirts, Gwylan starts much closer to the player */
@@ -952,14 +954,14 @@
 
 <<widget "foresthunt">>
 	<<set $foresthunt to 0>>
-	<<if $wraith.hunt>>
-		<<set $wraith.hunt to 0>>
+	<<if $ivoryWraith.hunt.progress>>
+		<<set $ivoryWraith.hunt.progress to 0>>
 		<<if $location is "forest">>
-			<<set $wraith.exit to "forest">>
+			<<set $ivoryWraith.hunt.exitTo to "forest">>
 		<<elseif $location is "lake_ruin">>
-			<<set $wraith.exit to "lake_ruin">>
+			<<set $ivoryWraith.hunt.exitTo to "lake_ruin">>
 		<<else>>
-			<<set $wraith.exit to "lake">>
+			<<set $ivoryWraith.hunt.exitTo to "lake">>
 		<</if>>
 		<<wraithCaught>>
 	<<elseif $forestHunter is "Black Wolf">>
@@ -976,10 +978,10 @@
 
 			<<link [[Next|Pregnancy Birth Black Wolf Hospital 1]]>><</link>>
 			<br>
-		<<elseif $syndromewolves is 1>>
+		<<elseif $wolfPack.standing.stockholm>>
 			<<if $caveHumanPregnancyDiscovered is 1>>
 				The Black Wolf bounds towards you!
-				<<if $wolfpackharmony gte 12>>
+				<<if $wolfPack.mood.harmony gte 12>>
 					<<bHis>> excitement knocks you over as <<bhe>> leaps on top of you and licks your face, then turns and walks several paces away.<<stress -1>><<lstress>>
 					<br><br>
 					<<bHe>> looks back over <<bhis>> shoulder, in the direction of the wolf cave.
@@ -998,7 +1000,7 @@
 				<</if>>
 				<br><br>
 				<<link [[Continue|Forest]]>><<endevent>><<set $eventskip to 1>><</link>>
-			<<elseif $wolfpacktrust gte 24>>
+			<<elseif $wolfPack.standing.trust gte 24>>
 				The Black Wolf bounds towards you! <<bHis>> excitement knocks you over as <<bhe>> leaps on top of you and licks your face, then turns and walks several paces away.<<stress -1>><<lstress>>
 				<br><br>
 				<<bHe>> looks back over <<bhis>> shoulder, in the direction of the wolf cave.
@@ -1045,21 +1047,20 @@
 		<</if>>
 	<<elseif $forestHunter is "Gwylan">>
 		<<set $daily.gwylan.noHunt to true>>
-		<<run statusCheck("Gwylan")>>
 		<<if !_gwylanStatus?.includes("met")>>
 			<<npc Gwylan>><<person1>>
-			<<set $gwylan_hunt_intro to true>><<set $daily.gwylan.firstMet to true>>
+			<<run Memories.Gwylan.add("caughtDuringSafeHunt")>><<set $daily.gwylan.firstMet to true>>
 			You hear a rustle from the bushes behind you. A pair of sharp green eyes watches you from the shadows.
 			<br><br>
 
-			You instinctively back away, and end up tripping. You land on your <<bottom>>. <<pain 2>><<gpain>>
+			You instinctively back away and end up tripping. You land on your <<bottom>>. <<pain 2>><<gpain>>
 			<br><br>
 
-			A mousy-haired <<personsimple>> steps out of the gloom, holding a basket full of herbs. An expression of concern is plastered on <<his>> face. "Are you alright? You've been darting around the forest for ages. Are you lost?" <<His>> voice is gentle and cautious.
+			A mousy-haired <<personSimple>> steps out of the gloom, holding a basket full of herbs. An expression of concern is plastered on <<his>> face. "Are you alright? You've been darting around the forest for ages. Are you lost?" <<His>> voice is gentle and cautious.
 			<<Hes>> wearing a green <<if $pronoun is "m">>robe<<else>>dress<</if>>, and a matching pointy hat that reminds you of a <<witch>>'s.
 			<br><br>
 
-			<<He>> looks about your age, with mousy hair and freckles. "I'm older than I look," <<he>> says, as if reading your mind. <<He>> crouches down, offering <<his>> hand. "<span class="green">I'm Gwylan.</span> Nice to meet you." As <<he>> helps you stand, <<he>> takes your hand in both of <<hers>> and shakes it.<<takeHandholdingVirginity "Gwylan">>
+			<<He>> looks about your age, with mousy hair and freckles. "I'm older than I look," <<he>> says, as if reading your mind. <<He>> crouches down, offering <<his>> hand. "<span class="green">I'm Gwylan.</span> Nice to meet you." As <<he>> helps you stand, <<he>> takes your hand in both of <<hers>> and shakes it.<<holdHands "Gwylan">>
 			<br><br>
 
 			<<if ($worn.upper.exposed gte 2 or $upperwetstage gte 3) and ($worn.under_upper.exposed gte 1 or $underupperwetstage gte 3)>>
@@ -1098,7 +1099,7 @@
 			<<link [[Next|Forest]]>><<endevent>><<set $eventskip to 1>><<set $gwylan.timer.lastSeen to Time.date.timeStamp>><</link>>
 			<br>
 		<<elseif isGwylanAbsent() is "nobody">>
-			<<set $weekly.gwylanNoHunt to true>>
+			<<set $weekly.gwylan.noHunt to true>>
 			<span class="red">Nobody has found you.</span>
 			<br><br>
 
@@ -1130,9 +1131,9 @@
 			<br>
 		<<else>>
 			<<npc Gwylan>><<person1>>
-			<<if $gwylan?.lureSong>>
+			<<if $gwylan?.lureSongVerse>>
 				<<if $islander_language gte 100>>
-					<<for $_s to $gwylan.lureSong; $_s lt 6; $_s++>>
+					<<for $_s to $gwylan.lureSongVerse; $_s lt 6; $_s++>>
 						<<gwylanSong>>
 						<br><br>
 					<</for>>
@@ -1140,7 +1141,7 @@
 				<<gwylanSong "end">>
 				<br><br>
 			<</if>>
-			<<run delete $gwylan.lureSong>>
+			<<run delete $gwylan.lureSongVerse>>
 			<<if hasSharpSenses("instincts")>>
 				You sense something nearby. Movement without noise. Your <span class="green"><<= hasSharpSenses("instincts")>></span> scream. The forest itself is making way for something, and that something is headed right for you.
 			<<else>>
@@ -1156,11 +1157,11 @@
 		<</if>>
 	<<else>>
 		<<rngWraith 2 "night">>
-		<<if _wraithEvent and (["haunt", "despair"].includes($wraith.state) or $wraith.offspring is "dead") and $syndromeeden is 1>>
-			<<set $wraith.mimic to "Eden">><<npc Eden>><<person1>>Something whizzes past and hits a tree in front of you. You shield your face with your arms and stagger backwards. Something presses against your back, and you hear a <<personssimple>> voice. "I've got you now. Don't resist."
+		<<if _wraithEvent and (["haunt", "despair"].includes($ivoryWraith.state) or $ivoryWraith.offspring.status is "dead") and $syndromeeden is 1>>
+			<<set $ivoryWraith.mimic.npc to "Eden">><<npc Eden>><<person1>>Something whizzes past and hits a tree in front of you. You shield your face with your arms and stagger backwards. Something presses against your back, and you hear a <<personsSimple>> voice. "I've got you now. Don't resist."
 			<br><br>
 
-			<<link [[Next|Wraith Mimic Fight]]>><<set $wraith.exit to "forest">><<set $molestationstart to 1>><</link>>
+			<<link [[Next|Wraith Mimic Fight]]>><<set $ivoryWraith.hunt.exitTo to "forest">><<set $molestationstart to 1>><</link>>
 			<br>
 		<<elseif $edenCagedEscape>>
 			<<npc Eden>><<person1>>
@@ -1178,7 +1179,7 @@
 			<br>
 		<<elseif edenFreedomStatus() gte 2>>
 			<<npc Eden>><<person1>>
-			A hand grabs you by the back of the neck as you look off into the forest. "Where the fuck have you been?" snarls a <<personsimple>>. It's Eden. "I've been worried sick!"
+			A hand grabs you by the back of the neck as you look off into the forest. "Where the fuck have you been?" snarls a <<personSimple>>. It's Eden. "I've been worried sick!"
 			<br><br>
 
 			Before you can speak, Eden begins to drag you away. "I don't want to hear your excuses, either." <<He>> glances scornfully in the direction of the town. "I could figure what you've been up to, anyway. Things aren't going to be pretty when we get home."
@@ -1192,7 +1193,7 @@
 			<br>
 		<<elseif edenFreedomStatus() is 1>>
 			<<npc Eden>><<person1>>
-			An arm wraps around your neck from behind, while a hand presses against the back of your head. You hear a <<personssimple>> voice. "I've been looking for you all over." It's Eden. "Come on, let's go home."
+			An arm wraps around your neck from behind, while a hand presses against the back of your head. You hear a <<personsSimple>> voice. "I've been looking for you all over." It's Eden. "Come on, let's go home."
 			<br><br>
 
 			<<if $edenfreedom is 1 or ($edenfreedom gte 2 and $settings.asphyxiaLevel gte 3)>>
@@ -1218,7 +1219,7 @@
 						You step on a branch. You're caught off guard as a rope snares around your right leg, hoisting you high into the air. It flips you upside down, leaving you dangling from a nearby tree.<<gstress>><<stress 6>>
 						<br><br>
 
-						You reach up to untie yourself, and spot someone watching. It's Eden.
+						You reach up to untie yourself and spot someone watching. It's Eden.
 						<br><br>
 
 						"Those traps are meant for animals," <<he>> says. "You should watch where you're going." <<He>> takes your weight in <<his>> arms while <<he>>
@@ -1265,7 +1266,7 @@
 			<br>
 		<<else>>
 			<<npc Eden>><<person1>>
-			A bullet whizzes past and hits a tree in front of you. You shield your face with your arms and stagger backwards. A cold hard object presses against your back, and you hear a <<personssimple>> voice. "I've got you now. Don't resist."
+			A bullet whizzes past and hits a tree in front of you. You shield your face with your arms and stagger backwards. A cold hard object presses against your back, and you hear a <<personsSimple>> voice. "I've got you now. Don't resist."
 			<br><br>
 
 			<<link [[Next|Forest Hunter Molestation]]>><<set $molestationstart to 1>><</link>>
@@ -1274,24 +1275,24 @@
 <</widget>>
 
 <<widget "eventwolfcave">>
-	<<if $wolfpacktrust gte 12>>
+	<<if $wolfPack.standing.trust gte 12>>
 		<<npc "Black Wolf">>/*<<beastNNPCinit>>*/
 		The Black Wolf walks up to you and <<if $monster is 1>>kneels<<else>>turns<</if>> until <<bhis>> <<if C.npc["Black Wolf"].gender is "m">>erect $NPCList[0].penisdesc<<else>>wet pussy<</if>> hovers inches away from you. <<bHe>> waits. The other <<wolf_cave_plural>> watch. <<if $monster is 1>>"Accept, and become <<ppackbrother>>.<<print ((playerHeatMinArousal() and (V.player.vaginaExist or playerCanCarryAnally()) and V.NPCList[0].penis !== "none") ? ' You ready.' : '')>><<print ((playerRutMinArousal() and $NPCList[0].vagina isnot "none") ? " You ready." : '')>>"<</if>>
 		<br><br>
 
-		<<link [[Take it in hand|Wolf Cave Accept]]>><<set $sexstart to 1>><</link>><<deviant1>>
+		<<link [[Take it in hand|Wolf Cave Accept]]>><<set $sexstart to 1>><</link>><<deviancyLabel 1>>
 		<br>
 		<<if hasSexStat("deviancy", 4)>>
-			<<link [[Take it in mouth|Wolf Cave Accept]]>><<set $phase to 1>><<set $sexstart to 1>><</link>><<deviant4>>
+			<<link [[Take it in mouth|Wolf Cave Accept]]>><<set $phase to 1>><<set $sexstart to 1>><</link>><<deviancyLabel 4>>
 			<br>
 		<</if>>
 		<<if $wolfgirl gte 6 and hasSexStat("deviancy", 5)>>
 			<<if playerAwareTheyAreInHeat() and $NPCList[0].penis isnot "none" and (($player.vaginaExist and !playerChastity("vagina")) or (playerCanCarryAnally() and !playerChastity("anus")))>>
-				<<link [[Present your behind|Wolf Cave Accept]]>><<set $phase to 2>><<set $sexstart to 1>><</link>><<deviant5>><<wolfgirl>><<heat>>
+				<<link [[Present your behind|Wolf Cave Accept]]>><<set $phase to 2>><<set $sexstart to 1>><</link>><<deviancyLabel 5>><<wolfgirl>><<heat>>
 				<br>
 			<</if>>
 			<<if playerRutMinArousal() and $NPCList[0].vagina isnot "none" and !playerChastity("penis")>>
-				<<link [[Playful bite|Wolf Cave Accept]]>><<set $phase to 3>><<set $sexstart to 1>><</link>><<deviant5>><<wolfgirl>><<rut>>
+				<<link [[Playful bite|Wolf Cave Accept]]>><<set $phase to 3>><<set $sexstart to 1>><</link>><<deviancyLabel 5>><<wolfgirl>><<rut>>
 				<br>
 			<</if>>
 		<</if>>
@@ -1431,7 +1432,7 @@
 				<<foodstufficon "wolfshroom">><<link [[Take for science project (0:02)|Forest Science Shroom]]>><<pass 2>><<set $phase to 1>><</link>>
 				<br>
 			<</if>>
-			<<if currentSkillValue('tending') lt 300 and $gwylan?.request.special is "tutorial" and $gwylanTutorialShrooms lt 3>>
+			<<if currentSkillValue('tending') lt 300 and $gwylan?.request.special is "tutorial" and $gwylan.tutorialShrooms lt 3>>
 				<<foodstufficon "wolfshroom">><<link [[Pick for Gwylan (0:20)|Forest Mushrooms Gwylan Pick]]>><<pass 20>><</link>>
 				<br>
 			<</if>>
@@ -1560,7 +1561,7 @@
 			<<link [[Search the nest|Forest Nest Snake]]>><</link>>
 			<br>
 		<<elseif _snakeKnown and hasSexStat("deviancy", 4) and $settings.voreEnabled and animalSexEnabledForType("snake")>>
-			<<link [[Present yourself as food|Forest Nest Snake Vore 1]]>><</link>><<deviant4>>
+			<<link [[Present yourself as food|Forest Nest Snake Vore 1]]>><</link>><<deviancyLabel 4>>
 			<br>
 		<</if>>
 		<<if $forest_nest.fox is 3>>
@@ -1605,7 +1606,7 @@
 <</widget>>
 
 <<widget "forestcharms">>
-	You come to a small clearing, and spot some strange shapes hanging from the tree branches above. They look like some kind of charms.
+	You come to a small clearing and spot some strange shapes hanging from the tree branches above. They look like some kind of charms.
 	<br><br>
 
 	<<if $forestHunter is "Gwylan" and $foresthunt gte 1>>
@@ -1615,7 +1616,7 @@
 		<<set $foresthunt -= 1>>
 		<span class="blue">You feel whatever's hunting you slow down.</span>
 	<<else>>
-		You feel safe here, and take a moment to relax. <<stress -1>><<lstress>>
+		You feel safe here and take a moment to relax. <<stress -1>><<lstress>>
 	<</if>>
 	<br><br>
 
@@ -1624,7 +1625,7 @@
 <</widget>>
 
 <<widget "forestgwylanlure">>
-	<<set $weekly.gwylanNoLure to true>>
+	<<set $weekly.gwylan.noLure to true>>
 	You hear singing <<if $forest lte 15>>close by<<else>>in the distance<</if>>.
 	<br><br>
 
@@ -1633,7 +1634,7 @@
 
 	<<set $gwylan.lureDistance to Math.clamp($forest, 15, 100)>>
 	<<set $gwylan.lureWill to 0>>
-	<<set $gwylan.lureSong to 1>>
+	<<set $gwylan.lureSongVerse to 1>>
 	<<hypnosisText "The song worms its way into your head,">> making you feel warm.
 	<<if hasSharpSenses("instincts")>>
 		<span class='red'>Your <<= hasSharpSenses("instincts")>> submit and shut down immediately.</span>
@@ -1825,7 +1826,6 @@
 		Gwylan is available based on how deep in the forest the player is, with conditions changing how deep they can rescue from
 		If Gwylan is Nobody, they're available as Nobody regardless of where in the forest the player is */
 	<<set $canRescue to []>>
-	<<run statusCheck("Gwylan")>>
 	<<if isGwylanAbsent() is "nobody">>
 		<<set $canRescue.push("Nobody")>>
 	<<elseif $forest lte gwylanForestRescueRange() and (!C.npc.Gwylan.init or C.npc.Gwylan.state is "active") and !_gwylanStatus?.includes("wounded") and !$npc.includes("Gwylan") and ["shop","garden","sleep"].includes(gwylanSchedule())>>
@@ -1848,7 +1848,7 @@
 			<<if $canRescue.length gt 1>>
 				<<set $_noText to true>>
 			<<elseif $canRescue.includes("Gwylan") and ["Eden","Black Wolf","bear"].includes(_args[0]) and !(isGwylanAbsent() is "nobody")>>
-				<<if $gwylanSeen?.includes("ritual_sex")>>
+				<<if Memories.Gwylan.has("ritualSex")>>
 					<span class="forest-green">You hear rustling in the trees nearby.</span>
 				<<else>>
 					<<gwylanRescueStats false _args[0]>><<set $rescue to 0>>
@@ -1869,7 +1869,7 @@
 				<<set $_noText to true>>
 			<</if>>
 		<<else>>
-			<<if $gwylan_rescue is 1>>
+			<<if Memories.Gwylan.has("forestRescue")>>
 				<span class="red">Gwylan does not come to help you<<if _args[0] isnot "Eden" and $syndromeeden is 1>>, and Eden must not be in the area<</if>>.</span>
 			<<else>>
 				<span class="red">You're too far from town for anyone to hear you<<if _args[0] isnot "Eden" and $syndromeeden is 1>>, and Eden must not be in the area<</if>>.</span>
@@ -1902,7 +1902,7 @@
 	<<set $_forest to _args.includes("river") ? "water" : "forest">>
 	<<set $_backsOffAnd to _args.includes("snow") ? "kicks up fistfuls of snow as <<bhe>>" : "backs off in fear and">>
 	<<if $canRescue.includesAll("Eden","Gwylan")>> <!-- co-op rescue -->
-		<<gwylanRescueStats true $_type "Eden">><<run statusCheck("Gwylan")>>
+		<<gwylanRescueStats true $_type "Eden">>
 
 		<<if $_type is "plant">>
 			You hear a gun fire close by, and a bullet pierces the ground at the <<person1>><<persons>> feet. At the same time, a ?gwylanItem crashes into the <<persons>> face. <<He>> yelps and retracts <<his>> vines, burrowing into the earth.
@@ -1924,7 +1924,7 @@
 			<<bHe>> growls again, swiping <<bhis>> nose, before freezing in fear. <<bHis>> eyes are locked on something behind you. You look over your shoulder.
 			<br><br>
 
-			<<if $edenCagedEscape or edenFreedomStatus() gte 2 or !$gwylanRescue.eden>>
+			<<if $edenCagedEscape or edenFreedomStatus() gte 2 or !$gwylan.rescue.eden>>
 				<span @class="_gwylanFirstRescue is 'bear'?'red':''">A massive, inhuman monster stalks towards you. It's twice your size, with two long necks holding up a pointed, faceless head.</span>
 				<<if _gwylanFirstRescue is "bear">>
 					<span class="red">Even the trees around it seem to stretch taller.</span> <<stress 12>><<trauma 6>><<ggstress>><<gtrauma>>
@@ -2033,7 +2033,7 @@
 			<<exit>>
 		<<else>>
 			<<set $_gwylanThrow to "capsule">>
-			A small capsule lands nearby, and starts to let out a series of sparks and loud pops. At the same time, you hear gunfire close by, and a bullet $_lands near the <<beasttype>>. Overwhelmed, <<bhe>> $_backsOffAnd flees into the $_forest.
+			A small capsule lands nearby and starts to let out a series of sparks and loud pops. At the same time, you hear gunfire close by, and a bullet $_lands near the <<beasttype>>. Overwhelmed, <<bhe>> $_backsOffAnd flees into the $_forest.
 			<<if $combatTrain.total_length isnot undefined>>
 				The <<= $combatTrain.total_length is 1 ? "others follow" : "other follows">> after <<bhim>>.
 			<</if>>
@@ -2044,11 +2044,11 @@
 		<<endcombat>>
 
 		<<npc Eden 1>><<person1>>
-		<<if ($edenCagedEscape or edenFreedomStatus() gte 2) and $gwylanSeen.includes("partners")>>
+		<<if ($edenCagedEscape or edenFreedomStatus() gte 2) and Memories.Gwylan.has("loveInterest")>>
 			<<npc Gwylan 2>><<person1>>
 			<<if !$_close>>
 				<<gwylanDesc "cap">> emerges from the treeline and rushes to your side.
-				<<if $gwylanSeen?.includes("ritual_beast")>>
+				<<if Memories.Gwylan.has("ritualBeast")>>
 					"Are you alright, <<pcpetname "Gwylan" "name">>?"
 				<<else>>
 					"Are you alright, dear?"
@@ -2058,7 +2058,7 @@
 				You hear more rustling. <span class="red">Eden</span> emerges next and marches towards you. <<He>> doesn't look happy to see you.
 			<</if>>
 
-			<<if $gwylanRescue.eden gte 4>>
+			<<if $gwylan.rescue.eden gte 4>>
 				<<He>> grabs Gwylan by the arm and pulls <<person2>><<him>> aside, but <<person1>><<his>> gaze remains fixed on you.
 				<br>
 				"You've got some nerve," Eden growls. "Abandoning me, acting like a fucking brat, then expecting me to save your helpless ass."
@@ -2068,7 +2068,7 @@
 				<br><br>
 
 				Eden turns and punches Gwylan square in the jaw. You blink. There's no mark on Gwylan's cheek. In fact, <<person2>><<he>> didn't even move. Eden is off balance, as if <<person1>><<he>> simply hit the air.
-			<<elseif $gwylanRescue.eden gte 1>>
+			<<elseif $gwylan.rescue.eden gte 1>>
 				<<He>> shoves Gwylan aside, eyes full of rage. Gwylan yelps as <<nnpc_he "Gwylan">> falls to the dirt.
 				<br>
 				"You've got some nerve," Eden growls. "Abandoning me, acting like a fucking brat, then expecting me to save your helpless ass."
@@ -2120,11 +2120,11 @@
 			<<link [[Say you want to go with Eden|Forest Gwylan Eden Confrontation]]>><<sub 1>><<set $phase to "Eden">><<npcincr Gwylan dom -10>><<npcincr Eden dom 3>><</link>><<lllyearning>><<ggdom "Eden">>
 			<br>
 		<<elseif $edenCagedEscape or edenFreedomStatus() gte 2>>
-			<<set $gwylanRescue.seen.pushUnique("EdenFailed")>><<set $daily.gwylan.edenRescueFailed to true>>
+			<<set $gwylan.rescue.seen.pushUnique("EdenFailed")>><<set $daily.gwylan.edenRescueFailed to true>>
 			/* Gwylan not generated here as it leads to combat or the cabin */
 			<<if !$_close>>
 				<<gwylanDesc "cap">> emerges from the treeline and rushes to your side.
-				<<if $gwylanSeen?.includes("ritual_beast")>>
+				<<if Memories.Gwylan.has("ritualBeast")>>
 					"Are you alright, <<pcpetname "Gwylan" "name">>?"
 				<<else>>
 					"Are you alright, dear?"
@@ -2134,8 +2134,8 @@
 				You hear more rustling. <span class="red">Eden</span> emerges next and marches towards you. <<He>> doesn't look happy to see you.
 			<</if>>
 
-			<<if $gwylanRescue.eden gte 4>>
-				<<set $gwylanRescue.failed to "EdenAttack">>
+			<<if $gwylan.rescue.eden gte 4>>
+				<<set $gwylan.rescue.failed to "EdenAttack">>
 				<<He>> grabs Gwylan by the arm and pulls <<nnpc_him "Gwylan">> aside, but <<his>> gaze remains fixed on you.
 				<br>
 				"You've got some nerve," Eden growls. "Abandoning me, acting like a fucking brat, then expecting me to save your helpless ass."
@@ -2150,8 +2150,8 @@
 				<br><br>
 
 				<<He>> grabs you by the wrist and begins dragging you into the woods, leaving Gwylan behind.
-			<<elseif $gwylanRescue.eden gte 1>>
-				<<set $gwylanRescue.failed to "Eden">>
+			<<elseif $gwylan.rescue.eden gte 1>>
+				<<set $gwylan.rescue.failed to "Eden">>
 				<<He>> shoves Gwylan aside, eyes full of rage. Gwylan yelps as <<nnpc_he "Gwylan">> falls to the dirt.
 				<br>
 				"You've got some nerve," Eden growls. "Abandoning me, acting like a fucking brat, then expecting me to save your helpless ass."
@@ -2165,14 +2165,14 @@
 
 				Eden turns to you. "I told you I'd find you again," <<he>> spits. "And no one's getting in my way." <<He>> begins dragging you into the woods.
 			<<else>>
-				<<set $gwylanRescue.failed to "EdenAttack">>
+				<<set $gwylan.rescue.failed to "EdenAttack">>
 				<<He>> presses <<his>> rifle against the back of <<gwylanDesc "the">>'s head. <<nnpc_He "Gwylan">> freezes, slowly raising <<nnpc_his 'Gwylan'>> hands. <<stress 12>><<ggstress>>
 				<br><br>
 
 				"Leave us, <<witch>>. This doesn't concern you."
 				<br><br>
 
-				<<gwylanDesc "the" "cap">> gives you a sad smile, and stands. "Right. Careful where you point that thing, Eden. You wouldn't want that nasty luck coming back." <<nnpc_He "Gwylan">> quickly runs back into the forest.
+				<<gwylanDesc "the" "cap">> gives you a sad smile and stands. "Right. Careful where you point that thing, Eden. You wouldn't want that nasty luck coming back." <<nnpc_He "Gwylan">> quickly runs back into the forest.
 				<br><br>
 
 				Eden watches <<nnpc_him "Gwylan">> leave, and turns back to you. "I told you I'd find you again," <<he>> growls. "And no one's getting in my way."
@@ -2185,7 +2185,7 @@
 			<br>
 			<<link [[Submit (0:30)|Eden Caged Caught]]>><<set $phase to 1>><<pass 30>><<sub 1>><<npcincr Eden dom 1>><</link>><<gdom>>
 			<br>
-		<<elseif $gwylanRescue.eden gte 3>>
+		<<elseif $gwylan.rescue.eden gte 3>>
 			"Nice aim," Eden says as <<nnpc_he "Eden">>
 			<<if $_close>>
 				approaches, putting <<nnpc_his "Eden">> rifle back over <<nnpc_his "Eden">> shoulder.
@@ -2199,22 +2199,22 @@
 				"If only I could say the same," Gwylan replies, stepping through the treeline on the opposite side.
 			<</if>>
 			<<if $_gwylanThrow is "capsule">>
-				"Unlike you, I was actually aiming for the <<= _args.includes("river") ? "water" : "dirt">>." Eden snorts, and almost smiles.
+				"Unlike you, I was actually aiming for the <<= _args.includes("river") ? "water" : "dirt">>." Eden snorts and almost smiles.
 			<<else>>
-				"Unless you were aiming for the <<= _args.includes("river") ? "water" : "dirt">>." Eden snorts, and almost smiles.
+				"Unless you were aiming for the <<= _args.includes("river") ? "water" : "dirt">>." Eden snorts and almost smiles.
 			<</if>>
 			<<if $_type is "bear">>
 				<<nnpc_He "Eden">> paces the perimeter. "We shouldn't stay here. That bear could come back."
 			<</if>>
 			<br><br>
 
-			<<if $gwylanRescue.eden gte 4 and !$gwylanSeen?.includes("eden_frenemies")>>
-				<<set $gwylanSeen.pushUnique("eden_frenemies")>>
+			<<if $gwylan.rescue.eden gte 4 and !Memories.Gwylan.has("edenFrenemies")>>
+				<<run Memories.Gwylan.add("edenFrenemies")>>
 				You smile. They used to be so suspicious of each other. It's nice to see them getting along.
 				<<trauma -6>><<ltrauma>>
 				<br><br>
-			<<elseif !$gwylanSeen?.includes("edenBulletNecklace") and $gwylanSeen?.includes("ritual_beast")>>
-				<<set $gwylanSeen.pushUnique("edenBulletNecklace")>>
+			<<elseif !Memories.Gwylan.has("edenBulletNecklace") and Memories.Gwylan.has("ritualBeast")>>
+				<<run Memories.Gwylan.add("edenBulletNecklace")>>
 				Gwylan kneels down, digging Eden's bullet out of the dirt. <<nnpc_He "Gwylan">> sighs and opens a satchel on <<nnpc_his "Gwylan">> belt. "Eden." <<nnpc_He "Gwylan">> tosses something.
 				<br><br>
 
@@ -2242,12 +2242,12 @@
 			<<clotheson>>
 			<<endcombat>>
 
-			<<if $forest_shop_intro>>
+			<<if Memories.Gwylan.has("forestShopIntro")>>
 				<<link [[Go back to the forest shop (0:30)|Forest Shop Entrance]]>><<pass 30>><<endevent>><</link>>
 				<br>
 			<</if>>
 			<<forestCabinReturnLinks>>
-		<<elseif $gwylanRescue.eden gte 1>>
+		<<elseif $gwylan.rescue.eden gte 1>>
 			<<if $_close>>
 				Eden cautiously walks beside Gwylan, but seems more concerned with you, not deeming <<nnpc_him "Gwylan">> a threat.
 			<<else>>
@@ -2271,7 +2271,7 @@
 
 			<<forestCabinReturnLinks>>
 		<<else>>
-			<<set $gwylanRescue.failed to "">>
+			<<set $gwylan.rescue.failed to "">>
 			Eden emerges from the treeline. "You okay?" <<nnpc_he "Eden">> asks. "Good thing I was here to—"
 			<br><br>
 
@@ -2289,11 +2289,11 @@
 			<br><br>
 
 			"It's true, really!" <<gwylanDesc "the" "cap">> glances in your direction, then back to Eden. "I was at the shop taking stock when I heard <<phim>> scream.
-			<<if $gwylan_rescue is 1>>I've saved <<phim>> before, <<pshes>> my friend.<<else>><<if $forest_shop_intro is 1>><<pShes>> one of my customers.<</if>> I wanted to save <<phim>>.<</if>>"
+			<<if Memories.Gwylan.has("forestRescue")>>I've saved <<phim>> before, <<pshes>> my friend.<<else>><<if Memories.Gwylan.has("forestShopIntro")>><<pShes>> one of my customers.<</if>> I wanted to save <<phim>>.<</if>>"
 			<br><br>
 
 			<<if hasSharpSenses("instincts")>>
-				<<set $gwylanSeen.pushUnique("edenFearFake")>>
+				<<run Memories.Gwylan.add("edenFearFake")>>
 				<<gwylanDesc "the" "cap">> looks like <<hes>> putting on a brave front to mask <<his>> fear. But as you pay closer attention, you notice it's the exact opposite. <<Hes>> pretending to be nervous, to hide the fact that <span class="blue"><<nnpc_hes "Gwylan">> not scared at all.</span>
 				<br><br>
 			<</if>>
@@ -2325,7 +2325,7 @@
 				<br><br>
 			<</if>>
 
-			With that said, Gwylan turns back in the direction of <<nnpc_his "Gwylan">> shop, <<= _args.includes("river") and $_gwylanThrow isnot "capsule" ? "walking away" : "quickly remembers <<nnpc_his 'Gwylan'>> thrown merchandise and picks it up, and walks away">>. Eden stays, and checks to make sure you're alright.
+			With that said, Gwylan turns back in the direction of <<nnpc_his "Gwylan">> shop, <<= _args.includes("river") and $_gwylanThrow isnot "capsule" ? "walking away" : "quickly remembers <<nnpc_his 'Gwylan'>> thrown merchandise and picks it up, and walks away">>. Eden stays and checks to make sure you're alright.
 
 			<<if _args.includes("slime")>>
 				<br>
@@ -2339,7 +2339,7 @@
 			<<forestCabinReturnLinks>>
 		<</if>>
 	<<elseif $canRescue.includes("Gwylan")>>
-		<<gwylanRescueStats true $_type>><<run statusCheck("Gwylan")>>
+		<<gwylanRescueStats true $_type>>
 		<<if $_type is "plant">>
 			<<set $_gwylanThrow to "item">>
 			The <<person1>><<person>> leans in, but is interrupted when a flying ?gwylanItem smacks <<him>> in the face. <<He>> yelps, retracting <<his>> vines to raise them defensively.
@@ -2473,7 +2473,7 @@
 				<br><br>
 
 				<<person2>>Gwylan continues approaching.
-				<<if $gwylanSeen.includes("partners") and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or $gwylanSeen.includes("romance")>>
+				<<if Memories.Gwylan.has("loveInterest") and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1 or Memories.Gwylan.has("romance")>>
 					"That's right, <<pshe>> is going home. But it's not the home you think. <<gwylanCommand "Come along, <<pcpetname 'Gwylan'>>.">>" Gwylan holds out <<his>> hand to you.
 					<br><br>
 
@@ -2483,7 +2483,7 @@
 					Gwylan's hand remains reaching out to you. "You'll miss," <<person2>><<he>> says flatly. "Just like you always do."
 					<br><br>
 
-					<<link [[Take Gwylan's hand|Forest Gwylan Eden Rescue]]>><<set $phase to "Gwylan">><<npcincr Gwylan dom 3>><<npcincr Eden love -10>><</link>><<handholdingvirginitywarning>><<ggyearning>><<llllove "Eden">>
+					<<link [[Take Gwylan's hand|Forest Gwylan Eden Rescue]]>><<set $phase to "Gwylan">><<npcincr Gwylan dom 3>><<npcincr Eden love -10>><</link>><<ggyearning>><<llllove "Eden">>
 					<br>
 					<<link [[Stay with Eden|Forest Gwylan Eden Rescue]]>><<sub 1>><<set $phase to "Eden">><<npcincr Gwylan dom -10>><<npcincr Eden dom 3>><</link>><<gwylanWillpowerDifficulty>><<lllyearning>><<ggdom "Eden">>
 					<br>
@@ -2505,7 +2505,7 @@
 				<<exit>>
 			<</if>>
 		<<else>> /* beast */
-			<<if $gwylanSeen?.includes("ritual_beast") and $rng gte 51>>
+			<<if Memories.Gwylan.has("ritualBeast") and $rng gte 51>>
 				The <<beasttype>> <<beast_growls_text $_type>>, but <<bhe>> quiets down as you hear something else. Singing.
 				<<if $_type.includes("boar")>>
 					<<bHe>> grunts, looking around, before slowly bowing <<bhis>> head.
@@ -2555,7 +2555,7 @@
 				<</if>>
 				<br><br>
 
-				Another one lands nearby, and starts to pop. Overwhelmed by the noise,
+				Another one lands nearby and starts to pop. Overwhelmed by the noise,
 				<<if $_type.includes("boar")>>
 					<<bhe>> runs away.
 				<<elseif $_type.includes("lizard")>>
@@ -2582,7 +2582,7 @@
 			<<nnpc_He "Gwylan">> offers you some old towels to <<if _args.includesAny("river","snow")>>dry yourself and <</if>>cover up.<<dry_towel>>
 		<</if>>
 		<<if $pain gte 50>>
-			<<if $gwylanSeen?.includes("partners")>>
+			<<if Memories.Gwylan.has("loveInterest")>>
 				<<nnpc_He "Gwylan">> kisses you on the cheek before tending to some of your bruises.
 			<<else>>
 				<<nnpc_He "Gwylan">> spends some time soothing your bruises.
@@ -2607,7 +2607,7 @@
 
 		<<if _gwylanStatus?.includes("reunion")>>
 			<<He>> pulls you into a tight hug.
-			<<if $gwylanSeen.includes("partners")>>
+			<<if Memories.Gwylan.has("loveInterest")>>
 				"Now, where have you been? Do you have any idea how worried I was?" <<if _gwylanTF.revealed>><<His>> tail beats on the ground.<</if>>
 			<<else>>
 				"I'm glad I found you. I haven't seen you in ages, I thought you were gone for good. What happened to you?"
@@ -2650,12 +2650,12 @@
 
 			"I have a shop right by the outskirts of the forest," <<he>> says. "You can't miss it. I sell—" <<He>> pauses. "My grand<<father>> sells—" Another pause. "I sell clothes and knick-knacks there. <span class="blue">Things you won't find in normal shops.</span> Even I don't know what I have in stock!" <<He>> sounds proud.
 			<br><br>
-		<<elseif $gwylanRescue.failed>>
+		<<elseif $gwylan.rescue.failed>>
 			<<gwylanRescueApology>>
 			<br><br>
 		<</if>>
 
-		<<if $gwylanRescue.eden gte 1 and !$gwylanRescue.failed and $_type isnot "Eden">>
+		<<if $gwylan.rescue.eden gte 1 and !$gwylan.rescue.failed and $_type isnot "Eden">>
 			<<He>> looks around for a moment, as if waiting for something. "Strange," <<he>> says to <<himself>>. "I thought the <<nnpc_title "Eden">> would be here, too."
 			<br><br>
 		<</if>>
@@ -2663,13 +2663,7 @@
 		<<gwylanRescueNotice>>
 
 		<<if _gwylanStatus?.includes("reunion") or Time.dayState is "night">>
-			<<He>> looks back into the treeline one last time. "Would you like to walk back to the shop with me? It would be safer together."
-			<br><br>
-
-			<<link [[Yes|Forest Gwylan Walk Shop]]>><<set $phase to 1>><<set $phase2 to "combatEnded">><<npcincr Gwylan dom 1>><</link>><<handholdingvirginitywarning>><<gyearning>>
-			<br>
-			<<link [[No|Forest Gwylan Walk Shop]]>><<set $phase to 2>><<set $phase2 to "combatEnded">><</link>>
-			<br>
+			<<gwylanForestShopReturnRequest true>>
 		<<else>>
 			<<if $_gwylanThrow is "item">>
 				<<He>> gathers <<his>> items, then walks off in the direction of <<his>> shop.
@@ -2772,15 +2766,15 @@
 		<br><br>
 
 		<<clotheson>>
-		<<if $gwylanRescue is undefined>>
-			<<set $gwylanRescue to {
+		<<if $gwylan.rescue is undefined>>
+			<<set $gwylan.rescue to {
 				seen: [],
 				failed: "",
 				count: 0,
 				eden: 0,
 			}>>
 		<</if>>
-		<<set $gwylanRescue.failed to "">>
+		<<set $gwylan.rescue.failed to "">>
 		<<endcombat>>
 
 		<<if _args.includes("slime")>>
@@ -2857,7 +2851,7 @@
 
 			<<clotheson>>
 			<<endcombat>>
-			<<if $gwylanRescue?.eden gte 1>>
+			<<if $gwylan.rescue?.eden gte 1>>
 				<<if $worn.neck.name is "familiar collar">>
 					Eden glances at your collar, frowning in thought. Whatever <<nnpc_hes "Eden">> thinking, <<nnpc_he "Eden">> doesn't voice it.
 				<<else>>
@@ -2883,9 +2877,9 @@
 <</widget>>
 
 <<widget "gwylanRescueApology">>
-	<<if $gwylanRescue.failed is "WraithFight">>
+	<<if $gwylan.rescue.failed is "WraithFight">>
 		Gwylan quickly hugs you as you walk in. "I'm so sorry.
-	<<elseif $gwylanRescue.failed is "Wraith">>
+	<<elseif $gwylan.rescue.failed is "Wraith">>
 		<<set $_noFollowUp to true>>
 		<<if _args.includes("shop") and !_args.includes("intro")>>
 			<<nnpc_He "Gwylan">> looks you over with concern.
@@ -2908,25 +2902,25 @@
 	<<if $_noFollowUp>>
 		/* Nothing */
 	<<else>>
-		<<if $gwylanRescue.failed is "WraithFight">>
+		<<if $gwylan.rescue.failed is "WraithFight">>
 			I'm glad you were able to get away from the Ivory one." <<He>> steps away and rubs <<his>> neck. "It sure knows how to hold a grudge."
-		<<elseif $gwylanRescue.failed is "EdenAttack">>
-			for not being able to save you from <<= $gwylanRescue.eden gte 1 ? "Eden" : "the <<nnpc_title 'Eden'>>">>. I wasn't expecting <<nnpc_him "Eden">> to be such a brute."
-		<<elseif $gwylanRescue.failed is "EdenShop">>
-			for not being able to keep <<= $gwylanRescue.eden gte 1 ? "Eden" : "the <<nnpc_title 'Eden'>>">> from taking you. I had a plan... but I suppose <<nnpc_he "Eden">> made <<nnpc_his "Eden">> move too quickly for it to take effect."
+		<<elseif $gwylan.rescue.failed is "EdenAttack">>
+			for not being able to save you from <<= $gwylan.rescue.eden gte 1 ? "Eden" : "the <<nnpc_title 'Eden'>>">>. I wasn't expecting <<nnpc_him "Eden">> to be such a brute."
+		<<elseif $gwylan.rescue.failed is "EdenShop">>
+			for not being able to keep <<= $gwylan.rescue.eden gte 1 ? "Eden" : "the <<nnpc_title 'Eden'>>">> from taking you. I had a plan... but I suppose <<nnpc_he "Eden">> made <<nnpc_his "Eden">> move too quickly for it to take effect."
 		<<else>>
 			for not saving you before, but I can't contest
-			<<if $gwylanRescue.failed is "Eden" and $gwylanRescue.eden gte 1>>
+			<<if $gwylan.rescue.failed is "Eden" and $gwylan.rescue.eden gte 1>>
 				Eden. Nobody's bulletproof."
-			<<elseif $gwylanRescue.failed is "Eden">>
+			<<elseif $gwylan.rescue.failed is "Eden">>
 				the <<nnpc_title "Eden">>. <<nnpc_Hes "Eden">> the second scariest thing in the forest."
-			<<elseif $gwylanRescue.failed is "Black Wolf">>
+			<<elseif $gwylan.rescue.failed is "Black Wolf">>
 				the alpha. I don't want the entire pack breaking my door down."
-			<<elseif $gwylanRescue.failed is "bear">>
+			<<elseif $gwylan.rescue.failed is "bear">>
 				a bear. We are but tasty, squishy morsels compared to them."
 			<<else>>
-				...uh... the $gwylanRescue.failed? Wait, what were you fighting again? Who?" Gwylan rubs the back of <<nnpc_his "Gwylan">> neck. "<span class="red">Bweh. I think there's a bug here.</span>"
-				<<nnpc_He "Gwylan">> shakes <<nnpc_his "Gwylan">> head. "<<gwylanCommand "Report this to PurityGuy">> when you have the time, okay, dear?"
+				...uh... the $gwylan.rescue.failed? Wait, what were you fighting again? Who?" Gwylan rubs the back of <<nnpc_his "Gwylan">> neck. "<span class="red">Bweh. I think there's a bug here.</span>"
+				<<nnpc_He "Gwylan">> shakes <<nnpc_his "Gwylan">> head. "<<gwylanCommand "Report this to the discord server with a save">> when you have the time, okay, dear?"
 			<</if>>
 		<</if>>
 	<</if>>
@@ -2936,23 +2930,23 @@
 		Robin blinks, but doesn't question it.
 	<</if>>
 
-	<<set $gwylanRescue.failed to "">>
+	<<set $gwylan.rescue.failed to "">>
 <</widget>>
 
 <<widget "gwylanRescueApologyEden">>
-	<<if $gwylanRescue.failed is "WraithFight">>
+	<<if $gwylan.rescue.failed is "WraithFight">>
 		Gwylan hugs you. "I'm so sorry that I couldn't free you from the Ivory one." <<nnpc_He "Gwylan">> rubs <<nnpc_his "Gwylan">> neck. "It sure knows how to hold a grudge."
 		<br><br>
 
 		Eden looks bemused. "The Ivory one? Save your ghost stories."
-	<<elseif $gwylanRescue.failed is "Wraith">>
+	<<elseif $gwylan.rescue.failed is "Wraith">>
 		Gwylan eyes you with concern. "I'm glad we found you this time. I thought I heard you scream the other night, but I couldn't find you."
 		<br><br>
 
 		Eden eyes you with suspicion.
-	<<elseif $gwylanRescue.failed is "Eden" or $gwylanRescue.failed is "EdenAttack" or $gwylanRescue.failed is "EdenShop">>
+	<<elseif $gwylan.rescue.failed is "Eden" or $gwylan.rescue.failed is "EdenAttack" or $gwylan.rescue.failed is "EdenShop">>
 		Gwylan frowns for a moment.
-		<<if $gwylanRescue.failed is "EdenAttack">>
+		<<if $gwylan.rescue.failed is "EdenAttack">>
 			"No hard feelings, but you best keep your hands to yourself this time. Play nice."
 		<<else>>
 			"I better see you playing nice this time."
@@ -2960,7 +2954,7 @@
 		<br><br>
 
 		Eden sighs, crossing <<nnpc_his "Eden">> arms. "<<pShe>> needs to learn to obey me."
-		<<if $gwylanSeen.includes("petplay") and $gwylanRescue.eden gte 4>>
+		<<if Memories.Gwylan.has("petplay") and $gwylan.rescue.eden gte 4>>
 			<br>
 			Gwylan giggles. "<<pShe>> obeys me just fine. Maybe you need lessons."
 			<br>
@@ -2974,25 +2968,25 @@
 		<</if>>
 		<br><br>
 
-	<<elseif $gwylanRescue.failed is "Black Wolf">>
+	<<elseif $gwylan.rescue.failed is "Black Wolf">>
 		<<nnpc_He "Gwylan">> can't meet your gaze. "Sorry for not saving you before, but I can't contest the alpha. I don't want the entire pack breaking my door down."
 		<br><br>
 
 		"You were attacked by the alpha? The black one?" Eden growls. "If that thing lays a single mangy paw on you, I'll hunt myself a nice black rug."
 		<br><br>
 
-		<<if $gwylanRescue.eden gte 4>>
+		<<if $gwylan.rescue.eden gte 4>>
 			"Yes, surely you'll best it next time," Gwylan says with a laugh. "Just like the last nine times."
 			<br><br>
 		<</if>>
-	<<elseif $gwylanRescue.failed is "bear">>
+	<<elseif $gwylan.rescue.failed is "bear">>
 		<<nnpc_He "Gwylan">> can't meet your gaze. "Sorry for not saving you before, but I couldn't contest a bear alone. We are but tasty, squishy morsels compared to them."
 		<br><br>
 
 		Eden nods.
 		<br><br>
 	<</if>>
-	<<set $gwylanRescue.failed to "">>
+	<<set $gwylan.rescue.failed to "">>
 <</widget>>
 
 <<widget "forestCabinReturnLinks">>
@@ -3045,33 +3039,33 @@
 <</widget>>
 
 <<widget "gwylanRescueNotice">>
-	<<if $gwylan_rescue isnot 1 or $gwylanSeen?.includes("ritual_sex") and ($worn.neck.name is "familiar collar" and !$gwylanRescue.seen.includes("collarScream") or $fox gte 6 and !$gwylanRescue.seen.includes("foxScream"))>>
+	<<if !Memories.Gwylan.has("forestRescue") or Memories.Gwylan.has("ritualSex") and ($worn.neck.name is "familiar collar" and !$gwylan.rescue.seen.includes("collarScream") or $fox gte 6 and !$gwylan.rescue.seen.includes("foxScream"))>>
 		<<set _gwylanRescueNotice to true>>
 		<<nnpc_He "Gwylan">> starts to walk off, but stops and turns around. "By the way," <<nnpc_he "Gwylan">> says.
-		<<if $gwylan_rescue isnot 1>>
-			<<set $gwylan_rescue to 1>>
+		<<if !Memories.Gwylan.has("forestRescue")>>
+			<<run Memories.Gwylan.add("forestRescue")>>
 			"I was able to hear you because you were close enough to my shop.
-			<<if $gwylanSeen?.includes("ritual_sex")>>
+			<<if Memories.Gwylan.has("ritualSex")>>
 				<<if $worn.neck.name is "familiar collar">>
-					<<set $gwylanRescue.seen.pushUnique("collarScream")>>
+					<<set $gwylan.rescue.seen.pushUnique("collarScream")>>
 					While you're wearing this..." <<nnpc_He "Gwylan">> brushes <<nnpc_his "Gwylan">> fingers against your collar affectionately. "<span class="forest-green">I'll be able to hear you throughout the entire forest.</span> Otherwise...
 				<</if>>
 				<<if $fox gte 6>>
-					<<set $gwylanRescue.seen.pushUnique("foxScream")>>
+					<<set $gwylan.rescue.seen.pushUnique("foxScream")>>
 					I'll be able to hear you up to the border of the deepest parts of the forest, but that's only as long as you have that <span class="orange">foxiness</span> to you. If you lose it...
 				<</if>>
 			<</if>>
 			<span class="gold">If you go any further than the start of the lake, I won't be able to hear you.</span> Keep it in mind."
-		<<elseif !$gwylanSeen?.includes("ritual_sex")>>
+		<<elseif !Memories.Gwylan.has("ritualSex")>>
 			<!-- Do nothing -->
-		<<elseif $worn.neck.name is "familiar collar" and $fox gte 6 and !$gwylanRescue.seen.includesAny("collarScream","foxScream")>>
-			<<set $gwylanRescue.seen.pushUnique("collarScream","foxScream")>>
+		<<elseif $worn.neck.name is "familiar collar" and $fox gte 6 and !$gwylan.rescue.seen.includesAny("collarScream","foxScream")>>
+			<<set $gwylan.rescue.seen.pushUnique("collarScream","foxScream")>>
 			<<nnpc_He "Gwylan">> brushes <<nnpc_his "Gwylan">> fingers against your collar affectionately. "As long as you're wearing this, <span class="forest-green">I'll be able to hear you throughout the entire forest.</span> And even if you're not, as long as you have that <span class="orange">foxiness</span> to you that you do now, I'll be able to hear you up to the border of the deepest parts of the forest. Keep it in mind."
-		<<elseif $worn.neck.name is "familiar collar" and !$gwylanRescue.seen.includes("collarScream")>>
-			<<set $gwylanRescue.seen.pushUnique("collarScream")>>
+		<<elseif $worn.neck.name is "familiar collar" and !$gwylan.rescue.seen.includes("collarScream")>>
+			<<set $gwylan.rescue.seen.pushUnique("collarScream")>>
 			<<nnpc_He "Gwylan">> brushes <<nnpc_his "Gwylan">> fingers against your collar affectionately. "As long as you're wearing this, <span class="forest-green">I'll be able to hear you throughout the entire forest.</span> Keep it in mind."
-		<<elseif $fox gte 6 and !$gwylanRescue.seen.includes("foxScream")>>
-			<<set $gwylanRescue.seen.pushUnique("foxScream")>>
+		<<elseif $fox gte 6 and !$gwylan.rescue.seen.includes("foxScream")>>
+			<<set $gwylan.rescue.seen.pushUnique("foxScream")>>
 			"As long as you have that <span class="orange">foxiness</span> to you that you do now, I'll be able to hear you up to the border of the deepest parts of the forest. Keep it in mind."
 		<</if>>
 		<br><br>
@@ -3089,7 +3083,7 @@
 
 <<widget "forest_eyes">>
 	<<beastNEWinit 1 wolf>>
-	Two eyes appear before you. A <<beasttype>> steps forward, a hungry look in <<bhis>> eyes. Then <<bhe>> stops, and looks behind you, above you. With a whimper, <<bhe>> turns and runs.
+	Two eyes appear before you. A <<beasttype>> steps forward, a hungry look in <<bhis>> eyes. Then <<bhe>> stops and looks behind you, above you. With a whimper, <<bhe>> turns and runs.
 	<br><br>
 	You spin around. There's nothing there.
 	<br><br>
@@ -3124,6 +3118,7 @@
 	<<set _pathOut to _args[0] is "out" and $historytrait gte 3>>
 
 	<<if _roadDeep or _roadTown or _tunnel or _pathIn or _pathOut>>
+		<br><br>
 		Shortcuts
 		<br>
 		<<if _roadDeep>>
@@ -3156,7 +3151,6 @@
 			<</link>>
 			<br>
 		<</if>>
-		<br>
 	<</if>>
 <</widget>>
 

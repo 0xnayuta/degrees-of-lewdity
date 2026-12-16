@@ -164,7 +164,7 @@
 			Your heart races.
 			<span class="green">The thrill of the chase invigorates you.</span>
 			<<if $stalk_taunted is "success">>
-				<span class="green">Especially thanks to your bold provocation.</span> <<transform fox 1>><<promiscuity2>>
+				<span class="green">Especially thanks to your bold provocation.</span> <<transform fox 1>><<promiscuityMessage 2>>
 			<<else>>
 				<<lstress>><<garousal>>
 				<br>
@@ -172,7 +172,7 @@
 			<</if>>
 			<<stress -8>><<arousal 200>><<transform fox 1>>
 		<<elseif $stalk_taunted is "success">>
-			Your heart races. <span class="green">Escaping after such a bold provocation invigorates you.</span> <<transform fox 1>><<promiscuity2>>
+			Your heart races. <span class="green">Escaping after such a bold provocation invigorates you.</span> <<transform fox 1>><<promiscuityMessage 2>>
 		<</if>>
 	<</if>>
 
@@ -312,7 +312,7 @@
 	<<set $underwatertime to 0>>
 	<<if $underwater isnot 1>>
 		<<if !$oxygenRecovery>>
-			<<oxygenrefresh>>
+			<<oxygenRefresh>>
 		<</if>>
 		<<set $suffocating to 0>>
 	<</if>>
@@ -652,9 +652,27 @@
 
 <<widget "endevent">>
 	<<if $dancing is 1>>
-		<<famedance>>
+		<<exposure>>
+		<<if $exposed is 1>>
+			<<fameexhibitionism $audience>>
+		<<elseif $exposed gte 2>>
+			<<fameexhibitionism `$audience * 2`>>
+		<</if>>
+		<<if $dancelocation>>
+			<<switch $dancelocation>>
+				<<case "stage">><<set _timeSource to "danubeDanceTips">>
+				<<case "club">><<set _timeSource to "stripClubDanceTips">>
+				<<default>><<set _timeSource to $dancelocation + "DanceTips">>
+			<</switch>>
+		<<else>>
+			<<set _timeSource to "danceTips">>
+		<</if>>
+		<<run _timeSource = toCamelCase(_timeSource)>>
+		<<timeTrackingEnd _timeSource>>
+		<<timeTrackingManual _timeSource $dance.time "minute">>
 		<<unset $dance_place>>
-		<<unset $dance_stage_cum>>
+		<<unset $dance.stageCum>>
+		<<unset $dance.stageGoo>>
 	<</if>>
 
 	<<set $molestavoid to 1>>
@@ -666,24 +684,23 @@
 	<</if>>
 	<<endnpc>>
 	/*<<clearnpc>> is already called in endnpc */
-	<<set $dancelocation to 0>>
+	<<set $dancelocation to "">>
 	<<set $forceddance to 0>>
 
 	<<set $consensual to 0>>
-	<<set $danceaction to 0>>
-	<<set $danceactiondefault to 0>>
+	<<set $dance.action to 0>>
+	<<set $dance.actionDefault to 0>>
 	<<set $attention to 0>>
 	<<set $audience to 0>>
 	<<set $audienceexcitement to 0>>
 	<<set $audiencearousal to 0>>
 	<<set $audiencemod to 1>>
 	<<set $venuemod to 1>>
-	<<set $danceevent to 0>>
+	<<set $dance.event to 0>>
 	<<set $dancing to 0>>
 	<<set $privatedanceoffered to 0>>
 	<<set $trance to 0>>
-	<<set $robinhugging to 0>>
-	<<set $robinroomentered to 0>>
+	<<set $robin.room.visit to {}>>
 	<<set $crossdressing to 0>>
 	<<unset $tip_add>>
 	<<unset $monster>>
@@ -695,10 +712,11 @@
 	<<unset $purityEvent>>
 	<<unset $corruptionEvent>>
 	<<unset $speechNPCKissVirgin>>
-	<<unset $speechNPCHandholdingVirgin>>
 	<<unset $sydneyUniqueComments>>
-	<<unset $gwylanUniqueComments>>
-	<<unset $robinUniqueComments>>
+	<<if $gwylan>>
+		<<unset $gwylan.uniqueComments>>
+	<</if>>
+	<<unset $robin.sex.encounterLinesSaid>>
 	<<unset $averyUniqueComments>>
 	<<unset $whitneyUniqueComments>>
 	<<unset $speechSaidLines>>
@@ -847,7 +865,6 @@
 	<<unset $speechNPCAnusVirgin>>
 	<<unset $speechNPCOralVirgin>>
 	<<unset $speechNPCKissVirgin>>
-	<<unset $speechNPCHandholdingVirgin>>
 
 
 	<<set $npcspeechcycle += 1>>

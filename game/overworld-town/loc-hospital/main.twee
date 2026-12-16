@@ -50,11 +50,11 @@ You are in front of the hospital. It is open at all hours.
 :: Hospital Foyer
 <<set $outside to 0>><<set $location to "hospital">><<effects>>
 
-You are inside the hospital foyer. <<if $harper_appointments.enabled>>You see a sign directing to Harper's office. <</if>>
+You are inside the hospital foyer. <<if $harper.appointments.status is "weekly">>You see a sign directing to Harper's office. <</if>>
 
-<<if Time.weekDay is 6 and $daily.harperVisit isnot 1 and $harper_appointments.enabled and $trauma gte ($traumamax / 10) * 9>>
+<<if Time.weekDay is 6 and !$daily.harper.pcVisitedOffice and $harper.appointments.status is "weekly" and $trauma gte ($traumamax / 10) * 9>>
 	<span class="red">You can't remember when your appointment was.</span>
-<<elseif Time.weekDay is 6 and $daily.harperVisit isnot 1 and $harper_appointments.enabled>>
+<<elseif Time.weekDay is 6 and !$daily.harper.pcVisitedOffice and $harper.appointments.status is "weekly">>
 	<span class="blue">You're in time for your appointment.</span>
 <<else>>
 	You don't have an appointment right now.
@@ -89,16 +89,16 @@ You are inside the hospital foyer. <<if $harper_appointments.enabled>>You see a 
 			<br><br>
 		<</if>>
 
-		<<if $harper_appointments.enabled and $daily.harperVisit isnot 1>>
+		<<if $harper.appointments.status is "weekly" and !$daily.harper.pcVisitedOffice>>
 			<<if $trauma gte ($traumamax / 10) * 9>>
-				<<socialiseicon "ask">><<link [[Ask for an emergency appointment with Doctor Harper|Doctor Harper Emergency]]>><<set $daily.harperVisit to 1>><</link>><<note "If Doctor Harper sees you like this, you fear <<nnpc_he 'Harper'>> may intervene" "red">>
+				<<socialiseicon "ask">><<link [[Ask for an emergency appointment with Doctor Harper|Doctor Harper Emergency]]>><<set $daily.harper.pcVisitedOffice to true>><</link>><<note "If Doctor Harper sees you like this, you fear <<nnpc_he 'Harper'>> may intervene" "red">>
 				<br>
 			<<elseif Time.weekDay is 6>>
-				<<officeicon>><<link [[Doctor Harper's office|Doctor Harper's Office]]>><<set $daily.harperVisit to 1>><</link>>
+				<<officeicon>><<link [[Doctor Harper's office|Doctor Harper's Office]]>><<set $daily.harper.pcVisitedOffice to true>><</link>>
 				<br>
 			<</if>>
-		<<elseif $schoolPsych and $daily.harperVisit isnot 1>>
-			<<socialiseicon "ask">><<link [[Ask for Doctor Harper|Doctor Harper's Office School]]>><<set $daily.harperVisit to 1>><</link>>
+		<<elseif $harper.appointments.status is "referredBySchoolNurse" and !$daily.harper.pcVisitedOffice>>
+			<<socialiseicon "ask">><<link [[Ask for Doctor Harper|Doctor Harper's Office School]]>><<set $daily.harper.pcVisitedOffice to true>><</link>>
 			<br>
 		<</if>>
 
@@ -254,19 +254,19 @@ The nurse explains that you have suffered <<= $passoutReason || "a severe stress
 You don't have to wait long.
 
 <<npc Harper>><<person1>>
-<<if !$harperSeen.includes("hospital")>>
-	A <<personsimple>> wearing a white medical coat and carrying a clipboard enters.
+<<if !Memories.Harper.has("metAsDoctor")>>
+	A <<personSimple>> wearing a white medical coat and carrying a clipboard enters.
 	<br><br>
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		It's the doctor from the farm. The one who experimented on you. <<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face. <<He>> takes a seat by your bedside.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		It's the doctor from Avery's party. The one with the pink powder. <<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile. <<He>> takes a seat by your bedside.
 	<<else>>
 		<<He>> smiles at you. "Hello, I'm Doctor Harper." <<He>> takes a seat by your bedside and pulls <<his>> blond fringe away from <<his>> eyes. <<He>> looks young for a doctor, can't be older than 25.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	Doctor Harper enters, carrying <<his>> usual clipboard. <<He>> assures you that there is no immediate concern, but <<he>> would like to examine you further.
 <</if>>
@@ -430,13 +430,13 @@ You've pushed yourself too much.
 
 		<<link [[Wait|Hospital Wait]]>><<pass 10>><<endevent>><</link>><<ltiredness>>
 		<br>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[Leave now (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[Leave now (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 			<<link [[Leave now (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -444,13 +444,13 @@ You've pushed yourself too much.
 			<br>
 		<</if>>
 	<<else>>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[Next (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[Next (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 			<<link [[Next (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -472,13 +472,13 @@ You've pushed yourself too much.
 
 		<<link [[Wait|Hospital Wait]]>><<pass 10>><<endevent>><</link>><<ltiredness>>
 		<br>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[Leave now (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[Leave now (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 			<<link [[Leave now (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -486,13 +486,13 @@ You've pushed yourself too much.
 			<br>
 		<</if>>
 	<<else>>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[Next (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[Next (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 			<<link [[Next (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -504,10 +504,10 @@ You've pushed yourself too much.
 	<<He>> gently interrogates you on a variety of subjects relating to your home life, how school is going and how your well-being has been faring. After a short while, <<he>> summons a nurse and they have a brief conversation in the corner of the room. They talk quietly, and after a short while the nurse nods and leave the room.
 	<br><br>
 
-	<<if !$harper_appointments.enabled>>
+	<<if $harper.appointments.status isnot "weekly">>
 		<span class="gold">The doctor tells you to visit <<him>> here at the hospital on <span class="gold">Fridays</span> for therapy.</span>
 		<br><br>
-		<<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+		<<set $harper.appointments.status to "weekly">>
 		<<wash>>
 		A nurse helps you to your feet, and you soon find yourself being discharged.
 		<br><br>
@@ -526,13 +526,13 @@ You've pushed yourself too much.
 		<<link [[Wait|Hospital Wait]]>><<pass 10>><<endevent>><</link>><<ltiredness>>
 		<br>
 
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[Leave now (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[Leave now (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 			<<link [[Leave now (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 		<br>
 		<<else>>
@@ -540,13 +540,13 @@ You've pushed yourself too much.
 			<br>
 		<</if>>
 	<<else>>
-		<<if $rentTime lte 0>>
+		<<if $bailey.rent.daysUntilDue lte 0>>
 			<<link [[Next (0:10)|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<elseif crimeSumCurrent() gte 1000>>
 			<<link [[Next (0:10)|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 			<br>
-		<<elseif $baileyhospital lte 2>>
+		<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 			<<link [[Next (0:10)|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 			<br>
 		<<else>>
@@ -555,7 +555,7 @@ You've pushed yourself too much.
 		<</if>>
 	<</if>>
 <<else>>
-	<<set $asylum to 1>><<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+	<<set $asylum to 1>><<set $harper.appointments.status to "weekly">>
 	<<He>> gently interrogates you on a variety of subjects relating to your home life, how school is going and how your well-being has been faring. A look of concern grows on <<his>> face, but you've no idea why. After a short while, <<he>> summons a nurse into the room and they talk quietly for a short time. The nurse keeps glancing at you, looking concerned.
 	<br><br>
 
@@ -619,8 +619,8 @@ You've pushed yourself too much.
 As you walk down an empty corridor a door beside you opens and a pair of arms drag you through. <span class="red">It's Bailey.</span>
 The heavy doors slam shut. You're at the top of a staircase leading down into darkness.
 <br><br>
-<<run statusCheck("Robin")>>
-<<if $robinfirstrentfight and ($baileypaychain lt 2 or $rentTime lte -1) and ["orphanage","bath","sleep"].includes(_robin_location)>>
+<<run getRobinLocation()>>
+<<if Memories.Robin.has("baileyUsedRobinAsLeverage") and ($bailey.rent.paymentsInARow lt 2 or $bailey.rent.daysUntilDue lte -1) and ["orphanage","bath","sleep"].includes(_robin_location)>>
 	<<rentduerobin 0>>
 <<else>>
 	<<rentdue 0>>
@@ -651,12 +651,11 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 <</if>>
 
 :: Rent Hospital Fight Robin
-<<set _robin to statusCheck("Robin")>>
 <<if $fightstart is 1>>
-	<<if $baileydefeatedchain gte 3>>
+	<<if $bailey.fights.pcWinsSinceLastPaid gte 3>>
 		<<set $enemyno to 3>>
 		<<set $enemynomax to 3>>
-	<<elseif $baileydefeatedchain gte 1>>
+	<<elseif $bailey.fights.pcWinsSinceLastPaid gte 1>>
 		<<set $enemyno to 2>>
 		<<set $enemynomax to 2>>
 	<<else>>
@@ -671,15 +670,15 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 	<<set $enemyanger += 200>>
 	<<npcidlegenitals>>
 	"Keep the other one under control, one of you," Bailey says.
-	The <<personselect $enemynomax>><<person>> nods and grabs at Robin, while Bailey returns <<person1>><<his>> gaze to you.
+	The <<personSelect $enemynomax>><<person>> nods and grabs at Robin, while Bailey returns <<person1>><<his>> gaze to you.
 	<br><br>
 
 	<<set $phase to 1>>
-	<<if _robin.dom gte 80>>
+	<<if C.npc.Robin.dom gte 80>>
 		<<set $timer to 4>>
-	<<elseif _robin.dom gte 60>>
+	<<elseif C.npc.Robin.dom gte 60>>
 		<<set $timer to 3>>
-	<<elseif _robin.dom gte 40>>
+	<<elseif C.npc.Robin.dom gte 40>>
 		<<set $timer to 2>>
 	<<else>>
 		<<set $timer to 1>>
@@ -691,7 +690,7 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 <<alarmstate>>
 <<man>>
 
-<<personselect $enemynomax>>
+<<personSelect $enemynomax>>
 <<if $timer gt 1>>
 	<span class="green">
 	<<if $rng gte 81>>
@@ -738,7 +737,7 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 <<effects>>
 
 <<if $enemyarousal gte $enemyarousalmax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<He>> grips the bannister as the orgasm wracks <<his>> body. It's all the chance you need to escape back into the hospital proper. That won't be the last of it, but for now you're in the clear.
 	<<ltrauma>><<lstress>><<trauma -6>><<stress -12>>
@@ -755,7 +754,7 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 		<br>
 	<</if>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<He>> trips and tumbles down the stairs, shouting profanities as <<he>> falls. You waste no time and escape back into the hospital proper. That won't be the last of it, but for now you're in the clear.
 	<<ltrauma>><<lstress>><<trauma -6>><<stress -12>>
@@ -772,9 +771,9 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 		<br>
 	<</if>>
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 
 	You fall to the ground, too hurt to move.
 	<br><br>
@@ -793,7 +792,7 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 <<effects>>
 
 <<if $enemyarousal gte $enemyarousalmax>>
-	<<ejaculation "short">><<set $baileydefeatedlewd += 1>><<set $baileydefeatedchain += 1>><<earnFeat "Bailey's Trouble Maker">>
+	<<ejaculation "short">><<set $bailey.fights.timesPcMadeBaileyCum += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>><<earnFeat "Bailey's Trouble Maker">>
 
 	<<He>> grips the bannister as the orgasm wracks <<his>> body. It's all the chance you need to grab Robin and escape back into the hospital proper.
 	That won't be the last of it, but for now you're in the clear.
@@ -812,7 +811,7 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 		<br>
 	<</if>>
 <<elseif $enemyhealth lte 0>>
-	<<set $baileydefeated += 1>><<set $baileydefeatedchain += 1>>
+	<<set $bailey.fights.timesPcWon += 1>><<set $bailey.fights.pcWinsSinceLastPaid += 1>>
 
 	<<He>> trips and tumbles down the stairs, shouting profanities as <<he>> falls. You waste no time grabbing Robin and escaping back into the hospital proper.
 	That won't be the last of it, but for now you're in the clear.
@@ -831,9 +830,9 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 		<br>
 	<</if>>
 <<else>>
-	<<set $baileydefeatedchain to 0>>
-	<<set $baileyRefusedToPay to 0>>
-	<<unset $bailey_encroach>>
+	<<set $bailey.fights.pcWinsSinceLastPaid to 0>>
+	<<set $bailey.rent.safehouseRefusals to 0>>
+	<<unset $bailey.rent.timesPcRefusedBaileyAtFarm>>
 
 	You fall to the ground, too hurt to move.
 	You hear Robin struggling until Bailey hits <<nnpc_him "Robin">> hard on the head and <<nnpc_he "Robin">> falls to the ground as well.
@@ -852,18 +851,18 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 :: Hospital Journey Home
 <<set $outside to 0>><<set $location to "hospital">><<effects>>
 
-<<if $baileyhospital gte 2>>
-	<<set $baileyhospital += 1>>
+<<if $bailey.timesPickedUpPcFromHospital gte 2>>
+	<<set $bailey.timesPickedUpPcFromHospital += 1>>
 
 	<<npc Bailey>><<person1>>Bailey waits for you beside <<his>> car. "This is the last time I'm picking you up like this. I've already wasted enough time." The journey home is uneventful.
 	<br><br>
-<<elseif $baileyhospital gte 1>>
-	<<set $baileyhospital += 1>>
+<<elseif $bailey.timesPickedUpPcFromHospital gte 1>>
+	<<set $bailey.timesPickedUpPcFromHospital += 1>>
 
 	<<npc Bailey>><<person1>>Bailey waits for you beside <<his>> car. "You need to be more careful. Next time you might not be so lucky." The journey home is uneventful.
 	<br><br>
 <<else>>
-	<<set $baileyhospital to 1>>
+	<<set $bailey.timesPickedUpPcFromHospital to 1>>
 
 	<<npc Bailey>><<person1>>Bailey waits for you beside <<his>> car. "I'm glad you're alright," <<he>> says. "You wouldn't believe the paperwork involved when one of you idiots goes missing. Get in." The journey home is uneventful.
 	<br><br>
@@ -888,13 +887,13 @@ The heavy doors slam shut. You're at the top of a staircase leading down into da
 The nurse lets you stay in the waiting room until the sun rises.
 <br><br>
 
-<<if $rentTime lte 0>>
+<<if $bailey.rent.daysUntilDue lte 0>>
 	<<link [[Next|Hospital Rent]]>><<pass 10>><<endevent>><</link>>
 	<br>
 <<elseif crimeSumCurrent() gte 1000>>
 	<<link [[Next|Hospital Arrest]]>><<pass 10>><<endevent>><</link>>
 	<br>
-<<elseif $baileyhospital lte 2>>
+<<elseif $bailey.timesPickedUpPcFromHospital lte 2>>
 	<<link [[Next|Hospital Journey Home]]>><<pass 10>><<endevent>><</link>>
 	<br>
 <<else>>
@@ -915,15 +914,16 @@ The receptionist taps something into <<his>> computer and instructs you to take 
 "This is a very simple procedure. I'd just need a DNA sample from you and the possible father. It would take a while though," <<he>> says.
 <br><br>
 
-"It costs <<printmoney 500000>>."
+<<set _cost to 500000>>
+"It costs <<printmoney _cost>>."
 <br><br>
 
-<<if $money gte 5000>>
+<<if $money gte _cost>>
 
 	<<procedureicon "paternity">>
 
 	<<if C.npc.Alex.pregnancy.sample is true>>
-		<<link [[Test for Alex (1:00)|Hospital Paternity Test 2]]>><<money -500000 "hospitalPaternityTest">><<set $paternityTestNPC to "Alex">><</link>>
+		<<link [[Test for Alex (1:00)|Hospital Paternity Test 2]]>><<money `-_cost` "hospitalPaternityTest">><<set $paternityTestNPC to "Alex">><<pass 1 hour>><</link>>
 		<br>
 
 	<</if>>
@@ -962,7 +962,7 @@ You remove your clothing and stand waiting, feeling more than a little exposed.
 You lie down. <<He>> presses a mask against your face, and you feel your consciousness start to slip. <<He>> pulls a camera from <<his>> pocket as you pass out.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[Next|Hospital Paternity Test Done]]>><</link>>
 
@@ -1020,7 +1020,7 @@ The receptionist taps something into <<his>> computer and instructs you to take 
 	<<if $player.breastsize is 0>>
 		"<span class="lewd">flat</span>".
 	<<else>>
-		"<span class="lewd"><<breastsizedesc>> breasts</span>".
+		"<span class="lewd"><<breastsizeDesc>> breasts</span>".
 	<</if>>
 <br><br>
 
@@ -1132,7 +1132,7 @@ You remove your clothing and stand waiting, feeling more than a little exposed.
 <<He>> presses a mask against your face, and you feel your consciousness start to slip. <<He>> pulls a camera from <<his>> pocket as you pass out.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[Next|Hospital Breast Done]]>><</link>>
 <br>
@@ -1191,7 +1191,7 @@ The receptionist taps something into <<his>> computer and instructs you to take 
 <<if $player.breastsize is 0>>
 	"<span class="lewd">flat</span>".
 <<else>>
-	"<span class="lewd"><<breastsizedesc>> breasts</span>".
+	"<span class="lewd"><<breastsizeDesc>> breasts</span>".
 <</if>>
 <br><br>
 
@@ -1303,7 +1303,7 @@ You remove your clothing and stand waiting, feeling more than a little exposed.
 <<He>> presses a mask against your face, and you feel your consciousness start to slip. <<He>> pulls a camera from <<his>> pocket as you pass out.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[Next|Hospital Breast Done]]>><</link>>
 <br>
@@ -1415,7 +1415,7 @@ You remove your clothing and stand waiting, feeling more than a little exposed.
 <<He>> presses a mask against your face, and you feel your consciousness start to slip. <<He>> pulls a camera from <<his>> pocket as you pass out.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[Next|Hospital Penis Done]]>><</link>>
 <br>
@@ -1524,7 +1524,7 @@ The receptionist taps something into <<his>> computer and instructs you to take 
 :: Hospital Penis Enlargement 2
 <<set $outside to 0>><<set $location to "hospital">><<effects>>
 
-"This will cost <span class="gold">£<<print (($phase - ($player.penissize -2)) * 5000)>></span>," <<he>> says. "And take four hours."
+"This will cost <span class="gold">£<<print (($phase - ($player.penissize - 2)) * 5000)>></span>," <<he>> says. "And take four hours."
 <br><br>
 
 <<if $money gte (($phase - ($player.penissize - 2)) * 500000)>>
@@ -1561,7 +1561,7 @@ You remove your clothing and stand waiting, feeling more than a little exposed.
 <<He>> presses a mask against your face, and you feel your consciousness start to slip. <<He>> pulls a camera from <<his>> pocket as you pass out.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[Next|Hospital Penis Done]]>><</link>>
 <br>
@@ -1608,7 +1608,7 @@ You remove your clothing and stand waiting, feeling more than a little exposed.
 <<He>> presses a mask against your face, and you feel your consciousness start to slip. <<He>> pulls a camera from <<his>> pocket as you pass out.
 <br><br>
 
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 <<link [[Next|Hospital Tattoo Removal Done]]>><</link>>
 
@@ -1654,7 +1654,7 @@ Eventually, the receptionist calls you and points you to Harper's office. The pr
 <br>
 
 :: Doctor Harper Emergency 2
-<<set $asylum to 1>><<set $harper_appointments.enabled to true>><<unset $schoolPsych>><<npc Harper>><<person1>>
+<<set $asylum to 1>><<set $harper.appointments.status to "weekly">><<npc Harper>><<person1>>
 You knock on the door to Harper's office and hear <<his>> voice on the other side. "Come in." You enter. <<He>> sits at <<his>> desk in front of a computer.
 <<if Time.weekDay is 6>>
 	"This isn't our scheduled time. This must be serious."
@@ -1721,19 +1721,19 @@ The nurse explains that you have suffered a severe stress response, but you are 
 You don't have to wait long.
 
 <<npc "Harper" 1>><<person1>><<npc "Sydney" 2>><<person2>>
-<<if !$harperSeen.includes("hospital")>>
-	A <<person1>><<personsimple>> wearing a white medical coat and carrying a clipboard enters.
+<<if !Memories.Harper.has("metAsDoctor")>>
+	A <<person1>><<personSimple>> wearing a white medical coat and carrying a clipboard enters.
 	<br><br>
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		It's the doctor from the farm. The one who experimented on you. <<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face. <<He>> takes a seat by your bedside.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		It's the doctor from Avery's party. The one with the pink powder. <<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile. <<He>> takes a seat by your bedside.
 	<<else>>
 		<<He>> smiles at you. "Hello, I'm Doctor Harper." <<He>> takes a seat by your bedside and pulls <<his>> blond fringe away from <<his>> eyes. <<He>> looks young for a doctor, can't be older than 25.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	Doctor Harper enters, carrying <<person1>><<his>> usual clipboard. <<He>> assures you that there is no immediate concern, but <<he>> would like to examine you further.
 <</if>>
@@ -1773,10 +1773,10 @@ Doctor Harper sighs. "Very well. But I must still evaluate <<phim>>."
 <<elseif $trauma lt ($traumamax / 10) * 9>>
 	<<He>> gently interrogates you on a variety of subjects relating to your home life, how school is going and how your well-being has been faring. After a short while, <<he>> summons a nurse and they have a brief conversation in the corner of the room. They talk quietly, and after a short while the nurse nods and leave the room.
 	<br><br>
-	<<if !$harper_appointments.enabled>>
+	<<if $harper.appointments.status isnot "weekly">>
 		<span class="gold">The doctor tells you to visit <<him>> here at the hospital on <span class="gold">Fridays</span> for therapy.</span>
 		<br><br>
-		<<set $harper_appointments.enabled to true>><<unset $schoolPsych>>
+		<<set $harper.appointments.status to "weekly">>
 		<<wash>>
 		Sydney helps you to your feet, and you soon find yourself being discharged.
 		<br><br>

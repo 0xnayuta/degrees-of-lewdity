@@ -1,5 +1,4 @@
-/* eslint-disable no-new */
-/* eslint-disable jsdoc/require-description-complete-sentence */
+/* global isBaileyLookingForPlayer */
 function setfemininitymultiplierfromgender(gender) {
 	if (gender === "f") {
 		T.femininity_multiplier = 1;
@@ -386,7 +385,7 @@ function apparentbreastsizecheck() {
 		T.tempbreast += clothingData("over_upper", V.worn.over_upper, "bustresize");
 	}
 	// using the default values of $breastsizemin and $breastsizemax, to avoid issues with the values changing during the game
-	V.player.perceived_breastsize = Math.clamp(T.tempbreast, 0, setup.breastsizes.length - 1);
+	V.player.perceived_breastsize = Math.clamp(T.tempbreast, 0, setup.breastSizes.length - 1);
 }
 window.apparentbreastsizecheck = apparentbreastsizecheck;
 
@@ -599,8 +598,8 @@ function calculateallure() {
 	// Add the reveal of each accessory to the PC's attractiveness.
 	for (const slot of ["head", "face", "neck", "legs", "feet", "handheld", "hands"]) attractiveness += V.worn[slot].reveal || 0;
 
-	/* eslint-disable prettier/prettier, jsdoc/require-param */
-	/**
+	/* eslint-disable prettier/prettier */
+	/*
 	 * Bonus attractiveness from transformations
 	 *
 	 * Demon:			200-500
@@ -623,7 +622,7 @@ function calculateallure() {
 	if (V.harpy >= 6) transformationBonus += 		500 - 300 * (partsHidden("bird", ["tail", "eyes", "wings", "malar", "plumage"]) / 5);
 	if (V.fox >= 6) transformationBonus += 			750 - 550 * (partsHidden("fox", ["ears", "tail", "cheeks"]) / 3);
 	attractiveness += Math.round(transformationBonus);
-	/* eslint-enable prettier/prettier, jsdoc/require-param */
+	/* eslint-enable prettier/prettier */
 
 	// Each source of makeup adds 100 attractiveness.
 	for (const makeup of ["lipstick", "mascara", "eyeshadow", "blusher"]) {
@@ -635,7 +634,7 @@ function calculateallure() {
 	let allure = attractiveness;
 
 	// Allure changes from Bailey's thugs hunting the PC
-	if (["town"].includes(V.location) && V.rentThug && isBaileyLookingForPlayer()) allure += V.rentThug.anger * 500;
+	if (["town"].includes(V.location) && V.bailey.thugs && isBaileyLookingForPlayer()) allure += V.bailey.thugs.anger * 500;
 
 	// Allure changes from the time of day and the PC's exposure. Max increase of 2.1x.
 	const nightMod = Weather.dayState === "night" ? 1.5 : 1;
@@ -652,7 +651,7 @@ function calculateallure() {
 	// Allure changes from fame
 	if (!["island"].includes(V.location)) {
 		for (const badfame of ["sex", "prostitution", "rape", "bestiality", "exhibitionism", "pregnancy", "impreg"]) allure += V.fame[badfame] / 10;
-		for (const goodfame of ["good", "scrap", "business", "social", "model", "pimp"]) allure -= V.fame[goodfame] / 2;
+		for (const goodfame of ["good", "scrap", "business", "social", "model"]) allure -= V.fame[goodfame] / 2;
 	}
 
 	// Allure changes from the bloodmoon

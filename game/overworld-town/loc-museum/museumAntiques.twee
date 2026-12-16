@@ -22,9 +22,9 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 <br><br>
 
 <<set _possibleHints to []>>
-<details class="journal" open>
-	<summary class="journal">Museum Items</summary>
-	<<if $museum_paintings_intro>>
+<details class="journal" open data-dropdown-id="museumItems">
+	<summary class="journal link-internal"><span class="numbered-label-text">Museum Items</span></summary>
+	<<if Memories.Winter.has("askedPcToFindPaintings")>>
 		<span class="gold bold m-2">Antiques</span>
 		<br>
 	<</if>>
@@ -59,7 +59,7 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 			<</switch>>
 		<</for>>
 	</div>
-	<<if $museum_paintings_intro>>
+	<<if Memories.Winter.has("askedPcToFindPaintings")>>
 		<hr>
 		<span class="gold bold m-2">Paintings</span>
 		<br>
@@ -134,17 +134,17 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 </details>
 
 <<if _possibleHints.length gt 0>>
-	<<if $winterHint is "notGiven">>
-		<<set $winterHint to _possibleHints[random(0,_possibleHints.length - 1)]>>
+	<<if !$museum.antiqueHint>>
+		<<set $museum.antiqueHint to _possibleHints[random(0,_possibleHints.length - 1)]>>
 		<br>
 		As you look around, Winter approaches.
 		<br><br>
-		<<print _museumAntiqueText[$winterHint].hint>>
+		<<print _museumAntiqueText[$museum.antiqueHint].hint>>
 		<<if $museumAntiqueJournalHints is undefined>>
 			<<set $museumAntiqueJournalHints to []>>
 		<</if>>
-		<<run $museumAntiqueJournalHints.delete($winterHint)>>
-		<<run $museumAntiqueJournalHints.push($winterHint)>>
+		<<run $museumAntiqueJournalHints.delete($museum.antiqueHint)>>
+		<<run $museumAntiqueJournalHints.push($museum.antiqueHint)>>
 		<br>
 	<</if>>
 <</if>>
@@ -682,6 +682,13 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 				name: "Purple Diamond",
 				journal: `"A diamond. Apparently deep in the earth."`,
 				icon: "antiques/antique-purple-diamond.png"
+			},
+			"antiqueserpentsknife":{
+				hint: `"For a flick knife," Winter says while gesturing at an empty pedestal. "It belonged to an old noble house. They made their name collecting what others owed."<br><br><<He>> turns away. "The house is gone, but I'd wager the knife never left the family. They always kept what was theirs."`,
+				museum: "The coiled serpent knife rests behind glass.",
+				name: "Coiled Serpent Knife",
+				journal: `"A flick knife. It belonged to an old noble house."`,
+				icon: "antiques/antique-serpents-knife.png"
 			}
 		}>>
 	<</if>>
@@ -786,7 +793,8 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 				"antiquelantern": "notFound",
 				"antiqueshovelhandle": "notFound",
 				"antiquerustypickaxe": "notFound",
-				"antiquepurplediamond": "notFound"
+				"antiquepurplediamond": "notFound",
+				"antiqueserpentsknife": "notFound"
 			},
 			paintings:{
 				"paintingward": "notFound",
@@ -803,9 +811,6 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 				<<set $museumAntiques.museumCount++>>
 			<</if>>
 		<</for>>
-	<</if>>
-	<<if $winterHint is undefined>>
-		<<set $winterHint to "notGiven">>
 	<</if>>
 	<<if $bell_stolen is 1>>
 		<<unset $bell_stolen>>
@@ -965,6 +970,9 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 	<<if $museumAntiques.antiques.antiquepurplediamond is undefined>>
 		<<set $museumAntiques.antiques.antiquepurplediamond to "notFound">>
 	<</if>>
+	<<if $museumAntiques.antiques.antiqueserpentsknife is undefined>>
+		<<set $museumAntiques.antiques.antiqueserpentsknife to "notFound">>
+	<</if>>
 	<<if $museumAntiques.paintings is undefined>>
 		<<set $museumAntiques.paintings to {
 			"paintingward": "notFound",
@@ -976,7 +984,7 @@ You look around the museum. The pedestals are grooved, as if awaiting specific o
 <</widget>>
 
 <<widget "museumClearHint">>
-	<<set $winterHint to "notGiven">>
+	<<unset $museum?.antiqueHint>>
 	<<if $museumAntiqueJournalHints.includes(_args[0])>>
 		<<run $museumAntiqueJournalHints.delete(_args[0])>>
 	<</if>>

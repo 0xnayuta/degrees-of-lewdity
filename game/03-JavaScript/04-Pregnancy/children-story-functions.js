@@ -82,7 +82,7 @@ function humanChildDaytimeExtras(toySets, donor) {
 		activity.push("crying");
 	}
 	if (toySets.includes("clown")) activity.push("clown");
-	if (T.robin_location === "orphanage") activity.push("Robin");
+	if (getRobinLocation() === "orphanage") activity.push("Robin");
 	if (donor === "Ivory Wraith") {
 		wikifier("rngWraith", 1);
 		if (T.wraithEvent) activity.push("Wraith");
@@ -96,7 +96,6 @@ function humanChildActivity(childId) {
 
 	const donor = getPregnancyOf(child).donor;
 	const toySets = gatherToySets();
-	statusCheck("Robin");
 	let activity = [];
 
 	if (Time.dayState === "night") {

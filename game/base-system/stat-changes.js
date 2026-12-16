@@ -1,20 +1,6 @@
 /* global statDisplay */
 
 const statChange = (() => {
-	function paramError(functionName = "", param = "", value, expectedValues = "") {
-		if (typeof value === "object") value = JSON.stringify(value);
-		/* Included both types of error reporting, since this often will only occur in a link */
-		Errors.report(
-			`Unexpected value for the function "${functionName}" in the passage "${V.passage}". Param "${param}" had unexpected value of "${value}".${
-				expectedValues ? ` ${expectedValues}` : ""
-			}`
-		);
-		throw new Error(
-			`Unexpected value for the function "${functionName}". Param "${param}" had unexpected value of "${value}".${
-				expectedValues ? ` ${expectedValues}` : ""
-			}`
-		);
-	}
 	// Overflow (Clamp) Code Section
 
 	/**
@@ -411,8 +397,8 @@ const statChange = (() => {
 	}
 	DefineMacro("corruption", corruption);
 
-	function semenvolume(amount) {
-		if (isNaN(amount)) paramError("semenvolume", "amount", amount, "Expected a number.");
+	function semenVolume(amount) {
+		if (isNaN(amount)) paramError("semenVolume", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (V.player.penisExist && amount) {
 			amount *= 3;
@@ -424,7 +410,7 @@ const statChange = (() => {
 			V.semen_volume = Math.clamp(V.semen_volume, 0, V.semen_max);
 		}
 	}
-	DefineMacro("semenvolume", semenvolume);
+	DefineMacro("semenVolume", semenVolume);
 
 	function semenAmount(amount) {
 		if (isNaN(amount)) paramError("semenAmount", "amount", amount, "Expected a number.");
@@ -435,8 +421,8 @@ const statChange = (() => {
 	}
 	DefineMacro("semen_amount", semenAmount);
 
-	function milkvolume(amount) {
-		if (isNaN(amount)) paramError("milkvolume", "amount", amount, "Expected a number.");
+	function milkVolume(amount) {
+		if (isNaN(amount)) paramError("milkVolume", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (amount) {
 			if (amount > 0) lactationPressure(V.cow >= 6 ? 2 : 1);
@@ -446,7 +432,7 @@ const statChange = (() => {
 			}
 		}
 	}
-	DefineMacro("milkvolume", milkvolume);
+	DefineMacro("milkVolume", milkVolume);
 
 	function milkAmount(amount) {
 		if (isNaN(amount)) paramError("milkAmount", "amount", amount, "Expected a number.");
@@ -477,21 +463,29 @@ const statChange = (() => {
 	}
 	DefineMacro("lactation_pressure", lactationPressure);
 
-	/* See wolfDefiant in twee-config for information */
 	function wolfDefiant(amount) {
 		if (isNaN(amount)) paramError("wolfDefiant", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (amount) {
-			if (V.wolfgirl >= 6) {
-				stress(-6);
-				if (V.submissive > amount) {
-					trauma(30);
-					control(-10);
-				}
+			if (V.wolfgirl >= 6 && V.submissive > amount) {
+				trauma(30);
+				control(-10);
 			}
 		}
 	}
 	DefineMacro("wolfDefiant", wolfDefiant);
+
+	function wolfSubmissive(amount) {
+		if (isNaN(amount)) paramError("wolfSubmissive", "amount", amount, "Expected a number.");
+		amount = Number(amount);
+		if (amount) {
+			if (V.wolfgirl >= 6 && V.submissive < amount) {
+				trauma(30);
+				control(-10);
+			}
+		}
+	}
+	DefineMacro("wolfSubmissive", wolfSubmissive);
 
 	function sensitivity(amount, key) {
 		if (isNaN(amount)) paramError("sensitivity", "amount", amount, "Expected a number.");
@@ -695,7 +689,7 @@ const statChange = (() => {
 		}
 
 		if (
-			V.earSlime.defyCooldown &&
+			V.earSlime?.defyCooldown &&
 			!V.hypnosis_traits.silence &&
 			(V.worn.genitals.name === "chastity parasite" || V.parasite.penis.name === "parasite" || V.parasite.clit.name === "parasite")
 		) {
@@ -711,7 +705,7 @@ const statChange = (() => {
 		amount = Number(amount);
 		if (amount) {
 			if (amount > 0) V.detention += amount * 10;
-			V.delinquency = Math.clamp(V.delinquency + amount * 4, 0, 1000);
+			delinquency(amount);
 		}
 	}
 	DefineMacro("detention", detention);
@@ -827,12 +821,12 @@ const statChange = (() => {
 	DefineMacro("humiliation10", humiliation10);
 
 	function wolfpacktrust() {
-		V.wolfpacktrust++;
+		V.wolfPack.standing.trust++;
 		return statDisplay.statChange("The pack trusts you a little more.", 0, "green");
 	}
 
 	function wolfpackfear() {
-		V.wolfpackfear++;
+		V.wolfPack.standing.fear++;
 		return statDisplay.statChange("The pack fears you a little more.", 0, "green");
 	}
 
@@ -840,7 +834,7 @@ const statChange = (() => {
 		if (isNaN(amount)) paramError("ferocity", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (amount) {
-			V.wolfpackferocity = (V.wolfpackferocity || 0) + amount;
+			V.wolfPack.mood.ferocity = (V.wolfPack.mood.ferocity || 0) + amount;
 			if (amount > 0) {
 				return statDisplay.statChange("Ferocity", Math.clamp(amount, 1, 3), "blue");
 			} else if (amount < 0) {
@@ -854,7 +848,7 @@ const statChange = (() => {
 		if (isNaN(amount)) paramError("harmony", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (amount) {
-			V.wolfpackharmony = (V.wolfpackharmony || 0) + amount;
+			V.wolfPack.mood.harmony = (V.wolfPack.mood.harmony || 0) + amount;
 			if (amount > 0) {
 				return statDisplay.statChange("Harmony", Math.clamp(amount, 1, 3), "lblue");
 			} else if (amount < 0) {
@@ -1014,11 +1008,9 @@ const statChange = (() => {
 		if (amount) {
 			// Male players always gain insecurity when breast size is above 0
 			if (V.player.gender === "m" && type === "breasts_small") type = "breasts_big";
-			// eslint-disable-next-line prettier/prettier
-			const insecurityMod = amount > 0 ? (Math.ceil(V["insecurity_" + type] / 200) + 1) : 1;
+			const insecurityMod = amount > 0 ? Math.ceil(V["insecurity_" + type] / 200) + 1 : 1;
 
-			// eslint-disable-next-line prettier/prettier
-			V["acceptance_" + type] = Math.clamp(V["acceptance_" + type] + (amount * insecurityMod), 0, 1000);
+			V["acceptance_" + type] = Math.clamp(V["acceptance_" + type] + amount * insecurityMod, 0, 1000);
 		}
 	}
 	DefineMacro("acceptance", acceptance);
@@ -1136,7 +1128,7 @@ const statChange = (() => {
 		if (isNaN(amount)) paramError("farmYield", "amount", amount, "Expected a number.");
 		amount = Number(amount);
 		if (amount) {
-			V.farm_yield = (V.farm_yield || 0) + amount;
+			V.daily.alexFarm.yieldToday = (V.daily.alexFarm.yieldToday || 0) + amount;
 		}
 	}
 	DefineMacro("farm_yield", farmYield);
@@ -1582,9 +1574,9 @@ const statChange = (() => {
 		updateHallucinations,
 		control,
 		corruption,
-		semenvolume,
+		semenVolume,
 		semenAmount,
-		milkvolume,
+		milkVolume,
 		milkAmount,
 		lactationPressure,
 		sensitivity,
@@ -1640,3 +1632,26 @@ const statChange = (() => {
 	};
 })();
 window.statChange = statChange;
+
+/**
+ * Throws an error for a bad param.
+ *
+ * @param {string} functionName The function that got the bad value
+ * @param {string} param The param's name
+ * @param {any} value The bad value, objects are stringified
+ * @param {string} [expectedValues] The expected value(s) for the param
+ * @throws {Error}
+ */
+function paramError(functionName = "", param = "", value, expectedValues = "") {
+	if (typeof value === "object") value = JSON.stringify(value);
+	/* Included both types of error reporting, since this often will only occur in a link */
+	Errors.report(
+		`Unexpected value for the function "${functionName}" in the passage "${V.passage}". Param "${param}" had unexpected value of "${value}".${
+			expectedValues ? ` ${expectedValues}` : ""
+		}`
+	);
+	throw new Error(
+		`Unexpected value for the function "${functionName}". Param "${param}" had unexpected value of "${value}".${expectedValues ? ` ${expectedValues}` : ""}`
+	);
+}
+window.paramError = paramError;

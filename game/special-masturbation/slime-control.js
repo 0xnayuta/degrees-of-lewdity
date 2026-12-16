@@ -100,7 +100,7 @@ function masturbationSlimeControl() {
 		V.rightaction = "slime";
 	}
 
-	if (V.corruptionMasturbation) {
+	if (V.earSlime.forcedMasturbation) {
 		if (V.earSlime.event.includes("get your own sperm into your")) {
 			fragment.append(
 				Wikifier.wikifyEval("<span class='red'>It continues to force you to play with yourself, but limits its control so you can do your task.</span>")
@@ -274,7 +274,6 @@ function masturbationSlimeControl() {
 							} else if (V.anususe === 0 && random(0, 100) >= 75) {
 								V[armAction] = "manusentrancedildo";
 							} else if (
-								// eslint-disable-next-line no-dupe-else-if
 								["small dildo", "dildo"].includes(currentToy.name) &&
 								random(0, 100) >= 75 &&
 								V.mouth === 0 &&

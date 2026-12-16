@@ -35,7 +35,7 @@ Tulips grow in great patches near the riverbank.
 <<streeteffects>>
 <br><br>
 <<if $exposed gte 1>>
-	<<exhibitionism "park">>
+	<<exhibitionismLocation "park">>
 	<<if Time.dayState isnot "night">>
 		You can hear the commotion of High Street. There's no way you'll be able to cross like this. However, there's a depot from which crates are being carried across the road. Maybe you could hide in one of them.
 		<br><br>
@@ -47,17 +47,17 @@ Tulips grow in great patches near the riverbank.
 <<if $stress gte $stressmax and !$possessed>>
 	<<passoutpark>>
 <<else>>
-	<<run statusCheck("Robin")>>
+	<<run getRobinLocation()>>
 
-	<<if ($halloween_kylar is 1 or C.npc.Kylar.love gte 60) and $halloween_kylar_proposed isnot 1 and Time.dayState is "night" and C.npc.Kylar.init is 1 and C.npc.Kylar.state is "active" and (($halloween is 1 and Time.monthDay is 31 and Time.hour gte 21) or (Time.monthName is "November" and Time.monthDay is 1 and Time.hour lte 6)) and !$possessed>>
+	<<if ($kylar.halloween.invitedPcToPark or C.npc.Kylar.love gte 60) and !$kylar.halloween.metPcInPark and Time.dayState is "night" and C.npc.Kylar.init is 1 and C.npc.Kylar.state is "active" and (($halloween is 1 and Time.monthDay is 31 and Time.hour gte 21) or (Time.monthName is "November" and Time.monthDay is 1 and Time.hour lte 6)) and !$possessed>>
 		<<halloweenkylar>>
 	<<elseif (dangerEvent() or $eventforced) and $eventskip is 0>>
 		<<eventsstreet>>
-	<<elseif $robinReunionScene isnot undefined and _robin_location is "park" and $exposed lte 0 and !$possessed>>
+	<<elseif $robin.reunion.whichToPlay isnot undefined and _robin_location is "park" and $exposed lte 0 and !$possessed>>
 		<<npc Robin>><<person1>>
-		<<if $robinReunionScene is "dungeon">>
+		<<if $robin.reunion.whichToPlay is "dungeon">>
 			<<wearProp "hot cocoa">>
-			<<unset $robinReunionScene>><<set $robinPostMortem to true>>
+			<<unset $robin.reunion.whichToPlay>><<set $robin.reunion.pcCanTellAboutUb to true>>
 			You see Robin stood behind <<his>> hot chocolate stand. <<His>> mouth falls agape as <<he>> sees you, and <<he>> sprints towards you.
 			<br><br>
 
@@ -73,8 +73,8 @@ Tulips grow in great patches near the riverbank.
 
 			<<link [[Next|Park]]>><<set $eventskip to 1>><<endevent>><</link>>
 			<br>
-		<<elseif $robinReunionScene is "dungeonRobin">>
-			<<unset $robinReunionScene>>
+		<<elseif $robin.reunion.whichToPlay is "dungeonRobin">>
+			<<unset $robin.reunion.whichToPlay>>
 			<<wearProp "hot cocoa">>
 			You see Robin stood behind <<his>> hot chocolate stand. <<His>> mouth goes falls as <<he>> sees you, and <<he>> sprints towards you.
 			<br><br>
@@ -91,8 +91,8 @@ Tulips grow in great patches near the riverbank.
 
 			<<link [[Next|Park]]>><<set $eventskip to 1>><<endevent>><</link>>
 			<br>
-		<<elseif $robinReunionScene is "asylum">>
-			<<unset $robinReunionScene>>
+		<<elseif $robin.reunion.whichToPlay is "asylum">>
+			<<unset $robin.reunion.whichToPlay>>
 			You see Robin stood behind <<his>> hot chocolate stand.
 
 			<<if C.npc.Robin.trauma gte 40>>
@@ -136,7 +136,7 @@ Tulips grow in great patches near the riverbank.
 			<br>
 		<</if>>
 	<<elseif C.npc.Robin.init is 0 and Time.season is "winter" and Time.isWeekEnd() and between(Time.hour, 9, 16) and $exposed lte 0 and !$possessed>>
-		<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+		<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 		<<npc Robin>><<person1>>
 		You see someone familiar working at a stand in the park. <<He>> notices you at the same time. "Hey!" It's Robin. <<Hes>> another resident at the orphanage. <<Hes>> always looked up to you, despite being about the same age. <<He>> motions you over, while cleaning a mug. <<He>> puts it down and hugs you when you approach.
 		<br><br>
@@ -148,24 +148,24 @@ Tulips grow in great patches near the riverbank.
 		<br>
 	<<elseif _robin_location is "park" and $exposed lte 0 and $balloonStand.open is true and $balloonStand.robin.status is "unaffected">>
 		<<balloonRobinIntro>>
-	<<elseif isInPark("doren") and $dorenintro is 1 and $weekly.dorenparkmeet isnot true and C.npc.Doren.love gte 50 and $loft_known is 1 and $loft_doren isnot 1>>
-		<<set $weekly.dorenparkmeet to true>>
+	<<elseif isInPark("doren") and Memories.Doren.has("tookPcToFlat") and $weekly.doren.metPcAtLittleLibrary isnot true and C.npc.Doren.love gte 50 and $loft_known is 1 and $loft_doren isnot 1>>
+		<<set $weekly.doren.metPcAtLittleLibrary to true>>
 		<<npc "Doren">><<person1>>
 		You spot Doren setting up a little library on the lawn. It's made from a dollhouse, its attic a miniature library. The post is cemented down in a flower-filled planter.
 		<br><br>
 		<<He>> greets you with a smile. "<<Lassie>>! Good <<= Time.hour lt 12 ? `morning` : `afternoon`>>. A few volunteers and I recently ran a book drive, and built this little library. I'm quite proud of it." <<He>> rests <<his>> hands on <<his>> waist with a grin.
 		<br><br>
 		<<if $loft_known is 1 and $loft_doren isnot 1 and C.npc.Doren.love gte 50>>
-			<<lofticon>><<link [[Tell Doren about the orphanage loft|Doren Loft]]>><</link>><<set $phase to 1>>
+			<<lofticon>><<link [[Tell Doren about the orphanage loft|Doren Loft]]>><<set $phase to 1>><</link>>
 			<br>
 		<</if>>
 		<<getouticon>><<link [[Leave|Doren Loft 2]]>><<set $phase to 2>><<set $phase2 to 1>><</link>>
-	<<elseif isInPark("sam") and $Sam_Park_Intro isnot 1 and $exposed lte 0>>
-		<<set $Sam_Park_Intro to 1>>
+	<<elseif isInPark("sam") and !Memories.Sam.has("firstParkMeeting") and $exposed lte 0>>
+		<<run Memories.Sam.add("firstParkMeeting")>>
 		<<npc "Sam">><<person1>>
 		A duck waddles in front of you. It looks up at you, as if expecting something. Before you can react, a hand appears, holding a handful of corn.
 		<br><br>
-		"Give it some of this."	
+		"Give it some of this."
 		<br><br>
 		<i>It's Sam.</i>
 		<br><br>
@@ -211,12 +211,12 @@ Tulips grow in great patches near the riverbank.
 					<br>
 					Kylar sits at the fountain, occasionally tossing coins in.
 					<br>
-					<<parkicon "fountain">><<link [[Approach|Kylar Park]]>><<set $kylar_text_trigger to true>><</link>>
+					<<parkicon "fountain">><<link [[Approach|Kylar Park]]>><<set $kylar.visit.pcJustApproached to true>><</link>>
 				<<else>>
 					<br>
 					Kylar sits on a bench, sketching something.
 					<br>
-					<<parkicon>><<link [[Approach|Kylar Park]]>><<set $kylar_text_trigger to true>><</link>>
+					<<parkicon>><<link [[Approach|Kylar Park]]>><<set $kylar.visit.pcJustApproached to true>><</link>>
 				<</if>>
 				<br><br>
 			<</if>>
@@ -227,7 +227,7 @@ Tulips grow in great patches near the riverbank.
 				<<parkicon "fountain">><<link [[Approach|Whitney Park]]>><<set $daily.whitney.textTrigger to true>><<if $daily.whitney.text is undefined>><<set $daily.whitney.text to 0>><<else>><<set $daily.whitney.text += 1>><</if>><</link>>
 				<br><br>
 			<</if>>
-			<<if isInPark("sam") and $Sam_Park_Intro is 1>>
+			<<if isInPark("sam") and Memories.Sam.has("firstParkMeeting")>>
 				You see Sam standing beside the bridge.
 				<br>
 				<<parkicon "bridge">><<link [[Walk over to <<nnpc_him "Sam">>|Sam Park]]>><</link>>
@@ -278,10 +278,10 @@ Tulips grow in great patches near the riverbank.
 		<<else>>
 			<<if Time.dayState is "night">>
 				<<if $exposed gte 2 and hasSexStat("exhibitionism", 3)>>
-					<<runicon>><<link [[Go for a run (0:30)|Park Run Exposed]]>><<athletics 4>><<set $phase to 0>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionist3>><<gtiredness>><<gathletics>><<lstress>>
+					<<runicon>><<link [[Go for a run (0:30)|Park Run Exposed]]>><<athletics 4>><<set $phase to 0>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionismLabel 3>><<gtiredness>><<gathletics>><<lstress>>
 					<br>
 				<<elseif $exposed is 1>>
-					<<runicon>><<link [[Go for a run (0:30)|Park Run Exposed]]>><<athletics 4>><<set $phase to 1>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionist1>><<gtiredness>><<gathletics>><<lstress>>
+					<<runicon>><<link [[Go for a run (0:30)|Park Run Exposed]]>><<athletics 4>><<set $phase to 1>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<exhibitionismLabel 1>><<gtiredness>><<gathletics>><<lstress>>
 					<br>
 				<<elseif $exposed is 0>>
 					<<runicon>><<link [[Go for a run (0:30)|Park Run]]>><<athletics 4>><<pass 30>><<tiredness 3>><<stress -3>><<slimeEventEnd "running">><</link>><<gtiredness>><<gathletics>><<lstress>>
@@ -303,16 +303,16 @@ Tulips grow in great patches near the riverbank.
 			<</if>>
 		<</if>>
 		<<if Time.dayState is "night" and !Weather.isFrozen("fountain") and hasSexStat("exhibitionism", 4) and $daily.ex.fountain is undefined>>
-			<<parkicon "fountain">><<link [[Bathe in the fountain (0:10)|Park Fountain]]>><<set $daily.ex.fountain to 1>><</link>><<exhibitionist4>>
+			<<parkicon "fountain">><<link [[Bathe in the fountain (0:10)|Park Fountain]]>><<set $daily.ex.fountain to 1>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 		<<if $exposed gte 1 and Time.dayState isnot "night">>
 			<<icon "crate.png">><<link [[Hide in a crate (0:10)|Crate Ex]]>><<pass 10>><</link>>
 			<br>
 			<<if $exposed gte 2 and hasSexStat("exhibitionism", 5)>>
-				<<icon "flyover.png">><<link [[Cross flyover to the industrial district (0:05)|Flyover Ex Naked]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionist5>><</if>>
+				<<icon "flyover.png">><<link [[Cross flyover to the industrial district (0:05)|Flyover Ex Naked]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionismLabel 5>><</if>>
 			<<elseif $exposed is 1 and hasSexStat("exhibitionism", 3)>>
-				<<icon "flyover.png">><<link [[Cross flyover to the industrial district (0:05)|Flyover Ex Undies]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionist3>><</if>>
+				<<icon "flyover.png">><<link [[Cross flyover to the industrial district (0:05)|Flyover Ex Undies]]>><</link>><<if $daily.ex.flyover is undefined>><<exhibitionismLabel 3>><</if>>
 			<</if>>
 			<br>
 		<<else>>
@@ -409,7 +409,7 @@ You approach the pumpkin carving tables. Most seats are occupied, with <<people>
 		<br>
 	<</if>>
 	<<if hasSexStat("promiscuity", 4)>>
-		<<link [[Give oral in return for a pumpkin|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuous4>>
+		<<link [[Give oral in return for a pumpkin|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 4>>
 		<br>
 	<<else>>
 		<<insufficientStat "promiscuity" "to take up such an alternative!">>
@@ -424,7 +424,7 @@ You approach the pumpkin carving tables. Most seats are occupied, with <<people>
 	<br>
 <<else>>
 
-	<<if _kylarLocation.area is "park" and !$halloween_pumpkin_kylar>>
+	<<if _kylarLocation.area is "park" and !$kylar.halloween.pcPumpkinWish>>
 		You see Kylar watching from behind a tree.
 		<br><br>
 	<</if>>
@@ -441,7 +441,7 @@ You approach the pumpkin carving tables. Most seats are occupied, with <<people>
 	<br>
 	<<link [[Find a pumpkin seller (0:10)|Park Pumpkin Seller]]>><<pass 10>><</link>>
 	<br>
-	<<if _kylarLocation.area is "park" and !$halloween_pumpkin_kylar>>
+	<<if _kylarLocation.area is "park" and !$kylar.halloween.pcPumpkinWish>>
 		<<link [[Call Kylar over|Park Pumpkin Kylar]]>><</link>>
 		<br>
 	<</if>>
@@ -453,13 +453,13 @@ You approach the pumpkin carving tables. Most seats are occupied, with <<people>
 <<effects>>
 
 <<generate1>><<person1>>
-You approach a seasoned-looking carver, and ask if <<he>> has any tips. <<He>> thrusts <<his>> knife into the table, drawing an irritated look from an organiser, and strokes <<his>> chin.
+You approach a seasoned-looking carver and ask if <<he>> has any tips. <<He>> thrusts <<his>> knife into the table, drawing an irritated look from an organiser, and strokes <<his>> chin.
 <br><br>
 
-"You won't get my secrets," <<he>> says with a wry smile. "But I can give general advice. There are probably books in the library that will teach you a thing or two. At the end of the day though, there's no substituting practice. So get practising."
+"You won't get my secrets," <<he>> says with a wry smile. "But I can give general advice. There are probably books in the library that will teach you a thing or two. At the end of the day, though, there's no substituting practice. So get practising."
 <br><br>
 
-<<He>> picks up <<his>> knife, and carves away.
+<<He>> picks up <<his>> knife and carves away.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><</link>>
@@ -485,7 +485,7 @@ You find a <<person>>, throwing and catching a pumpkin like a ball, while trying
 	<br>
 <</if>>
 <<if hasSexStat("promiscuity", 4)>>
-	<<link [[Give oral in return for a pumpkin|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuous4>>
+	<<link [[Give oral in return for a pumpkin|Park Pumpkin Oral]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 4>>
 	<br>
 <<else>>
 	<<insufficientStat "promiscuity" "to take up such an alternative!">>
@@ -517,9 +517,9 @@ You find a <<person>>, throwing and catching a pumpkin like a ball, while trying
 	<<maninit>>
 	Branches grope you as the <<person>> leads you through a thin gap between bushes, into a grassy clearing, shielded from prying eyes.
 	<br><br>
-	<<He>> grasps your head, and pulls you towards <<his>> crotch.
+	<<He>> grasps your head and pulls you towards <<his>> crotch.
 	<<npcoral>>
-	<<set $enemytrust += 100>><<promiscuity4>>
+	<<set $enemytrust += 100>><<promiscuityMessage 4>>
 	<<enable_rescue>>
 <</if>>
 
@@ -721,10 +721,10 @@ Without skipping a beat, you snatch the pumpkin from the <<persons>> hands, and 
 	You walk away, but keep watch on the <<person>> from nearby. <<He>> tries to sell the pumpkin to others, still throwing and catching it from time to time.
 	<br><br>
 
-	A few minutes later <<he>> stops under a low hanging tree. Time to strike. You approach while <<his>> back is turned, clamber up the tree, and wait in the branches above.
+	A few minutes later, <<he>> stops under a low-hanging tree. Time to strike. You approach while <<his>> back is turned, clamber up the tree, and wait in the branches above.
 	<br><br>
 
-	<<He>> throws the pumpkin in the air again. <span class="green">You snatch it, and slip down the tree, out of sight.</span> You glimpse <<him>> staring at the sky in confusion as you vanish behind some low bushes.
+	<<He>> throws the pumpkin in the air again. <span class="green">You snatch it and slip down the tree, out of sight.</span> You glimpse <<him>> staring at the sky in confusion as you vanish behind some low bushes.
 	<br><br>
 	<<tending_give "pumpkin" 1>><<wearProp "pumpkin">>
 	<<skulduggeryuse>>
@@ -746,13 +746,13 @@ Without skipping a beat, you snatch the pumpkin from the <<persons>> hands, and 
 :: Park Pumpkin Practise
 <<effects>><<set _kylarLocation to getKylarLocation()>>
 
-You take a seat at the pumpkin carving table, and get to work, carving away while watching the approach of other people up and down the table.
+You take a seat at the pumpkin carving table and get to work, carving away while watching the approach of other people up and down the table.
 <br><br>
 
-<<if _kylarLocation.area is "park" and $halloween_pumpkin_kylar is "win">>
+<<if _kylarLocation.area is "park" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	You feel Kylar's eyes on you the whole time, watching you across the park.
 	<br><br>
-<<elseif _kylarLocation.area is "park" and $halloween_pumpkin_kylar is "kylar">>
+<<elseif _kylarLocation.area is "park" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	Kylar sits beside you, outputting jack-o'-lantern after jack-o'-lantern at tremendous speed. Most are bad, but the sheer volume astounds onlookers.
 	<br><br>
 <</if>>
@@ -793,11 +793,11 @@ Practice Progress: <<print ($pumpkin_carving * 10)>>%
 <</if>>
 
 <<generate1>><<person1>><<generate2>>
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar>>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish>>
 	<<npc Kylar 3>>
 	You take your seat among the other competitors. Kylar appears beside you.
 <<else>>
-	You take your seat alongside the other competitors. 
+	You take your seat alongside the other competitors.
 <</if>>
 A crowd gathers to watch, and a <<person>> dressed in a smart outfit steps onto a raised platform. <<He>> taps the microphone.
 <br><br>
@@ -818,9 +818,9 @@ A crowd gathers to watch, and a <<person>> dressed in a smart outfit steps onto 
 A knife has been provided, a long, thin blade, as well as a selection of stencils. You get to work, carving to the best of your ability.
 <br><br>
 
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	Beside you, Kylar flicks bits of pumpkin at the other competitors, distracting them.
-<<elseif C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "kylar">>
+<<elseif C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	<<person3>>Kylar carves beside you. In contrast with <<his>> previous energy, <<hes>> now slow, methodical, sparing no unnecessary movements. <<He>> leans over the pumpkin, concealing it from view.
 <</if>>
 <br><br>
@@ -842,20 +842,20 @@ Practical skill:
 	<span class="red">F</span>
 <</if>>
 <br>
-Knowledge: 
+Knowledge:
 <<if $pumpkin_carving_knowledge?.length gte 2>>
 	<span class="green">S</span>
 <<elseif $pumpkin_carving_knowledge?.length gte 1>>
 	<span class="blue">B</span>
 <<else>>
-	<span class="red">F</span> 
+	<span class="red">F</span>
 <</if>>
 <<set $pumpkin_win_chance to (($pumpkin_carving + ($pumpkin_carving_knowledge?.length * 5)) / 15 * 100)>>
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	<br>
 	Kylar's assistance: <span class="green">+10%</span>
 	<<set $pumpkin_win_chance += 10>>
-<<elseif C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "kylar">>
+<<elseif C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	<br>
 	Kylar wants to impress you: <span class="red">-1000%</span>
 	<<set $pumpkin_win_chance -= 1000>>
@@ -872,13 +872,13 @@ Overall: <<print Math.trunc($pumpkin_win_chance)>>%
 
 "Time's up!" You lean back to examine your handiwork, and that of others.
 <<pumpkin_prop>>
-<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "kylar">>
+<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "kylarWin">>
 	<<person3>>
 	<<if $pumpkin_win_chance gte 100>>
 		<<if $pumpkin_carving_knowledge.includes("scriptorium")>>
 			At a glance, yours is one of the better jack-o'-lanterns, and your research at the scriptorium has given it a particular, unique spookiness.
 		<<else>>
-			At a glance, yours is one of the better jack-o'-lanterns. 
+			At a glance, yours is one of the better jack-o'-lanterns.
 		<</if>>
 	<<else>>
 		There are better jack-o'-lanterns on display. Maybe the judge will think yours has character.
@@ -890,7 +890,7 @@ Overall: <<print Math.trunc($pumpkin_win_chance)>>%
 
 	The <<person1>><<person>> walks the length of the tables, pausing a moment in front of each jack-o'-lantern. <<He>> strokes <<his>> chin when <<he>> comes to yours, but is distracted by Kylar.
 	<br><br>
-	
+
 	<<link [[Next|Park Pumpkin Competition Kylar]]>><</link>>
 	<br>
 <<elseif $pumpkin_win_chance gte random(1, 100)>>
@@ -906,7 +906,7 @@ Overall: <<print Math.trunc($pumpkin_win_chance)>>%
 		You're surprised to find yours looks pretty good. A bit rough around the edges, but it has character. There are better jack-o'-lanterns, but they resemble each other too closely.
 	<</if>>
 
-	<<if C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+	<<if C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 		"That's the most beautiful pumpkin I've ever seen," Kylar says, eyes full of awe. "You're sure to win."
 	<</if>>
 	<br><br>
@@ -921,7 +921,7 @@ Overall: <<print Math.trunc($pumpkin_win_chance)>>%
 	<br><br>
 	<<link [[Next|Park Pumpkin Competition Won]]>><</link>>
 	<br>
-<<elseif C.npc.Kylar.state isnot "prison" and $halloween_pumpkin_kylar is "win">>
+<<elseif C.npc.Kylar.state isnot "prison" and $kylar.halloween.pcPumpkinWish is "pcWin">>
 	There are better jack-o'-lanterns on display. Maybe people will think yours has character. Kylar's is similar, except the features are a little more crooked.
 	<br><br>
 	The judge walks the length of the tables, pausing a moment in front of each jack-o'-lantern. <<person1>><<He>> observes yours, then moves on without fanfare.
@@ -946,10 +946,10 @@ Overall: <<print Math.trunc($pumpkin_win_chance)>>%
 <<earnFeat "Pumpkin Master">>
 <<pumpkin_prop>>
 <<set $halloween_pumpkin_competition to "won">>
-The judge reaches the end of the tables, then turns and walks the way <<he>> came. <<He>> scoops up your jack-o'-lantern, and lifts it above <<his>> head. <span class="green">"We have our winner!"</span><<ggcontrol>><<lltrauma>><<llstress>><<control 25>><<trauma -12>><<stress -12>><<famebusiness 30>>
+The judge reaches the end of the tables, then turns and walks the way <<he>> came. <<He>> scoops up your jack-o'-lantern and lifts it above <<his>> head. <span class="green">"We have our winner!"</span><<ggcontrol>><<lltrauma>><<llstress>><<control 25>><<trauma -12>><<stress -12>><<famebusiness 30>>
 <br><br>
 
-A great cheer rises, followed by applause, though you notice a few of the other contestants casting jealous glances your way. The <<person>> ushers you up front to pose for a photograph, and makes a show of handing you your prize.
+A great cheer rises, followed by applause, though you notice a few of the other contestants casting jealous glances your way. The <<person>> ushers you up front to pose for a photograph and makes a show of handing you your prize.
 <br><br>
 
 <span class="gold">You've made <<moneyGain 1000>>.</span>
@@ -984,7 +984,7 @@ What do you tell them?
 :: Park Pumpkin Competition Coy
 <<effects>>
 <<pumpkin_prop>>
-You give nothing away. People badger you for a while, but respect your silence in the end. The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+You give nothing away. People badger you for a while, but respect your silence in the end. The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
@@ -993,7 +993,7 @@ You give nothing away. People badger you for a while, but respect your silence i
 :: Park Pumpkin Competition Practise
 <<effects>>
 <<pumpkin_prop>>
-You tell people it's about practice. They nod along with your words, but some seem disappointed there's no trick to it. The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+You tell people it's about practice. They nod along with your words, but some seem disappointed there's no trick to it. The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
@@ -1002,7 +1002,7 @@ You tell people it's about practice. They nod along with your words, but some se
 :: Park Pumpkin Competition Library
 <<effects>>
 <<pumpkin_prop>>
-You tell people to seek wisdom about the subject in books, and say you got pumpkin carving tips from the school library. Some are satisfied, though others don't seem keen on reading at all. The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+You tell people to seek wisdom about the subject in books, and say you got pumpkin carving tips from the school library. Some are satisfied, though others don't seem keen on reading at all. The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
@@ -1011,7 +1011,7 @@ You tell people to seek wisdom about the subject in books, and say you got pumpk
 :: Park Pumpkin Competition Scriptorium
 <<effects>>
 <<pumpkin_prop>>
-You tell people knowing the origins of things, how they developed, can be helpful. Some are satisfied, but some seem confused about what you mean. The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+You tell people knowing the origins of things, how they developed, can be helpful. Some are satisfied, but some seem confused about what you mean. The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
@@ -1048,16 +1048,16 @@ The crowd hushes as everyone beholds Kylar's work. It's unmistakable. The pumpki
 
 
 :: Park Pumpkin Competition Kylar 3
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 <<earnFeat "Pumpkin Master">>
 <<pumpkin_prop>>
 "And what have we here?" the <<person1>><<person>> continues, stepping next to you. "Why, it looks like the winner's muse." A murmur from the crowd.
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	Kylar climbs over the table, and snatches the microphone. "Yes!" <<person3>><<he>> says, climbing back over the table to grasp your arm. "That's my <<girlfriend>>."
 	<br><br>
 	Most of the audience seem to find it sweet, but those your age whisper and smirk.<<llcool>><<ggstress>><<status -3>><<stress 12>>
 	<br><br>
-	The <<person1>><<person>> snatches the microphone back, and recovers <<person1>><<his>> composure, gesturing for photographers to approach. <<He>> makes a show of handing Kylar the prize money, who makes a show of handing it to you.
+	The <<person1>><<person>> snatches the microphone back and recovers <<person1>><<his>> composure, gesturing for photographers to approach. <<He>> makes a show of handing Kylar the prize money, who makes a show of handing it to you.
 	<br><br>
 
 	<span class="gold">You've made <<moneyGain 1000>>.</span>
@@ -1084,7 +1084,7 @@ The crowd hushes as everyone beholds Kylar's work. It's unmistakable. The pumpki
 :: Park Pumpkin Competition Kylar High
 <<effects>>
 <<pumpkin_prop>>
-People crowd around you and Kylar, wanting to know what <<person3>><<his>> trick is. <<He>>'s eager to credit <<his>> love for you. As the crowd clears and people arrive to clean up the mess, and make sure all the knives are accounted for, <<he>> turns to you.
+People crowd around you and Kylar, wanting to know what <<person3>><<his>> trick is. <<He>>'s eager to credit <<his>> love for you. As the crowd clears and people arrive to clean up the mess and make sure all the knives are accounted for, <<he>> turns to you.
 <br><br>
 
 "Did I impress you?"
@@ -1131,14 +1131,14 @@ You say nothing. "Of course you are," Kylar says once <<he>> realises an answer 
 People crowd around Kylar, wanting to know what <<person3>><<his>> trick is. <<He>> shrinks from the attention, and slinks away at the first opportunity.
 <br><br>
 
-The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
 <br>
 
 :: Park Pumpkin Competition Loss Kylar
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 <<person1>>
 <<pumpkin_prop>>
 <<set $halloween_pumpkin_competition to "loss">>
@@ -1147,7 +1147,7 @@ The judge reaches the end of the tables, then turns and walks the way <<he>> cam
 
 Kylar watches as the <<person2>><<person>> steps up to receive the prize money. Looks like the <<person1>><<person>> wants to make a show of handing it out.
 <<person3>>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	"It's rigged," <<he>> says. "They rigged it against you." Then in one swift movement,
 <<else>>
 	Then in one swift movement,
@@ -1158,7 +1158,7 @@ Kylar watches as the <<person2>><<person>> steps up to receive the prize money. 
 The photographers are excited. The winner less so. <<He>> and the <<person1>><<person>> whirl to see the culprit, but Kylar is already vanishing into the bushes.
 <br><br>
 
-The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
@@ -1174,39 +1174,39 @@ The crowd clears as people arrive to clean up the mess, and make sure all the kn
 The judge reaches the end of the tables, then turns and walks the way <<he>> came. <span class="red"><<He>> strides right on by your jack-o'-lantern,</span> and lifts the one belonging to a <<person2>><<person>>.
 <br><br>
 
-A cheer goes up, though other competitors look disappointed, even jealous. The <<person1>><<person>> seems eager to be photographed with the winner, and makes a show of handing <<person2>><<him>> the prize money.
+A cheer goes up, though other competitors look disappointed, even jealous. The <<person1>><<person>> seems eager to be photographed with the winner and makes a show of handing <<person2>><<him>> the prize money.
 <br><br>
 
-The crowd clears as people arrive to clean up the mess, and make sure all the knives are accounted for.
+The crowd clears as people arrive to clean up the mess and make sure all the knives are accounted for.
 <br><br>
 
 <<link [[Next|Park]]>><<endevent>><<set $eventskip to 1>><<unset $pumpkin_win_chance>><</link>>
 <br>
 
 :: Park Pumpkin Kylar
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 You beckon Kylar over.
 <<npc Kylar>><<person1>>
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<He>> rushes over at once, any concerns <<he>> had about the crowds forgotten, or ignored. "What is it, my love?"
 <<else>>
 	<<He>> creeps closer, casting fearful glances at the other people around, until <<he>> arrives in front of you. <<He>> waits for you to speak.
 <</if>>
 <br><br>
 
-<<link [[Say you want to win the pumpkin carving competition|Park Pumpkin Kylar Win]]>><<set $halloween_pumpkin_kylar to "win">><</link>>
+<<link [[Say you want to win the pumpkin carving competition|Park Pumpkin Kylar Win]]>><<set $kylar.halloween.pcPumpkinWish to "pcWin">><</link>>
 <br>
-<<link [[Say you'd be impressed if Kylar won|Park Pumpkin Kylar Kylar Win]]>><<set $halloween_pumpkin_kylar to "kylar">><</link>>
+<<link [[Say you'd be impressed if Kylar won|Park Pumpkin Kylar Kylar Win]]>><<set $kylar.halloween.pcPumpkinWish to "kylarWin">><</link>>
 <br>
 <<link [[Just say hi|Park Pumpkin Kylar Hi]]>><</link>>
 <br>
 
 :: Park Pumpkin Kylar Hi
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
 You say hi to Kylar.
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	<<He>> grabs your wrist, pulls your hand to <<his>> mouth, and smothers it in kisses. "Hi," <<he>> says, then runs away.
 <<else>>
 	<<He>> blushes at <<his>> feet, then runs away.
@@ -1217,9 +1217,9 @@ You say hi to Kylar.
 <br>
 
 :: Park Pumpkin Kylar Win
-<<effects>><<run statusCheck("Kylar")>>
+<<effects>>
 
-<<if _kylarStatus.includes("Love")>>
+<<if kylarStatus("Love")>>
 	Kylar nods at you. "You'll win. I know it." <<His>> face lights up with an idea. "Do you need pumpkins? I can get you some."
 	<br><br>
 	<<link [[Ask for pumpkins (0:03)|Park Pumpkin Kylar Need]]>><<pass 3>><<tending_give "pumpkin" 5>><</link>>
@@ -1238,7 +1238,7 @@ You say hi to Kylar.
 :: Park Pumpkin Kylar Need
 <<effects>>
 <<wearProp "pumpkin basket">>
-At your word, Kylar vanishes into the bushes, taking several branches with <<him>>. <<He>> isn't gone long. <<He>> arrives with armfuls of pumpkins, and places them at your feet.
+At your word, Kylar vanishes into the bushes, taking several branches with <<him>>. <<He>> isn't gone long. <<He>> arrives with armfuls of pumpkins and places them at your feet.
 <br><br>
 
 <<link [[Thank <<him>>|Park Pumpkin Kylar Thank]]>><<npcincr Kylar love 1>><</link>><<glove>>
@@ -1254,9 +1254,9 @@ At your word, Kylar vanishes into the bushes, taking several branches with <<him
 :: Park Pumpkin Kylar Got
 <<effects>>
 
-Kylar throws a glance back the way <<he>> came, and takes a moment to respond.
+Kylar throws a glance back the way <<he>> came and takes a moment to respond.
 
-<<if $famescrap gte 400>>
+<<if $fame.scrap gte 400>>
 	"I beat someone up and took them," <<he>> says, searching your eyes. "A bad person." <<He>> takes off before you can question <<him>> further.
 <<else>>
 	"I found them," <<he>> says, avoiding eye contact. <<He>> takes off before you can question <<him>> further.
@@ -1287,7 +1287,7 @@ You've gained five pumpkins.<<wearProp "pumpkin">>
 :: Park Pumpkin Kylar Praise
 <<effects>>
 
-You praise Kylar, and stroke <<his>> head. <<He>> trembles in excitement, then takes off in a rush.
+You praise Kylar and stroke <<his>> head. <<He>> trembles in excitement, then takes off in a rush.
 <br><br>
 
 You've gained five pumpkins.<<wearProp "pumpkin">>
@@ -1299,7 +1299,7 @@ You've gained five pumpkins.<<wearProp "pumpkin">>
 :: Park Pumpkin Kylar Silent
 <<effects>>
 
-You take the pumpkins, and walk away, leaving Kylar to wonder.
+You take the pumpkins and walk away, leaving Kylar to wonder.
 <br><br>
 
 You've gained five pumpkins.<<wearProp "pumpkin">>
@@ -1322,7 +1322,7 @@ Kylar nods, then slinks into the bushes.
 :: Park Pumpkin Kylar Kylar Win
 <<effects>>
 
-Kylar looks at you, a steely resolve enflamed in <<his>> eyes. Then <<he>> darts for the nearest chair, and looks around for a pumpkin.
+Kylar looks at you, a steely resolve enflamed in <<his>> eyes. Then <<he>> darts for the nearest chair and looks around for a pumpkin.
 <br><br>
 <<generate2>><<person2>>
 "You need to bring your own pumpkins," says a <<person>>.
@@ -1330,7 +1330,7 @@ Kylar looks at you, a steely resolve enflamed in <<his>> eyes. Then <<he>> darts
 Kylar glares at <<him>>, looks around with wild eyes, then vanishes into a bush.
 <br><br>
 
-<<person1>><<He>> returns a moment later, a bundle of pumpkins in <<his>> arms. <<He>> takes a seat, and starts working them with <<his>> knife.
+<<person1>><<He>> returns a moment later, a bundle of pumpkins in <<his>> arms. <<He>> takes a seat and starts working them with <<his>> knife.
 <br><br>
 
 <<link [[Ask <<him>> to share|Park Pumpkin Kylar Ask]]>><</link>>

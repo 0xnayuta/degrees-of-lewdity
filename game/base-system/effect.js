@@ -345,7 +345,6 @@ function effects() {
 		}
 	}
 
-	// eslint-disable-next-line no-undef
 	if (isPregnancyEnding()) {
 		sWikifier(
 			`<span class="red">Your waters have broken.</span> ${
@@ -482,7 +481,11 @@ function effects() {
 						delete V.hypnosisTimers[trait];
 						break;
 					default:
-						sWikifier(`<span class="purple">Your Hypnotic ${trait === "insight" && V.awareness >= 300 ? "Ignorance" : trait.toUpperFirst()} has faded.</span>`);
+						sWikifier(
+							`<span class="purple">Your Hypnotic ${
+								trait === "insight" && V.awareness >= 300 ? "Ignorance" : trait.toUpperFirst()
+							} has faded.</span>`
+						);
 						delete V.hypnosis_traits[trait];
 						delete V.hypnosisTimers[trait];
 						break;
@@ -750,7 +753,7 @@ function effects() {
 
 		if (V.exhibitionism_message) {
 			sWikifier(
-				`<span class="lblue">You've spent time in public with no underwear on. You wonder if people can tell and shiver at the thought.</span> <<exhibitionism1>>`
+				`<span class="lblue">You've spent time in public with no underwear on. You wonder if people can tell and shiver at the thought.</span> <<exhibitionismMessage 1>>`
 			);
 			delete V.exhibitionism_message;
 		}
@@ -762,13 +765,14 @@ function effects() {
 				rebuyMessage[location].push(item);
 			});
 			Object.entries(rebuyMessage).forEach(([location, items]) => {
+				const names = items.map(item => item.name);
 				element(
 					"span",
-					`Your ${formatList(items, "and", true)} signal${items.length > 1 ? "" : "s"} for a replacement${
+					`Your ${formatList(names, "and", true)} signal${items.length > 1 || items[0].plural ? "" : "s"} for a replacement${
 						V.wardrobes[location]
 							? ` to the ${V.wardrobes[location].name}`
 							: `. (Likely One-off update error, no need to report unless seen multiple times in the same save) ${
-									Array.isArray(V.rebuy_success) ? JSON.stringify(V.rebuy_success) : ""
+									Array.isArray(V.rebuy_success) ? JSON.stringify(V.rebuy_success.map(([item, location]) => [item.name, location])) : ""
 							  }`
 					}.
 				`,
@@ -779,10 +783,11 @@ function effects() {
 		}
 
 		if (V.rebuy_failure.length) {
+			const names = V.rebuy_failure.map(item => item.name);
 			element(
 				"span",
-				`Your ${formatList(V.rebuy_failure, "and", true)} signal${
-					V.rebuy_failure.length > 1 ? "" : "s"
+				`Your ${formatList(names, "and", true)} signal${
+					V.rebuy_failure.length > 1 || V.rebuy_failure[0].plural ? "" : "s"
 				} for a replacement, but you don't have enough money.`,
 				"purple"
 			);
@@ -1036,9 +1041,9 @@ function effects() {
 			delete V.bookoverduemessage;
 		}
 
-		if (V.wraithcompoundmessage) {
+		if (V.ivoryWraith.compound.showMistMessage) {
 			element("span", "A fell mist hangs over Elk Street.", "red");
-			delete V.wraithcompoundmessage;
+			delete V.ivoryWraith.compound.showMistMessage;
 		}
 
 		if (V.halloweenClothesMessage) {
@@ -1056,16 +1061,16 @@ function effects() {
 			delete V.valentinesClothesMessage;
 		}
 
-		if (V.earSlimebreastsParasite || V.earSlimePenisParasite || V.earSlimeClitParasite) {
-			const parasiteCount = (V.earSlimebreastsParasite ? 1 : 0) + (V.earSlimePenisParasite ? 1 : 0) + (V.earSlimeClitParasite ? 1 : 0);
+		if (V.earSlime.breastsParasite || V.earSlime.clitParasite || V.earSlime.penisParasite) {
+			const parasiteCount = (V.earSlime.breastsParasite ? 1 : 0) + (V.earSlime.clitParasite ? 1 : 0) + (V.earSlime.penisParasite ? 1 : 0);
 			let parasiteMessage = "";
-			if (V.earSlimebreastsParasite) parasiteMessage += `A new parasite forms around your ${V.player.breastsize >= 1 ? "breasts" : "chest"}`;
+			if (V.earSlime.breastsParasite) parasiteMessage += `A new parasite forms around your ${V.player.breastsize >= 1 ? "breasts" : "chest"}`;
 
-			if (V.earSlimePenisParasite) {
+			if (V.earSlime.penisParasite) {
 				parasiteMessage += parasiteMessage ? " and the base of your penis" : "A new parasite forms around the base of your penis";
 			}
 
-			if (V.earSlimeClitParasite && V.player.vaginaExist) {
+			if (V.earSlime.clitParasite && V.player.vaginaExist) {
 				if (V.earSlime.focus === "pregnancy") {
 					parasiteMessage += parasiteMessage ? " and <<pussy>>" : "A new parasite forms around your <<pussy>>";
 				} else {
@@ -1078,37 +1083,37 @@ function effects() {
 			if (parasiteMessage) {
 				sWikifier(`<span class="blue">A satisfied warmth fills you. ${parasiteMessage}.</span>`);
 				element("span", `You can tell that ${parasiteCount > 1 ? "they are" : "it's"} from the slimes in your ears.`);
-				if (V.earSlimePenisParasite && V.earSlimePenisParasite !== 1) {
-					element("span", `The previous ${V.earSlimePenisParasite} falls off shortly after it finishes growing.`, "red");
+				if (V.earSlime.penisParasite && V.earSlime.penisParasite !== 1) {
+					element("span", `The previous ${V.earSlime.penisParasite} falls off shortly after it finishes growing.`, "red");
 				}
-				if (V.earSlimeClitParasite && V.earSlimeClitParasite !== 1) {
-					element("span", `The previous ${V.earSlimeClitParasite} falls off shortly after it finishes growing.`, "red");
+				if (V.earSlime.clitParasite && V.earSlime.clitParasite !== 1) {
+					element("span", `The previous ${V.earSlime.clitParasite} falls off shortly after it finishes growing.`, "red");
 				}
 			}
-			delete V.earSlimebreastsParasite;
-			delete V.earSlimePenisParasite;
-			delete V.earSlimeClitParasite;
+			delete V.earSlime.breastsParasite;
+			delete V.earSlime.clitParasite;
+			delete V.earSlime.penisParasite;
 		}
 
-		if (V.penisslimebrokenchastitymessage) {
+		if (V.earSlime.penisBrokenChastityMessage) {
 			element(
 				"span",
-				`The parasite at the base of your genitals frees you from the ${V.penisslimebrokenchastitymessage}${
-					V.penisslimecagemessage === 1 ? ", and almost just as quickly, a new chastity parasite forms around your penis" : ""
+				`The parasite at the base of your genitals frees you from the ${V.earSlime.penisBrokenChastityMessage}${
+					V.earSlime.penisCageMessage === 1 ? ", and almost just as quickly, a new chastity parasite forms around your penis" : ""
 				}.`,
 				"purple"
 			);
-			delete V.penisslimecagemessage;
-			delete V.penisslimebrokenchastitymessage;
+			delete V.earSlime.penisBrokenChastityMessage;
+			delete V.earSlime.penisCageMessage;
 		}
 
-		if (V.penisslimecagemessage) {
+		if (V.earSlime.penisCageMessage) {
 			element(
 				"span",
-				V.penisslimecagemessage === 1 ? "A new chastity parasite forms around your penis." : "Your chastity parasite looks brand new again.",
+				V.earSlime.penisCageMessage === 1 ? "A new chastity parasite forms around your penis." : "Your chastity parasite looks brand new again.",
 				"purple"
 			);
-			delete V.penisslimecagemessage;
+			delete V.earSlime.penisCageMessage;
 		}
 
 		if (V.pregnancyDailyEvent) {
@@ -1259,7 +1264,8 @@ function effects() {
 		}
 	}
 
-	if (V.cheatClothes) {
+	const clothingCheatsEnabled = V.cheatsEnabled || V.debug;
+	if (clothingCheatsEnabled && V.cheatClothes) {
 		const slots = ["upper", "lower", "under_upper", "under_lower", "over_upper", "over_lower", "genitals"];
 		if (V.worn.face.type.includesAny("face_covering", "gag", "mask")) {
 			slots.push("face");
@@ -1268,6 +1274,14 @@ function effects() {
 			if (V.worn[slot].name === "naked") return;
 			V.worn[slot].integrity = clothingData(slot, V.worn[slot], "integrity_max");
 			cheatsUpdateSlider(`#numberslider-input-worn${slot.replace("_", "-")}integrity`, V.worn[slot].integrity);
+		});
+	}
+
+	if (clothingCheatsEnabled && V.cheatClothesAutoDry) {
+		const _clCheatAutoDrySlot = ["upper", "lower", "underupper", "underlower", "overupper", "overlower"];
+		_clCheatAutoDrySlot.forEach(slot => {
+			V[`${slot}wet`] = 0;
+			V[`${slot}wetstage`] = 0;
 		});
 	}
 

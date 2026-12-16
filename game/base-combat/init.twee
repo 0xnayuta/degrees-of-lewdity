@@ -854,6 +854,23 @@
 	<<crossdressing_check>>
 	<<set $dancing to 1>>
 	<<set $dance_place to 0>>
+	<<set $dance.totalTip to 0>>
+	<<set $dance.crossdress to 0>>
+	<<unset $dance.tankard>>
+	/* $dancelocation must be defined before <<danceinit>> is called for time tracking to work. */
+	<<if $dancelocation>>
+		<<switch $dancelocation>>
+			<<case "stage">><<set _timeSource to "danubeDanceTips">>
+			<<case "club">><<set _timeSource to "stripClubDanceTips">>
+			<<default>><<set _timeSource to $dancelocation + "DanceTips">>
+		<</switch>>
+	<<else>>
+		<<set _timeSource to "danceTips">>
+	<</if>>
+	<<run _timeSource = toCamelCase(_timeSource)>>
+	<<timeTrackingStart _timeSource>>
+	<<pass 1>>
+	<<set $dance.time to 1>>
 <</widget>>
 
 <<widget "combatinit">>
@@ -870,7 +887,7 @@
 	<<if $npc.length gt 0>>
 		<<for _iii to 0; _iii lt $npc.length; _iii++>>
 			<<if $genderknown.includes($npc[_iii])>>
-				<<set _genderknownbeforehand to true>>
+				<<set _genderKnownBeforehand to true>>
 			<<elseif _genderexposed>>
 				<<run $genderknown.pushUnique($npc[_iii])>>
 			<</if>>
@@ -879,7 +896,7 @@
 
 	<<set $newlyWritten to []>>
 
-	<<if _genderknownbeforehand or _genderexposed>>
+	<<if _genderKnownBeforehand or _genderexposed>>
 		<<set $crossdressing to 0>>
 	<<else>>
 		<<crossdressing_check>>
@@ -1013,12 +1030,12 @@
 						<<He>> eyes your <<genitals>> with great curiosity.
 					<</if>>
 					<<npcincr Sydney purity -2>><<lspurity>><<set $speechHermAroused to 2>>
-				<<elseif $npc[0] is "Kylar" and !$kylarSeen.includes("herm")>>
-					<<set $kylarSeen.pushUnique("herm")>>
+				<<elseif $npc[0] is "Kylar" and !Memories.Kylar.has("sawPcHermGenitals")>>
+					<<run Memories.Kylar.add("sawPcHermGenitals")>>
 					<span class="purple"><<His>> eyes go wide at the sight of your <<genitals>>. <<His>> breath catches and <<his>> entire body seems to shake.</span>
 					<<set $enemyarousal += 50>><<set $speechHermAroused to 2>>
-				<<elseif $npc[0] is "Gwylan" and !$gwylanSeen.includes("herm")>>
-					<<set $gwylanSeen.pushUnique("herm")>>
+				<<elseif $npc[0] is "Gwylan" and !Memories.Gwylan.has("sawPcHermGenitals")>>
+					<<run Memories.Gwylan.add("sawPcHermGenitals")>>
 					<<His>> eyebrows raise upon seeing your <<genitals>>.
 					<<set $speechHermAroused to 2>>
 				<<elseif $npc[0] is "Avery" and !$averySeen.includes("herm")>>
@@ -1074,18 +1091,17 @@
 						<<He>> stares at your <<genitals>> with confusion. It wasn't what <<he>> was expecting, but <<he>> doesn't seem to mind.
 					<</if>>
 					<<npcincr Sydney purity -2>><<lspurity>><<set $speechCrossdressAroused to 2>>
-				<<elseif $npc[0] is "Kylar" and !$kylarSeen.includes("crossdress")>>
-					<<set $kylarSeen.pushUnique("crossdress")>>
-					<<set _kylar to statusCheck("Kylar")>>
+				<<elseif $npc[0] is "Kylar" and !Memories.Kylar.has("sawPcCrossdressing")>>
+					<<run Memories.Kylar.add("sawPcCrossdressing")>>
 					<<if playerCanBreedWith("Kylar") or ($player.penisExist and $settings.npcAnalPregnancyEnabled)>>
-						Your <<genitals 1>> was clearly not what <<he>> was expecting. <<if _kylar.gender isnot "h">><span class="purple"><<His>> hands shake as <<he>> looks at you with wide eyes. <<He>> seems thrilled.</span><</if>>
+						Your <<genitals 1>> was clearly not what <<he>> was expecting. <<if C.npc.Kylar.gender isnot "h">><span class="purple"><<His>> hands shake as <<he>> looks at you with wide eyes. <<He>> seems thrilled.</span><</if>>
 						<<set $enemyarousal += 50>><<set $speechCrossdressAroused to 2>>
 					<<else>>
 						<<He>> sees your <<genitals>> and looks aghast. It wasn't what <<he>> was expecting.
 						<<set $enemyarousal -= 100>><<set $enemytrust -= 50>><<set $speechCrossdressDisappointed to 2>>
 					<</if>>
-				<<elseif $npc[0] is "Gwylan" and !$gwylanSeen.includes("crossdress")>>
-					<<set $gwylanSeen.pushUnique("crossdress")>>
+				<<elseif $npc[0] is "Gwylan" and !Memories.Gwylan.has("sawPcCrossdressing")>>
+					<<run Memories.Gwylan.add("sawPcCrossdressing")>>
 					<<He>> scratches <<his>> head upon seeing your <<genitals>>. It wasn't what <<he>> was expecting, but <<he>> doesn't seem to mind.
 					<<set $speechCrossdressAroused to 2>>
 				<<elseif $npc[0] is "Avery" and !$averySeen.includes("crossdress")>>

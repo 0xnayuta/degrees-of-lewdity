@@ -55,11 +55,11 @@ You are in the compound on Elk Street. Three red brick buildings stand surrounde
 /* Commented out the compound task part of the check to give the wraith priority as it creates an awkward situation allowing you to avoid the wraith or for it to suddenly take control only if you place a single camera down */
 <<if $stress gte $stressmax>>
 	<<passoutcompound>>
-<<elseif $hallucinations gte 2 and $wraithCompoundEvent is true/* and !(isPubfameTaskAccepted("compound") and $pubfame.compound.cameras.length is 0)*/>>
-	<<unset $wraithCompoundEvent>>
+<<elseif $hallucinations gte 2 and $ivoryWraith.compound.waitingForPc is true/* and !(isPubfameTaskAccepted("compound") and $pubfame.compound.cameras.length is 0)*/>>
+	<<unset $ivoryWraith.compound.waitingForPc>>
 	<<generateWraith 1 true>><<person1>><<hallucinogen 15>>
-	<<if !$wraith.will>>
-		<<set $wraith.will to random(1300, 1700)>>
+	<<if !$ivoryWraith.possession.holdOnPc>>
+		<<set $ivoryWraith.possession.holdOnPc to random(1300, 1700)>>
 	<</if>>
 	The compound suddenly falls silent, and you look around. You take a deep breath, but it feels like you're breathing through cotton. <<rainWraith true>>
 	<br><br>
@@ -67,8 +67,8 @@ You are in the compound on Elk Street. Three red brick buildings stand surrounde
 	Your ears begin to ring, and a shape forms in the <<print Weather.precipitation>>. A beautiful pale figure floats just above the ground, wearing translucent white robes that flow in the wind. Its eyes flash a bright <<wraithEyes>>.
 	<br><br>
 
-	<<if $wraith.state is "haunt" or $wraith.offspring is "dead">>
-		<<if $wraith.state is "haunt">>
+	<<if $ivoryWraith.state is "haunt" or $ivoryWraith.offspring.status is "dead">>
+		<<if $ivoryWraith.state is "haunt">>
 			It claws angrily at its neck, glaring at you. "<span class="wraith">Thief among thieves. You're right at home.</span>"
 		<<else>>
 			It glares at you. "<span class="wraith">Butcher among butchers. You're right at home.</span>"
@@ -76,7 +76,7 @@ You are in the compound on Elk Street. Three red brick buildings stand surrounde
 		It's silent for a few seconds.
 		<br><br>
 
-		<<if $wraith.offspring is "sold">>
+		<<if $ivoryWraith.offspring.status is "sold">>
 			"<span class="wraith">Or did you hear your children calling to you?</span>"
 			<br><br>
 		<</if>>
@@ -89,10 +89,10 @@ You are in the compound on Elk Street. Three red brick buildings stand surrounde
 		It doesn't seem to notice you at first. It looks agitated. It stares at the ground, or possibly through it, before catching you in the corner of its eye and turning to you. "<span class="wraith"><<pcPetname "Wraith">>.</span>"
 		<br><br>
 
-		It looks you over, before floating toward you. "<span class="wraith">You are not with them. Are you against them?<<if $wraith.offspring is "sold">> Or did you hear our children crying out?<</if>></span>" It reaches you and holds out a hand, palm open. "<span class="wraith">Lend me yourself.</span>" Shapes begin to spin in its eyes, and your body starts to relax in spite of yourself.
+		It looks you over, before floating toward you. "<span class="wraith">You are not with them. Are you against them?<<if $ivoryWraith.offspring.status is "sold">> Or did you hear our children crying out?<</if>></span>" It reaches you and holds out a hand, palm open. "<span class="wraith">Lend me yourself.</span>" Shapes begin to spin in its eyes, and your body starts to relax in spite of yourself.
 		<br><br>
 
-		<<skinicon "wraith">><<link [[Take its hand|Elk Compound Wraith Give]]>><<endevent>><</link>><<handholdingvirginitywarning>>
+		<<skinicon "wraith">><<link [[Take its hand|Elk Compound Wraith Give]]>><<endevent>><</link>>
 	<</if>>
 	<br>
 
@@ -105,7 +105,7 @@ You are in the compound on Elk Street. Three red brick buildings stand surrounde
 			<br><br>
 			<<if beastSexEnabledForType("dog", $monster is 1)>>
 				<<if hasSexStat("deviancy", 2)>>
-					<<link [[Calm <<bhim>>|Elk Compound Bestiality]]>><<set $sexstart to 1>><</link>><<deviant2>>
+					<<link [[Calm <<bhim>>|Elk Compound Bestiality]]>><<set $sexstart to 1>><</link>><<deviancyLabel 2>>
 					<br>
 				<</if>>
 				<<link [[Fight|Elk Compound Bestiality]]>><<set $molestationstart to 1>><</link>>
@@ -312,7 +312,7 @@ The <<person>> slams the door. An alarm blares a moment later.
 	<<beastCombatInit>>
 	<<set $enemytrust -= 40>>
 	You drop to the floor and adopt a mating posture. The <<beasttype>> stops barking, but now has something else in mind.
-	<<deviancy2>>
+	<<deviancyMessage 2>>
 	<<enable_rescue>>
 <</if>>
 <<effects>>
@@ -803,11 +803,11 @@ Finding your way out is much easier than getting here.
 		<br><br>
 		<<He>> turns the dial again, and you are once more assailed by the soothing waves. "Where do you sell things?"
 	<<elseif $compound.interrogation.honest is 4>>
-		"<<if $produce_sold gte 1 or $pubintro is 1>>I sell <<if $produce_sold gte 1>>flowers in a stall I rent at Connudatus,<</if>><<if $produce_sold gte 1 and $pubintro is 1>> and <</if>><<if $pubintro is 1>>stolen things on Harvest Street,<</if>><<else>>I've never sold anything,<</if>>" you say.<<if $chef_state gte 1>> "I've <<if $produce_sold gte 1 and $pubintro is 1>>also <</if>>baked," you add.<</if>><<if $prostitutionstat gte 1 or $forcedprostitutionstat gte 1>> "...<<if $produce_sold gte 1 or $pubintro is 1 or $chef_state gte 1>>and <</if>>I've sold myself," you mumble quietly<<if $forcedprostitutionstat gte 1>>, "whether I wanted to or not."<<else>>.<</if>><</if>>
+		"<<if $produce_sold gte 1 or Memories.Landry.has("metPcAtPub")>>I sell <<if $produce_sold gte 1>>flowers in a stall I rent at Connudatus,<</if>><<if $produce_sold gte 1 and Memories.Landry.has("metPcAtPub")>> and <</if>><<if Memories.Landry.has("metPcAtPub")>>stolen things on Harvest Street,<</if>><<else>>I've never sold anything,<</if>>" you say.<<if $chef_state gte 1>> "I've <<if $produce_sold gte 1 and Memories.Landry.has("metPcAtPub")>>also <</if>>baked," you add.<</if>><<if $prostitutionstat gte 1 or $forcedprostitutionstat gte 1>> "...<<if $produce_sold gte 1 or Memories.Landry.has("metPcAtPub") or $chef_state gte 1>>and <</if>>I've sold myself," you mumble quietly<<if $forcedprostitutionstat gte 1>>, "whether I wanted to or not."<<else>>.<</if>><</if>>
 		<br><br>
-		<<He>><<if !$pubintro>> looks uninterested as <<he>><</if>> turns the dial again, and you are once more assailed by the soothing waves. "<<if $pubintro is 1>>Who do you sell your stolen goods to?<<else>>Is that really all you do?<</if>>" <span class="red">If you're honest again, <<he>> will have everything <<he>> needs from you.</span>
+		<<He>><<if !Memories.Landry.has("metPcAtPub")>> looks uninterested as <<he>><</if>> turns the dial again, and you are once more assailed by the soothing waves. "<<if Memories.Landry.has("metPcAtPub")>>Who do you sell your stolen goods to?<<else>>Is that really all you do?<</if>>" <span class="red">If you're honest again, <<he>> will have everything <<he>> needs from you.</span>
 	<<else>>
-		"I<<if $pubintro is 1>> sell things to Landry<<else>>'ve told you everything<</if>>," you say<<if $pubintro is 1 or $prostitutionstat gte 1 or $forcedprostitutionstat gte 1>>, ashamed<</if>>.
+		"I<<if Memories.Landry.has("metPcAtPub")>> sell things to Landry<<else>>'ve told you everything<</if>>," you say<<if Memories.Landry.has("metPcAtPub") or $prostitutionstat gte 1 or $forcedprostitutionstat gte 1>>, ashamed<</if>>.
 	<</if>>
 <</if>>
 <br><br>
@@ -911,29 +911,29 @@ Finding your way out is much easier than getting here.
 
 <<set $outside to 0>><<set $location to "compound">><<effects>>
 <<if $compound.interrogation.flirt is 1>>
-	"You have me all tied up and exposed," you say. "Isn't there something else you'd rather do to me?"<<promiscuity1>>
+	"You have me all tied up and exposed," you say. "Isn't there something else you'd rather do to me?"<<promiscuityMessage 1>>
 
 	<<He>> blushes, unsure how to respond. "D-don't joke around like that. You're in big trouble." You control your breathing and focus.
 	<br><br>
 <<elseif $compound.interrogation.flirt is 2>>
-	"Some people would pay good money for the treatment you're giving me," you say. "I should thank you properly."<<promiscuity2>>
+	"Some people would pay good money for the treatment you're giving me," you say. "I should thank you properly."<<promiscuityMessage 2>>
 
 	<<He>> shifts uncomfortably. "Don't think you can sweet talk me. It won't work."
 	<br><br>
 <<elseif $compound.interrogation.flirt is 3>>
 	"The real torture here," you say. "Is being denied your touch."
-	<<promiscuity3>>
+	<<promiscuityMessage 3>>
 
 	<<He>> moves <<his>> hand away from the dials and rubs <<his>> temple. "Just stop it will you?"
 	<br><br>
 <<elseif $compound.interrogation.flirt is 4>>
 	"You're such a tease. I can't wait to see what you want for the main course." You wink.
-	<<promiscuity4>>
+	<<promiscuityMessage 4>>
 	"This is the main course," <<he>> says, blushing. "Where did you learn to talk like this?"
 	<br><br>
 <<else>>
 	"I'm getting too hot here," you say. "Please help me. I'm at your mercy. Your fingers, your tongue, your..."
-	<<promiscuity5>>
+	<<promiscuityMessage 5>>
 	"Stop! Right now." <<He>> seems serious.
 	<br><br>
 <</if>>

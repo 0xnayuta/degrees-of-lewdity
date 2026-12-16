@@ -72,7 +72,7 @@
 				{
 					name: $player.sex isnot $player.gender ? `\"Crossdresser\"` : "Crossdresser",
 					colour: $player.sex is "f" ? "lblue" : "pink",
-					has: $backgroundTraits.includes("crossdresser"),
+					has: $backgroundTraits.includes("crossdresser") and $player.sex isnot "h",
 					text: `Stress decays faster when you look like a ${$player.sex is "f" ? "boy" : "girl"}, but slower when dressed as a <<pcSex>>.`,
 				},
 				{
@@ -201,7 +201,7 @@
 					name: () => V.player.gender is "n" ? "Wolf" : "Wolf <<pcGender>>",
 					colour: "grey",
 					has: $wolfgirl gte 6,
-					text: 'The spirit of the wild lives within you. Defiant options and the "Demand" action are always available, reducing stress. When too submissive, acting defiant is traumatic and lowers control. Your ears and tail make you more conspicuous.',
+					text: 'The spirit of the wild lives within you, and it craves both ferocity and harmony. The "Demand" and "Moan" actions are always available. You may act Defiant or Submissive, but acting unlike yourself is traumatic and lowers control. Your ears and tail make you more conspicuous.',
 				},
 				{
 					name: () => V.player.gender is "n" ? "Cat" : "Cat <<pcGender>>",
@@ -836,7 +836,7 @@
 				{
 					name: "Farming",
 					colour: "green",
-					has: $farm_stage gte 6,
+					has: $alexFarm.stage gte 6,
 					text: "You know your way around a barn. Your physique is easier to maintain.",
 				},
 				{
@@ -947,7 +947,7 @@
 				{
 					name: "Robin's Protector",
 					colour: "lblue",
-					has: $robinpaid gte 1,
+					has: $robin.rent.pcPaysForRobin,
 					text: "Robin is dependent on you. You need to be strong. Increases daily trauma decay.",
 				},
 				{
@@ -960,14 +960,14 @@
 				{
 					name: "Stockholm Syndrome: Kylar",
 					colour: "white",
-					has: $syndromekylar gte 1 and (C.npc.Kylar.state isnot "prison" or $location is "prison"),
+					has: $kylar.stockholm and (C.npc.Kylar.state isnot "prison" or $location is "prison"),
 					text: "Everyone deserves a friend.",
 					textColour: "red",
 				},
 				{
 					name: () => animalSexEnabledForType("wolf") ? "Stockholm Syndrome: Wolves" : "Stockholm Syndrome: Wolf People",
 					colour: "white",
-					has: $syndromewolves gte 1,
+					has: $wolfPack.standing.stockholm,
 					text: () => animalSexEnabledForType("wolf") ? "They're just cute animals." : "They're just cute monsters.",
 					textColour: "red",
 				},
@@ -1188,7 +1188,7 @@
 					name: () => V.worn.neck.name === "familiar collar" && V.worn.neck.cursed === 1 ? "Frenzied Devotion" : "Frenzied Curiosity",
 					colour: basicHypnoCss(),
 					has: V.hypnosis_traits.devotion >= 6,
-					text: "???",
+					text: "<span class='witch-gone unselectable'>Gwylan is everything. Nothing else matters. Your <<nnpc_master 'Gwylan'>> loves you.</span>",
 					meter: {
 						has: V.hypnosisTimers.devotion,
 						hide: V.worn.neck.name === "familiar collar" && V.worn.neck.cursed === 1 && V.hypnosisTimers.devotion?.time >= gwylanHypnoMax("value"),
@@ -1282,23 +1282,17 @@
 					text: "You're proud of your enormous penis.",
 				},
 				{
-					name: "Acceptance: Flat Chest",
-					colour: "green",
-					has: $acceptance_breasts_tiny gte 1000 and $player.breastsize lte 0 and $player.sex is "f",
-					text: "You're proud of your flat chest.",
-				},
-				{
 					name: () => {
-						const breastSize = setup.breastsizes[$player.breastsize].toUpperFirst();
+						const breastSize = setup.breastSizes[$player.breastsize].toUpperFirst();
 						return `Acceptance: ${$player.breastsize ? breastSize + " Breasts" : "Flat Chest"}`;
 					},
 					colour: "green",
 					has: $acceptance_breasts_small gte 1000 and between($player.breastsize, 0, 4),
-					text: "You're proud of your small breasts.",
+					text: () => $player.breastsize === 0 ? "You're proud of your flat chest." : "You're proud of your small breasts.",
 				},
 				{
 					name: () => {
-						const breastSize = setup.breastsizes[$player.breastsize].toUpperFirst();
+						const breastSize = setup.breastSizes[$player.breastsize].toUpperFirst();
 						return `Acceptance: ${breastSize} Breasts`;
 					},
 					colour: "green",
@@ -1309,7 +1303,7 @@
 					name: () => playerAwareTheyArePregnant() ? "Acceptance: Pregnant Belly" : "Acceptance: Pregnant Looking Belly",
 					colour: "green",
 					has: $acceptance_pregnancy gte 1000 and playerBellySize() gte 8,
-					text: () => playerAwareTheyArePregnant() ? "You're proud of your lifebearing belly." : "You're proud of your large belly.",
+					text: () => playerAwareTheyArePregnant() ? "You're proud of your life-bearing belly." : "You're proud of your large belly.",
 				},
 			],
 		},

@@ -1219,6 +1219,22 @@ setup.feats = {
 		hint: "Hint: Harvest all of nature's secrets.",
 		softLockable: true,
 	},
+	"Just Grooving": {
+		title: "Just Grooving",
+		desc: "Learned enough dances to perform a full routine.",
+		difficulty: 1,
+		series: "dancing",
+		filter: ["All", "Discoveries-Town"],
+		hint: "Hint: Find your rhythm.",
+	},
+	"Revolutionary Groove": {
+		title: "Revolutionary Groove",
+		desc: "Learned every available dance.",
+		difficulty: 2,
+		series: "dancing",
+		filter: ["All", "Discoveries-Town"],
+		hint: "Hint: Leave no move unturned.",
+	},
 	"Wet Rod": {
 		title: "Wet Rod",
 		desc: "Caught one of every fish.",
@@ -2158,6 +2174,15 @@ setup.feats = {
 		filter: ["All", "Special"],
 		hint: "Hint: Time and effort.",
 	},
+	Quietus: {
+		title: "Quietus",
+		desc: "Witnessed a debt being settled.",
+		difficulty: 3,
+		series: "",
+		hint: "Hint: Witness a last Christmas.",
+		filter: ["All", "Discoveries-Other"],
+		softLockable: true,
+	},
 };
 
 async function featsMergePre() {
@@ -2187,7 +2212,6 @@ async function featsMergePre() {
 
 	// Count the index db saves
 	try {
-		// eslint-disable-next-line no-undef
 		idb.getSaveDetails()
 			.then(saveDataDetails => {
 				T.saveDataImportCount += saveDataDetails.length;
@@ -2217,8 +2241,8 @@ function featsMerge() {
 
 	if (!featData.specialClothes) featData.specialClothes = [];
 	if (!featData.seeds) featData.seeds = [];
-	// eslint-disable-next-line prettier/prettier
-	if (!Array.isArray(featData.specialClothes)) featData.specialClothes = getUnlockedSpecialSets(updateSpecialClothesNames(featData.specialClothes)).filter(set => setup.specialClothesSets[set].feat);
+	if (!Array.isArray(featData.specialClothes))
+		featData.specialClothes = getUnlockedSpecialSets(updateSpecialClothesNames(featData.specialClothes)).filter(set => setup.specialClothesSets[set].feat);
 	const loadFeats = (data = {}) => {
 		Object.entries(data).forEach(([key, date]) => {
 			if (key === "specialClothes") {
@@ -2305,7 +2329,6 @@ function featsMerge() {
 
 	// Read the index db saves
 	try {
-		// eslint-disable-next-line no-undef
 		idb.getAllSaves()
 			.then(saves =>
 				saves.forEach((slot, index) => {
@@ -2453,7 +2476,7 @@ function earnHourlyFeats() {
 	if (V.museumAntiques.museumCount === V.museumAntiques.maxCount) earnFeat("It Belongs in a Museum");
 
 	// LI Romance
-	const loveCount = (V.robinromance ? 1 : 0) + (V.whitneyromance ? 1 : 0) + (V.kylarenglish ? 1 : 0) + (V.sydneyromance ? 1 : 0);
+	const loveCount = (V.robin.romance ? 1 : 0) + (V.whitneyromance ? 1 : 0) + (V.kylar.romance ? 1 : 0) + (V.sydneyromance ? 1 : 0);
 	if (loveCount >= 3) earnFeat("Love Triangles");
 	if (loveCount >= 4) earnFeat("Love Trapezoids");
 
@@ -2522,7 +2545,13 @@ function earnHourlyFeats() {
 	if (V.daily.ex.road === 1 && V.daily.ex.cream === 1 && V.daily.ex.flyover === 1) earnFeat("A Lewd Adventure");
 	if (V.athletics >= 1000) earnFeat("Swift");
 
-	if (V.farm_stage >= 2 && V.farm.beasts.horses >= 20 && V.farm.beasts.cattle >= 20 && V.farm.beasts.dogs >= 20 && V.farm.beasts.pigs >= 20) {
+	if (
+		V.alexFarm.stage >= 2 &&
+		V.alexFarm.animalRespect.horses >= 20 &&
+		V.alexFarm.animalRespect.cattle >= 20 &&
+		V.alexFarm.animalRespect.dogs >= 20 &&
+		V.alexFarm.animalRespect.pigs >= 20
+	) {
 		earnFeat("Animal Tender");
 	}
 
@@ -2530,7 +2559,6 @@ function earnHourlyFeats() {
 	if (V.masochism_level >= 4) earnFeat("Twisted Desire");
 	if (V.sadism_level >= 4) earnFeat("Served Hot");
 
-	// V.fame.pimp has been excluded, should be added back in if enabled
 	if (
 		V.fame.sex <= 29 &&
 		V.fame.prostitution <= 29 &&
@@ -2598,7 +2626,7 @@ function earnHourlyFeats() {
 	if (V.compound.discovered) earnFeat("Illicit Science");
 
 	const fishKeys = Object.keys(setup.fishing.lootTables.fish);
-	if (fishKeys.every(key => V.fishing.record[key]?.numCaught > 0)) {
+	if (fishKeys.every(key => numberOfFishCaughtOfType(key) > 0)) {
 		earnFeat("Wet Rod");
 	}
 

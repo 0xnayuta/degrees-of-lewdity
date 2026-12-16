@@ -5,7 +5,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 <<if Time.dayState isnot "night" and Time.dayState isnot "dusk">>
 	A figure wearing a white cowl kneels before the altar.
 <</if>>
-<<if Time.weekDay is 1 and Time.hour is 12 and $daily.massAttended isnot 1>>
+<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and !$daily.massAttended>>
 	The seats are filled with worshippers, here for Sunday mass.
 <</if>>
 <<if $exposed gte 1>>
@@ -116,7 +116,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 		<br>
 	<</if>>
 
-<<elseif $danceStudio.jobOffered and $jordan_ritual_dance is undefined and ($grace gte 80 and $temple_rank is "initiate" or $temple_rank is "monk" or $temple_rank is "priest") and $exposed lte 0>>
+<<elseif $danceStudio.jobOffered and $jordan.missingFlockQuest is undefined and ($grace gte 80 and $temple_rank is "initiate" or $temple_rank is "monk" or $temple_rank is "priest") and $exposed lte 0>>
 	<<npc Jordan>><<person1>>
 	"My child," says a voice from the side. It's Jordan, looking more haggard than usual. A rogue strand of hair falls between <<his>> eyes. "I must ask a favour. <span class="gold">Do you know Charlie?</span> Forgive me my enquiry, but you have something of a reputation as a dancer."
 	<br><br>
@@ -124,7 +124,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 	"One of our flock recently found work at a manor on Danube Street. They've since disappeared. This manor is known to hire entertainers. Should your work take you there, keep an eye out for anything unusual, but be careful. I'm not asking you to put yourself at risk. If you find anything, please just report back to me. Thank you."
 	<br><br>
 
-	<<link [[Next|Temple]]>><<set $jordan_ritual_dance to 1>><<endevent>><</link>>
+	<<link [[Next|Temple]]>><<set $jordan.missingFlockQuest to "askedPc">><<endevent>><</link>>
 	<br>
 <<elseif $adultshopgrandopening is true and !$adultshopopeningsydney and _sydneyTemple is true and C.npc.Sydney.init is 1 and $adultshopunlocked isnot true and $exposed lte 0>>
 	<<set $adultshopopeningsydney to true>>
@@ -145,8 +145,8 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 	<br>
 	<<link [[Refuse|Temple]]>><<endevent>><</link>>
 	<br>
-<<elseif ($temple_rank is "monk" or $temple_rank is "priest") and ($rentTime lte -2 or $rentTime lte 0 and Time.hour gte 4 and Time.hour lte 21)>>
-	<<if $temple_bailey is undefined>>
+<<elseif ($temple_rank is "monk" or $temple_rank is "priest") and ($bailey.rent.daysUntilDue lte -2 or $bailey.rent.daysUntilDue lte 0 and Time.hour gte 4 and Time.hour lte 21) and (isRentDue() or isBaileyLookingForPlayer())>>
+	<<if !Memories.Bailey.has("firstTempleVisit")>>
 		<<npc "Bailey" 1>>
 		<<npc "Jordan" 2>>
 		<<if $per_npc.bishop_right_hand>>
@@ -168,13 +168,13 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 		Bailey turns to you, an uncharacteristic, warm smile spreading across <<person1>><<his>> face. "It's good to see you," <<he>> says. "You do make me worry." <<He>> leans closer and whispers so that only you can hear. "<span class="gold">You're off the hook this week,</span> but I'll be visiting now and then. To take what's mine."
 		<br><br>
 
-		<<link [[Nod|Temple Bailey Intro Nod]]>><<set $temple_bailey to 1>><<stress 6>><<grace 1>><</link>><<gstress>><<ggrace>>
+		<<link [[Nod|Temple Bailey Intro Nod]]>><<run Memories.Bailey.add("firstTempleVisit")>><<stress 6>><<grace 1>><</link>><<gstress>><<ggrace>>
 		<br>
-		<<link [[Refuse|Temple Bailey Intro Refuse]]>><<set $temple_bailey to 1>><<trauma -6>><<grace -3>><</link>><<llgrace>><<ltrauma>>
+		<<link [[Refuse|Temple Bailey Intro Refuse]]>><<run Memories.Bailey.add("firstTempleVisit")>><<trauma -6>><<grace -3>><</link>><<llgrace>><<ltrauma>>
 		<br>
-		<<link [[Remain silent|Temple Bailey Intro Silent]]>><<set $temple_bailey to 1>><</link>>
+		<<link [[Remain silent|Temple Bailey Intro Silent]]>><<run Memories.Bailey.add("firstTempleVisit")>><</link>>
 		<br>
-		<<set $rentTime to 7>><<thuganger -5>><<set $baileyRefusedToPay to 0>>
+		<<set $bailey.rent.daysUntilDue to 7>><<thuganger -5>><<set $bailey.rent.safehouseRefusals to 0>>
 	<<else>>
 		<<npc "Bailey">><<person1>>
 		<<if $per_npc.bishop_right_hand>>
@@ -211,35 +211,35 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 		<<scienceicon "pink lichen">><<link [[Search for lichen (0:30)|Temple Lichen]]>><<pass 30>><<set $sciencelichentemple to 1>><</link>>
 		<br>
 	<</if>>
-	<<if Time.dayState isnot "night" and $exposed is 0 and $daily.jordanMissing isnot 1>>
+	<<if Time.dayState isnot "night" and $exposed is 0 and !$daily.jordan.leftAfterRitualReport>>
 		<<templeicon "altar">><<link [[Approach the figure|Temple Jordan]]>><</link>>
 		<br>
 	<</if>>
 
-	<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and $daily.massAttended isnot 1 and $exposed lte 0 and C.npc.Jordan.init is 1>>
+	<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and !$daily.massAttended and $exposed lte 0 and C.npc.Jordan.init is 1>>
 		<<if $angel gte 6>>
-			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass Angel]]>><<purity 10>><<pass 60>><<trauma -18>><<stress -18>><<set $daily.massAttended to 1>><</link>><<gpurity>><<lltrauma>><<llstress>>
+			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass Angel]]>><<purity 10>><<pass 60>><<trauma -18>><<stress -18>><<set $daily.massAttended to true>><</link>><<gpurity>><<lltrauma>><<llstress>>
 			<br>
 		<<elseif $fallenangel gte 2>>
-			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass Fallen Angel]]>><<purity 70>><<pass 60>><<trauma 6>><<stress 6>><<pain 6>><<set $daily.massAttended to 1>><</link>><<gggpurity>><<gtrauma>><<gstress>><<gpain>>
+			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass Fallen Angel]]>><<purity 70>><<pass 60>><<trauma 6>><<stress 6>><<pain 6>><<set $daily.massAttended to true>><</link>><<gggpurity>><<gtrauma>><<gstress>><<gpain>>
 			<br>
 		<<elseif $demon gte 6>>
-			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass Demon]]>><<purity 10>><<pass 60>><<trauma 6>><<stress 6>><<pain 6>><<set $daily.massAttended to 1>><</link>><<gggpurity>><<gtrauma>><<gstress>><<gpain>>
+			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass Demon]]>><<purity 10>><<pass 60>><<trauma 6>><<stress 6>><<pain 6>><<set $daily.massAttended to true>><</link>><<gggpurity>><<gtrauma>><<gstress>><<gpain>>
 			<br>
 		<<else>>
-			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass]]>><<purity 10>><<pass 60>><<set $daily.massAttended to 1>><</link>><<gpurity>>
+			<<templeicon "altar">><<link [[Attend mass (1:00)|Temple Mass]]>><<purity 10>><<pass 60>><<set $daily.massAttended to true>><</link>><<gpurity>>
 			<br>
 		<</if>>
 	<<elseif $exposed lte 0>>
 		<<templeicon "pray">><<link [[Pray|Temple Pray]]>><<set $eventskip to 1>><<set $phase to 1>><</link>>
 		<br>
 	<</if>>
-	<<if $kylar_altar_research and $kylar_altar_research.includes("library") and !$kylar_altar_research.includes("temple") and !$temple_scriptorium_known>>
+	<<if $kylar.altar.researchDone and $kylar.altar.researchDone.includes("library") and !$kylar.altar.researchDone.includes("temple") and !$temple_scriptorium_known>>
 		<<socialiseicon "ask">><<link [[Ask around about the pages missing from the school library (0:20)|Temple Altar Research Ask]]>><<pass 20>><</link>>
 		<br>
 	<</if>>
 	<<if $exposed lte 0>>
-		<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12>>
+		<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and !$daily.massAttended>>
 			<<templeicon "confession">><span class="purple">The confessional is locked during mass.</span>
 			<br>
 		<<elseif Time.hour gte 6 and Time.hour lt 22>>
@@ -255,7 +255,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 			<br>
 		<</if>>
 	<<elseif $exposed gte 1>>
-		<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12>>
+		<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and !$daily.massAttended>>
 			<<templeicon "confession">><span class="red">The confessional is locked during mass. You can't hide in it.</span>
 			<br>
 		<<elseif Time.hour gte 6 and Time.hour lt 22>>
@@ -272,14 +272,14 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 		<</if>>
 	<</if>>
 	<<if hasSexStat("exhibitionism", 4) and $angel lte 0>>
-		<<skinicon "masturbate">><<link [[Masturbate (0:20)|Temple Masturbation]]>><<pass 20>><<set $masturbationstart to 1>><</link>><<exhibitionist4>><<llpurity>>
+		<<skinicon "masturbate">><<link [[Masturbate (0:20)|Temple Masturbation]]>><<pass 20>><<set $masturbationstart to 1>><</link>><<exhibitionismLabel 4>><<llpurity>>
 		<br>
 	<</if>>
 
 	<<if C.npc.Sydney.init is 1 and $exposed lte 0>>
 		<<if _sydney_location is "late" and Time.schoolDay>>
 			<<if $sydneyScience is 1 and !$sydneySeen.includes("science")>>
-			/* Do nothing. Prevents Sydney from being interactable if their science intro is ready. */
+				/* Do nothing. Prevents Sydney from being interactable if their science intro is ready. */
 			<<else>>
 				<br>
 				You see a figure asleep at one of the pews. Upon closer examination, you realise it's Sydney. <<if Time.hour is 9>><<nnpc_Hes "Sydney">> late for school.<<else>><<nnpc_He "Sydney">> might be late for school if someone doesn't wake <<nnpc_him "Sydney">>.<</if>>
@@ -416,7 +416,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 	An hour passes, and for a few moments the weight of scrutiny lifts.
 	<br><br>
 	<<if $acceptance_breasts_small gte 1000>>
-		<<set _breastSizeName to setup.breastsizes[$player.breastsize].toUpperFirst()>>
+		<<set _breastSizeName to setup.breastSizes[$player.breastsize].toUpperFirst()>>
 		Realisation dawns as you lean back. Your <<breasts>> are beautiful. Why should you care what other people say about them? You've gained the <span class="green">Acceptance: _breastSizeName Breasts</span> trait.
 		<br><br>
 	<</if>>
@@ -427,7 +427,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 	An hour passes, and your breasts are no smaller.
 	<br><br>
 	<<if $acceptance_breasts_big gte 1000>>
-		<<set _breastSizeName to setup.breastsizes[$player.breastsize].toUpperFirst()>>
+		<<set _breastSizeName to setup.breastSizes[$player.breastsize].toUpperFirst()>>
 		Realisation dawns as you lean back. Your <<breasts>> are beautiful. Why should you care what other people say about them? You've gained the <span class="green">Acceptance: _breastSizeName Breasts</span> trait.
 		<br><br>
 	<</if>>
@@ -502,8 +502,8 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 
 		<<if $player.gender_appearance is "f" or $player.perceived_breastsize gte 3 and (!$worn.upper.type.includes("naked") or !$worn.under_upper.type.includes("naked"))>>
 			<<if hasSexStat("exhibitionism", 4)>>
-			<<link [[Flash chest|Temple Thurible Flash]]>><</link>><<exhibitionist4>>
-			<br>
+				<<link [[Flash chest|Temple Thurible Flash]]>><</link>><<exhibitionismLabel 4>>
+				<br>
 			<</if>>
 		<</if>>
 
@@ -514,14 +514,14 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 
 	<<elseif $rng gte 21>>
 
-	<<prayoptions>>
+		<<prayoptions>>
 
 	<<else>>
 		<<generateTemple 1>><<person1>>A <<person>> dressed as a <<monk>> sits close beside you. Very close. <<He>> rests a hand on your thigh. "Don't cause a fuss," <<he>> whispers, "or I'll say you attacked me. Who will they believe?"
 		<br><br>
 		<<if $angel gte 6>>
-		<<link [[Guilt|Temple Guilt]]>><</link>><<angel>>
-		<br>
+			<<link [[Guilt|Temple Guilt]]>><</link>><<angel>>
+			<br>
 		<</if>>
 		<<link [[Endure|Temple Rape]]>><<set $molestationstart to 1>><</link>>
 		<br>
@@ -535,7 +535,7 @@ You are in the main hall of the temple. Stone walls and pillars tower into darkn
 
 <<set $outside to 0>><<set $location to "temple">><<temple_effects>><<effects>>
 
-You make eye contact with the <<person>>. This time <<he>> doesn't look away. <<pullupall>><<exhibitionism4>>
+You make eye contact with the <<person>>. This time <<he>> doesn't look away. <<pullUpAll>><<exhibitionismMessage 4>>
 
 The thurible clatters against the ground as the <<person>> raises <<his>> hands to <<his>> face. "So careless," says a stern voice. You cover back up. A <<generate2>><<person2>><<monk>> storms around the pews and grasps the <<person1>><<persons>> arm. "Come on," <<person2>><<he>> says. "It's the paddle for you."
 <br><br>
@@ -732,10 +732,10 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 	<<maninit>>
 	<<enable_rescue>>
 	The <<persons>> fondling becomes more aggressive. The tall pews hide <<his>> actions from view.
-		<<if $rng gte 81>>
-			<<He>> gags you with <<his>> hand and licks your cheek.
-			<<neutral 1>><<hand_gag 0 left>>
-		<</if>>
+	<<if $rng gte 81>>
+		<<He>> gags you with <<his>> hand and licks your cheek.
+		<<neutral 1>><<hand_gag 0 left>>
+	<</if>>
 	<br><br>
 <</if>>
 
@@ -818,7 +818,7 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 	<<sydneyMass>>
 <<else>>
 	<br><br>
-	You are called to the front for communion. You kneel in front of Jordan as the other <<if $pronoun is "m">>monks<<else>>nuns<</if>> watch. <<He>> pushes a small piece of bread into your mouth, and holds a cup in front of you.
+	You are called to the front for communion. You kneel in front of Jordan as the other <<if $pronoun is "m">>monks<<else>>nuns<</if>> watch. <<He>> pushes a small piece of bread into your mouth and holds a cup in front of you.
 	<<if playerBellyVisible() or knowsAboutPregnancy("pc", "Jordan")>>
 		As you sip the sweet fluid, you note the lack of an alcoholic aftertaste. You begin to move aside for the next person, but Jordan gently grabs your wrist, pulling you up next to <<him>>.
 		<br><br>
@@ -895,13 +895,19 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 	<br><br>
 	"Welcome," <<he>> says. "I don't recall meeting you. I'm <<nnpc_brother "Jordan">> Jordan." <<He>> bows <<his>> head slightly. "Are you here for the protective measures we provide for the pure-bodied, in the form of chastity belts? Keep in mind that while the impure may also benefit from this service, they do so at a cost."
 	<br><br>
-	<<He>> continues. "Please don't disturb the other <<if $pronoun is "m">>monks<<else>>nuns<</if>>, for they have taken sacred vows and your presence may distract them. We hold mass every Sunday at <<ampm 11 00>>, you should join us if you are able."
+	<<He>> continues. "Please don't disturb the other <<if $pronoun is "m">>monks<<else>>nuns<</if>>, for they have taken sacred vows and your presence may distract them. We hold mass every Sunday at <<ampm 11 00>>. You should join us if you are able."
 	<br><br>
 <<else>>
 	<<npc Jordan>><<person1>>
 	You approach the figure. <<He>> turns to greet you as you near, revealing Jordan's familiar face. "Welcome," <<he>> says.
-	<<if Time.weekDay is 1 and Time.hour lte 11>>
-		"We are holding mass today at <<ampm 11 00>>, you should join us."
+	<<if Time.weekDay is 1 and !$daily.massAttended>>
+		<<if Time.hour lte 10>>
+			"We are holding mass today at <<ampm 11 00>>. You should join us."
+		<<elseif Time.hour is 11 and Time.minute is 0>>
+			"You are just in time for mass at <<ampm 11 00>>. You should join us."
+		<<elseif Time.hour lte 12>>
+			"Mass began at <<ampm 11 00>>. You should join us."
+		<</if>>
 	<</if>>
 	<br><br>
 <</if>>
@@ -937,15 +943,15 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 		<<He>> looks at your crotch with a concerned look on <<his>> face. "If you have a belt-induced parasite problem, we can help for £20."
 		<br><br>
 	<</if>>
-	<<if $kylar_manor_secret is 1>>
-		<<socialiseicon "ask">><<link [[Enquire about the monstrance you found in Kylar's manor|Temple Kylar Monstrance]]>><<set $kylar_manor_secret to 2>><</link>>
+	<<if $kylar.altar.storyStage is 1>>
+		<<socialiseicon "ask">><<link [[Enquire about the monstrance you found in Kylar's manor|Temple Kylar Monstrance]]>><<set $kylar.altar.storyStage to 2>><</link>>
 		<br>
 	<</if>>
 	<<if numberOfEarSlime()>>
 		<<socialiseicon "ask">><<link [[Enquire about ear slime|Temple Slime]]>><</link>>
 		<br>
 	<</if>>
-	<<if $wraith.seen gte 10>>
+	<<if $ivoryWraith.timesMetPc gte 10>>
 		<<wraithicon>><<link [[Enquire about the pale figure|Temple Pale Story]]>><</link>>
 		<br>
 	<</if>>
@@ -956,7 +962,7 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 		<<ind>><<link [[Have parasites removed (£20 0:05)|Temple Parasite]]>><<money -2000>><<pass 5>><</link>>
 		<br>
 	<</if>>
-	<<if $forgiveintro isnot 1 and $fallenangel gte 2>>
+	<<if !Memories.Jordan.has("pcAskedForForgiveness") and $fallenangel gte 2>>
 		<<templeicon "pray">><<link [[Request forgiveness|Temple Forgiveness]]>><</link>><<fallenangel>>
 		<br>
 	<<elseif $money gte 1000000 and $fallenangel gte 2>>
@@ -970,7 +976,11 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 		<<socialiseicon "ask">><<link [[Enquire about joining the temple|Temple Join]]>><</link>>
 		<br>
 	<<elseif !$weekly.templeFire>>
-		<<templeicon "trial">><<link [[Enquire about the trial of purity|Temple Fire Repeat]]>><</link>>
+		<<if Time.weekDay is 1 and Time.hour gte 11 and Time.hour lte 12 and !$daily.massAttended>>
+			<span class="blue">Jordan is too busy with mass to lead the trial of purity.</span>
+		<<else>>
+			<<templeicon "trial">><<link [[Enquire about the trial of purity|Temple Fire Repeat]]>><</link>>
+		<</if>>
 		<br>
 	<</if>>
 	<<if $temple_rank is "initiate">>
@@ -988,8 +998,8 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 		<<schoolicon "library">><<link [[Enquire about the book (0:05)|Temple Book Ask]]>><</link>>
 		<br>
 	<</if>>
-	<<if $jordan_ritual_dance is 2>>
-		<<danubeicon>><<link [[Inform Jordan of what you found beneath the Danube manor|Temple Ritual Inform]]>><<set $jordan_ritual_dance to 3>><</link>>
+	<<if $jordan.missingFlockQuest is "pcFoundRitual">>
+		<<danubeicon>><<link [[Inform Jordan of what you found beneath the Danube manor|Temple Ritual Inform]]>><<set $jordan.missingFlockQuest to "pcReportedRitual">><</link>>
 		<br>
 	<</if>>
 	<<if $spear_vessel is "sea" and !($temple_spear_mission gte 2)>>
@@ -1000,7 +1010,7 @@ You look away from the <<monk>>, and <<he>> continues down the aisle.
 		<<ind>><<link [[Inform Jordan that the spear was taken by pirates|Temple Spear Zephyr]]>><</link>>
 		<br>
 	<</if>>
-	<<if $kylar_altar_research and $kylar_altar_research.includes("library") and !$kylar_altar_research.includes("temple") and !$temple_scriptorium_known>>
+	<<if $kylar.altar.researchDone and $kylar.altar.researchDone.includes("library") and !$kylar.altar.researchDone.includes("temple") and !$temple_scriptorium_known>>
 		<<socialiseicon "ask">><<link [[Ask about the pages missing from the school library|Temple Altar Research Jordan]]>><</link>>
 		<br>
 	<</if>>
@@ -1077,7 +1087,7 @@ You hear a door open, and a <<monk>> emerges from a staircase, leading up from s
 Jordan listens in silence, without moving an inch. "Thank you," <<he>> says, looking through you. "You've saved more than one person today." <<He>> produces a leather whip from beneath <<his>> vestments, then tightens it. "Forgive me, but I must leave at once." <<He>> strides away and disappears down a staircase leading underground.
 <br><br>
 
-<<link [[Next|Temple]]>><<set $daily.jordanMissing to 1>><<endevent>><</link>>
+<<link [[Next|Temple]]>><<set $daily.jordan.leftAfterRitualReport to true>><<endevent>><</link>>
 <br>
 
 :: Temple Harass Inform
@@ -1085,21 +1095,21 @@ Jordan listens in silence, without moving an inch. "Thank you," <<he>> says, loo
 
 <<if $temple_harassed gte 2>>
 
-You tell Jordan you were attacked. <<He>> listens without a word, only speaking once you're finished. "Thank you, child," <<he>> says. "You've handled this appropriately. I'll see the offenders are disciplined."
-<br><br>
+	You tell Jordan you were attacked. <<He>> listens without a word, only speaking once you're finished. "Thank you, child," <<he>> says. "You've handled this appropriately. I'll see the offenders are disciplined."
+	<br><br>
 
-<<He>> doesn't explain the discipline <<he>> means, but <<he>> sounds sincere.
-<<ggstress>><<lltrauma>><<stress 12>><<trauma -12>>
-<br><br>
+	<<He>> doesn't explain the discipline <<he>> means, but <<he>> sounds sincere.
+	<<ggstress>><<lltrauma>><<stress 12>><<trauma -12>>
+	<br><br>
 
 <<else>>
 
-You tell Jordan you were attacked. <<He>> listens without a word, only speaking once you're finished. "Thank you, child," <<he>> says. "You've handled this appropriately. I'll see the offender is disciplined."
-<br><br>
+	You tell Jordan you were attacked. <<He>> listens without a word, only speaking once you're finished. "Thank you, child," <<he>> says. "You've handled this appropriately. I'll see the offender is disciplined."
+	<br><br>
 
-<<He>> doesn't explain the discipline <<he>> means, but <<he>> sounds sincere.
-<<gstress>><<ltrauma>><<stress 6>><<trauma -6>>
-<br><br>
+	<<He>> doesn't explain the discipline <<he>> means, but <<he>> sounds sincere.
+	<<gstress>><<ltrauma>><<stress 6>><<trauma -6>>
+	<br><br>
 
 <</if>>
 
@@ -1157,20 +1167,20 @@ You tell Jordan you were attacked. <<He>> listens without a word, only speaking 
 	<<else>>
 		"I'm sorry, child," Jordan says. "Admission to the <<sister>>hood is restricted to virgins and those who have made amends via the trial of purity."
 		<br><br>
-			<<if $fame.good gte 0>>
-				<<templeicon "trial">><<link [[Ask about trial|Temple Trial Intro]]>><</link>>
-				<br>
-				<<getouticon>><<link [[Leave|Temple]]>><<endevent>><</link>>
-				<br>
-			<<else>>
-				"You also need a modest reputation for kindness. We do important work, and it requires people trust us. If you pray here, you'll often see someone going round with a collection plate. Giving to charity would be a good way to prove yourself."
-				<br><br>
-				"Return when you're better known, and we'll discuss the next step. Thank you for your interest." <<He>> turns back to the altar.
-				<br><br>
-				<<endevent>>
-				<<link [[Next|Temple]]>><</link>>
-				<br>
-			<</if>>
+		<<if $fame.good gte 0>>
+			<<templeicon "trial">><<link [[Ask about trial|Temple Trial Intro]]>><</link>>
+			<br>
+			<<getouticon>><<link [[Leave|Temple]]>><<endevent>><</link>>
+			<br>
+		<<else>>
+			"You also need a modest reputation for kindness. We do important work, and it requires people trust us. If you pray here, you'll often see someone going round with a collection plate. Giving to charity would be a good way to prove yourself."
+			<br><br>
+			"Return when you're better known, and we'll discuss the next step. Thank you for your interest." <<He>> turns back to the altar.
+			<br><br>
+			<<endevent>>
+			<<link [[Next|Temple]]>><</link>>
+			<br>
+		<</if>>
 		<br><br>
 	<</if>>
 <</if>>
@@ -1180,7 +1190,7 @@ You tell Jordan you were attacked. <<He>> listens without a word, only speaking 
 <<set $outside to 0>><<set $location to "temple">><<temple_effects>><<effects>>
 <<if !playerChastity()>>
 	"We fit chastity belts to any virgin who should want one.
-	<<if playerBellyVisible()>>
+	<<if playerBellyVisible() or (getActivePregnancy("pc", "vagina")?.awareOfPregnancy.includes("Jordan") or getActivePregnancy("pc", "anus")?.awareOfPregnancy.includes("Jordan"))>>
 		However, for safety reasons, we can't give them to those bearing life in their womb. Apologies."
 	<<else>>
 		You will need to undergo a brief examination beforehand to verify your purity. If you are not a virgin, then we can provide you with a belt for £80. If you already have a chastity belt, an anal shield can be fitted for £50. Even virgins must pay for the shield, however."
@@ -1195,7 +1205,7 @@ You tell Jordan you were attacked. <<He>> listens without a word, only speaking 
 	<br><br>
 <<else>>
 	<<if playerBellyVisible()>>
-		<<setKnowsAboutPregnancy("pc", "Jordan")>>
+		<<setKnowsAboutPregnancy "pc" "Jordan">>
 		<<if playerChastity("vagina") and $worn.genitals.name is "chastity belt">>
 			"We should remove yours immediately. It's unsafe to wear one while pregnant."
 		<<elseif playerChastity("vagina")>>
@@ -1387,27 +1397,27 @@ The fondling continues for a few minutes. Finally, <<he>> finishes <<his>> work.
 		<</if>>
 
 		<<He>> turns away to let you dress.
-			<<if $grace gte 90>>
-				<<wearProp "cash four">>
-				Without looking, <<he>> places an envelope on the shelf beside you. "Your monthly allowance. Your behaviour has been remarkable. <span class="green">You're a credit to our faith, and every one of us could learn from you.</span> Thank you." <<npcincr "Jordan" love 2>><<glove>>
-				<br><br>
-				You open the envelope. There's <span class="gold">£<<print ($grace * 40)>></span> inside.
-				<<money `($grace * 4000)`>>
-			<<elseif $grace gte 50>>
-				<<wearProp "cash three">>
-				Without looking, <<he>> places an envelope on the shelf beside you. "Your monthly allowance. <span class="teal">You've been an upstanding member of our faith</span> and deserve every penny."
-				<br><br>
-				You open the envelope. There's <span class="gold">£<<print ($grace * 40)>></span> inside.
-				<<money `($grace * 4000)`>>
-			<<elseif $grace gte 1>>
-				<<wearProp "cash two">>
-				Without looking, <<he>> places an envelope on the shelf beside you. "Your monthly allowance. <span class="lblue">You've been an upstanding member of our faith.</span> There is room for improvement, but such is true of us all. We should strive to be better each day."
-				<br><br>
-				You open the envelope. There's <span class="gold">£<<print ($grace * 40)>></span> inside.
-				<<money `($grace * 4000)`>>
-			<<else>>
-				<span class="red">"Though pure, your behaviour hasn't been appropriate for a member of our faith,"</span> <<he>> says. "We know you can do better. As such, we've decided to withhold your allowance this month. I hope I can pay you next time."
-			<</if>>
+		<<if $grace gte 90>>
+			<<wearProp "cash four">>
+			Without looking, <<he>> places an envelope on the shelf beside you. "Your monthly allowance. Your behaviour has been remarkable. <span class="green">You're a credit to our faith, and every one of us could learn from you.</span> Thank you." <<npcincr "Jordan" love 2>><<glove>>
+			<br><br>
+			You open the envelope. There's <span class="gold">£<<print ($grace * 40)>></span> inside.
+			<<money `($grace * 4000)`>>
+		<<elseif $grace gte 50>>
+			<<wearProp "cash three">>
+			Without looking, <<he>> places an envelope on the shelf beside you. "Your monthly allowance. <span class="teal">You've been an upstanding member of our faith</span> and deserve every penny."
+			<br><br>
+			You open the envelope. There's <span class="gold">£<<print ($grace * 40)>></span> inside.
+			<<money `($grace * 4000)`>>
+		<<elseif $grace gte 1>>
+			<<wearProp "cash two">>
+			Without looking, <<he>> places an envelope on the shelf beside you. "Your monthly allowance. <span class="lblue">You've been an upstanding member of our faith.</span> There is room for improvement, but such is true of us all. We should strive to be better each day."
+			<br><br>
+			You open the envelope. There's <span class="gold">£<<print ($grace * 40)>></span> inside.
+			<<money `($grace * 4000)`>>
+		<<else>>
+			<span class="red">"Though pure, your behaviour hasn't been appropriate for a member of our faith,"</span> <<he>> says. "We know you can do better. As such, we've decided to withhold your allowance this month. I hope I can pay you next time."
+		<</if>>
 
 		<br><br>
 		<<link [[Next|Temple]]>><<endevent>><<clotheson>><</link>>
@@ -1791,8 +1801,8 @@ You look down to examine it yourself. It doesn't feel as tight or uncomfortable 
 	They bow, and leave in opposite directions.
 	<br><br>
 
-	<<if !$gwylanSeen?.includes("chastity")>>
-		<<set $gwylanJordanChastity to true>>
+	<<if !Memories.Gwylan.has("chastityBelt")>>
+		<<run Memories.Gwylan.add("jordanChastityParasite")>>
 	<</if>>
 <</if>>
 
@@ -1894,7 +1904,7 @@ You fight through the shame and speak.
 	That's a lot of money, but you can't think of any other way.
 <</if>>
 <br><br>
-<<set $forgiveintro to 1>>
+<<run Memories.Jordan.add("pcAskedForForgiveness")>>
 <<endevent>>
 <<link [[Next|Temple]]>><</link>>
 <br>
@@ -2137,10 +2147,10 @@ You describe the problems you've had and how they started when a slime entered y
 "It doesn't matter though," <<he>> adds. "The old temple <i>sank beneath the lake</i> centuries ago. Students sometimes go out there after school. Entering the forest alone is a bad idea, and the ruin is... tainted."
 <br><br>
 
-<<He>> closes <<his>> eyes, and takes a deep breath. "There is someone who may be able to aid you in the short term. <span class="blue">From our garden, a much shorter walk into the forest, is the home of a clothier and collector.</span>
+<<He>> closes <<his>> eyes and takes a deep breath. "There is someone who may be able to aid you in the short term. <span class="blue">From our garden, a much shorter walk into the forest, is the home of a clothier and collector.</span>
 <<nnpc_He "Gwylan">> has remedies and methods long lost to the public, and to us." <<He>> sounds the slightest bit ashamed at the last part.
-<<if !$gwylanSeen?.includes("ear_slime")>>
-	<<set $gwylanJordanSlime to true>>
+<<if !Memories.Gwylan.has("earSlime")>>
+	<<run Memories.Gwylan.add("jordanEarSlime")>>
 <</if>>
 <br><br>
 
@@ -2152,7 +2162,7 @@ You describe the problems you've had and how they started when a slime entered y
 :: Temple Pale Story
 <<set $outside to 0>><<set $location to "temple">><<temple_effects>><<effects>>
 
-You tell Jordan about the ghostly figure <<if $wraith.state is "haunt">>that's been tormenting you<<else>>that you've encountered<</if>>. You describe what you've seen it do and where you've seen it. Jordan winces at a few of the details.
+You tell Jordan about the ghostly figure <<if $ivoryWraith.state is "haunt">>that's been tormenting you<<else>>that you've encountered<</if>>. You describe what you've seen it do and where you've seen it. Jordan winces at a few of the details.
 <br><br>
 
 <<He>> stays silent for a long time. <<He>> slowly turns to you and gives a deep sigh. "It's not a pleasant story. It predates the founding of our order, but was instrumental in it." Jordan gestures for you to walk with <<him>>. You follow as <<he>> continues.
@@ -2174,7 +2184,7 @@ You tell Jordan about the ghostly figure <<if $wraith.state is "haunt">>that's b
 <br><br>
 
 "There's one constant through all their appearances. They always wore a precious piece of jewellery, believed to have divine significance. It was a necklace,
-<<if ["haunt", "despair"].includes($wraith.state)>>
+<<if ["haunt", "despair"].includes($ivoryWraith.state)>>
 	<span class="red">carved from ivory and set with large sapphires.</span>"
 <<else>>
 	carved from ivory and set with large sapphires."
@@ -2235,8 +2245,8 @@ Jordan watches, impassive, as the initiates work. The <<monk>> pokes a pair of b
 The <<monk>> and initiates watch as the coals heat. They soon glow. The initiates lift their shovels and push the topmost coals onto the earth. They don't stop there. They continue to spread the coals. They soon have the fire spread into a thin rectangle, its foot beside yours.
 <br><br>
 <<if !$worn.feet.type.includes("naked") or !$worn.legs.type.includes("naked")>>
-"Remove your footwear," the <<person2>><<monk>> says. You do so. <<feetstrip>><<legsstrip>>
-<br><br>
+	"Remove your footwear," the <<person2>><<monk>> says. You do so. <<feetstrip>><<legsstrip>>
+	<br><br>
 <</if>>
 
 <<person1>>"The trial of purity requires you walk across the bed before you," Jordan says. "At least one foot must touch them at all times. Don't be afraid. The fire won't hurt you, but your mind might deceive you into thinking otherwise."
@@ -2623,7 +2633,7 @@ The <<person1>><<monk>> pushes the gag into your mouth and ties it firm behind y
 	A <<person2>><<monk>> to <<person1>><<his>> side fiddles with your collar for a moment, before abruptly stopping. Wordlessly, <<he>> attaches the leash to your arms instead.
 <<else>>
 	<<leash 21>>
-	A <<person2>><<monk>> to <<person1>><<his>> side wraps a collar around your neck. <<He>> holds the attached leash, and tugs.
+	A <<person2>><<monk>> to <<person1>><<his>> side wraps a collar around your neck. <<He>> holds the attached leash and tugs.
 <</if>>
 <br><br>
 <<pass 3>>
@@ -2846,7 +2856,7 @@ You're led through the tunnel and back to the temple. The others are silent the 
 	<<set $masturbationstat += 1>>
 	<<masturbationstart>>
 	<<set $timer to random(10, 30)>>
-	You search for a secluded spot. It's not easy, as the temple is so busy. You watch a pillar in the corner of the room for several minutes. No one goes behind it. You sneak over and sit. <<exhibitionism4>>
+	You search for a secluded spot. It's not easy, as the temple is so busy. You watch a pillar in the corner of the room for several minutes. No one goes behind it. You sneak over and sit. <<exhibitionismMessage 4>>
 	<<if $angel gte 6>>
 		<span class="red">You feel disgusted with yourself.</span>
 		<br><br>
@@ -2855,7 +2865,7 @@ You're led through the tunnel and back to the temple. The others are silent the 
 <<masturbationeffects>>
 <<masturbationactions>>
 
-<<if $corruptionMasturbation>>
+<<if $earSlime.forcedMasturbation>>
 	<span class="red">The slime in your ear will not allow you to stop.</span>
 <</if>>
 <div id="masturbationButtons">
@@ -3043,7 +3053,7 @@ On the other side of <<him>>,
 <<if $sydneySeen is undefined>>
 	<<npc Sydney 6>><<person6>>
 	<<set $sydneySeen.pushUnique("anguish")>><<set $sydneyFirstSeen to "anguish">>
-	you see a <<personsimple>> with <<npcHairColour "Sydney">> hair tied back in a ponytail and glasses. You've seen <<him>> before. It's Sydney, an initiate known for <<his>> innocent nature and work ethic. <<He>> gives you a knowing nod. Before you can examine the rest of the initiates,
+	you see a <<personSimple>> with <<npcHairColour "Sydney">> hair tied back in a ponytail and glasses. You've seen <<him>> before. It's Sydney, an initiate known for <<his>> innocent nature and work ethic. <<He>> gives you a knowing nod. Before you can examine the rest of the initiates,
 <<else>>
 	<<npc Sydney 6>><<person6>>
 	you see Sydney.
@@ -3389,7 +3399,7 @@ Sydney mutters something. You can barely hear it. "...only burns away impurity. 
 <<templeicon "trialcontinue">><<link [[Throw yourself into the flame (1:00)|Temple Vigil 11]]>><<stress 10>><<pain 10>><</link>><<ggstress>><<ggpain>>
 <br>
 <<if $sydneyromance is 1 or C.npc.Sydney.love gte 90>>
-	<<templeicon "trialcontinue">><<link [[Take Sydney's hand (1:00)|Temple Vigil 11]]>><<set $phase to 2>><<stress 8>><<pain 8>><</link>><<gstress>><<gpain>><<handholdingvirginitywarning>><<NPCvirginitywarning "Sydney" "handholding">>
+	<<templeicon "trialcontinue">><<link [[Take Sydney's hand (1:00)|Temple Vigil 11]]>><<set $phase to 2>><<stress 8>><<pain 8>><</link>><<gstress>><<gpain>>
 	<br>
 <</if>>
 <<refuseicon>><<link [[Refuse|Temple Vigil Refuse]]>><</link>>
@@ -3416,7 +3426,7 @@ Still, the heat stings even from here.<<pain 2>><<gpain>>
 <<templeicon "trialcontinue">><<link [[Throw yourself into the flame (1:00)|Temple Vigil 11]]>><<stress 10>><<pain 10>><</link>><<ggstress>><<ggpain>>
 <br>
 <<if $sydneyromance is 1 or C.npc.Sydney.love gte 90>>
-	<<templeicon "trialcontinue">><<link [[Take Sydney's hand (1:00)|Temple Vigil 11]]>><<set $phase to 2>><<pain 8>><</link>><<gpain>><<handholdingvirginitywarning>><<NPCvirginitywarning "Sydney" "handholding">>
+	<<templeicon "trialcontinue">><<link [[Take Sydney's hand (1:00)|Temple Vigil 11]]>><<set $phase to 2>><<pain 8>><</link>><<gpain>>
 	<br>
 <</if>>
 <<templeicon "trialbail">><<link [[Refuse|Temple Vigil Refuse 2]]>><<clotheson>><<set $weekly.trialFailed to "pyre">><</link>>
@@ -3444,7 +3454,7 @@ Jordan waits for you and helps you to your feet. "You did very well, child," <<h
 
 <<if $phase is 2>>
 	<<canvas-model-override "arm_left" "idle">>
-	You take Sydney by the hand. <<person6>><<His>> doubts vanish from <<his>> face, and <<he>> smiles at you once more. <<takeHandholdingVirginity "Sydney" "romantic">>
+	You take Sydney by the hand. <<person6>><<His>> doubts vanish from <<his>> face, and <<he>> smiles at you once more. <<holdHands "Sydney" "romantic">>
 	<br><br>
 <</if>>
 
@@ -3456,7 +3466,7 @@ The <<person2>><<person>> stares at the fire with grim determination, <<his>> kn
 	Sydney holds your hand tighter.
 <<elseif $templePromised is "Sydney">>
 	<<set $phase to 2>><<canvas-model-override "arm_left" "idle">>
-	Sydney stumbles next to you. You catch <<person6>><<him>> and take <<his>> hand for stability. <<takeHandholdingVirginity "Sydney" "romantic">>
+	Sydney stumbles next to you. You catch <<person6>><<him>> and take <<his>> hand for stability. <<holdHands "Sydney" "romantic">>
 <<else>>
 	Sydney repeats something, but is drowned out by the crackle of the flame.
 <</if>>

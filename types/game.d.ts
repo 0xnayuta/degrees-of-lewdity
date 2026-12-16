@@ -5,8 +5,14 @@ declare module "twine-sugarcube" {
 		 * This is not guaranteed to be set.
 		 */
 		statFreeze?: boolean;
+		/** If the Quietus vision is running. Set by `<<quietusStart>>` and cleared by unfreezing.
+		 * Hides the PC's Statistics, shows the journal's Quietus section, and stops clothes getting wet. */
+		quietusRunning?: true;
 		gamemode?: "normal" | "hard" | "soft";
 		passage: string;
+		previousPassage?: string;
+		/** @deprecated Old saves only. */
+		passage_mirror?: string;
 		location: string;
 		phase: number | string;
 		rng: number;
@@ -19,7 +25,7 @@ declare module "twine-sugarcube" {
 		/**
 		 * Normally a number, although in some situations was assigned as potentially undefined.
 		 */
-		startDate: number | undefined;
+		startDate: TimeStamp | undefined;
 
 		effectsmessage: number;
 		loveInterest_message: number;
@@ -33,49 +39,11 @@ declare module "twine-sugarcube" {
 		physiquechange: 1;
 		home_event_timer: number;
 
-		rentTime: number;
-		babyRent: number;
-		rentMoney: number;
-		baileyRefusedToPayTotal: number;
-		baileyRefusedToPayTotalStat: number;
-
-		rentThug: {
-			anger: number;
-			angerCountdown: number;
-			traps: [];
-		} | null;
-
-		bailey_confiscation: {
-			items: Array<
-				| { source: "clothing"; slot: string; name: string; value: number; item: object }
-				| { source: "furniture"; category: string; id: string; name: string; value: number }
-			>;
-			day: number;
-		} | null;
-		bailey_confiscation_lost: 0 | 1;
-
 		loveInterest: {
 			primary: string;
 			secondary: string;
 			tertiary: string;
 		};
-
-		robin: {
-			timer: {
-				customer: number;
-				hurt: number;
-			};
-			hurtReason: "nothing";
-			stayup: 0 | 1 | 2;
-			moneyModifier: number;
-		};
-		robinpaid: undefined | 1;
-		robinPayout?: 0 | 1;
-		robinmoney: number;
-		robindebt: number;
-		robindebtlimit: number;
-		robindebtevent: number;
-		robineventnote?: 0 | 1;
 
 		loft_kylar: number;
 		loft_spray: number;
@@ -94,9 +62,6 @@ declare module "twine-sugarcube" {
 		sydneyGlassesNotice: undefined | 1;
 
 		park_fame: number;
-
-		syndromewolves: 1;
-		wolfcavepatrol: 1;
 
 		brothelVending: {
 			condomsSold: number;
@@ -118,39 +83,14 @@ declare module "twine-sugarcube" {
 			intro: boolean;
 		};
 		brothel_escortjob: {
-			date: number;
+			date: TimeStamp;
 			missed: boolean;
 		};
-
-		museuminterest: number;
-		museumhorseintro?: 1 | 0;
-		museumhorse?: 1;
-		museumduckintro?: 1 | 0;
-		museumduck?: 1;
 
 		pound: {
 			sneak: number;
 			compete: number;
 			tasks: any[];
-		};
-
-		farm: {
-			milking: {
-				alexNightEvent: boolean;
-				catchChance: string /* Why tf is this a string */;
-				caught: boolean;
-				dayMilking: boolean;
-			};
-			stock?: {};
-			woodland: number;
-			barn: number;
-			coop: number;
-			kennel: number;
-			still_timer: {};
-			tower: number;
-			tower_guard: boolean;
-			tower_guard_unpaid: number;
-			tower_guard_patience: number;
 		};
 
 		photo: {
@@ -203,6 +143,8 @@ declare module "twine-sugarcube" {
 		chimera: ChimeraState;
 
 		facelayer: "back" | "front";
+
+		collapsedDropdowns: string[];
 	}
 
 	export interface SugarCubeSetupObject {

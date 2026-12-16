@@ -68,6 +68,7 @@ $(document).on(":passagestart", () => {
 						"rainbow",
 						"lightning",
 						"lightningPulse",
+						"bannerFireworks",
 					],
 					resizable: true,
 				});

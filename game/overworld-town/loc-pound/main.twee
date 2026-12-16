@@ -37,7 +37,7 @@ You are in the dog pound on Starfish Street. Stray <<pound_text>> fill the cages
 	<<if !Time.openingHours() and Time.hour isnot $closinghour>>
 		<br>
 		<<if hasSexStat("deviancy", 2) and $pound.sneak is 0 and beastSexEnabledForType("dog", $monster is 1)>>
-			<<prisonicon "cell">><<link [[Tease (0:05)|Pound Tease]]>><<pass 5>><<set $pound.sneak to 1>><<arousal 600>><</link>><<deviant2>><<garousal>>
+			<<prisonicon "cell">><<link [[Tease (0:05)|Pound Tease]]>><<pass 5>><<set $pound.sneak to 1>><<arousal 600>><</link>><<deviancyLabel 2>><<garousal>>
 			<br>
 		<</if>>
 		<<if $pound.progress is 4>>
@@ -48,17 +48,68 @@ You are in the dog pound on Starfish Street. Stray <<pound_text>> fill the cages
 	<br>
 
 	<<if Time.openingHours() and $exposed lt 1>>
+		<<if !$daily.poundDescriptionBadEndFlashback and $flashbacks gte 1 and $controlled is 0 and $badEndStats.find(stat => stat.source === "Pound")>>
+			<<set $daily.poundDescriptionBadEndFlashback to true>>
+			<br>
+			<span class="red">Flashbacks to your captivity at the pound intrude.</span> You don't feel safe here.<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
+			<br>
+		<</if>>
 		<br>
 		Staff go about their business.
-		<<if Time.hour gte 18>>
-			Some stand around chatting in the rear courtyard, as if they have nothing better to do.
-		<<elseif Time.hour gte 14>>
-			A well-dressed couple examine a line-up of <<pound_text>> in the rear courtyard, considering adoption.
-		<<elseif Time.hour gte 10>>
-			Some <<pound_text>> have been let loose in the rear courtyard.
-		<<else>>
 
+		<<cleareventpool>>
+
+		<<addinlineevent "pound_description_normal" 1>>
+			<<if Time.hour gte 18>>
+				Some stand around chatting in the rear courtyard, as if they have nothing better to do.
+			<<elseif Time.hour gte 14>>
+				A well-dressed couple examine a line-up of <<pound_text>> in the rear courtyard, considering adoption.
+			<<elseif Time.hour gte 10>>
+				Some <<pound_text>> have been let loose in the rear courtyard.
+			<<else>>
+
+			<</if>>
+		<</addinlineevent>>
+
+		<<if !$daily.poundDescriptionBestialityFame and $fame.bestiality gte 400>>
+			<<addinlineevent "pound_description_bestiality_fame" 0.2>>
+				<<set $daily.poundDescriptionBestialityFame to true>>
+				<<generate2>>
+				A <<person2>><<person>> notices you enter and whispers something to another staff member. You feel their eyes follow you for the rest of your visit.<<stress 6>><<gstress>>
+			<</addinlineevent>>
 		<</if>>
+
+		<<if !$daily.poundDescriptionCollarTease and $worn.neck.collared>>
+			<<addinlineevent "pound_description_collar_tease" 0.2>>
+				<<set $daily.poundDescriptionCollarTease to true>>
+				<<generate2>>
+				A <<person2>><<person>> regards you.
+				<<if $worn.neck.type.includes("leash")>>
+					"Nice leash," <<he>> says. "Looking for a <<master>>?"
+				<<else>>
+					"Nice collar," <<he>> says. "You'd fit right in."
+				<</if>>
+				<<He>> leers at your body with obvious desire.<<stress 6>><<gstress>>
+			<</addinlineevent>>
+		<</if>>
+
+		<<if !$daily.poundDescriptionBadEndTease and $badEndStats.find(stat => stat.source === "Pound")>>
+			<<addinlineevent "pound_description_bad_end_tease" 0.2>>
+				<<set $daily.poundDescriptionBadEndTease to true>>
+				<<generate2>>
+				A <<person2>><<person>> stops working to regard you.
+				<<print either(
+					`"Back for more?" <<he>> says.`,
+					`"Dogs like you belong in a cage," <<he>> says.`,
+					`"Aren't you supposed to be wearing a muzzle?" <<he>> says.`,
+					`<<if $worn.neck.type.includes("leash")>>"Leashed and everything," <<he>> says. "You ready to join the strays again?"<<elseif $worn.neck.collared>>"That collar suits you," <<he>> says. "You ready to join the strays again?"<<else>>"You'd look better in a collar," <<he>> says.<</if>>`
+				)>>
+				You recognise <<him>> as one of the people who held you captive here.<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
+			<</addinlineevent>>
+		<</if>>
+
+		<<runeventpool>>
+
 		<br>
 		<<if $pound.progress is 0>>
 			<<socialiseicon "ask">><<link [[Ask for work|Pound Ask]]>><<set $pound.progress to 1>><<endevent>><</link>>
@@ -90,7 +141,7 @@ You are in the dog pound on Starfish Street. Stray <<pound_text>> fill the cages
 <<wearProp "key">>
 <<endevent>>
 <<loadNPC 0 "black_dog">>
-The key is in its usual place. There's nothing stopping you from unlocking the cage, and holding it wide open for the <<beasttype>> within. <<bHis>> yellow eyes appear in the dark. <<bHe 0>> regards you a moment, before stepping into the light.
+The key is in its usual place. There's nothing stopping you from unlocking the cage and holding it wide open for the <<beasttype>> within. <<bHis>> yellow eyes appear in the dark. <<bHe 0>> regards you a moment, before stepping into the light.
 <br><br>
 
 <<bHe>> hesitates, as if expecting a trick, then walks the rest of the way.
@@ -186,7 +237,7 @@ You pull on the <<beasttype 0>>'s collar and run for a gap in the lights.
 :: Pound Free 3
 <<effects>>
 <<bind>>
-There's no chance of victory. You can't even see the blow that sends you to the ground, a weight keeps you there. "Got <<phim>>," says a <<person3>><<personssimple>> voice. "Where'd the mutt go?"
+There's no chance of victory. You can't even see the blow that sends you to the ground, a weight keeps you there. "Got <<phim>>," says a <<person3>><<personsSimple>> voice. "Where'd the mutt go?"
 <br>
 There's a pause. "Where'd it go?"
 <br>
@@ -306,7 +357,7 @@ They surround you. You'd need to fight your way out. There are a lot of them, yo
 	<br><br>
 
 	The <<person2>><<person>> kneels down in front of you. "A built-in shock function could be useful, but it's too identifying." <<He>> looks closer, holding your head still by your muzzle.
-	"Just tie a cord around it for now." The <<person1>><<person>> pushes your head to the side, and starts to tie a leash to your collar. As soon as <<he>> removes <<his>> hands,
+	"Just tie a cord around it for now." The <<person1>><<person>> pushes your head to the side and starts to tie a leash to your collar. As soon as <<he>> removes <<his>> hands,
 	<span class="green">the leash falls away as if it was never tied.</span> <<He>> ties it again, <span class="green">only for it to fall away once more</span>.
 	<br><br>
 
@@ -314,7 +365,7 @@ They surround you. You'd need to fight your way out. There are a lot of them, yo
 	The crowd holds you tightly, restraining your arms behind you. "Don't get used to walking, <<bitch>>. You'll be crawling as soon as we get a leash on you. Move."
 	<br><br>
 
-	You're helpless to resist as they push you down the corridor. The <<person1>><<person>> steers you, making sure your exposure is on display for everyone. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake, and observe from their cages.<<lllpound_status>><<pound_status -10>>
+	You're helpless to resist as they push you down the corridor. The <<person1>><<person>> steers you, making sure your exposure is on display for everyone. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake and observe from their cages.<<lllpound_status>><<pound_status -10>>
 	<br><br>
 
 	<<link [[Next|Pound Abduction Gwylan Rescue]]>><<set $phase to "free">><</link>>
@@ -346,7 +397,7 @@ They surround you. You'd need to fight your way out. There are a lot of them, yo
 :: Pound Free Crawl
 <<effects>>
 
-You crawl around the room on all fours, the <<person>> following behind with the leash in <<his>> hand. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake, and observe from their cages.<<lllpound_status>><<pound_status -10>>
+You crawl around the room on all fours, the <<person>> following behind with the leash in <<his>> hand. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake and observe from their cages.<<lllpound_status>><<pound_status -10>>
 <br><br>
 
 <<link [[Next|Pound Free 6]]>><</link>>
@@ -359,7 +410,7 @@ You crawl around the room on all fours, the <<person>> following behind with the
 You rise to your feet. Or try to. The <<person>> kicks you down. "Dogs don't walk like that," <<he>> says. "Now stay down, or we'll make you."
 <br><br>
 
-You crawl around the room on all fours, the <<person>> following behind with the leash in <<his>> hand. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake, and observe from their cages.<<lllpound_status>><<pound_status -10>>
+You crawl around the room on all fours, the <<person>> following behind with the leash in <<his>> hand. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake and observe from their cages.<<lllpound_status>><<pound_status -10>>
 <br><br>
 
 <<link [[Next|Pound Free 6]]>><</link>>
@@ -370,7 +421,7 @@ You crawl around the room on all fours, the <<person>> following behind with the
 :: Pound Free Refuse
 <<effects>>
 
-You refuse to budge, but the <<person>> gives your <<bottom>> a solid kick, jolting you forward. <<He>> delivers another, and another. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake, and observe from their cages.<<lllpound_status>><<pound_status -10>>
+You refuse to budge, but the <<person>> gives your <<bottom>> a solid kick, jolting you forward. <<He>> delivers another, and another. The staff watch, ogling your body and enjoying your humiliation. They're not the only ones. The <<pound_text>> are well-awake and observe from their cages.<<lllpound_status>><<pound_status -10>>
 <br><br>
 
 <<link [[Next|Pound Free 6]]>><</link>>
@@ -387,7 +438,7 @@ You refuse to budge, but the <<person>> gives your <<bottom>> a solid kick, jolt
 <br><br>
 The others laugh. "You want to fuck a dog? Be my guest."
 <br><br>
-The <<person>> receives the leash. <<He>> holds it taut as <<he>> kneels next to you, and pulls your <<bottom>> closer.
+The <<person>> receives the leash. <<He>> holds it taut as <<he>> kneels next to you and pulls your <<bottom>> closer.
 <br><br>
 
 <<link [[Next|Pound Free Rape]]>><<set $molestationstart to 1>><</link>>
@@ -584,12 +635,12 @@ A <<person>> takes your leash and leans in. "They used to respect you," <<he>> s
 	<<link [[Ignore|Pound Work Intervene Ignore]]>><</link>>
 	<br>
 <<else>>
-	<<if $slimePoundIgnored>>
+	<<if $earSlime.poundIgnored>>
 		You ignore the ear slime's command and choose how you want to work.
-		<<unset $slimePoundIgnored>>
+		<<unset $earSlime.poundIgnored>>
 		<br><br>
 		<<stray_happiness_text>>
-	<<elseif $slimePoundDefy>>
+	<<elseif $earSlime.poundDefy>>
 		<<if $earSlime.corruption gte (currentSkillValue('willpower') / 10)>>
 			<<set $earSlime.defyCooldown += 2>>
 			The slime tries to assert control. <span class="red">It overpowers your will,</span> forcing you to do what it wants.
@@ -600,8 +651,8 @@ A <<person>> takes your leash and leans in. "They used to respect you," <<he>> s
 			You try to ignore the command from the slime and continue on. You feel it try, <span class="green">but fail,</span> to force you to work in a specific way.
 			<br><br>
 			<<stray_happiness_text>>
-			<<unset $slimePoundDefy>>
-			<<unset $slimePoundTask>>
+			<<unset $earSlime.poundDefy>>
+			<<unset $earSlime.poundTask>>
 		<</if>>
 	<<else>>
 		<<generate1>><<person1>>
@@ -610,19 +661,19 @@ A <<person>> takes your leash and leans in. "They used to respect you," <<he>> s
 		<br><br>
 		<<stray_happiness_text>>
 	<</if>>
-	<<if $slimePoundDefy>>
-		<<unset $slimePoundDefy>>
-	<<elseif !$daily.earSlimePoundTask and numberOfEarSlime() and earSlimeMakingMundaneRequests() and random(0,100) gte 75>>
+	<<if $earSlime.poundDefy>>
+		<<unset $earSlime.poundDefy>>
+	<<elseif !$daily.earSlime.poundTask and numberOfEarSlime() and earSlimeMakingMundaneRequests() and random(0,100) gte 75>>
 		<br><br>
-		<<set $daily.earSlimePoundTask to true>>
+		<<set $daily.earSlime.poundTask to true>>
 		<<set _slimePoundTask to ["Sweep"]>>
 		<<if $pound.status gte 10>><<run _slimePoundTask.push("Feed")>><</if>>
 		<<if $pound.status gte 20>><<run _slimePoundTask.push("Brush")>><</if>>
 		<<if $pound.status gte 40>><<run _slimePoundTask.push("Wash")>><</if>>
 		<<if $pound.status gte 60>><<run _slimePoundTask.push("Walk")>><</if>>
-		<<set $slimePoundTask to _slimePoundTask.random()>>
-		<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">You feel the slime in your head command you to <<print $slimePoundTask.toLowerCase()>>
-		<<if $slimePoundTask is "Sweep">>
+		<<set $earSlime.poundTask to _slimePoundTask.random()>>
+		<span @class="$earSlime.startedThreats ? 'lewd' : 'lblue'">You feel the slime in your head command you to <<print $earSlime.poundTask.toLowerCase()>>
+		<<if $earSlime.poundTask is "Sweep">>
 			the floor.
 		<<else>>
 			the dogs.
@@ -632,9 +683,9 @@ A <<person>> takes your leash and leans in. "They used to respect you," <<he>> s
 		<<earSlimePoundLinks "Obey">>
 		<br>
 		<<if $earSlime.startedThreats>>
-			<<link [[Defy|Pound Work]]>><<set $slimePoundDefy to true>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
+			<<link [[Defy|Pound Work]]>><<set $earSlime.poundDefy to true>><<corruption -1>><<pain 8>><<stress 6>><<trauma 6>><<def 1>><</link>><<lcorruption>><<ggpain>><<ggtrauma>><<ggstress>>
 		<<else>>
-			<<link [[Ignore|Pound Work]]>><<unset $slimePoundTask>><<set $slimePoundIgnored to true>><</link>>
+			<<link [[Ignore|Pound Work]]>><<unset $earSlime.poundTask>><<set $earSlime.poundIgnored to true>><</link>>
 		<</if>>
 	<<else>>
 		<br><br>
@@ -665,7 +716,7 @@ A <<person>> takes your leash and leans in. "They used to respect you," <<he>> s
 		<</if>>
 	<</if>>
 	<br>
-	<<if !$slimePoundTask>>
+	<<if !$earSlime.poundTask>>
 		<<getouticon>><<link [[Leave|Pound]]>><</link>>
 	<</if>>
 	<br>
@@ -701,7 +752,7 @@ The <<person>> looks at you before giving the <<beasttype 0>> a final whack. "Al
 :: Pound Work Intervene Ignore
 <<effects>>
 
-You keep walking, and try your best to ignore the whimpering.
+You keep walking and try your best to ignore the whimpering.
 <br><br>
 
 <<if Time.hour gte $closinghour>>
@@ -716,7 +767,7 @@ You keep walking, and try your best to ignore the whimpering.
 
 :: Pound Work Sweep
 <<effects>>
-<<if $slimePoundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $slimePoundTask>><</if>>
+<<if $earSlime.poundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $earSlime.poundTask>><</if>>
 
 You take a broom and
 <<switch random(1,2)>>
@@ -725,8 +776,10 @@ You take a broom and
 <</switch>>
 <br><br>
 
-<<generateBeastVictim 1 dog>>
-<<if random(1, 3) is 3>>
+<<cleareventpool>>
+
+<<addinlineevent "pound_sweep_broom" 1>>
+	<<generateBeastVictim 1 dog>>
 	The broom snags as a <<beasttype>> grabs it between <<bhis>> teeth.
 	<br><br>
 
@@ -734,7 +787,10 @@ You take a broom and
 	<br>
 	<<link [[Wrestle|Pound Work Sweep Wrestle]]>><</link>><<physiquedifficulty 1 6000>>
 	<br>
-<<elseif random(1, 2) is 2>>
+<</addinlineevent>>
+
+<<addinlineevent "pound_sweep_dustpan" 1>>
+	<<generateBeastVictim 1 dog>>
 	While attending to a corner of a cage, you see a <<beasttype>> walk over to the dustpan. <<bHe>> sniffs it and paws at the handle.
 	<br><br>
 
@@ -742,9 +798,10 @@ You take a broom and
 	<br>
 	<<link [[Tell off|Pound Work Sweep Stop]]>><</link>><<tendingdifficulty 1 200>>
 	<br>
+<</addinlineevent>>
 
-<<else>>
-	<<endevent>><<generate1>><<person1>>
+<<addinlineevent "pound_sweep_creep" 1>>
+	<<generate1>><<person1>>
 	A <<person>> grasps the handle as you pass by, stopping you. <<He>> moves in, resting a hand on your <<bottom>>.<<gstress>><<stress 6>>
 	<br><br>
 	"Let me show you how to sweep properly," <<he>> says, stepping closer still.
@@ -770,7 +827,44 @@ You take a broom and
 		<<link [[Shove|Pound Work Sweep Shove]]>><<pound_status 1>><<stress 6>><</link>><<gstress>><<gpound_status>>
 		<br>
 	<</if>>
+<</addinlineevent>>
+
+<<if !$daily.poundSweepMoney>>
+	<<addinlineevent "pound_sweep_money" 0.1>>
+		<<set $daily.poundSweepMoney to true>>
+		You spot a <<printmoney 2000>> note in front of a cage. Someone must have dropped it.
+		<br><br>
+
+		<<link [[Take it|Pound Work Sweep Money]]>><<set $phase to 1>><</link>>
+		<br>
+		<<link [[Report it|Pound Work Sweep Money]]>><<set $phase to 2>><</link>>
+		<br>
+	<</addinlineevent>>
 <</if>>
+
+<<if !$weekly.poundSweepBadEndTalk and $badEndStats.find(stat => stat.source === "Pound")>>
+	<<addinlineevent "pound_sweep_bad_end_talk" 0.1>>
+		<<set $weekly.poundSweepBadEndTalk to true>>
+		<<generate1>>
+		A <<person1>><<person>> wanders by, whistling as <<he>> twirls a collar around a finger. <<He>> abruptly stops behind you.
+		<br><br>
+
+		"Well, look who's back?" <<he>> says. You freeze. You recognise <<him>> as one of the staff who held you captive here. "Couldn't stay away, now could you? A needy <<bitch>> like you knows where you belong."
+		<br><br>
+
+		<<if $wolfgirl gte 6>>
+			<<link [[Growl|Pound Work Sweep Bad End Talk]]>><<set $phase to 1>><</link>><<wolfgirl>>
+			<br>
+		<</if>>
+		<<link [[Confront|Pound Work Sweep Bad End Talk]]>><<set $phase to 2>><</link>>
+		<br>
+		<<link [[Ignore|Pound Work Sweep Bad End Talk]]>><<set $phase to 3>><</link>>
+		<br>
+	<</addinlineevent>>
+<</if>>
+
+<<runeventpool>>
+
 <<wearProp "broom">>
 
 :: Pound Work Sweep Go
@@ -790,7 +884,12 @@ The <<person>> presses <<his>> body awfully close as <<he>> holds your arms and 
 :: Pound Work Sweep Shove
 <<effects>>
 
-You shove the <<person>> away from you. <<He>> glares at you, then glances at the supervisor, before deciding not to press things.
+You shove the <<person>> away from you. <<He>> glares at you, then
+<<if $badEndStats.find(stat => stat.source === "Pound")>>
+	smiles darkly. "Better be careful, <<girl>>. Don't make us show you your place again."<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
+<<else>>
+	glances at the supervisor, before deciding not to press things.
+<</if>>
 <br><br>
 
 The <<pound_text>> watch with blank expressions.
@@ -875,9 +974,61 @@ The <<beasttype>> eventually tires and walks away, leaving behind a huge mess. Y
 
 <<poundEndEvent>>
 
+:: Pound Work Sweep Money
+<<effects>>
+
+<<if $phase is 1>>
+	You look around to see if anyone is watching before pocketing the money.
+	<<if $money gte $bailey.rent.amount + ($bailey.rent.extraForChildren or 0)>>
+		With several staff working right now, you doubt anyone could trace it back to you.
+	<<else>>
+		You probably need it more than they do.
+	<</if>>
+	<<money 2000 "thievery">>
+<<else>>
+	<<generate1>>
+	You inform a <<person1>><<person>> at the front counter that someone dropped a banknote by one of the cages. <<He>> grabs the money from your hand to inspect it.
+	<br><br>
+
+	"Doubt anyone will come looking for this. It's not like they lost their wallet or something." <<He>> opens a cash register and places the note inside. "Let's just call it an accounting error for now. Thanks, though."
+	<<famegood 3>>
+<</if>>
+<br><br>
+
+<<poundEndEvent>>
+
+:: Pound Work Sweep Bad End Talk
+<<effects>>
+
+<<if $phase is 1>>
+	You let out a warning growl and bare your fangs. "Easy now," <<he>> says, taking a step back. "No need to get feisty. You'll learn your place soon enough."
+	<br><br>
+<<elseif $phase is 2>>
+	<<if $speech_attitude is "meek">>
+		"Please leave me alone," you say.
+	<<elseif $speech_attitude is "bratty">>
+		"Piss off," you say. "Keep your paws to yourself."
+	<<else>>
+		"Go away," you say. "Don't touch me."
+	<</if>>
+	<br><br>
+
+	The <<person>> smiles. "You'll be back on all fours soon, you'll see. It's where dogs like you belong."
+	<br><br>
+<<else>>
+	You don't dignify <<his>> words with a response. "What's the matter?" <<he>> says. "Thinking about how much better it felt to be on all fours?"
+	<br><br>
+
+	The <<person>> continues to try to get a reaction out of you, but eventually loses interest.
+<</if>>
+
+<<He>> turns away to resume <<his>> patrol, whistling and spinning the collar around <<his>> finger. You try to tune out the sound as you finish your work.<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
+
+<<poundEndEvent>>
+
 :: Pound Work Feed
 <<effects>><<wearProp "dog bowl">>
-<<if $slimePoundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $slimePoundTask>><</if>>
+<<if $earSlime.poundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $earSlime.poundTask>><</if>>
 You refill the bowls in the rear courtyard, before a horde of eager <<pound_text>> are released from their cages.
 <br><br>
 
@@ -940,7 +1091,7 @@ You watch the feeding frenzy with the other staff. The <<beasttype 0>> licks the
 <<effects>>
 
 <<generateBeastVictim 1 dog>><<wearProp "brush">>
-<<if $slimePoundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $slimePoundTask>><</if>>
+<<if $earSlime.poundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $earSlime.poundTask>><</if>>
 Brush in hand, you enter one of the cages.
 <br><br>
 
@@ -958,7 +1109,7 @@ Brush in hand, you enter one of the cages.
 		<<link [[Tell off|Pound Work Brush Tell]]>><</link>><<tendingdifficulty 1 600>>
 		<br>
 		<<if hasSexStat("deviancy", 2)>>
-			<<link [[Allow|Pound Work Brush Allow]]>><</link>><<deviant2>>
+			<<link [[Allow|Pound Work Brush Allow]]>><</link>><<deviancyLabel 2>>
 			<br>
 		<</if>>
 	<</addinlineevent>>
@@ -973,7 +1124,7 @@ Brush in hand, you enter one of the cages.
 	<<link [[Find a gentler creature to brush|Pound Work Brush Find]]>><<endevent>><</link>>
 	<br>
 	<<if beastSexEnabledForType("dog", $monster is 1)>>
-		<<link [[Act like a dog to put it at ease|Pound Work Brush Act]]>><</link>><<deviant1>>
+		<<link [[Act like a dog to put it at ease|Pound Work Brush Act]]>><</link>><<deviancyLabel 1>>
 		<br>
 	<</if>>
 <</addinlineevent>>
@@ -1048,7 +1199,7 @@ You endure the <<beasttype>>'s humping, until <<bhe>> reaches orgasm.
 	Sticky fluid drips from <<bhis>> genitals, clinging to your thigh.
 	<<bodyliquid "thigh" "goo">>
 <</if>>
-<<deviancy2>>
+<<deviancyMessage 2>>
 <<if $arousal gte 10000>>
 	It's too much. <<orgasm>>
 
@@ -1057,7 +1208,7 @@ You endure the <<beasttype>>'s humping, until <<bhe>> reaches orgasm.
 	<<link [[Next|Pound Work Brush Rape]]>><<set $molestationstart to 1>><</link>>
 	<br>
 <<else>>
-	Satisfied, the <<beasttype>> rolls onto <<bhis>> back, and allows you to brush. <<bHis>> leg is kicking the air by the end.
+	Satisfied, the <<beasttype>> rolls onto <<bhis>> back and allows you to brush. <<bHis>> leg is kicking the air by the end.
 	<br><br>
 
 	<<poundEndEvent>>
@@ -1091,7 +1242,7 @@ You find a gentler creature to brush instead. Mostly because <<bhes>> asleep.
 <<effects>>
 
 You glance around to ensure you're not being watched, then drop to all fours. "Ruff," you say, quiet. The <<beasttype>> cocks <<bhis>> head as <<bhe>> regards you. You crawl closer, and remain on the ground as you brush <<bhim>>.
-<<deviancy1>>
+<<deviancyMessage 1>>
 
 <<if $arousal gte 10000>>
 	Acting in such a way pushes you over the edge. <<orgasm>>
@@ -1148,18 +1299,18 @@ You glance around to ensure you're not being watched, then drop to all fours. "R
 		<br><br>
 		<<tearful>> you try to work yourself free.
 		<br><br>
-			It takes a while. So long, in fact, that you're still trying when you hear footsteps approach. <span class="red">Someone is coming.</span>
-			<br><br>
-			<<clotheson>>
-			<<endcombat>>
-			<<generate1>><<person1>><<generate2>><<generate3>><<generate4>>
-			You grab hold of the bars of the cage for leverage, but it's no use. A <<person>> walks into view, and stops at the sight of you. "Everyone!" <<he>> shouts. "Come get a look at this!"<<ggtrauma>><<ggstress>><<famebestiality 4>>
-			<br><br>
+		It takes a while. So long, in fact, that you're still trying when you hear footsteps approach. <span class="red">Someone is coming.</span>
+		<br><br>
+		<<clotheson>>
+		<<endcombat>>
+		<<generate1>><<person1>><<generate2>><<generate3>><<generate4>>
+		You grab hold of the bars of the cage for leverage, but it's no use. A <<person>> walks into view, and stops at the sight of you. "Everyone!" <<he>> shouts. "Come get a look at this!"<<ggtrauma>><<ggstress>><<famebestiality 4>>
+		<br><br>
 
-			<<link [[Next|Pound Assault Caught]]>><<set $phase to 1>><</link>>
-			<br>
+		<<link [[Next|Pound Assault Caught]]>><<set $phase to 1>><</link>>
+		<br>
 	<<else>>
-		The <<beasttype>> returns to the corner of <<bhis>> cage, and lies down to sleep. <<tearful>> you close the door.
+		The <<beasttype>> returns to the corner of <<bhis>> cage and lies down to sleep. <<tearful>> you close the door.
 		<br><br>
 
 		<<clotheson>>
@@ -1241,7 +1392,7 @@ You drop to your knees and peek around the door. A <<person>> and <<person2>><<p
 It's only a short distance, but your heart thunders regardless.
 <<skulduggerycheck>>
 <<if $skulduggerysuccess is 1>>
-	You grab the towels, and crawl the way you came. You <<if $upperwet gte 1>>dry<<else>>cover<</if>> yourself in a hurry. <<dry_towel>>
+	You grab the towels and crawl the way you came. You <<if $upperwet gte 1>>dry<<else>>cover<</if>> yourself in a hurry. <<dry_towel>>
 	<br><br>
 
 	<<skulduggeryuse>>
@@ -1397,7 +1548,7 @@ You step from your hiding place. The <<persons>> eyes flicker over your body. "G
 	The <<person>> leaves you to dress, and enters the pound proper. Probably on the hunt for a replacement.
 	<br><br>
 <<else>>
-	You turn on the spot as instructed. The <<person>> seems satisfied. <<He>> pulls a large towel from beneath <<his>> sweater, and throws it over your head.
+	You turn on the spot as instructed. The <<person>> seems satisfied. <<He>> pulls a large towel from beneath <<his>> sweater and throws it over your head.
 	<br><br>
 
 	The <<person>> leaves you to dry, and enters the pound proper.
@@ -1424,7 +1575,7 @@ You turn to find somewhere to hide, only to run into a <<persons>> arms. "What w
 <<effects>><<wearProp "bucket">>
 
 <<generateBeastVictim 1 dog>>
-<<if $slimePoundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $slimePoundTask>><</if>>
+<<if $earSlime.poundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $earSlime.poundTask>><</if>>
 
 You enter one of the cages, bucket in hand.
 
@@ -1456,7 +1607,7 @@ You enter one of the cages, bucket in hand.
 	<<link [[Soothe|Pound Work Wash Soothe]]>><</link>><<tendingdifficulty 1 800>>
 	<br>
 	<<if hasSexStat("deviancy", 3) and beastSexEnabledForType("dog", $monster is 1)>>
-		<<link [[Use your hand|Pound Work Wash Hand]]>><</link>><<deviant3>>
+		<<link [[Use your hand|Pound Work Wash Hand]]>><</link>><<deviancyLabel 3>>
 	<</if>>
 <</addinlineevent>>
 
@@ -1547,7 +1698,7 @@ You put the bucket aside, and crouch beside the <<beasttype>>. "If you promise t
 <<else>>
 	You reach for <<bhis>> pussy, and run a finger over it.
 <</if>>
-<<deviancy3>>
+<<deviancyMessage 3>>
 
 <<bHe>> allows you to rub with increasing speed.
 <<if $NPCList[0].penis isnot "none">>
@@ -1604,7 +1755,7 @@ You put the bucket aside, and crouch beside the <<beasttype>>. "If you promise t
 <<effects>><<wearProp "dog leash">>
 
 <<generateBeastVictim 5 dog>>
-<<if $slimePoundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $slimePoundTask>><</if>>
+<<if $earSlime.poundTask>>You follow the <<= numberOfEarSlime() gte 2 ? "slimes'" : "slime's">> command to do a specific task.<<unset $earSlime.poundTask>><</if>>
 You attach leashes to five <<beastsplural>>. They're eager for the exercise, and don't resist. Tails wagging, they pull you through the front yard and onto the street beyond.
 <br><br>
 <<link [[Wrestle control|Pound Work Walk Wrestle]]>><</link>><<physiquedifficulty 1 18000>>
@@ -1686,7 +1837,7 @@ You attach leashes to five <<beastsplural>>. They're eager for the exercise, and
 <<if random(1, 2) is 2>>
 	<<generate6>><<person6>>A <<person>> approaches you, arms folded. "Cute pups," <<he>> says. "They belong to you?"
 	<br><br>
-	<<link [[Flirt|Pound Work Walk Beach Flirt]]>><</link>><<promiscuous1>>
+	<<link [[Flirt|Pound Work Walk Beach Flirt]]>><</link>><<promiscuityLabel 1>>
 	<br>
 	<<link [[Be polite|Pound Work Walk Beach Polite]]>><</link>>
 	<br>
@@ -1703,7 +1854,7 @@ You attach leashes to five <<beastsplural>>. They're eager for the exercise, and
 <<effects>>
 
 "They are," you say. "But they're not as cute as you."
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<if random(1, 100) is 100>>
 	<<He>> chuckles and calls you a flirtatious vagabond, but doesn't seem upset.
@@ -1809,7 +1960,7 @@ You arrive at the forest. You keep the <<beastsplural>> on their leashes, as get
 	You stick to a trail that snakes along the forest's edge. They frequently stop to sniff bushes and the bottom of trees. You keep them away from any mushrooms or strange-looking flowers. They are suitably tired by the time the road emerges back on the street.
 	<br><br>
 
-	You lead them back to the pound, and return them to their cages.
+	You lead them back to the pound and return them to their cages.
 	<br><br>
 
 	<<poundEndEvent>>
@@ -1929,14 +2080,14 @@ You arrive at the forest. You keep the <<beastsplural>> on their leashes, as get
 		<<link [[Ask for help|Pound Work Walk Ask]]>><</link>><<difficulty 50>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviant3>>
+			<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviancyLabel 3>>
 			<br>
 		<</if>>
 		<<if $exposed gte 2 and hasSexStat("exhibitionism", 5)>>
-			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist5>>
+			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<<elseif $exposed gte 1 and hasSexStat("exhibitionism", 4)>>
-			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist4>>
+			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 	<<else>>
@@ -1952,7 +2103,7 @@ You arrive at the forest. You keep the <<beastsplural>> on their leashes, as get
 The <<beasttype 0>> buries <<bhis 0>> nose in the flower, <span class="lewd">spreading pollen all around.</span> It smells sweet, and fills you with a strange warmth.<<ggarousal>><<arousal 1200>><<drugs 120>>
 <br><br>
 
-The warmth builds, and your knees tremble. The <<beastsplural>> are also affected, and leer at you. You're filled with a terrible urge to drop to the grass and let them do as they will.
+The warmth builds, and your knees tremble. The <<beastsplural>> are also affected and leer at you. You're filled with a terrible urge to drop to the grass and let them do as they will.
 <br><br>
 
 <<link [[Resist|Pound Work Walk Forest Resist]]>><</link>><<willpowerdifficulty 1 1000>>
@@ -2059,13 +2210,13 @@ You glance over your shoulder. A few people follow in amusement, the <<person>> 
 <<if $phase is 0>>
 	You start jogging. You feel the overalls split apart further as you move, but it's harder for the <<beastsplural>> to get a grip.
 	<br><br>
-	You round a corner, and see the pound up ahead. You're almost there!
+	You round a corner and see the pound up ahead. You're almost there!
 <<else>>
-	You duck into an alley, out of sight. Your pursuers keep up however, hounding you until you emerge on the street opposite. You see the pound up ahead. You're almost there!
+	You duck into an alley, out of sight. Your pursuers keep up, however, hounding you until you emerge on the street opposite. You see the pound up ahead. You're almost there!
 <</if>>
 <br><br>
 
-It happens so fast. As you step out onto the street, the <<beasttype 0>> grabs the fabric around your ankle, and pulls. The straps dig into your shoulders, <span class="pink">then snap.</span> The fabric covering your chest begins to fall forward.
+It happens so fast. As you step out onto the street, the <<beasttype 0>> grabs the fabric around your ankle and pulls. The straps dig into your shoulders, <span class="pink">then snap.</span> The fabric covering your chest begins to fall forward.
 <br><br>
 <<if pcAreArmsBound("both")>>
 	With your arms bound, you can't stop your <<breasts>> being barred. On top of that, the <<beastsplural>> tug your overalls further down your body as you walk, right over your feet. <span class="pink">You trip,</span> and land half-naked in the middle of the street.
@@ -2163,8 +2314,8 @@ You make <<moneyGain $pound.money>>.
 You drop to your knees and peer around the edge of the trees. If you keep low and don't get too close to anyone, perhaps you won't be spotted among the pack. It would be even more humiliating if you were, though.
 <br><br>
 
-You take a deep breath, and crawl out onto the street, surrounded by the <<beastsplural>>.
-<<deviancy3>>
+You take a deep breath and crawl out onto the street, surrounded by the <<beastsplural>>.
+<<deviancyMessage 3>>
 
 You navigate using the street signs and buildings above. You know the streets well enough to navigate to the pound even with such limited vision.
 <br><br>
@@ -2185,11 +2336,11 @@ You make <<moneyGain $pound.money>>.
 :: Pound Work Walk Exhibitionism
 <<effects>>
 <<wearProp "dog leash">>
-<<flaunting>> you emerge from your hiding place, and walk down the busy street. Heads turn. Throats gasp. A monocle falls into a glass.
+<<flaunting>> you emerge from your hiding place and walk down the busy street. Heads turn. Throats gasp. A monocle falls into a glass.
 <<if $exposed gte 2>>
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 <<else>>
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 <</if>>
 
 You endure leers and catcalls, but no one harasses you physically. Perhaps the <<beastsplural>> ward them off.
@@ -2225,7 +2376,7 @@ You make <<moneyGain $pound.money>>.
 		<span class="lewd">A lewd thought strikes you.</span> You're alone out here, well-hidden from view. You know one way you could tire the <<beastsplural>> out.
 		<br><br>
 
-		<<link [[Seduce|Pound Work Walk Sex]]>><<set $sexstart to 1>><</link>><<deviant5>>
+		<<link [[Seduce|Pound Work Walk Sex]]>><<set $sexstart to 1>><</link>><<deviancyLabel 5>>
 		<br>
 		<<link [[Just keep walking|Pound Work Walk Hills 2]]>><</link>>
 		<br>
@@ -2303,7 +2454,7 @@ The <<beastsplural>> grow restless, so you continue on your way.
 	<<beastCombatInit>>
 	<<beastTrainGenerate>>/* - Delete if there aren't multiple beasts*/
 
-	You drop to the ground, and present yourself to the <<beastsplural>>. They don't need a bigger hint than that.<<deviancy5>>
+	You drop to the ground, and present yourself to the <<beastsplural>>. They don't need a bigger hint than that.<<deviancyMessage 5>>
 <</if>>
 
 <<effects>>
@@ -2372,14 +2523,14 @@ The <<beastsplural>> grow restless, so you continue on your way.
 		<<link [[Ask for help|Pound Work Walk Ask]]>><</link>><<difficulty 50>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviant3>>
+			<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviancyLabel 3>>
 			<br>
 		<</if>>
 		<<if $exposed gte 2 and hasSexStat("exhibitionism", 5)>>
-			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist5>>
+			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<<elseif $exposed gte 1 and hasSexStat("exhibitionism", 4)>>
-			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist4>>
+			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 	<<else>>
@@ -2461,20 +2612,20 @@ You abandon the other leashes and run out into the road, grabbing the <<beasttyp
 	<br><br>
 
 	<<if $exposed gte 1>>
-		You hide in a copse of trees at the outskirts, and look out at the street beyond. There are buildings through the trees ahead. <<tearful>> you look down at your body. <<covered>>
+		You hide in a copse of trees at the outskirts and look out at the street beyond. There are buildings through the trees ahead. <<tearful>> you look down at your body. <<covered>>
 		<br><br>
 
 		<<link [[Ask for help|Pound Work Walk Ask]]>><</link>><<difficulty 50>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviant3>>
+			<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviancyLabel 3>>
 			<br>
 		<</if>>
 		<<if $exposed gte 2 and hasSexStat("exhibitionism", 5)>>
-			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist5>>
+			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 5>>
 			<br>
 		<<elseif $exposed gte 1 and hasSexStat("exhibitionism", 4)>>
-			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist4>>
+			<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 4>>
 			<br>
 		<</if>>
 	<<else>>
@@ -2508,20 +2659,20 @@ You travel back to town via the trails that run between fields, and don't run in
 <br><br>
 
 <<if $exposed gte 1>>
-	You hide in a copse of trees at the outskirts, and look out at the street beyond. There are buildings through the trees ahead. <<tearful>> you look down at your body. <<covered>>
+	You hide in a copse of trees at the outskirts and look out at the street beyond. There are buildings through the trees ahead. <<tearful>> you look down at your body. <<covered>>
 	<br><br>
 
 	<<link [[Ask for help|Pound Work Walk Ask]]>><</link>><<difficulty 50>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviant3>>
+		<<link [[Hide amongst the pack|Pound Work Walk Hide]]>><</link>><<deviancyLabel 3>>
 		<br>
 	<</if>>
 	<<if $exposed gte 2 and hasSexStat("exhibitionism", 5)>>
-		<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist5>>
+		<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 5>>
 		<br>
 	<<elseif $exposed gte 1 and hasSexStat("exhibitionism", 4)>>
-		<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionist4>>
+		<<link [[Walk as you are|Pound Work Walk Exhibitionism]]>><</link>><<exhibitionismLabel 4>>
 		<br>
 	<</if>>
 <<else>>
@@ -2533,7 +2684,7 @@ You travel back to town via the trails that run between fields, and don't run in
 <<wearProp "key">>
 <<loadNPC 0 "black_dog">>
 <<generate2>><<generate3>>
-A <<person2>><<person>> and <<person3>><<person>> notice you take that particular key from the shelf, and eagerly watch you approach the cage. You open it, and step inside.
+A <<person2>><<person>> and <<person3>><<person>> notice you take that particular key from the shelf, and eagerly watch you approach the cage. You open it and step inside.
 <br><br>
 
 A pair of yellow eyes open in the corner, and regard you with suspicion.
@@ -2562,7 +2713,7 @@ A pair of yellow eyes open in the corner, and regard you with suspicion.
 	<span class="red">A flash of white teeth strikes you with terror.</span> You flee the cage. The <<person2>><<person>> and <<person3>><<person>> laugh, but you don't care, you just need to be away.
 	<br><br>
 
-	Your hands shake as you lock the cage, and return the key to its place.
+	Your hands shake as you lock the cage and return the key to its place.
 	<br><br>
 
 	<<link [[Next|Pound]]>><<trauma 6>><<stress 6>><<endevent>><</link>><<gtrauma>><<gstress>>
@@ -2589,7 +2740,7 @@ You step closer, brush in hand. The <<beasttype 0>> doesn't react as you brush <
 You make <<moneyGain 100>>.
 <br><br>
 
-You turn as you leave the cage, and make contact with the <<beasttype 0>>'s sad eyes for just a moment before a body blocks your vision.
+You turn as you leave the cage and make contact with the <<beasttype 0>>'s sad eyes for just a moment before a body blocks your vision.
 <br><br>
 
 <span class="gold">If you wanted to help, you'd have to break in at night.</span>
@@ -2608,7 +2759,7 @@ You turn as you leave the cage, and make contact with the <<beasttype 0>>'s sad 
 <<effects>>
 
 <<generate1>><<person1>>
-A <<person>> prowls down the aisle between cages, sweeping fur with a broom. <<He>> stops as you approach <<him>>, and looks you up and down. "What you want?"
+A <<person>> prowls down the aisle between cages, sweeping fur with a broom. <<He>> stops as you approach <<him>> and looks you up and down. "What you want?"
 <br><br>
 <<if $speech_attitude is "meek">>
 	"I-I'm looking for work," you say. "Do you need help?"
@@ -2618,7 +2769,7 @@ A <<person>> prowls down the aisle between cages, sweeping fur with a broom. <<H
 	"I'm looking for work," you say. "Are you hiring?"
 <</if>>
 <br><br>
-The <<person>> spits, and nods. "You done anything like this before?" <<he>> asks. <<He>> cuts off your response. "Doesn't matter. We need the hands. Brushing, feeding, washing, walking. They're a handful."
+The <<person>> spits, then nods. "You done anything like this before?" <<he>> asks. <<He>> cuts off your response. "Doesn't matter. We need the hands. Brushing, feeding, washing, walking. They're a handful."
 <br><br>
 "We'll pay you <<printmoney 500>> an hour. Not much, but you'll get more if you do a good job. Start whenever."
 <br><br>
@@ -2636,7 +2787,7 @@ The <<person>> spits, and nods. "You done anything like this before?" <<he>> ask
 <<effects>>
 
 You crouch beside the <<beasttype>>'s cage, and reach through the bars. "Who's a poor pooch?" you coo. "All locked up. I bet you want to fuck me, don't you?"
-<<deviancy2>>
+<<deviancyMessage 2>>
 <<if $monster is 1>>
 	<<bHe>> rattles the bars, eyes alight with lust. "Yes," <<bhe>> woofs. <<bHe>> reaches for you, but you step away.
 <<else>>
@@ -2653,11 +2804,11 @@ You crouch beside the <<beasttype>>'s cage, and reach through the bars. "Who's a
 	<<if hasSexStat("deviancy", 3)>>
 		<<if $pound.sneak is 1>>
 			<<if $player.penisExist and !playerChastity("penis")>>
-				<<link [[Press your penis against the bars (0:05)|Pound Penis]]>><<pass 5>><<set $pound.sneak to 2>><<arousal 1200 "genitals">><</link>><<deviant3>><<ggarousal>>
+				<<link [[Press your penis against the bars (0:05)|Pound Penis]]>><<pass 5>><<set $pound.sneak to 2>><<arousal 1200 "genitals">><</link>><<deviancyLabel 3>><<ggarousal>>
 				<br>
 			<</if>>
 			<<if $player.vaginaExist and !playerChastity("hidden")>>
-				<<link [[Press your pussy against the bars (0:05)|Pound Pussy]]>><<pass 5>><<set $pound.sneak to 2>><<arousal 1200 "genitals">><</link>><<deviant3>><<ggarousal>>
+				<<link [[Press your pussy against the bars (0:05)|Pound Pussy]]>><<pass 5>><<set $pound.sneak to 2>><<arousal 1200 "genitals">><</link>><<deviancyLabel 3>><<ggarousal>>
 				<br>
 			<</if>>
 		<</if>>
@@ -2748,7 +2899,7 @@ You crouch beside the <<beasttype>>'s cage, and reach through the bars. "Who's a
 			<br>
 		<</if>>
 	<<else>>
-		The <<beasttype>> returns to the corner of <<bhis>> cage, and lies down to sleep. <<tearful>> you close the door.
+		The <<beasttype>> returns to the corner of <<bhis>> cage and lies down to sleep. <<tearful>> you close the door.
 		<br><br>
 		<<clotheson>>
 		<<endcombat>>
@@ -2757,7 +2908,7 @@ You crouch beside the <<beasttype>>'s cage, and reach through the bars. "Who's a
 	<</if>>
 
 <<else>>
-	You kick the <<beasttype>> back into <<bhis>> cage, and lock it before <<bhe>> can recover.
+	You kick the <<beasttype>> back into <<bhis>> cage and lock it before <<bhe>> can recover.
 	<br><br>
 	<<tearful>> you walk away. The <<beasttype>> barks in anger behind you.
 	<br><br>
@@ -2859,7 +3010,7 @@ A <<person2>><<person>>, <<person3>><<person>>, and <<person4>><<person>> arrive
 	<br><br>
 
 	The <<person2>><<person>> kneels down in front of you. "A built-in shock function could be useful, but it's too identifying." <<He>> looks closer, holding your head still by your muzzle.
-	"Just tie a cord around it for now." The <<person4>><<person>> pushes your head to the side, and starts to tie a leash to your collar. As soon as <<he>> removes <<his>> hands,
+	"Just tie a cord around it for now." The <<person4>><<person>> pushes your head to the side and starts to tie a leash to your collar. As soon as <<he>> removes <<his>> hands,
 	<span class="green">the leash falls away as if it was never tied.</span> <<He>> ties it again, <span class="green">only for it to fall away once more</span>.
 	<br><br>
 
@@ -2895,8 +3046,8 @@ A <<person2>><<person>>, <<person3>><<person>>, and <<person4>><<person>> arrive
 :: Pound Penis
 <<effects>>
 
-You expose your <<penis>>, and push it between the bars. The <<beasttype>> gives you an exploratory sniff before running <<bhis>> tongue up your length, making you shudder.
-<<deviancy3>>
+You expose your <<penis>> and push it between the bars. The <<beasttype>> gives you an exploratory sniff before running <<bhis>> tongue up your length, making you shudder.
+<<deviancyMessage 3>>
 
 <<if $arousal gte 10000>>
 	The sensation is too much. <<orgasm>> <span class="red">Driven wild by lust,</span> the <<beasttype>> rams against the cage door.
@@ -2912,7 +3063,7 @@ You expose your <<penis>>, and push it between the bars. The <<beasttype>> gives
 		<<if pcAreArmsBound("both")>>
 			You could break into the cage, <span class="blue">if your arms weren't bound.</span>
 		<<else>>
-			<<lockicon "pick">><<link [[Break into the cage|Pound Deviant]]>><<set $pound.sneak to 3>><</link>><<deviant4>>
+			<<lockicon "pick">><<link [[Break into the cage|Pound Deviant]]>><<set $pound.sneak to 3>><</link>><<deviancyLabel 4>>
 		<</if>>
 		<br>
 	<<else>>
@@ -2926,8 +3077,8 @@ You expose your <<penis>>, and push it between the bars. The <<beasttype>> gives
 :: Pound Pussy
 <<effects>>
 
-You expose your <<pussy>>, and push it against the bars. The <<beasttype>> gives you an exploratory sniff before running <<bhis>> tongue over your slit, making you shudder.
-<<deviancy3>>
+You expose your <<pussy>> and push it against the bars. The <<beasttype>> gives you an exploratory sniff before running <<bhis>> tongue over your slit, making you shudder.
+<<deviancyMessage 3>>
 
 <<if $arousal gte 10000>>
 	The sensation is too much. <<orgasm>> <span class="red">Driven wild by lust,</span> the <<beasttype>> rams against the cage door.
@@ -2943,7 +3094,7 @@ You expose your <<pussy>>, and push it against the bars. The <<beasttype>> gives
 		<<if pcAreArmsBound("both")>>
 			You could break into the cage, <span class="blue">if your arms weren't bound.</span>
 		<<else>>
-			<<lockicon "pick">><<link [[Break into the cage|Pound Deviant]]>><<set $pound.sneak to 3>><</link>><<deviant4>>
+			<<lockicon "pick">><<link [[Break into the cage|Pound Deviant]]>><<set $pound.sneak to 3>><</link>><<deviancyLabel 4>>
 		<</if>>
 		<br>
 	<<else>>
@@ -2957,8 +3108,8 @@ You expose your <<pussy>>, and push it against the bars. The <<beasttype>> gives
 :: Pound Deviant
 <<effects>>
 
-You fiddle with the primitive lock, and manage to open the cage. The <<beasttype>> runs through, and tries to mount you at once.
-<<deviancy4>>
+You fiddle with the primitive lock and manage to open the cage. The <<beasttype>> runs through and tries to mount you at once.
+<<deviancyMessage 4>>
 
 <<link [[Next|Pound Deviant Sex]]>><<set $sexstart to 1>><</link>>
 <br>
@@ -3100,7 +3251,7 @@ The pound is closed. <<openinghours>>
 <<link [[Pet|Pound Work Brush Clean End]]>><<set $phase to 1>><</link>>
 <br>
 <<if hasSexStat("deviancy", 2) and beastSexEnabledForType("dog", $monster is 1)>>
-	<<link [[Present your backside|Pound Work Brush Clean Sex]]>><<set $sexstart to 1>><</link>><<deviant2>>
+	<<link [[Present your backside|Pound Work Brush Clean Sex]]>><<set $sexstart to 1>><</link>><<deviancyLabel 2>>
 	<br>
 <</if>>
 
@@ -3129,7 +3280,7 @@ The pound is closed. <<openinghours>>
 	<<neutral 1>>
 	<<beastCombatInit>>
 	<<set $NPCList[0].stance to "top">>
-	<<deviancy2>>
+	<<deviancyMessage 2>>
 <</if>>
 
 <<effects>>

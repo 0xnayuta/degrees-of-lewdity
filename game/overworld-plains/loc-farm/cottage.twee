@@ -1,66 +1,67 @@
 :: Farm Cottage
 <<set $location to "alex_cottage">><<set $outside to 0>><<effects>>
 <<farm_work_update>>
-<<if $slimeFarmNakedStored is true>>
+<<if $earSlime.farmNakedStored is true>>
 	You put your clothes on.
 	<<storeon "farmHidingSpot">>
 	<<exposure>>
-	<<unset $slimeFarmNakedStored>>
+	<<unset $earSlime.farmNakedStored>>
 <</if>>
-<<if $farm_stage gte 7>><<unset $farm_naked>><</if>>
+<<if $alexFarm.stage gte 7>><<unset $alexFarm.pcWorkingNaked>><</if>>
 
-<<if $alexSomnoAngry is 0>>
+<<if $alex.night.somnoOutcome is "wokeAngry" and !$alex.night.glaredAtPc>>
 	Alex glares at you when you come downstairs.
 	<br><br>
-	<<set $alexSomnoAngry to 1>>
+	<<set $alex.night.glaredAtPc to true>>
 <</if>>
 
 You are downstairs in Alex's cottage. It's tight, and cosy. There's a kitchen with modern appliances, and a small table, as well as a living room with a sofa and armchair.
 <br><br>
 
 <!-- Flavour text of Alex coming down, going up, or being upstairs -->
-<<if Time.hour is 21 and $alex_to_bed is undefined and $farm_end isnot 1>>
-	<<npc Alex>><<person1>>
-	<<if $farm_end isnot 1>>
-		<<set $farm_end to 1>>
-		/* If it's 21:00 and you go to the cottage, the farm work needs to be stopped. */
-		Alex enters the cottage. "Done for another day," <<he>> says,
-		<<if $exposed gt 0>>
-			blushing. "It'll be getting colder, you might want to wear a little more." <<glust>><<npcincr Alex lust 1>>
-		<<else>>
-			smiling.
+<<if $alexFarm.workday.alexTask isnot "pubSulk">>
+	<<if Time.hour is 21 and !$daily.alex.wentUpToBed and !$daily.alexFarm.alexEndedWorkday>>
+		<<npc Alex>><<person1>>
+		<<if !$daily.alexFarm.alexEndedWorkday>>
+			<<set $daily.alexFarm.alexEndedWorkday to true>>
+			/* If it's 21:00 and you go to the cottage, the farm work needs to be stopped. */
+			Alex enters the cottage. "Done for another day," <<he>> says,
+			<<if $exposed gt 0>>
+				blushing. "It'll be getting colder, you might want to wear a little more." <<glust>><<npcincr Alex lust 1>>
+			<<else>>
+				smiling.
+			<</if>>
+			<<if $daily.alexFarm.minutesTowardsWage gte 1 and $alexFarm.stage lte 6>>
+				"Here's a little extra." <<He>> hands you <<moneyGain $alexFarm.hourlyWage>>.
+			<</if>>
+			<br><br>
 		<</if>>
-		<<if $farm_count gte 1 and $farm_stage lte 6>>
-			"Here's a little extra." <<He>> hands you <<moneyGain $farm.wage>>.
+		<<set $daily.alex.wentUpToBed to true>>
+		The staircase creaks as Alex climbs to <<his>> room.
+		<<endevent>>
+		<br><br>
+	<<elseif Time.hour gte 21 or Time.hour lte 4>>
+		You hear Alex snore upstairs.
+		<br><br>
+	<<elseif Time.hour is 5 and !$alex.night.gotUp and $alex.night.somnoOutcome isnot "wokeAngry">>
+		<<unset $alex.night.inPcBed>><<set $alex.night.gotUp to true>><<npc Alex>><<person1>>
+		The stairs creak as Alex climbs down. <<covered>> "I'll start breakfast," <<he>> says, walking to the kitchen.
+		<<if $exposed gte 1>>
+			<<He>> pretends not to ogle as <<he>> passes.<<glust>><<npcincr Alex lust 1>>
 		<</if>>
+		<<endevent>>
+		<br><br>
+	<<elseif $alexFarm.workday.alexTask is "admin" or ($alexFarm.workday.alexTask is "clearing" and $alexFarm.stage is 12)>>
+		You hear Alex talking on the phone upstairs.
 		<br><br>
 	<</if>>
-	<<set $alex_to_bed to 1>>
-	The staircase creaks as Alex climbs to <<his>> room.
-	<<endevent>>
-	<br><br>
-<<elseif Time.hour gte 21 or Time.hour lte 4>>
-	You hear Alex snore upstairs.
-	<br><br>
-<<elseif Time.hour is 5 and ($alex_bed is "player" or $alex_bed is undefined) and $alexSomnoAngry is undefined>>
-	<<set $alex_bed to "none">><<npc Alex>><<person1>>
-	The stairs creak as Alex climbs down. <<covered>> "I'll start breakfast," <<he>> says, walking to the kitchen.
-	<<if $exposed gte 1>>
-		<<He>> pretends not to ogle as <<he>> passes.<<glust>><<npcincr Alex lust 1>>
-	<</if>>
-	<<endevent>>
-	<br><br>
-<<elseif $farm_work.alex is "admin" or ($farm_work.alex is "clearing" and $farm_stage is 12)>>
-	You hear Alex talking on the phone upstairs.
-	<br><br>
 <</if>>
 
 <!-- Main options of available actions -->
 
-<<if $farm.build_finished.includes("nursery")>>
-	<<run $farm.build_finished.delete("nursery")>>
+<<if $alexFarm.upgrades.finishedUnseen.includes("nursery")>>
+	<<run $alexFarm.upgrades.finishedUnseen.delete("nursery")>>
 	<<set C.npc.Alex.pregnancy.nursery to true>>
-	<<unset $cottage_nursery_prep>>
 
 	A new nursery room has been added. <span class="gold">Yours and Alex's children can now live at the farm.</span>
 	<br><br>
@@ -88,10 +89,10 @@ You are downstairs in Alex's cottage. It's tight, and cosy. There's a kitchen wi
 
 	<<link [[Next|Farm Alex Birth]]>><</link>>
 
-<<elseif playerIsPregnant() and playerBellyVisible() and !talkedAboutPregnancy("pc","Alex")>>
+<<elseif playerIsPregnant() and playerBellyVisible() and !talkedAboutPregnancy("pc","Alex") and $alexFarm.workday.alexTask isnot "pubSulk">>
 	<<npc "Alex">>
 	<<setTalkedAboutPregnancy "pc" "Alex">>
-	<<if $farm_stage gte 7>>
+	<<if $alex.romance>>
 		You notice Alex staring at your belly in horror. "You're...you're pregnant?! You didn't tell me anything..."
 
 		<<set _preg to getPlayerPregnancy()>>
@@ -123,11 +124,11 @@ You are downstairs in Alex's cottage. It's tight, and cosy. There's a kitchen wi
 
 	<</if>>
 
-<<elseif npcIsPregnant("Alex") and !talkedAboutPregnancy("Alex","pc") and npcBellySize("Alex") gte 1>>
+<<elseif npcIsPregnant("Alex") and !talkedAboutPregnancy("Alex","pc") and npcBellySize("Alex") gte 1 and $alexFarm.workday.alexTask isnot "pubSulk">>
 	<<alex_cottage_pregnancy_reveal>>
 
-<<elseif ($farm_countdown lte 0 or $farm_countdown is undefined) and ($rentTime lte -2 or ($rentTime lte 0 and Time.hour gte 4 and Time.hour lte 21))>>
-	<<unset $farm_countdown>><<unset $baileyReunionScene>>
+<<elseif ($alexFarm.daysUntilBaileyVisits lte 0 or $alexFarm.daysUntilBaileyVisits is undefined) and ($bailey.rent.daysUntilDue lte -2 or ($bailey.rent.daysUntilDue lte 0 and Time.hour gte 4 and Time.hour lte 21)) and (isRentDue() or isBaileyLookingForPlayer()) and isAveryPayingBailey() isnot 2>>
+	<<unset $alexFarm.daysUntilBaileyVisits>><<unset $bailey.reunionToPlay>>
 	<span class="red">You hear a knock at the door.</span>
 	<br><br>
 
@@ -156,11 +157,11 @@ You are downstairs in Alex's cottage. It's tight, and cosy. There's a kitchen wi
 	<</if>>
 <<elseif $stress gte $stressmax>>
 	<<passoutfarmroad>>
-<<elseif $farm_attack_timer is 0 and Time.hour gte 21>>
+<<elseif $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21>>
 	<<npc Alex>><<person1>>
 	Alex thunders down the stairs. <span class="red">"<<nnpc_Hes Remy>> here,"</span> <<he>> says. "Remy. We can do this. Go get ready, I'll
-	<<if $farm.tower_guard>>
-		check on $farm.tower_guard."
+	<<if $alexFarm.towerGuard.name>>
+		check on $alexFarm.towerGuard.name."
 	<<else>>
 		see if I can spot them."
 	<</if>>
@@ -171,25 +172,25 @@ You are downstairs in Alex's cottage. It's tight, and cosy. There's a kitchen wi
 
 	<<link [[Prepare|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 3>><</link>>
 	<br>
-<<elseif Time.hour is 5 and $alex_breakfast is undefined>>
-	<<if $alexSomnoAngry lte 1>>
-		<<foodicon "pancakes">><<link [[Help Alex make breakfast|Farm Breakfast Reject]]>><<set $alex_breakfast to 1>><<set $phase to 0>><</link>>
+<<elseif Time.hour is 5 and !$daily.alex.pcWentToBreakfast>>
+	<<if $alex.night.somnoOutcome is "wokeAngry">>
+		<<foodicon "pancakes">><<link [[Help Alex make breakfast|Farm Breakfast Reject]]>><<set $daily.alex.pcWentToBreakfast to true>><<set $phase to 0>><</link>>
 		<br>
-		<<foodicon "eat">><<link [[Eat breakfast|Farm Breakfast Reject]]>><<set $alex_breakfast to 1>><<set $phase to 1>><</link>>
+		<<foodicon "eat">><<link [[Eat breakfast|Farm Breakfast Reject]]>><<set $daily.alex.pcWentToBreakfast to true>><<set $phase to 1>><</link>>
 	<<else>>
-		<<foodicon "pancakes">><<link [[Help Alex make breakfast (0:20)|Farm Breakfast Make]]>><<set $alex_breakfast to 1>><<pass 20>><<npcincr Alex love 1>><<stress -6>><<tiredness -6>><</link>><<glove>><<lstress>><<ltiredness>>
+		<<foodicon "pancakes">><<link [[Help Alex make breakfast (0:20)|Farm Breakfast Make]]>><<set $daily.alex.pcWentToBreakfast to true>><<pass 20>><<npcincr Alex love 1>><<stress -6>><<tiredness -6>><</link>><<glove>><<lstress>><<ltiredness>>
 		<br>
-		<<foodicon "eat">><<link [[Eat breakfast (0:20)|Farm Breakfast Eat]]>><<set $alex_breakfast to 1>><<pass 20>><<stress -12>><<tiredness -6>><</link>><<llstress>><<ltiredness>>
+		<<foodicon "eat">><<link [[Eat breakfast (0:20)|Farm Breakfast Eat]]>><<set $daily.alex.pcWentToBreakfast to true>><<pass 20>><<stress -12>><<tiredness -6>><</link>><<llstress>><<ltiredness>>
 	<</if>>
 	<br>
 	<<farm_cottage_options>>
-<<elseif Time.hour is 5 and $alexSomnoAngry is undefined>>
+<<elseif Time.hour is 5 and $alex.night.somnoOutcome isnot "wokeAngry">>
 	Alex sits in the living room, watching TV.
 	<br><br>
 
 	<<npc Alex>><<person1>>
-	<<if $alex_tea is undefined>>
-		<<set $alex_tea to 1>>
+	<<if !$daily.alex.watchedMorningTv>>
+		<<set $daily.alex.watchedMorningTv to true>>
 		<<if Time.days % 2 is 0>>
 			<<if C.npc.Alex.dom gte 1>>
 				"I fancy a cuppa," <<he>> says. "Would you mind putting the kettle on?"
@@ -236,12 +237,12 @@ You are in your room at Alex's cottage. It's cramped, but larger than your room 
 	<br><br>
 <</if>>
 
-<<if $alex_bed is "player">>
+<<if $alex.night.inPcBed>>
 	Alex snores in your bed.
 	<<if Time.hour is 5>>
-		<<set $alex_bed to "none">><<npc Alex>><<person1>>
-		<<He>> yawns, and casts aside the sheets. <<covered>> "Time for breakfast," <<he>> says.
-		<<if $daily.alex.bedOrgasm>>
+		<<unset $alex.night.inPcBed>><<set $alex.night.gotUp to true>><<npc Alex>><<person1>>
+		<<He>> yawns and casts aside the sheets. <<covered>> "Time for breakfast," <<he>> says.
+		<<if $daily.alex.pcHadWetDreamInBed>>
 			<<if $exposed gte 2>>
 				Alex hastily brushes <<his>> clothes with a washcloth, then hands a fresh one to you, averting <<his>> gaze.
 				<br><br>
@@ -278,11 +279,11 @@ You are in your room at Alex's cottage. It's cramped, but larger than your room 
 
 <<if $stress gte $stressmax and !$possessed>>
 	<<passoutfarmroad>>
-<<elseif $farm_attack_timer is 0 and Time.hour gte 21 and !$possessed>>
+<<elseif $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21 and !$possessed>>
 	<<npc Alex>><<person1>>
 	Alex thunders down the stairs. <span class="red">"<<nnpc_Hes Remy>> here,"</span> <<he>> says. "Remy. We can do this. Go get ready, I'll
-	<<if $farm.tower_guard>>
-		check on $farm.tower_guard."
+	<<if $alexFarm.towerGuard.name>>
+		check on $alexFarm.towerGuard.name."
 	<<else>>
 		see if I can spot them."
 	<</if>>
@@ -359,7 +360,7 @@ You are in your room at Alex's cottage. It's cramped, but larger than your room 
 :: Farm Mirror
 <<effects>>
 <<set _farmbed to isLoveInterest("Alex") ? "alex" : "farm">>
-<<bedicon _farmbed>><<link [[Step away|Farm Bedroom]]>><<unset $mirrorMenu>><<postMirror>><</link>>
+<<bedicon _farmbed>><<link [[Step away|Farm Bedroom]]>><<onMirrorExit>><</link>>
 <br>
 
 <<mirror>>
@@ -371,19 +372,19 @@ You are in your room at Alex's cottage. It's cramped, but larger than your room 
 
 <<set $bus to "farm_bedroom">><<effects>>
 You snuggle under the covers.
-<<if $alex_bed is "player">>
+<<if $alex.night.inPcBed>>
 	Alex snores beside you.
 <</if>>
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	You feel anxious, and your eyes dart over to the mirror.
 <</if>>
 <br><br>
 
-<<if numberOfEarSlime() and $alex_bed isnot "player" and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
-	<<set $slimeBedExit to "Farm Bed">>
-	<<set $slimeBedroomExit to "Farm Bedroom">>
+<<if numberOfEarSlime() and !$alex.night.inPcBed and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
+	<<set $earSlime.bedExit to "Farm Bed">>
+	<<set $earSlime.bedroomExit to "Farm Bedroom">>
 	<<setSlimeSleepEvents>>
-	<<if $earSlimeEvent>>
+	<<if $earSlime.pendingEvent>>
 		<<slimeSleepEvents>>
 	<</if>>
 <</if>>
@@ -400,10 +401,10 @@ You snuggle under the covers.
 		<<npcincr Alex lust 1>>
 	<</if>>
 <</if>>
-<<if $bus is "farm_alex_room" or $alex_bed is "player">>
+<<if $bus is "farm_alex_room" or $alex.night.inPcBed>>
 	<<set $bedGuest to "Alex">>
 <</if>>
-<<if $wraith.nightmare is 2 and Time.isBloodMoon()>>
+<<if $ivoryWraith.hunt.nightmare is "wokePc" and Time.isBloodMoon()>>
 	<<sleepeffects>>
 	You dream of a beautiful figure, cloaked in white, standing under the red moon. It has its arms spread out to you in a welcoming gesture. You can feel its gaze boring into your mind as you step closer.
 	<br><br>
@@ -411,7 +412,7 @@ You snuggle under the covers.
 	It's surrounded by trees, all bending inwards, and floating above a lake. Everything moves around you, and you find yourself hanging above a large ruin. You can't breathe.
 	<br><br>
 
-	You slowly open your eyes, and sluggishly stand from the bed.<<if $bus is "farm_alex_room" or $bus is "farm_bedroom" and $alex_bed is "player">> You make sure not to wake Alex.<</if>> Your ears are ringing.
+	You slowly open your eyes, and sluggishly stand from the bed.<<if $bus is "farm_alex_room" or $bus is "farm_bedroom" and $alex.night.inPcBed>> You make sure not to wake Alex.<</if>> Your ears are ringing.
 	<br><br>
 
 	<<wraithPossess "alex_cottage">>
@@ -429,11 +430,15 @@ You snuggle under the covers.
 		<<nightmareWake>>
 	<<else>>
 		<<if ($specialClothesEffects.bimbo.total gte random(100,1000) || $specialClothesEffects.pimp.total gte random(100,1000)) or $arousal gte ($arousalmax / 10) * 9>>
+			<<set _orgasmsBeforeDream to $orgasmstat>>
 			<<wetDream>>
+			<<if $orgasmstat gt _orgasmsBeforeDream>>
+				<<set $daily.alex.pcHadWetDreamInBed to true>>
+			<</if>>
 		<<elseif !_wakingEffect>>
 			You sleep soundly.
 		<</if>>
-		<<if !_sleepinterrupt and (Time.hour gt 21 or Time.hour lt 6) and $bus is "farm_alex_room" or $alex_bed is "player" and !_alexWakeNursery>>
+		<<if !_sleepinterrupt and (Time.hour gt 21 or Time.hour lt 6) and ($bus is "farm_alex_room" or $alex.night.inPcBed) and !_alexWakeNursery>>
 			<br><br>
 			<<switch random(1, 6)>>
 				<<case 1>>
@@ -462,12 +467,12 @@ You snuggle under the covers.
 		<</if>>
 	<</if>>
 	<<sleepeffects>>
-	<<if $remywake is 1>>
+	<<if _remyWake>>
 		<br><br>
 		<<npc Alex>><<person1>>
 		"Wake up!" Someone shakes your shoulders. It's Alex. <span class="red">"<<nnpc_Hes Remy>> here,"</span> <<he>> says. "Remy. We can do this. Get ready, I'll
-		<<if $farm.tower_guard>>
-			check on $farm.tower_guard."
+		<<if $alexFarm.towerGuard.name>>
+			check on $alexFarm.towerGuard.name."
 		<<else>>
 			see if I can spot them."
 		<</if>>
@@ -483,7 +488,7 @@ You snuggle under the covers.
 		<<if _store_check is 1>>
 			<<storeon _bedroom>>
 		<</if>>
-		<<link [[Prepare|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 1>><<unset $remywake>><</link>>
+		<<link [[Prepare|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 1>><</link>>
 		<br>
 	<<elseif _sleepinterrupt>>
 		<br><br>
@@ -507,7 +512,7 @@ You snuggle under the covers.
 				<<if hasSexStat("promiscuity", 4)>>
 					<span class="lewd">A lewd idea strikes you.</span>
 					<br>
-					<<link [[Pleasure Alex|Farm Alex Somno]]>><</link>><<promiscuous4>>
+					<<link [[Pleasure Alex|Farm Alex Somno]]>><</link>><<promiscuityLabel 4>>
 					<br>
 				<</if>>
 				<<link [[Wake Alex|Farm Alex Somno Wake Wholesome]]>><</link>>
@@ -530,7 +535,7 @@ You snuggle under the covers.
 				Another hand rests against your thigh.
 				<br><br>
 
-				<<if $daily.alex.tvTease>>
+				<<if $daily.alex.pcBroughtUpTvFilm>>
 					"Making up for this morning?" Alex says, <<his>> breath on your neck. "I can forgive you."
 				<<else>>
 					"It's very forward of you," Alex says, <<his>> breath on your neck. "Sleeping in a <<nnpc_gendery "Alex">>'s bed."
@@ -539,7 +544,7 @@ You snuggle under the covers.
 
 				<<link [[Push away|Farm Alex Climb]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 				<br>
-				<<link [[Go along with it|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuous1>><<gdom>>
+				<<link [[Go along with it|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuityLabel 1>><<gdom>>
 				<br>
 			<</if>>
 		<<else>>
@@ -557,7 +562,7 @@ You snuggle under the covers.
 				<<link [[Get angry (0:05)|Farm Bedroom Confront]]>><<pass 5>><<npcincr Alex love -1>><<npcincr Alex dom -1>><</link>><<llove>><<ldom>>
 				<br>
 				<<if hasSexStat("promiscuity", 3)>>
-					<<link [[Get revenge (0:20)|Farm Bedroom Revenge]]>><<pass 20>><<npcincr Alex dom -1>><<npcincr Alex lust 5>><</link>><<promiscuous3>><<ldom>><<gglust>>
+					<<link [[Get revenge (0:20)|Farm Bedroom Revenge]]>><<pass 20>><<npcincr Alex dom -1>><<npcincr Alex lust 5>><</link>><<promiscuityLabel 3>><<ldom>><<gglust>>
 					<br>
 				<</if>>
 			<<else>>
@@ -580,7 +585,7 @@ You snuggle under the covers.
 
 				<<link [[Push away|Farm Alex Push]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 				<br>
-				<<link [[Go along with it|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuous1>><<gdom>>
+				<<link [[Go along with it|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 1>><</link>><<promiscuityLabel 1>><<gdom>>
 				<br>
 			<</if>>
 		<</if>>
@@ -611,7 +616,7 @@ You snuggle under the covers.
 :: Farm Alex Somno
 <<effects>>
 
-You gently start to grind your rear into Alex's crotch. <<His>> body twitches as <<he>> moans into your ear. You move carefully so as to not wake <<him>>. <<promiscuity4>><<arousal 1000 "bottom">>
+You gently start to grind your rear into Alex's crotch. <<His>> body twitches as <<he>> moans into your ear. You move carefully so as to not wake <<him>>. <<promiscuityMessage 4>><<arousal 1000 "bottom">>
 
 Alex holds your body tighter and begins humping your rear faster.
 <br><br>
@@ -724,7 +729,7 @@ Alex holds your body tighter and begins humping your rear faster.
 	You fall asleep soon after.
 	<br><br>
 
-	<<link [[Next|Farm Alex Bed]]>><<set $alexSomno to 0>><<endevent>><</link>>
+	<<link [[Next|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "stayedAsleep">><<endevent>><</link>>
 <</if>>
 
 :: Farm Alex Somno Orgasm
@@ -817,9 +822,9 @@ Alex still sounds sleepy, but also somewhat embarrassed. "What are you doing...?
 	Alex watches you intently. <<He>> won't let you back into the bed for the night.
 	<br><br>
 
-	<<set $alex_bed_spurned to 1>>
+	<<set $alex.night.refusedPcInBed to true>>
 
-	<<link [[Next|Farm Alex Bedroom]]>><<set $alexSomnoAngry to 0>><<endevent>><</link>>
+	<<link [[Next|Farm Alex Bedroom]]>><<set $alex.night.somnoOutcome to "wokeAngry">><<endevent>><</link>>
 <<else>>
 	Alex's face goes red. <<He>> struggles to find <<his>> words.
 	<<if C.npc.Alex.dom gte 30>>
@@ -922,7 +927,7 @@ Alex still sounds sleepy, but also somewhat embarrassed. "What are you doing...?
 Alex takes you back into <<his>> arms. "Had your fun, partner?" <<he>> says, bumping <<his>> head against yours. You lazily nod as you relax against the pillow. Alex kisses your forehead. "Night, partner."
 <br><br>
 
-<<link [[Next|Farm Alex Bed]]>><<set $alexSomno to 1>><<endevent>><</link>>
+<<link [[Next|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "wokeAndHadSex">><<endevent>><</link>>
 
 :: Farm Alex Somno Wake Reject
 <<effects>>
@@ -946,7 +951,7 @@ Alex takes you back into <<his>> arms. "Had your fun, partner?" <<he>> says, bum
 	Alex pouts but doesn't push it further. "Alright then. Night, partner." Alex kisses your cheek before rolling over.
 	<br><br>
 
-	<<link [[Next|Farm Alex Bed]]>><<set $alexSomno to 2>><<endevent>><</link>>
+	<<link [[Next|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "wokeWithoutSex">><<endevent>><</link>>
 <</if>>
 
 :: Farm Alex Somno Wake Wholesome
@@ -966,7 +971,7 @@ Alex groans and then yawns. <<He>> hugs onto you tighter, resting <<his>> head o
 	<<He>> glances between you and <<his>> groin. "How about a night ride?" <<he>> asks, smirking.
 	<br><br>
 
-	<<link [[Accept|Farm Alex Somno Wake Sex]]>><<set $sexstart to 1>><</link>><<promiscuous1>>
+	<<link [[Accept|Farm Alex Somno Wake Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 1>>
 	<br>
 	<<link [[Reject|Farm Alex Somno Wake Reject]]>><</link>>
 <<else>>
@@ -986,7 +991,7 @@ Alex groans and then yawns. <<He>> hugs onto you tighter, resting <<his>> head o
 
 	You wrap your arms around Alex. <<He>> returns the gesture before ravaging your neck with kisses and love bites. <<arousal 600>><<garousal>>
 	<br><br>
-	<<promiscuity1>>
+	<<promiscuityMessage 1>>
 	<<set $enemytrust += 100>>
 <</if>>
 
@@ -1011,19 +1016,19 @@ Alex groans and then yawns. <<He>> hugs onto you tighter, resting <<his>> head o
 	Alex buries <<his>> head in your neck, holding onto you. <<He>> mumbles a 'Good night' before falling asleep. <<lllust>><<npcincr Alex lust -10>>
 	<br><br>
 	<<tearful>> you listen to <<his>> snores.
-	<<set $alexSomno to 1>>
+	<<set $alex.night.somnoOutcome to "wokeAndHadSex">>
 <<elseif $enemyhealth lte 0>>
 	Alex gives a small yelp. "You could've just said no, you know," <<he>> says, sounding wounded. <<He>> lies back down and faces away from you. <<llove>><<npcincr Alex love -1>>
 	<br><br>
 	<<tearful>> you roll over.
-	<<set $alexSomno to 2>>
+	<<set $alex.night.somnoOutcome to "wokeWithoutSex">>
 <<else>>
 	Alex pouts. "Gonna be hard to go back to sleep like this," <<he>> sheepishly chuckles.
 	<br><br>
 	<<He>> lies back down and faces away from you.
 	<br><br>
 	<<tearful>> you roll over.
-	<<set $alexSomno to 2>>
+	<<set $alex.night.somnoOutcome to "wokeWithoutSex">>
 <</if>>
 <br><br>
 <<clotheson>>
@@ -1036,7 +1041,7 @@ Alex groans and then yawns. <<He>> hugs onto you tighter, resting <<his>> head o
 
 You shove Alex away, almost knocking <<him>> out of the bed. <<He>> gives you an annoyed look before rolling over. "Good night," you hear <<him>> say, sounding bitter. You return to your original position.
 <br><br>
-<<link [[Next|Farm Alex Bed]]>><<set $alexSomno to 2>><<endevent>><</link>>
+<<link [[Next|Farm Alex Bed]]>><<set $alex.night.somnoOutcome to "wokeWithoutSex">><<endevent>><</link>>
 
 :: Farm Alex Somno Let Sleep
 <<effects>>
@@ -1057,7 +1062,7 @@ You shuffle away from Alex.
 
 	<<link [[Struggle free|Farm Alex Climb 2]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 	<br>
-	<<link [[Relent|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous1>><<ggdom>>
+	<<link [[Relent|Farm Alex Allow]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 1>><<ggdom>>
 	<br>
 <<else>>
 	<<He>> doesn't stop you climbing from the bed. "Suit yourself," <<he>> says. <<He>> rolls over.
@@ -1070,10 +1075,10 @@ You shuffle away from Alex.
 :: Farm Alex Climb 2
 <<effects>>
 
-You whack Alex's hand, and struggle from the bed. "Suit yourself," <<he>> says. <<He>> rolls over.
+You whack Alex's hand and struggle from the bed. "Suit yourself," <<he>> says. <<He>> rolls over.
 <br><br>
 
-<<set $alex_bed_spurned to 1>>
+<<set $alex.night.refusedPcInBed to true>>
 
 <<link [[Next|Farm Alex Bedroom]]>><<endevent>><<storeon "farm alex bed" "check">><<if _store_check is 1>><<storeon "farm alex bed">><<set $wardrobe_location to "alexFarm">><<wardrobeSelection>><</if>><</link>>
 <br>
@@ -1091,7 +1096,7 @@ You gyrate your hips, <<bottomtext>> rubbing your <<bottom>> against Alex's <<pr
 <<else>>
 	soaked in an instant.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<He>> becomes more bold, ravaging your neck with kisses.
 <br><br>
@@ -1103,14 +1108,14 @@ You gyrate your hips, <<bottomtext>> rubbing your <<bottom>> against Alex's <<pr
 <<effects>>
 <<set _alex to C.npc.Alex>>
 
-You turn onto your other side, and push Alex away from you.
+You turn onto your other side and push Alex away from you.
 <<if _alex.dom gte random(1, 50)>>
-	<<He>> wraps <<his>> arms around your waist and shoulder, and pulls your body against <<hers>>. "You want me to be rough?" <<he>> asks, squeezing your <<bottom>>. "That's okay by me."<<gstress>><<stress 6>><<glust>><<npcincr Alex lust 1>>
+	<<He>> wraps <<his>> arms around your waist and shoulder and pulls your body against <<hers>>. "You want me to be rough?" <<he>> asks, squeezing your <<bottom>>. "That's okay by me."<<gstress>><<stress 6>><<glust>><<npcincr Alex lust 1>>
 	<br><br>
 
 	<<link [[Push away again|Farm Alex Push 2]]>><<def 1>><<npcincr Alex dom -1>><</link>><<ldom>>
 	<br>
-	<<link [[Relent|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous1>><<ggdom>>
+	<<link [[Relent|Farm Alex Go]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 1>><<ggdom>>
 	<br>
 <<else>>
 	<<He>> climbs from the bed. "You'll change your mind," <<he>> says. It's too dark to see <<his>> expression. <<He>> returns to <<his>> room.
@@ -1144,7 +1149,7 @@ You shove Alex away, harder this time.
 <<else>>
 	You spread your legs and wrap your arms around Alex.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 Encouraged, <<he>> becomes more bold, ravaging your neck with kisses.
 <br><br>
@@ -1183,9 +1188,9 @@ Encouraged, <<he>> becomes more bold, ravaging your neck with kisses.
 	<<ejaculation>>
 	Alex rolls onto <<his>> back.<<lllust>><<npcincr Alex lust -5>><<npcincr Alex love 1>><<glove>>
 	<<if $bus is "farm_alex_room">>
-		<<unset $alex_bed>>
+		<<unset $alex.night.inPcBed $alex.night.gotUp>>
 	<<else>>
-		<<set $alex_bed to "player">>
+		<<set $alex.night.inPcBed to true>><<unset $alex.night.gotUp>>
 	<</if>>
 	<br><br>
 
@@ -1202,7 +1207,7 @@ Encouraged, <<he>> becomes more bold, ravaging your neck with kisses.
 	<br>
 <<elseif $enemyhealth lte 0>>
 	<<if $bus is "farm_alex_room">>
-		You shove Alex off the bed, and climb from it the other side. "Didn't know you wanted it that rough," <<he>> says. <<He>> shuffles beneath the sheets.<<llove>><<npcincr Alex love -1>>
+		You shove Alex off the bed and climb from it the other side. "Didn't know you wanted it that rough," <<he>> says. <<He>> shuffles beneath the sheets.<<llove>><<npcincr Alex love -1>>
 		<br><br>
 
 		<<tearful>> you return to your room.
@@ -1281,13 +1286,13 @@ You return to your bed.
 You wait, allowing enough time for Alex to fall back to sleep, then creep to <<his>> room. You find <<him>> lying on <<his>> back, <<his>> sheets rising and falling with <<his>> breathing.
 <br><br>
 
-	You cast aside the sheets. <<Hes>> wearing a black T-shirt and <<print (_alex.pronoun is "f" ? "boyshorts" : "boxers")>>.
-	<br><br>
+You cast aside the sheets. <<Hes>> wearing a black T-shirt and <<print (_alex.pronoun is "f" ? "boyshorts" : "boxers")>>.
+<br><br>
 
-	Careful not make a sound, you peel the <<print (_alex.pronoun is "f" ? "boyshorts" : "boxers")>> down <<his>> thighs, <span class="lewd">revealing <<his>> _genitals.</span>
+Careful not make a sound, you peel the <<print (_alex.pronoun is "f" ? "boyshorts" : "boxers")>> down <<his>> thighs, <span class="lewd">revealing <<his>> _genitals.</span>
 
 You keep going, pulling the fabric past <<his>> knees. <<He>> stirs as you reach <<his>> ankles, so you snatch the underwear the rest of the way, removing them from <<his>> body.
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 Alex's hand shoots between <<his>> legs as <<he>> realises what you've done. "F-fuck," <<he>> says as <<his>> cheeks flush. "Don't look." <<He>> reaches for <<his>> underwear, but you step away from the bed.
 <br><br>
@@ -1464,11 +1469,11 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 	<<alex_cottage_pregnancy_reveal>>
 
 <<else>>
-	<<if $farm_attack_timer is 0 and Time.hour gte 21 and !$possessed>>
+	<<if $alexFarm.assault.daysUntilNext is 0 and Time.hour gte 21 and !$possessed>>
 		<<npc Alex>><<person1>>
 		You hear shouting. Alex bolts up. <span class="red">"<<nnpc_Hes Remy>> here,"</span> <<he>> says. "Remy. We can do this. Go get ready, I'll
-		<<if $farm.tower_guard>>
-			check on $farm.tower_guard."
+		<<if $alexFarm.towerGuard.name>>
+			check on $alexFarm.towerGuard.name."
 		<<else>>
 			see if I can spot them."
 		<</if>>
@@ -1480,27 +1485,27 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 		<<link [[Prepare|Farm Assault Wardrobe]]>><<endevent>><<set $phase to 3>><</link>>
 		<<exit>>
 		<br>
-	<<elseif Time.hour is 21 and $alex_to_bed is undefined and !$possessed>>
-		<<set $alex_to_bed to 1>>
+	<<elseif Time.hour is 21 and !$daily.alex.wentUpToBed and !$possessed>>
+		<<set $daily.alex.wentUpToBed to true>>
 		Tired from a day's work, Alex yawns and climbs into bed.
 		<br><br>
 
-	<<elseif Time.dayState is "night" and $alex_bed is undefined>>
+	<<elseif Time.dayState is "night" and !$alex.night.inPcBed and !$alex.night.gotUp>>
 		<<npc Alex>><<person1>>
 		Alex snores in <<his>> bed.
 		<<if Time.hour is 5>>
 			<br><br>
-			<<set $alex_bed to "none">>
+			<<set $alex.night.gotUp to true>>
 			<<He>> throws the sheets to the floor. <<covered>> "Breakfast," <<he>> yawns.
-			<<if $daily.alex.bedOrgasm>>
+			<<if $daily.alex.pcHadWetDreamInBed>>
 				After a moment, <<he>> turns to you, blushing. "I swore I heard something overnight. F-forget I said anything."
 			<<else>>
-				<<switch $alexSomno>>
-					<<case 0>> /* Alex didn't wake up */
+				<<switch $alex.night.somnoOutcome>>
+					<<case "stayedAsleep">>
 						Alex smiles, "I feel extra refreshed this morning. Feels like it's gonna be a good day."
-					<<case 1>> /* Alex did wake up and PC finished them off/they had sex */
+					<<case "wokeAndHadSex">>
 						Alex blushes, "Last night was nice, partner. I feel extra refreshed this morning."
-					<<case 2>> /* Alex did wake up but no sex */
+					<<case "wokeWithoutSex">>
 						Alex looks over at you and blushes, though <<he>> seems to avoid eye contact with you.
 				<</switch>>
 			<</if>>
@@ -1513,7 +1518,7 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 		<<endevent>>
 		<br><br>
 
-	<<elseif $alex_bed isnot "player" and $farm_work.alex is "admin" or ($farm_work.alex is "clearing" and $farm_stage is 12) and !$possessed>>
+	<<elseif !$alex.night.inPcBed and ($alexFarm.workday.alexTask is "admin" or ($alexFarm.workday.alexTask is "clearing" and $alexFarm.stage is 12)) and !$possessed>>
 		<<npc Alex>><<person1>>
 		Alex sits at <<his>> desk, in front of an open laptop and sprawl of paper, talking on the phone.
 		<<if $exposed gte 1>>
@@ -1537,24 +1542,24 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 
 		<<farmicon "alexdesk">><<link [[Offer help (1:00)|Farm Alex Admin]]>><<pass 60>><<npc Alex>><<person1>><<npcincr Alex love 1>><<stress 6>><</link>><<skill_difficulty `currentSkillValue("maths")` "Maths" 1 1000>><<glove>><<gstress>>
 		<br>
-		<<if $alex_countdown is undefined and C.npc.Alex.love gte 80>>
+		<<if $alex.romance and C.npc.Alex.love gte 80>>
 			<<farmicon "alexdesk">><<link [[Cuddle Alex (0:30)|Farm Phone Cuddle]]>><<pass 30>><<npc Alex>><<person1>><<npcincr Alex love 1>><</link>><<glove>>
 			<br>
 		<</if>>
-		<<if hasSexStat("promiscuity", 4) and !$daily.alex.adminOral>>
-			<<farmicon "alexdesk">><<link [[Crawl beneath the desk|Farm Alex Admin Crawl]]>><<npc Alex>><<person1>><<set $daily.alex.adminOral to true>><</link>><<promiscuous4>>
+		<<if hasSexStat("promiscuity", 4) and !$daily.alex.pcCrawledUnderDesk>>
+			<<farmicon "alexdesk">><<link [[Crawl beneath the desk|Farm Alex Admin Crawl]]>><<npc Alex>><<person1>><<set $daily.alex.pcCrawledUnderDesk to true>><</link>><<promiscuityLabel 4>>
 			<br>
 		<</if>>
 		<<if checkSextoysGift("Alex") and isLoveInterest("Alex") and checkIfNPCHasCategorySextoy("Alex","strap-on").length <= 5>>
 			<<sextoysicon "strap-on">><<link [[Gift Alex a strap-on|Alex Gift Strap-on]]>><<npc Alex>><<person1>><</link>>
 			<br>
 		<</if>>
-		<<if canGiftFood("Alex") and $farm_stage gte 7>>
+		<<if canGiftFood("Alex") and $alexFarm.stage gte 7>>
 			<<skinicon "give">><<link [[Gift Alex food|Alex Gifts List]]>><</link>>
 			<br>
 		<</if>>
 	<</if>>
-	<<if $farm_stage gte 7>>
+	<<if $alexFarm.stage gte 7>>
 		There's a desk here. You could work on farm projects.
 		<br>
 		<<farmicon "alexdesk">><<link [[Sit at the desk|Farm Upgrades]]>><</link>>
@@ -1567,7 +1572,7 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 			<<ind>><span class="red">The slime wants you to <<print $earSlime.event>> before you can go to bed.</span>
 		<</if>>
 		<br>
-	<<elseif $alex_bed_spurned isnot 1>>
+	<<elseif !$alex.night.refusedPcInBed>>
 		<<farmicon "alexbed">><<link [[Strip and get in Alex's bed|Farm Alex Bed]]>><<undressSleep "farm alex bed">><</link>>
 		<br>
 		<<if !$earSlime.alwaysSleepNaked or $hypnosis_traits.silence>>
@@ -1598,20 +1603,20 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 :: Farm Alex Bed
 <<set $bus to "farm_alex_room">><<effects>>
 
-<<if Time.dayState is "night" and $alex_bed is undefined>>
+<<if Time.dayState is "night" and !$alex.night.inPcBed and !$alex.night.gotUp>>
 	You snuggle beside Alex.
 <<else>>
 	You snuggle under the covers.
-	<<if numberOfEarSlime() and $alex_bed isnot "player" and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
-		<<set $slimeBedExit to "Farm Alex Bed">>
-		<<set $slimeBedroomExit to "Farm Alex Bedroom">>
+	<<if numberOfEarSlime() and !$alex.night.inPcBed and random(0,100) lt 3 + Math.floor($earSlime.growth / 100) - $earSlime.eventTimer and !$earSlime.event>>
+		<<set $earSlime.bedExit to "Farm Alex Bed">>
+		<<set $earSlime.bedroomExit to "Farm Alex Bedroom">>
 		<<setSlimeSleepEvents>>
-		<<if $earSlimeEvent>>
+		<<if $earSlime.pendingEvent>>
 			<<slimeSleepEvents>>
 		<</if>>
 	<</if>>
 <</if>>
-<<if $wraith.state and $wraithPrison and ($moonstate is "evening" or $moonstate is _nightstate)>>
+<<if $ivoryWraith.state and Memories.IvoryWraith.has("foundUnderwaterPrison") and ($moonstate is "evening" or $moonstate is _nightstate)>>
 	You feel anxious, and your eyes dart over to the mirror.
 <</if>>
 <br><br>
@@ -1637,7 +1642,7 @@ You are in Alex's bedroom. It's similar to yours. Clothes tumble from the wardro
 <<npc Alex>><<person1>>
 <<alexRemyTattoosCheck "breakfast">>
 
-You join Alex in the kitchen, and offer to assist. <<Hes>> grateful for the help.
+You join Alex in the kitchen and offer to assist. <<Hes>> grateful for the help.
 
 <<if $rng gte 81>>
 	<<wearProp "potato">>
@@ -1688,7 +1693,7 @@ It smells good.
 
 <<npc Alex>><<person1>>
 
-You sit at the kitchen table as Alex bustles around the kitchen. <<He>> turns from the counter with two plates, and places one in front of you.
+You sit at the kitchen table as Alex bustles around the kitchen. <<He>> turns from the counter with two plates and places one in front of you.
 
 <<if $rng gte 81>>
 	Scrambled eggs and hashbrowns, made from ingredients gathered on the farm.
@@ -1741,9 +1746,9 @@ Alex digs in as soon as <<he>> sits.
 				"I've had a lot of practice."
 			<</if>>
 		<<case 2>>
-			<<if $farm.build_finished.includes("coop 2")>>
+			<<if $alexFarm.upgrades.finishedUnseen.includes("coop 2")>>
 				"I've more eggs than I know what to do with, thanks to you."
-			<<elseif $farm.build_finished.includes("coop 1")>>
+			<<elseif $alexFarm.upgrades.finishedUnseen.includes("coop 1")>>
 				"Egg surplus. Those chickens multiplied like rabbits. Speaking of...
 				<<if C.npc.Alex.lust gte 20>>
 					can't wait 'til we get some time to ourselves." <<He>> winks.
@@ -1755,7 +1760,7 @@ Alex digs in as soon as <<he>> sits.
 			<</if>>
 		<<case 3>>
 			"I'm in a good mood.
-			<<if $farm_attack_timer is 0>>
+			<<if $alexFarm.assault.daysUntilNext is 0>>
 				Whatever goes down tonight, I'm ready for it."
 			<<elseif isLoveInterest("Alex")>>
 				I've got my
@@ -1769,7 +1774,7 @@ Alex digs in as soon as <<he>> sits.
 				Fingers crossed it stays."
 			<</if>>
 		<<case 4>>
-			<<if $farm.milking.dayMilking is true>>
+			<<if $alexFarm.milking.alexAllowsDayMilking is true>>
 				<<if _alex.dom gte 30>>
 					"I'm glad you took the initiative to milk yourself. Tastes great."
 				<<elseif _alex.dom lte -30>>
@@ -1777,7 +1782,7 @@ Alex digs in as soon as <<he>> sits.
 				<<else>>
 					"I used your milk in this dish. Hope you don't mind. Paid off well, if you ask my tummy."
 				<</if>>
-			<<elseif $farm_work.cattle.gender is "m">>
+			<<elseif $alexFarm.workday.cattle.gender is "m">>
 				"Our boys make fine milk."
 			<<else>>
 				"Our girls make fine milk."
@@ -1805,7 +1810,7 @@ Alex digs in as soon as <<he>> sits.
 			<<farm_tell_alex>>
 		<<case 2>>
 			<<silently>><<farm_upgrades_status>><</silently>>
-			<<if $farm_attack_timer is 0>>
+			<<if $alexFarm.assault.daysUntilNext is 0>>
 				"Remy's paying a visit tonight," <<he>> says after properly swallowing.
 				<<if _alex.dom gte 30>>
 					"I can take 'em." <<He>> palms <<his>> fist. "Those fuckers will regret setting foot on my property."
@@ -1818,7 +1823,7 @@ Alex digs in as soon as <<he>> sits.
 				"The farm couldn't be in a better shape." <<He>> gulps <<his>> food, then grins. "Not much else left to do, but to stay on top of things. For now.
 				Never thought I'd get this far, to be honest. All thanks to your doing."
 			<<else>>
-				<<if $farm.aggro gte 60>>
+				<<if $alexFarm.remyEncroachment gte 60>>
 					"The work just keeps piling up, I'm afraid. Doesn't help that thugs keep breathing down our necks,"
 				<<else>>
 					"The work just keeps piling up, I'm afraid,"
@@ -1888,7 +1893,7 @@ Alex digs in as soon as <<he>> sits.
 			<<elseif $worn.upper.type.includes("holy") or $worn.lower.type.includes("holy")>>
 				"Pray we get a good harvest." <<He>> smiles, hands on <<his>> hips.
 			<<elseif $worn.head.name is "foreign football helmet" or ["foreign football shirt", "football shirt"].includes($worn.upper.name) or ["football shorts", "foreign football shorts"].includes($worn.lower.name)>>
-				<<He>> takes notice of your football gear, and looks surprised. "Didn't take you for the type," <<he>> says. "It's been a while since I've played."
+				<<He>> takes notice of your football gear and looks surprised. "Didn't take you for the type," <<he>> says. "It's been a while since I've played."
 			<<elseif wearingSchoolOutfit()>>
 				<<if Time.schoolDay>>
 					"Good luck with school," <<he>> says. "I'm glad I was taught at home."
@@ -1910,7 +1915,7 @@ Alex digs in as soon as <<he>> sits.
 			<</if>>
 	<</switch>>
 <<else>>
-You eat breakfast. You're not feeling talkative, and Alex seems content to focus on the food.
+	You eat breakfast. You're not feeling talkative, and Alex seems content to focus on the food.
 <</if>>
 <br><br>
 
@@ -1938,7 +1943,7 @@ You make Alex a cup of tea. No sugar, a little milk, as <<he>> likes it.
 	<<link [[Ignore|Farm Cottage]]>><<npcincr Alex dom 1>><<endevent>><</link>><<gdom>>
 	<br>
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[Goad|Farm Breakfast Tea Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous2>><<ggdom>>
+		<<link [[Goad|Farm Breakfast Tea Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 2>><<ggdom>>
 		<br>
 	<</if>>
 <<else>>
@@ -1978,7 +1983,7 @@ Alex ogles your <<bottom>> while you speak. "Sorry," <<he>> says, grinning. "Cou
 <<else>>
 	"I barely felt that," you say. "Try again."
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 Alex rests <<his>> tea on the table, then reaches for your waist. "Not enough for you?" <<he>> asks as <<he>> bends you over <<his>> lap. "How about this?"
 <br><br>
@@ -2010,7 +2015,7 @@ You make two cups of tea. No sugar and just a splash of milk for Alex, as <<he>>
 	<<link [[Ignore|Farm Cottage]]>><<npcincr Alex dom 1>><<endevent>><</link>><<gdom>>
 	<br>
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[Goad|Farm Breakfast Tea 2 Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuous2>><<ggdom>>
+		<<link [[Goad|Farm Breakfast Tea 2 Goad]]>><<sub 1>><<npcincr Alex dom 3>><</link>><<promiscuityLabel 2>><<ggdom>>
 		<br>
 	<</if>>
 <<else>>
@@ -2031,7 +2036,7 @@ You make two cups of tea. No sugar and just a splash of milk for Alex, as <<he>>
 <<else>>
 	"I barely felt that," you say. "Try again."
 <</if>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 Alex rests <<his>> tea on the table, then reaches for your waist. "Not enough for you?" <<he>> asks as <<he>> bends you over <<his>> lap. "How about this?"
 <br><br>
@@ -2039,7 +2044,7 @@ Alex rests <<his>> tea on the table, then reaches for your waist. "Not enough fo
 <<He>> spanks your <<bottom>> with <<his>> hand, but not very hard.
 <br><br>
 
-<<link [[Harder|Farm Breakfast Spank]]>><<sub 1>><<npcincr Alex lust 5>><<set $daily.alex.spank to true>><</link>><<gpain>><<glust>><<ltrauma>>
+<<link [[Harder|Farm Breakfast Spank]]>><<sub 1>><<npcincr Alex lust 5>><<set $daily.alex.pcAskedToSpankHarder to true>><</link>><<gpain>><<glust>><<ltrauma>>
 <br>
 <<link [[That's enough|Farm Breakfast Spank End]]>><</link>>
 <br>
@@ -2118,7 +2123,7 @@ Alex rests <<his>> tea on the table, then reaches for your waist. "Not enough fo
 		<br><br>
 
 		<<if hasSexStat("promiscuity", 4)>>
-			<<link [[Lick|Farm Breakfast Oral]]>><<set $sexstart to 1>><<set $daily.alex.breakfastSex to true>><</link>><<promiscuous4>>
+			<<link [[Lick|Farm Breakfast Oral]]>><<set $sexstart to 1>><<set $daily.alex.pcHadBreakfastOral to true>><</link>><<promiscuityLabel 4>>
 			<br>
 		<</if>>
 		<<link [[Pull away|Farm Breakfast Oral Refuse]]>><<npcincr Alex dom -1>><</link>>
@@ -2151,7 +2156,7 @@ Alex rests <<his>> tea on the table, then reaches for your waist. "Not enough fo
 	<<neutral 1>>
 	<<maninit>>
 	<<npcoral>>
-	<<set $enemytrust += 100>><<promiscuity4>>
+	<<set $enemytrust += 100>><<promiscuityMessage 4>>
 <</if>>
 
 <<effects>>
@@ -2289,10 +2294,10 @@ You sit in front of the TV as Alex enters the kitchen. You hear the water boil. 
 	"Anything else I can do?" <<he>> says, bending over to place the mug on the small table beside you.
 	<br><br>
 
-	<<link [[Kiss|Farm Breakfast Kiss]]>><<npcincr Alex love 1>><<npcincr Alex lust 5>><</link>><<promiscuous1>><<kissvirginitywarning>><<glove>><<glust>>
+	<<link [[Kiss|Farm Breakfast Kiss]]>><<npcincr Alex love 1>><<npcincr Alex lust 5>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>><<glove>><<glust>>
 	<br>
 	<<if hasSexStat("promiscuity", 4) and !playerChastity("hidden") and (!playerChastity("cage") or $player.vaginaExist)>>
-		<<link [[Press Alex's head into your groin|Farm Breakfast Receive Oral]]>><<set $sexstart to 1>><<set $daily.alex.breakfastSex to true>><</link>><<promiscuous4>>
+		<<link [[Press Alex's head into your groin|Farm Breakfast Receive Oral]]>><<set $sexstart to 1>><<set $daily.alex.pcHadBreakfastOral to true>><</link>><<promiscuityLabel 4>>
 		<br>
 	<</if>>
 	<<link [[Just drink your tea|Farm Breakfast Just]]>><</link>>
@@ -2308,18 +2313,18 @@ You sit in front of the TV as Alex enters the kitchen. You hear the water boil. 
 		<<link [[Next|Farm Cottage]]>><<endevent>><</link>>
 		<br>
 	<<else>>
-	<<farm_cottage_tv_options>>
-	<<link [[Stand up|Farm Cottage]]>><<endevent>><</link>>
-	<br>
-<</if>>
+		<<farm_cottage_tv_options>>
+		<<link [[Stand up|Farm Cottage]]>><<endevent>><</link>>
+		<br>
+	<</if>>
 <</if>>
 
 
 :: Farm Breakfast Kiss
 <<effects>>
 
-You hold the back of Alex's head, and pull <<him>> into a kiss.<<set $consensual to 1>>
-<<if $farm_stage gte 7 and $alex_countdown is undefined>>
+You hold the back of Alex's head and pull <<him>> into a kiss.<<set $consensual to 1>>
+<<if $alex.romance>>
 	<<takeKissVirginity "Alex" "loveInterest">>
 <<else>>
 	<<takeKissVirginity "Alex" "romantic">>
@@ -2327,7 +2332,7 @@ You hold the back of Alex's head, and pull <<him>> into a kiss.<<set $consensual
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<He>> straddles you, pinning you to the chair as <<his>> lips work down your jaw, then assault your neck. <<He>> gives you a playful bite before rolling onto the sofa beside you.
 <br><br>
@@ -2365,7 +2370,7 @@ You hold the back of Alex's head, and pull <<him>> into a kiss.<<set $consensual
 	<<else>>
 		<<set $NPCList[0].mouth to "vaginaentrance">><<set $vaginause to "othermouth">><<set $vaginastate to "othermouthentrance">><<set $vaginatarget to 0>>
 	<</if>>
-	<<set $enemytrust += 100>><<promiscuity4>>
+	<<set $enemytrust += 100>><<promiscuityMessage 4>>
 	<<set $NPCList[0].location.head to "genitals">>
 <</if>>
 
@@ -2458,7 +2463,7 @@ Alex slumps onto the chair beside you.
 :: Farm Breakfast TV
 <<effects>>
 
-<<if $daily.alex.spank and $pain gte 20>>
+<<if $daily.alex.pcAskedToSpankHarder and $pain gte 20>>
 	<<He>> looks remorseful when <<he>> sees your tears and wipes them with one hand, gently patting your back with the other.
 	<<He>> gives you awkward reassurances, but you can tell <<hes>> trying <<his>> best. You feel slightly better.<<pain -10>><<lpain>>
 	<br><br>
@@ -2515,7 +2520,7 @@ Alex slumps onto the chair beside you.
 
 	<<link [[Next|Farm Cottage]]>><<endevent>><</link>>
 	<br>
-<<elseif $alex_countdown is undefined>>
+<<elseif $alex.romance>>
 	<<link [[Keep watching (0:20)|Farm Breakfast TV]]>><<pass 20>><<stress -6>><</link>><<lstress>>
 	<br>
 	<<link [[Cuddle Alex (0:40)|Farm Breakfast Cuddle]]>><<npcincr Alex love 1>><<pass 40>><</link>><<glove>>
@@ -2536,7 +2541,7 @@ Alex slumps onto the chair beside you.
 <<alexRemyTattoosCheck "cuddle">>
 
 You get comfy beside Alex.
-<<if $daily.alex.spank and $pain gte 20>>
+<<if $daily.alex.pcAskedToSpankHarder and $pain gte 20>>
 	<<He>> looks remorseful when <<he>> sees your tears and wipes them with one hand, gently patting your back with the other.
 	<<He>> gives you awkward reassurances, but you can tell <<hes>> trying <<his>> best. You feel slightly better.<<pain -10>><<lpain>>
 	<br><br>
@@ -2551,7 +2556,7 @@ You get comfy beside Alex.
 				You realise <<he>> dropped it on purpose to look up your skirt, prompting you to flip it back up when <<he>> looks your way again.
 				<<He>> avoids your gaze, then smirks, blushing profusely.<<npcincr Alex lust 3>><<glust>>
 			<<elseif setup.clothes.lower[clothesIndex('lower', $worn.lower)].skirt is 1>>
-				You get flustered, and realise <<he>> dropped it on purpose to look up your skirt. You ruffle <<his>> hair until <<he>> admits to it.<<stress 6>><<gstress>><<npcincr Alex lust 1>><<glust>>
+				You get flustered and realise <<he>> dropped it on purpose to look up your skirt. You ruffle <<his>> hair until <<he>> admits to it.<<stress 6>><<gstress>><<npcincr Alex lust 1>><<glust>>
 			<<else>>
 				<<He>> sports a big grin on <<his>> face, which you question. "I saw something good. Brightened my day a little."<<npcincr Alex lust 1>><<glust>>
 			<</if>>
@@ -2570,9 +2575,9 @@ You get comfy beside Alex.
 	<<case 3>>
 		<<He>> flips the channel. It's a movie in the middle of a lewd scene. <<He>> glimpses at you, but changes it quickly.<<npcincr Alex lust 1>><<glust>>
 		<<if Time.hour isnot 6>>
-		<br><br>
+			<br><br>
 			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[Tease about it|Farm TV Tease]]>><<npcincr Alex lust 5>><<arousal 200>><</link>><<promiscuous1>><<glust>><<garousal>>
+				<<link [[Tease about it|Farm TV Tease]]>><<npcincr Alex lust 5>><<arousal 200>><</link>><<promiscuityLabel 1>><<glust>><<garousal>>
 				<br>
 			<</if>>
 			<<link [[Ask what Alex saw|Farm TV Ask]]>><<npcincr Alex lust 3>><<arousal 100>><</link>><<glust>><<garousal>>
@@ -2661,7 +2666,7 @@ You get comfy beside Alex.
 
 		<</if>>
 	<<case 8>>
-		You reach over <<his>> shoulder, and try to snatch the remote.
+		You reach over <<his>> shoulder and try to snatch the remote.
 		<<if $bodysize is 3>>
 			<<He>> raises it up high, but you're tall enough to seize it anyway. "Fuck, I should've known," <<he>> cracks up.
 			<br><br>
@@ -2703,16 +2708,16 @@ You get comfy beside Alex.
 		<<elseif _alex.dom lte -30>>
 			"I was just making myself comfy," <<he>> yawns, wrapping your arms around <<himself>> as <<he>> lies on your chest.
 		<<else>>
-			"Don't worry, I'm not going anywhere." <<He>> gives you a warm smile, and pulls you into a secure embrace.
+			"Don't worry, I'm not going anywhere." <<He>> gives you a warm smile and pulls you into a secure embrace.
 		<</if>>
 	<<case 10>>
 		Your hands traverse <<his>> legs, and you clutch <<his>> toned thighs.<<npcincr Alex lust 1>><<glust>>
 		<br><br>
 
-		<<if $daily.alex.breakfastSex>>
+		<<if $daily.alex.pcHadBreakfastOral>>
 			"R-revved up for round two?" <<he>> says, a blush spreading across <<his>> face. "You're something else. Give me some time to warm up, first."
 		<<elseif _alex.dom gte 30>>
-			"Best be careful, tempting me like that," <<he>> whispers, and blows into your ear. "I bet you'd like the result."
+			"Best be careful, tempting me like that," <<he>> whispers, then blows into your ear. "I bet you'd like the result."
 		<<elseif _alex.dom lte -30>>
 			"What've you got planned in that head of yours?" <<He>> flushes instantaneously, giving you a coy smile.
 		<<else>>
@@ -2730,10 +2735,10 @@ You get comfy beside Alex.
 <<else>>
 	<<if (playerPregnancyPossibleWith("Alex") or NPCPregnancyPossibleWithPlayer("Alex")) and C.npc.Alex.pregnancy.noBirthControl is true and C.npc.Alex.pregnancy.pills isnot "fertility">>
 		<<link [[Ask to have a baby|Farm Cottage Baby Request]]>><</link>>
-		<<if C.npc.Alex.vagina isnot "none">>
-			<i><span class="blue">This will make Alex more fertile till <<nnpc_his "Alex">> next pregnancy.</span></i>
+		<<if NPCPregnancyPossibleWithPlayer("Alex")>>
+			<<note "This will make Alex more fertile till <<nnpc_his 'Alex'>> next pregnancy." "blue">>
 		<<else>>
-			<i><span class="blue">This will make Alex more virile till your next pregnancy.</span></i>
+			<<note "This will make Alex more virile till your next pregnancy." "blue">>
 		<</if>>
 		<br><br>
 	<</if>>
@@ -2750,7 +2755,7 @@ You get comfy beside Alex.
 :: Farm TV Tease
 <<effects>>
 <<set _alex to C.npc.Alex>>
-<<set $daily.alex.tvTease to true>>
+<<set $daily.alex.pcBroughtUpTvFilm to true>>
 
 <<if $speech_attitude is "meek">>
 	"W-were you imagining us instead?" You smile coyly, caressing <<his>> neck.
@@ -2770,7 +2775,7 @@ You get comfy beside Alex.
 <<else>>
 	The pressure of your <<bottom>> on <<his>> lap becomes too much for <<him>> to withstand.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<His>> pretence shatters, and <<he>> holds the back of your head, as well as your thigh. <<He>> leans in with parted lips.
 You swerve at the last second. <<He>> looks baffled and
@@ -2793,7 +2798,7 @@ You don't say anything, and resume cuddling like it never happened.
 :: Farm TV Ask
 <<effects>>
 
-<<set $daily.alex.tvTease to true>>
+<<set $daily.alex.pcBroughtUpTvFilm to true>>
 <<if $speech_attitude is "meek">>
 	"Hey..." You briefly squeeze <<him>> and plead. "I wanted to see. P-please change it back?"
 <<elseif $speech_attitude is "bratty">>
@@ -2842,12 +2847,12 @@ After a few moments, you resume cuddling like nothing happened.
 :: Farm Alex Admin
 <<effects>>
 
-You pull up a chair, and help Alex manage the business.
+You pull up a chair and help Alex manage the business.
 <<if $rng gte 3>>
 	<<He>> talks to one of your customers in town. They sound pleased by the quality of the farm's
 	<<print either("milk", "eggs", "truffles", "produce", "yield", "grains", "fruit", "vegetables", "harvest")>>.
 <<elseif $rng gte 2>>
-	<<He>> talks to one of your suppliers, and tries to negotiate a better deal.
+	<<He>> talks to one of your suppliers and tries to negotiate a better deal.
 <<else>>
 	<<He>> gives you a rundown of the farm's expenses.
 <</if>>
@@ -2886,7 +2891,7 @@ You pull up a chair, and help Alex manage the business.
 
 <<alexRemyTattoosCheck "cuddleDesk">>
 
-You sit beside Alex, and make yourself comfy.
+You sit beside Alex and make yourself comfy.
 <<switch random(1, 8)>>
 	<<case 1>>
 		<<Hes>> in an intense conversation with a supplier, but shows no sign of discomfort. <<He>> wraps <<his>> free arm around you.
@@ -2935,7 +2940,7 @@ You sit beside Alex, and make yourself comfy.
 
 <<switch random(1, 10)>>
 	<<case 1>>
-		"You're strong," you whisper, feeling up <<his>> toned arms. Alex swells <<his>> chest, and feel yours after ending a call.<<npcincr Alex lust 1>><<glust>>
+		"You're strong," you whisper, feeling up <<his>> toned arms. Alex swells <<his>> chest and feels up yours after ending a call.<<npcincr Alex lust 1>><<glust>>
 		<br><br>
 
 		<<if $physique gte ($physiquesize / 7) * 6>>
@@ -3014,28 +3019,28 @@ You sit beside Alex, and make yourself comfy.
 
 		You ogle <<his>> assets and exposed skin as <<he>> groans and stretches from different positions. <<He>> scolds you while flustered.<<npcincr Alex lust 1>><<glust>><<arousal 50>><<garousal>>
 	<<case 9>>
-	<<if _alex.dom lte -30 or $stress gte ($stressmax / 5) * 3>>
-		"Mind holding this for me?" Alex says, handing you the phone. <<He>> starts vigorously massaging your shoulders, and works <<his>> way down your back.
-		<br><br>
+		<<if _alex.dom lte -30 or $stress gte ($stressmax / 5) * 3>>
+			"Mind holding this for me?" Alex says, handing you the phone. <<He>> starts vigorously massaging your shoulders, and works <<his>> way down your back.
+			<br><br>
 
-		<<if $panicparalysis gte 1 and $controlled is 0>>
-			You completely freeze up, and drop the phone. <<He>> picks it back up and says, "It's okay."
-		<<elseif $panicattacks gte 1 and $controlled is 0>>
-			You flinch at first, but try to relax and take deep breaths.
-		<</if>>
-		<<Hes>> skilled with <<his>> hands, albeit a little rough, putting the right amount of pressure to get your knots out. You stifle moans.
-		<<if _alex.lust gte 20 and _alex.dom gte 10>>
-			<<He>> slides a hand down to your <<bottom>> and gropes it, as an added touch.<<arousal 200 "bottom">><<garousal>>
-		<</if>>
-		<br><br>
+			<<if $panicparalysis gte 1 and $controlled is 0>>
+				You completely freeze up, and drop the phone. <<He>> picks it back up and says, "It's okay."
+			<<elseif $panicattacks gte 1 and $controlled is 0>>
+				You flinch at first, but try to relax and take deep breaths.
+			<</if>>
+			<<Hes>> skilled with <<his>> hands, albeit a little rough, putting the right amount of pressure to get your knots out. You stifle moans.
+			<<if _alex.lust gte 20 and _alex.dom gte 10>>
+				<<He>> slides a hand down to your <<bottom>> and gropes it, as an added touch.<<arousal 200 "bottom">><<garousal>>
+			<</if>>
+			<br><br>
 
-		You thank <<him>>. <span class="green">It felt satisfying.</span> "Don't mention it." <<He>> smiles. "You looked tense."<<stress -12>><<llstress>>
-	<<else>>
-		Alex looks strained and fatigued. In hopes to soothe <<him>>, you start to <<handtext>> knead <<his>> shoulders and back muscles.
+			You thank <<him>>. <span class="green">It felt satisfying.</span> "Don't mention it." <<He>> smiles. "You looked tense."<<stress -12>><<llstress>>
+		<<else>>
+			Alex looks strained and fatigued. In hopes to soothe <<him>>, you start to <<handtext>> knead <<his>> shoulders and back muscles.
 			<<if currentSkillValue("handskill") gte 800>>
 				"I-I'll call you back," <<he>> says, hanging up the phone. <<He>> slumps against you, and breathes heavily, as if in a trance.
 			<<elseif currentSkillValue("handskill") gte 400>>
-				"One sec," <<he>> says, putting the phone down. <<He>> leans back, and puts <<his>> feet on the desk as <<he>> relaxes to your touch.
+				"One sec," <<he>> says, putting the phone down. <<He>> leans back and puts <<his>> feet on the desk as <<he>> relaxes to your touch.
 			<<else>>
 				<<His>> expression doesn't change much as <<he>> continues to talk on the phone, but <<he>> seems appreciative for your effort.
 			<</if>>
@@ -3048,11 +3053,11 @@ You sit beside Alex, and make yourself comfy.
 			<<else>>
 				"I know you're capable of handling yourself, but I think you needed this,"
 			<</if>>
-				you say.
+			you say.
 			<br><br>
 
-		<<He>> nods, bringing you closer for a shared respite. "I don't thank you enough." <<He>> grins.
-	<</if>>
+			<<He>> nods, bringing you closer for a shared respite. "I don't thank you enough." <<He>> grins.
+		<</if>>
 	<<case 10>>
 		You sit on Alex's lap. <<He>> wraps <<his>> arms around you.
 		<<if _alex.dom gte 30>>
@@ -3090,7 +3095,7 @@ You're not letting that stop you.
 	You unzip <<his>> trousers, baring <<his>> boxers.
 <</if>>
 You look <<him>> in the eye as you run a finger over <<his>> _genitals through the fabric. <<He>> tries to focus on <<his>> conversation, but <<his>> voice quivers at your touch.
-<<promiscuity4>>
+<<promiscuityMessage 4>>
 
 You pull aside <<his>> underwear.
 <br><br>
@@ -3204,7 +3209,7 @@ Alex talks on the phone, trying to keep <<his>> voice steady.
 <<elseif $phase is 2>>
 	You open the door. <span class="red">It's Bailey.</span> "Time to pay up," <<nnpc_he Bailey>> says.
 	<br><br>
-	You hear footsteps approach. Alex barges into the cottage, and stands beside you. "I'll support whatever you decide," <<he>> whispers.
+	You hear footsteps approach. Alex barges into the cottage and stands beside you. "I'll support whatever you decide," <<he>> whispers.
 	<br><br>
 
 	<<cottage_bailey_options>>
@@ -3231,13 +3236,13 @@ Alex talks on the phone, trying to keep <<his>> voice steady.
 
 
 
-<<set $rentTime to 7>>
+<<set $bailey.rent.daysUntilDue to 7>>
 
 
 :: Farm Cottage Bailey Confront
 <<effects>>
 
-You throw open the front door. Alex barges past Bailey, and stands beside you. "I'll support you, whatever you decide," <<he>> whispers.
+You throw open the front door. Alex barges past Bailey and stands beside you. "I'll support you, whatever you decide," <<he>> whispers.
 <br><br>
 <<cottage_bailey_options>>
 
@@ -3256,7 +3261,7 @@ property."
 "Fine," Bailey says. "My friends will be glad of it." <<nnpc_He Bailey>> turns and walks away.
 <br><br>
 
-<<if $bailey_encroach gte 1>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm gte 1>>
 	<span class="pink"><i>Bailey will throw more support behind Remy, making encroachment rise faster still. <<nnpc_He Bailey>> will also send reinforcements during Remy's assaults.</i></span>
 <<else>>
 	<span class="pink"><i>Bailey will support Remy's attacks on the farm, making encroachment rise faster. <<nnpc_He Bailey>> will also send reinforcements during Remy's assaults.</i></span>
@@ -3270,13 +3275,13 @@ property."
 :: Farm Cottage Bailey Pay
 <<effects>>
 
+<<set _hadRefusedBaileyAtFarm to $bailey.rent.timesPcRefusedBaileyAtFarm isnot undefined>>
 <<rentpay>>
 
 Alex glares at Bailey, then slams the door.
-<<if $bailey_encroach is undefined>>
+<<if !_hadRefusedBaileyAtFarm>>
 	"This sucks," Alex says. "But I know we have our hands full already."
 <<else>>
-	<<unset $bailey_encroach>>
 	"I hate giving in to that thug," <<he>> says. "But it'll be nice to have some breathing space."
 <</if>>
 <br><br>
@@ -3311,7 +3316,7 @@ property."
 "Fine," Bailey says. "My friends will be glad of it." <<nnpc_He Bailey>> turns and walks away.
 <br><br>
 
-<<if $bailey_encroach gte 1>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm gte 1>>
 	<span class="pink"><i>Bailey will throw more support behind Remy, making encroachment rise faster still. <<nnpc_He Bailey>> will also send reinforcements during Remy's assaults.</i></span>
 <<else>>
 	<span class="pink"><i>Bailey will support Remy's attacks on the farm, making encroachment rise faster. <<nnpc_He Bailey>> will also send reinforcements during Remy's assaults.</i></span>
@@ -3325,17 +3330,17 @@ property."
 
 :: Farm Cottage Bailey Refuse 2
 <<effects>>
-<<set $baileypaychain to 0>>
-<<set $baileyRefusedToPay += 1>>
-<<set $baileyRefusedToPayTotal += $rentMoney + ($babyRent || 0)>>
-<<set $baileyRefusedToPayTotalStat += $rentMoney + ($babyRent || 0)>>
+<<set $bailey.rent.paymentsInARow to 0>>
+<<set $bailey.rent.safehouseRefusals += 1>>
+<<set $bailey.rent.unpaidRentMoney += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
+<<set $bailey.rent.unpaidRentMoneyLifetime += $bailey.rent.amount + ($bailey.rent.extraForChildren || 0)>>
 
 Alex slams the door.
-<<if $bailey_encroach is undefined>>
-	<<set $bailey_encroach to 1>>
+<<if $bailey.rent.timesPcRefusedBaileyAtFarm is undefined>>
+	<<set $bailey.rent.timesPcRefusedBaileyAtFarm to 1>>
 	"We're in this together," <<he>> says. "I'm not afraid of that thug."
 <<else>>
-	<<set $bailey_encroach += 1>>
+	<<set $bailey.rent.timesPcRefusedBaileyAtFarm += 1>>
 	"Let <<nnpc_him Bailey>> do <<nnpc_his Bailey>> worst," <<he>> says.
 <</if>>
 <br><br>
@@ -3348,7 +3353,7 @@ Alex slams the door.
 <<effects>><<npc "Alex">><<setKnowsAboutPregnancy "Alex" "pc">><<setTalkedAboutPregnancy "Alex" "pc">>
 <<set C.npc.Alex.pregnancy.selfKnowledge to true>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	You sit next to Alex on the sofa. "So, what is it?" you ask.
 
 	<<if npcBellyVisible("Alex")>>
@@ -3424,7 +3429,7 @@ Alex slams the door.
 :: Farm Alex Pregnancy Reveal 2
 <<effects>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	<<He>> releases you and looks at <<his>> belly for a moment. "Gonna have to take a break from the booze.
 
 	<<if pregnancyCountBetweenParents("Alex", "pc") lte 0 or pregnancyCountBetweenParents("pc", "Alex") lte 0>>
@@ -3530,7 +3535,7 @@ Alex slams the door.
 		<br><br>
 		<<if $phase isnot 3>><<set $phase to 4>><</if>>
 	<<elseif C.npc.Alex.pregnancy.test is true>>
-		You hand the paternity test results to Alex. <<He>> freezes in place<<if $farm_stage gte 7>>, but you can see a smile forming on <<his>> face<</if>>.
+		You hand the paternity test results to Alex. <<He>> freezes in place<<if $alex.romance>>, but you can see a smile forming on <<his>> face<</if>>.
 		<br><br>
 
 	<<else>>
@@ -3544,7 +3549,7 @@ Alex slams the door.
 
 <</if>>
 
-<<if C.npc.Alex.pregnancy.test isnot true and $farm_stage gte 7 and $alex_countdown is undefined>>
+<<if C.npc.Alex.pregnancy.test isnot true and $alex.romance>>
 	<<setKnowsAboutPregnancy "pc" "Alex">><<setTalkedAboutPregnancy "pc" "Alex">><<set C.npc.Alex.pregnancy.pcKnowledge to true>>
 
 	<<if playerBellySize() gte 7>>
@@ -3663,7 +3668,7 @@ Alex slams the door.
 	<</if>>
 
 	<<if C.npc.Alex.pregnancy.test is true>>
-		<<if $farm_stage gte 7>>
+		<<if $alex.romance>>
 			"Wow," <<he>> says, breaking the silence. "I sure wasn't expecting that."
 			<br>
 
@@ -3678,7 +3683,7 @@ Alex slams the door.
 			<</if>>
 			<br><br>
 
-			As <<he>> pulls away from you, <<he>> holds up the paternity test results. "Sorry, I've doubted you," <<he>> says.
+			As <<he>> pulls away from you, <<he>> holds up the paternity test results. "Sorry I've doubted you," <<he>> says.
 			<br><br>
 
 			"It's okay, I'm not bothered by it," you say with a sheepish laugh.
@@ -3702,7 +3707,7 @@ Alex slams the door.
 	<<else>>
 		<<set C.npc.Alex.pregnancy.sample to true>>
 
-		<<He>> <<if $farm_work.alex is "relax">>stands up but <</if>>freezes in place. "H-Hold on, partner. How sure are you about this?" <<he>> asks.
+		<<He>> <<if $alexFarm.workday.alexTask is "relax">>stands up but <</if>>freezes in place. "H-Hold on, partner. How sure are you about this?" <<he>> asks.
 		<br><br>
 
 		You open your mouth to speak, but <<he>> interrupts you. "Actually...here..." <<He>> pulls out a strand of <<his>> hair. "Please take a paternity test, then we can talk. I just don't know if I can trust you yet."
@@ -3711,8 +3716,8 @@ Alex slams the door.
 		<span class="blue">You'll need a paternity test to convince Alex that <<hes>> the father. Maybe the town hospital can provide one.</span>
 		<br><br>
 
-		<<if $farm_work.alex is "relax">>
-			<<link [[Next|Farm Work]]>><<endevent>><<unset $farm_relax_drink>><<set $farm_work.alex to "still">><</link>>
+		<<if $alexFarm.workday.alexTask is "relax">>
+			<<link [[Next|Farm Work]]>><<endevent>><<unset $alex.restDrinkAnswer>><<set $alexFarm.workday.alexTask to "still">><</link>>
 
 		<<else>>
 			<<link [[Next|Farm Work]]>><<endevent>><</link>>
@@ -3723,7 +3728,7 @@ Alex slams the door.
 
 <</if>>
 
-<<if ($farm_stage gte 7 and $alex_countdown is undefined) or C.npc.Alex.pregnancy.test is true>>
+<<if $alex.romance or C.npc.Alex.pregnancy.test is true>>
 	<<link [[Next|Farm PC Pregnancy Reveal 2]]>><<run delete C.npc.Alex.pregnancy.test>><</link>>
 
 <</if>>
@@ -3792,7 +3797,7 @@ Alex slams the door.
 :: Farm PC Pregnancy Reveal 2
 <<effects>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	<<if C.npc.Alex.dom gte 30>>
 		<<He>> leans in again, pressing you tight against <<his>> body. "This also means that you're mine." <<He>> scowls darkly as <<he>> adds, "And I'm not letting Remy take what's mine."
 		<br><br>
@@ -3825,7 +3830,7 @@ Alex slams the door.
 
 	<</if>>
 
-	<<if $farm_work isnot undefined and $farm_work.alex isnot undefined and $farm_work.alex.includes("admin","clearing")>>
+	<<if $alexFarm.workday isnot undefined and ($alexFarm.workday.alexTask is "admin" or ($alexFarm.workday.alexTask is "clearing" and $alexFarm.stage is 12))>>
 		<<link [[Next|Farm Alex Bedroom]]>><<endevent>><</link>>
 
 	<<else>>
@@ -3948,7 +3953,7 @@ Alex is willing to build a Nursery at the cottage, but first <span class="gold">
 
 <</if>>
 
-<<if $farm_stage gte 7>>
+<<if $alex.romance>>
 	Alex looks at you in horror. "You...you think?!"
 	<br><br>
 
@@ -3964,7 +3969,7 @@ Alex is willing to build a Nursery at the cottage, but first <span class="gold">
 
 <<else>>
 
-	<<He>> <<if $farm_work.alex is "relax">>stands up but <</if>>freezes in place. "H-Hold on, partner. How sure are you about this?" <<he>> asks.
+	<<He>> <<if $alexFarm.workday.alexTask is "relax">>stands up but <</if>>freezes in place. "H-Hold on, partner. How sure are you about this?" <<he>> asks.
 	<br><br>
 
 	You open your mouth to speak, but <<he>> interrupts you. "Actually...here..." <<He>> pulls out a strand of <<his>> hair. "Please take a paternity test, then we can talk. I just don't know if I can trust you yet."
@@ -3973,8 +3978,8 @@ Alex is willing to build a Nursery at the cottage, but first <span class="gold">
 	<span class="blue">You'll need a paternity test to convince Alex that <<hes>> the father. Maybe the town hospital can provide one.</span>
 	<br><br>
 
-	<<if $farm_work.alex is "relax">>
-		<<link [[Next|Farm Work]]>><<endevent>><<unset $farm_relax_drink>><<set $farm_work.alex to "still">><</link>>
+	<<if $alexFarm.workday.alexTask is "relax">>
+		<<link [[Next|Farm Work]]>><<endevent>><<unset $alex.restDrinkAnswer>><<set $alexFarm.workday.alexTask to "still">><</link>>
 
 	<<else>>
 		<<link [[Next|Farm Work]]>><<endevent>><</link>>
@@ -3984,7 +3989,7 @@ Alex is willing to build a Nursery at the cottage, but first <span class="gold">
 <</if>>
 
 :: Farm Alex Birth
-<<effects>><<set $alexBabiesCount to getLabouringLitter("Alex").length>>
+<<effects>><<set $alex.birth.numberOfBabies to getLabouringLitter("Alex").length>>
 <<wearProp "telephone">>
 You make the call, explaining the situation to the dispatcher. As you talk, Alex winces, breathing through contractions.
 <br><br>
@@ -4016,16 +4021,16 @@ You rush to the door, where a figure with a big bag awaits.
 <br><br>
 
 <<if pregnancyCountBetweenParents("pc","Alex") isnot 1 or pregnancyCountBetweenParents("Alex","pc") isnot 1>>
-	<<if !$harperSeen.includes("hospital")>>
-		<<if $harperSeen.includes("livestock")>>
+	<<if !Memories.Harper.has("metAsDoctor")>>
+		<<if Memories.Harper.has("metAtRemysFarm")>>
 			It's the doctor from the farm. The one who experimented on you. "Hello, I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face.
-		<<elseif $harperSeen.includes("party")>>
+		<<elseif Memories.Harper.has("metAtAverysParty")>>
 			It's the doctor from Avery's party. The one with the pink powder. "Hello, I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile.
 		<<else>>
 			"Hello, I'm Doctor Harper. I don't believe we've had the pleasure of meeting," <<he>> says, brushing <<his>> blond fringe away from <<his>> eyes. <<He>> looks young for a doctor, can't be older than 25.
 		<</if>>
 
-		<<set $harperSeen.pushUnique("hospital")>>
+		<<run Memories.Harper.add("metAsDoctor")>>
 	<<else>>
 		It's <span class="pink">Doctor Harper</span>. "Well, this certainly is a chance meeting," <<he>> comments.
 	<</if>>
@@ -4108,7 +4113,7 @@ Both look at you as you enter the room. "Ah, I see you got everything I needed. 
 	You sit by the door, with only the sound of heavy breathing and Harper's voice to accompany you. Time passes, and the wait becomes unbearable. Eventually, the sounds stop, and a silence fills the cottage.
 	<br><br>
 
-	Expecting the worst, you enter the room again to find Harper holding <<pluralise $alexBabiesCount "your newborn, bundled into a clean towel." "your newborns, bundled into clean towels.">>
+	Expecting the worst, you enter the room again to find Harper holding <<pluralise $alex.birth.numberOfBabies "your newborn, bundled into a clean towel." "your newborns, bundled into clean towels.">>
 	<br><br>
 
 	Alex looks exhausted as <<he>> tries to catch <<his>> breath.
@@ -4123,9 +4128,9 @@ Both look at you as you enter the room. "Ah, I see you got everything I needed. 
 
 <<if $phase is 1>>After a few intense minutes, you<<else>>You<</if>> hear a
 
-<<if $alexBabiesCount is 2>>
+<<if $alex.birth.numberOfBabies is 2>>
 	cry, followed by another.
-<<elseif $alexBabiesCount is 3>>
+<<elseif $alex.birth.numberOfBabies is 3>>
 	cry, followed by another and, surprisingly, one more.
 
 <<else>>
@@ -4134,7 +4139,7 @@ Both look at you as you enter the room. "Ah, I see you got everything I needed. 
 <</if>>
 <br><br>
 
-Harper gets up and hands the <<pluralise $alexBabiesCount "baby">> to Alex.
+Harper gets up and hands the <<pluralise $alex.birth.numberOfBabies "baby">> to Alex.
 
 <<if pregnancyCountBetweenParents("pc", "Alex") lte 1 or pregnancyCountBetweenParents("Alex", "pc") lte 1>>
 	"Congratulations," Harper says. <span class="lewd">"You're both parents now."</span>
@@ -4143,13 +4148,13 @@ Harper gets up and hands the <<pluralise $alexBabiesCount "baby">> to Alex.
 <</if>>
 <br><br>
 
-<<pluralise $alexBabiesCount "It sits" "They sit">> in <<his>> arms, eyes shut, <<pluralise $alexBabiesCount "chest">> rising and falling with gentle breaths.
+<<pluralise $alex.birth.numberOfBabies "It sits" "They sit">> in <<his>> arms, eyes shut, <<pluralise $alex.birth.numberOfBabies "chest">> rising and falling with gentle breaths.
 <br>
 
-Alex hugs <<his>> <<pluralise $alexBabiesCount "baby">> close to <<his>> chest.
+Alex hugs <<his>> <<pluralise $alex.birth.numberOfBabies "baby">> close to <<his>> chest.
 <br><br>
 
-"I've run all the tests," Harper says. "There's not a single health problem. Have you two thought of <<pluralise $alexBabiesCount "a name" "their names">>?"
+"I've run all the tests," Harper says. "There's not a single health problem. Have you two thought of <<pluralise $alex.birth.numberOfBabies "a name" "their names">>?"
 <br><br>
 
 "I'm too tired to think about names now and I'm not really good with this, you choose <<if getLabouringLitter("Alex").length gte 2>>them<<else>>it<</if>>," Alex says.
@@ -4167,7 +4172,7 @@ Alex thinks for a moment. "Nope, nothing," <<he>> laughs.
 <<effects>>
 <<childSelect `getChildrenOf($recentBirthId).last().childId`>>
 
-Having named your <<pluralise $alexBabiesCount "child">>, you turn your attention to Alex again. <<He>> nods approvingly at your choice of <<pluralise $alexBabiesCount "name">>.
+Having named your <<pluralise $alex.birth.numberOfBabies "child">>, you turn your attention to Alex again. <<He>> nods approvingly at your choice of <<pluralise $alex.birth.numberOfBabies "name">>.
 <br>
 
 <<He>> sighs. "This knocked me out real good, I can barely keep my eyes open."
@@ -4183,13 +4188,13 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 <br><br>
 
 <<if C.npc.Alex.pregnancy.nursery is true>>
-	"Could you take the little <<pluralise $alexBabiesCount "fella">> here to their new room? I'll try to sleep a little now," Alex asks while giving one final big hug to <<person1>><<his>> <<if $alexBabiesCount gte 2>>babies<<else>>baby<</if>> and handing <<if $alexBabiesCount gte 2>>them<<else>><<childhim>><</if>> to you.
+	"Could you take the little <<pluralise $alex.birth.numberOfBabies "fella">> here to their new room? I'll try to sleep a little now," Alex asks while giving one final big hug to <<person1>><<his>> <<if $alex.birth.numberOfBabies gte 2>>babies<<else>>baby<</if>> and handing <<if $alex.birth.numberOfBabies gte 2>>them<<else>><<childhim>><</if>> to you.
 	<br><br>
 
 <<else>>
 	"Damn..." Alex says. "The nursery is not ready yet..." <<person1>><<His>> face softens.
 	<br>
-	<<He>> holds <<his>> <<pluralise $alexBabiesCount "child">> closer.
+	<<He>> holds <<his>> <<pluralise $alex.birth.numberOfBabies "child">> closer.
 	<br><br>
 
 <</if>>
@@ -4203,10 +4208,10 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	You nod and head up to the cottage nursery.
 	<br>
 
-	There, you place your <<if $alexBabiesCount gte 2>>newborns in their cradles, where they quickly fall asleep<<else>>newborn in its cradle, where it quickly falls asleep<</if>>.
+	There, you place your <<if $alex.birth.numberOfBabies gte 2>>newborns in their cradles, where they quickly fall asleep<<else>>newborn in its cradle, where it quickly falls asleep<</if>>.
 	<br>
 
-	You stay at the nursery for a while, ensuring that your <<pluralise $alexBabiesCount "child remains" "children remain">> comfy and warm.
+	You stay at the nursery for a while, ensuring that your <<pluralise $alex.birth.numberOfBabies "child remains" "children remain">> comfy and warm.
 	<br><br>
 
 <</if>>
@@ -4234,18 +4239,18 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	<<link [[Next|Farm Alex Birth 8]]>><</link>>
 
 <<else>>
-	<<link [[Next|Farm Cottage]]>><<unset $alex_baby_count>><</link>>
+	<<link [[Next|Farm Cottage]]>><<unset $alex.birth.numberOfBabies>><</link>>
 
 <</if>>
 
 :: Farm Alex Birth 8
-<<effects>><<set _alex to statusCheck("Alex")>>
+<<effects>>
 
 <<if pregnancyCountBetweenParents("Alex","pc") is 1 or pregnancyCountBetweenParents("pc","Alex") is 1>>
 	You hear footsteps from the staircase.
 	<br><br>
 
-	"We've a place prepared at the orphanage. Now make my job easier and hand me the <<pluralise $alexBabiesCount "brat">>," <<nnpc_he "Bailey">> continues.
+	"We've a place prepared at the orphanage. Now make my job easier and hand me the <<pluralise $alex.birth.numberOfBabies "brat">>," <<nnpc_he "Bailey">> continues.
 	<br>
 
 	"No," you say, looking Bailey directly in the eyes.
@@ -4254,7 +4259,7 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	<<nnpc_He "Bailey">> frowns. "Listen, you little—"
 	<br><br>
 
-	"Oi!" Alex interrupts. <<nnpc_He "Alex">> seems to have trouble walking<<if C.npc.Alex.pregnancy.nursery isnot true>>, <<his>> <<pluralise $alexBabiesCount "child">> on <<his>> arms <</if>>. "What makes you think that we should just give our <<pluralise $alexBabiesCount "child">> to you?"
+	"Oi!" Alex interrupts. <<nnpc_He "Alex">> seems to have trouble walking<<if C.npc.Alex.pregnancy.nursery isnot true>>, <<his>> <<pluralise $alex.birth.numberOfBabies "child">> on <<his>> arms <</if>>. "What makes you think that we should just give our <<pluralise $alex.birth.numberOfBabies "child">> to you?"
 	<br><br>
 
 	Bailey turns <<nnpc_his "Bailey">> gaze to Alex. "Look, 'cow<<nnpc_gendery "Alex">>', you could've been fucked by any dumbass and I wouldn't care, but you hitched yourself to MY ward."
@@ -4267,10 +4272,10 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	<br><br>
 
 <<else>>
-	You see Alex descending downstairs carrying <<his>> <<pluralise $alexBabiesCount "child">> along.
+	You see Alex descending downstairs carrying <<his>> <<pluralise $alex.birth.numberOfBabies "child">> along.
 	<br><br>
 
-	<<He>> wordlessly gives <<pluralise $alexBabiesCount "it">> to Bailey.
+	<<He>> wordlessly gives <<pluralise $alex.birth.numberOfBabies "it">> to Bailey.
 	<br><br>
 
 	"Good," Bailey says. "Stop being such an inconsequential brat and maybe this won't happen anymore," Bailey says as <<nnpc_he "Bailey">> leaves.
@@ -4296,10 +4301,10 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	You suddenly feel a hand on your shoulder. "Now, would you be a sweetie and help me go back upstairs? Going down was the easy part," Alex laughs.
 	<br><br>
 
-	<<link [[Next|Farm Cottage]]>><<endevent>><<unset $alex_baby_count>><</link>>
+	<<link [[Next|Farm Cottage]]>><<endevent>><<unset $alex.birth.numberOfBabies>><</link>>
 
 <<else>>
-	"We'll work something out. My <<pluralise $alexBabiesCount "child is not an orphan" "children are not orphans">>," Alex says, frustrated.
+	"We'll work something out. My <<pluralise $alex.birth.numberOfBabies "child is not an orphan" "children are not orphans">>," Alex says, frustrated.
 	<br><br>
 
 	A long and deafening silence fills the room. Bailey continues staring at you and Alex.
@@ -4311,10 +4316,10 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	"What do you mean?" Alex asks.
 	<br><br>
 
-	"I'll let your <<pluralise $alexBabiesCount "brat">> stay at my orphanage until you solve your little problem, but it'll cost you. <<printmoney 10000>> each, for every week they remain there."
+	"I'll let your <<pluralise $alex.birth.numberOfBabies "brat">> stay at my orphanage until you solve your little problem, but it'll cost you. <<printmoney 10000>> each, for every week they remain there."
 	<br><br>
 
-	"When everything is solved, I'll take the little <<pluralise $alexBabiesCount "brat">> here again, and, obviously, it will cost you. The price is not up for negotiation," Bailey finishes.
+	"When everything is solved, I'll take the little <<pluralise $alex.birth.numberOfBabies "brat">> here again, and, obviously, it will cost you. The price is not up for negotiation," Bailey finishes.
 	<br><br>
 
 	<<link [[Next|Farm Alex Birth 10]]>><</link>>
@@ -4329,19 +4334,19 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	if (pregnancy.donor === "Alex" || pregnancy.carrier === "Alex") child.development.location = "home";
 })>>
 
-Alex turns to you. "I hate to say this, but this... offer might be a good thing, for the <<pluralise $alexBabiesCount "kid">> at least. I don't like the price, or losing <<pluralise $alexBabiesCount "it">>, but it will give us more time to prepare a room. It's only temporary, right?" You nod.
+Alex turns to you. "I hate to say this, but this... offer might be a good thing, for the <<pluralise $alex.birth.numberOfBabies "kid">> at least. I don't like the price, or losing <<pluralise $alex.birth.numberOfBabies "it">>, but it will give us more time to prepare a room. It's only temporary, right?" You nod.
 <br><br>
 
 "Okay," Alex says, returning <<his>> attention to Bailey again.
 <br><br>
 
-<<He>> gives one last long hug to <<his>> <<pluralise $alexBabiesCount "child">> before handing <<pluralise $alexBabiesCount "it">> to Bailey.
+<<He>> gives one last long hug to <<his>> <<pluralise $alex.birth.numberOfBabies "child">> before handing <<pluralise $alex.birth.numberOfBabies "it">> to Bailey.
 <br><br>
 
 "I'm glad we could reach an agreement. Now, if you'll excuse me..." Bailey says as <<nnpc_he "Bailey">> leaves.
 <br><br>
 
-Alex stands there, helplessly watching <<his>> <<pluralise $alexBabiesCount "child">> being taken away, stone-faced and silent.
+Alex stands there, helplessly watching <<his>> <<pluralise $alex.birth.numberOfBabies "child">> being taken away, stone-faced and silent.
 <br>
 
 Tears roll down <<his>> face, but <<he>> does <<his>> best to keep up <<his>> stoic façade for your sake.
@@ -4353,7 +4358,7 @@ Tears roll down <<his>> face, but <<he>> does <<his>> best to keep up <<his>> st
 
 :: Farm Alex Birth 11
 <<effects>>
-<<unset $alex_baby_count>>
+<<unset $alex.birth.numberOfBabies>>
 
 <<if $phase is 1>>
 	You lean in and hug Alex tight, whispering that everything will be okay.
@@ -4381,7 +4386,7 @@ Tears roll down <<his>> face, but <<he>> does <<his>> best to keep up <<his>> st
 <<he>> says, trying to sound confident.
 <br><br>
 
-<<if $farm_stage gte 7>>
+<<if $alexFarm.stage gte 7>>
 	<<link [[Next|Farm Cottage]]>><<endevent>><</link>>
 
 <<else>>
@@ -4392,9 +4397,9 @@ Tears roll down <<his>> face, but <<he>> does <<his>> best to keep up <<his>> st
 :: Farm PC Birth
 <<effects>>
 
-<<if !$ambulance>>
+<<if !$alex.birth.calledAmbulanceForPc>>
 	<<wearProp "tea">>
-	<<set $pcBabyCount to getLabouringLitter("pc").length>>
+	<<set $alex.birth.numberOfPcBabies to getLabouringLitter("pc").length>>
 
 	<<He>> grabs <<his>> phone and makes the call, explaining the situation and where the farm is located.
 	<br><br>
@@ -4440,16 +4445,16 @@ Alex stands up and opens the door. The only thing you see in the shadow of the d
 <br>
 
 <<if pregnancyCountBetweenParents("pc","Alex") isnot 1 or pregnancyCountBetweenParents("Alex","pc") isnot 1>>
-	<<if !$harperSeen.includes("hospital")>>
-		<<if $harperSeen.includes("livestock")>>
+	<<if !Memories.Harper.has("metAsDoctor")>>
+		<<if Memories.Harper.has("metAtRemysFarm")>>
 			It's the doctor from the farm. The one who experimented on you. "Hello, I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face.
-		<<elseif $harperSeen.includes("party")>>
+		<<elseif Memories.Harper.has("metAtAverysParty")>>
 			It's the doctor from Avery's party. The one with the pink powder. "Hello, I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile.
 		<<else>>
 			"Hello, I'm Doctor Harper. I don't believe we've had the pleasure of meeting," <<he>> says, brushing <<his>> blond fringe away from <<his>> eyes. <<He>> looks young for a doctor, can't be older than 25.
 		<</if>>
 
-		<<set $harperSeen.pushUnique("hospital")>>
+		<<run Memories.Harper.add("metAsDoctor")>>
 	<<else>>
 		It's <span class="pink">Doctor Harper</span>. "Well, this certainly is a chance meeting," <<he>> comments.
 	<</if>>
@@ -4472,7 +4477,7 @@ Harper turns to Alex. "I'll take <<phim>> to <<pher>> bed, could you get some dr
 :: Farm PC Birth 3
 <<effects>>
 
-You climb the stairs with Harper's assistance, heading towards <<if $farm_stage gte 7>>your<<else>> Alex's<</if>> room. <<He>> helps you to lie on the bed.
+You climb the stairs with Harper's assistance, heading towards <<if $alexFarm.stage gte 7>>your<<else>> Alex's<</if>> room. <<He>> helps you to lie on the bed.
 <br><br>
 
 "Keep working on your breathing; I'll get everything I need ready," <<he>> says. <<He>> reaches for some medical tools from <<his>> bag and places them on the bedroom's desk on a sterile sheet of paper.
@@ -4533,23 +4538,23 @@ The pain becomes too much for you to endure as you continue pushing. Everything 
 <</if>>
 <br><br>
 
-Harper stands up and brings your <<pluralise $pcBabyCount "baby">> over to you and Alex.
+Harper stands up and brings your <<pluralise $alex.birth.numberOfPcBabies "baby">> over to you and Alex.
 
 "Congratulations," Harper says.
 <<if pregnancyCountBetweenParents("pc", "Alex") isnot 1 or pregnancyCountBetweenParents("Alex", "pc") isnot 1>>
 	<span class="lewd">"You're both parents now."</span>
 <<else>>
-	<span class="lewd">"Would you like to see your <<pluralise $pcBabyCount "child">> now?"</span>
+	<span class="lewd">"Would you like to see your <<pluralise $alex.birth.numberOfPcBabies "child">> now?"</span>
 <</if>>
 <br><br>
 
-<<pluralise $pcBabyCount "It sits" "They sit">> in your arms, eyes shut, <<pluralise $pcBabyCount "chest">> rising and falling with gentle breaths. You hold your <<pluralise $pcBabyCount "baby">> close to your chest.
+<<pluralise $alex.birth.numberOfPcBabies "It sits" "They sit">> in your arms, eyes shut, <<pluralise $alex.birth.numberOfPcBabies "chest">> rising and falling with gentle breaths. You hold your <<pluralise $alex.birth.numberOfPcBabies "baby">> close to your chest.
 <br>
 
-"I've run all the tests," Harper says. "There's not a single health problem. Have you two thought of <<pluralise $pcBabyCount "a name" "their names">>?"
+"I've run all the tests," Harper says. "There's not a single health problem. Have you two thought of <<pluralise $alex.birth.numberOfPcBabies "a name" "their names">>?"
 <br><br>
 
-"Well," Alex says. "You did all the hard work, you should name <<if $pcBabyCount is 1>><<if getLabouringLitter("pc")[0].gender is "m">>him<<else>>her<</if>><<else>>them<</if>>."
+"Well," Alex says. "You did all the hard work, you should name <<if $alex.birth.numberOfPcBabies is 1>><<if getLabouringLitter("pc")[0].gender is "m">>him<<else>>her<</if>><<else>>them<</if>>."
 <br><br>
 
 <<birthUi "pc" "alex_cottage" "alex_cottage" "Farm PC Birth 6" 10>>
@@ -4557,7 +4562,7 @@ Harper stands up and brings your <<pluralise $pcBabyCount "baby">> over to you a
 :: Farm PC Birth 6
 <<effects>>
 
-Having named your <<pluralise $pcBabyCount "child">>, you turn your attention to Alex again. <<He>> nods approvingly at your choice of <<if $morethan1baby>>names<<else>>name<</if>>.
+Having named your <<pluralise $alex.birth.numberOfPcBabies "child">>, you turn your attention to Alex again. <<He>> nods approvingly at your choice of <<pluralise $alex.birth.numberOfPcBabies "name">>.
 <br><br>
 
 Harper gathers <<person2>><<his>> equipment and walks to the door. "You should rest for now, avoid walking for a while too, and you'll be fine."
@@ -4570,13 +4575,13 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 <br><br>
 
 <<if C.npc.Alex.pregnancy.nursery is true>>
-	"I'll take the little <<pluralise $pcBabyCount "fella">> here to their new room, okay? You should try to sleep a little now," Alex says.
+	"I'll take the little <<pluralise $alex.birth.numberOfPcBabies "fella">> here to their new room, okay? You should try to sleep a little now," Alex says.
 	<br>
 
-	<<person1>><<He>> gives you one final big hug and gathers up your <<pluralise $pcBabyCount "baby">>.
+	<<person1>><<He>> gives you one final big hug and gathers up your <<pluralise $alex.birth.numberOfPcBabies "baby">>.
 	<br><br>
 
-	Even though you're tired, you can't stop thinking about your <<pluralise $pcBabyCount "child">>. You keep wondering if they're okay, if they're warm...the thoughts continue until you fall asleep.
+	Even though you're tired, you can't stop thinking about your <<pluralise $alex.birth.numberOfPcBabies "child">>. You keep wondering if they're okay, if they're warm...the thoughts continue until you fall asleep.
 	<br><br>
 
 <<else>>
@@ -4592,7 +4597,7 @@ Harper smiles and leaves, pulling <<his>> phone out of <<his>> pocket as if <<he
 	<<link [[Next|Farm PC Birth 7]]>><<endevent>><</link>>
 
 <<else>>
-	<<link [[Next|Farm Cottage]]>><<endevent>><<unset $pcBabyCount>><</link>>
+	<<link [[Next|Farm Cottage]]>><<endevent>><<unset $alex.birth.numberOfPcBabies>><</link>>
 
 
 <</if>>
@@ -4629,7 +4634,7 @@ As you descend the stairs, you can hear talking. Alex sounds angry.
 	"You don't really think you'll be able to raise a child in a place like this, do you?" the other person says.
 	<br><br>
 
-	"We've a place prepared at the orphanage. Now make my job easier and hand me the <<pluralise $pcBabyCount "brat">>," <<nnpc_he "Bailey">> continues.
+	"We've a place prepared at the orphanage. Now make my job easier and hand me the <<pluralise $alex.birth.numberOfPcBabies "brat">>," <<nnpc_he "Bailey">> continues.
 	<br><br>
 
 <<else>>
@@ -4647,13 +4652,13 @@ As you descend the stairs, you can hear talking. Alex sounds angry.
 <<link [[Next|Farm PC Birth 8]]>><</link>>
 
 :: Farm PC Birth 8
-<<effects>><<set _alex to statusCheck("Alex")>>
+<<effects>>
 
 <<if pregnancyCountBetweenParents("Alex","pc") is 1 or pregnancyCountBetweenParents("pc","Alex") is 1>>
 	When you reach the bottom of the stairs, you get a good look at your visitor. <span class="red">It's Bailey.</span> <<nnpc_He "Bailey">> glares at you.
 	<br>
 
-	"What makes you think that we should just give our <<pluralise $pcBabyCount "child">> to you?" Alex protests.
+	"What makes you think that we should just give our <<pluralise $alex.birth.numberOfPcBabies "child">> to you?" Alex protests.
 	<br><br>
 
 	Bailey turns <<nnpc_his "Bailey">> gaze to Alex. "Look, 'cow<<nnpc_gendery "Alex">>', you could've fucked any whore and I wouldn't care, but you hitched yourself to MY ward."
@@ -4672,7 +4677,7 @@ As you descend the stairs, you can hear talking. Alex sounds angry.
 
 	"You both know why I'm here, so stop wasting my time," <<he>> finishes.
 
-	Not having any other option, you wordlessly give your <<pluralise $alexBabiesCount "child">> to Bailey.
+	Not having any other option, you wordlessly give your <<pluralise $alex.birth.numberOfPcBabies "child">> to Bailey.
 
 	"Good," Bailey says. "Stop being such an inconsequential brat and maybe this won't happen anymore," Bailey says as <<nnpc_he "Bailey">> leaves.
 
@@ -4696,10 +4701,10 @@ As you descend the stairs, you can hear talking. Alex sounds angry.
 	You suddenly feel a hand on your shoulder. "I'm glad it's over," Alex says. "Don't know how you managed to get down here on your own, but come on, I'll help you upstairs."
 	<br><br>
 
-	<<link [[Next|Farm Bedroom]]>><<unset $pcBabyCount>><</link>>
+	<<link [[Next|Farm Bedroom]]>><<unset $alex.birth.numberOfPcBabies>><</link>>
 
 <<else>>
-	"We'll work something out. My <<pluralise $pcBabyCount "child is not an orphan" "children are not orphans">>," Alex says, frustrated.
+	"We'll work something out. My <<pluralise $alex.birth.numberOfPcBabies "child is not an orphan" "children are not orphans">>," Alex says, frustrated.
 	<br><br>
 
 	A long and deafening silence fills the room. Bailey continues staring at you and Alex.
@@ -4711,10 +4716,10 @@ As you descend the stairs, you can hear talking. Alex sounds angry.
 	"What do you mean?" Alex asks.
 	<br><br>
 
-	"I'll let your <<pluralise $pcBabyCount "brat">> stay at my orphanage until you solve your little problem, but it'll cost you. <<printmoney 10000>> each, for every week they remain there."
+	"I'll let your <<pluralise $alex.birth.numberOfPcBabies "brat">> stay at my orphanage until you solve your little problem, but it'll cost you. <<printmoney 10000>> each, for every week they remain there."
 	<br><br>
 
-	"When everything is solved, I'll take the little <<pluralise $pcBabyCount "brat">> here again, and, obviously, it will cost you. The price is not up for negotiation," Bailey finishes.
+	"When everything is solved, I'll take the little <<pluralise $alex.birth.numberOfPcBabies "brat">> here again, and, obviously, it will cost you. The price is not up for negotiation," Bailey finishes.
 	<br><br>
 
 	<<link [[Next|Farm PC Birth 10]]>><</link>>
@@ -4730,19 +4735,19 @@ As you descend the stairs, you can hear talking. Alex sounds angry.
 	if (pregnancy.donor === "Alex" || pregnancy.carrier === "Alex") child.development.location = "home";
 })>>
 
-Alex turns to you. "I hate to say this, but this...offer might be a good thing, for the <<pluralise $pcBabyCount "kid">> at least. I don't like the price, or losing <<pluralise $pcBabyCount "it">>, but it will give us more time to prepare a room. It's only temporary, right?" You reluctantly nod.
+Alex turns to you. "I hate to say this, but this...offer might be a good thing, for the <<pluralise $alex.birth.numberOfPcBabies "kid">> at least. I don't like the price, or losing <<pluralise $alex.birth.numberOfPcBabies "it">>, but it will give us more time to prepare a room. It's only temporary, right?" You reluctantly nod.
 <br><br>
 
 "Okay," Alex says, returning <<his>> attention to Bailey again.
 <br><br>
 
-You give one last, long hug to your <<pluralise $pcBabyCount "child">> before handing <<pluralise $pcBabyCount "it">> to Bailey.
+You give one last, long hug to your <<pluralise $alex.birth.numberOfPcBabies "child">> before handing <<pluralise $alex.birth.numberOfPcBabies "it">> to Bailey.
 <br><br>
 
 "I'm glad we could reach an agreement. Now, if you'll excuse me..." Bailey says as <<nnpc_he "Bailey">> leaves.
 <br><br>
 
-You stand there, helplessly watching your <<pluralise $pcBabyCount "child">> being taken away, stone-faced and silent.
+You stand there, helplessly watching your <<pluralise $alex.birth.numberOfPcBabies "child">> being taken away, stone-faced and silent.
 <br>
 
 Tears involuntarily flow down your face. You unsuccessfully try to wipe them away.
@@ -4755,7 +4760,7 @@ Alex hugs you. "I'm so sorry. This is all my fault, I should've worked harder, b
 
 :: Farm PC Birth 11
 <<effects>>
-<<unset $pcBabyCount>>
+<<unset $alex.birth.numberOfPcBabies>>
 
 <<He>> releases you after some time and wipes away your tears with <<his>> sleeve.
 <br>
@@ -4771,7 +4776,7 @@ Alex hugs you. "I'm so sorry. This is all my fault, I should've worked harder, b
 <<he>> says, trying to sound confident.
 <br><br>
 
-<<if $farm_stage gte 7>>
+<<if $alexFarm.stage gte 7>>
 	<<link [[Next|Farm Cottage]]>><<endevent>><</link>>
 
 <<else>>
@@ -4846,7 +4851,7 @@ You keep listening to Alex, not daring to interrupt <<him>>. <<He>> constantly a
 <<He>> stands up and take the empty mugs. "I can't take this responsibility all by myself... I should get back to work now," <<he>> says as <<he>> place the mugs in the kitchen and heads to the farm again
 <br><br>
 
-<<if $farm_stage gte 7>>
+<<if $alexFarm.stage gte 7>>
 	<span class="gold">Alex is willing to keep <<his>> kids at the farm, but first you should help <<him>> out.</span>
 	<br><br>
 

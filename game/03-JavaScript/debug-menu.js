@@ -1,6 +1,3 @@
-/* eslint-disable eqeqeq */
-/* eslint-disable no-eval */
-/* eslint-disable no-undef */
 /* A standard function to reference to avoid declaring an anonymous function repeatedly. */
 const stayOnPassageFn = function () {
 	return V.passage;
@@ -115,11 +112,11 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`Make Rent Due`, stayOnPassageFn],
-			widgets: [`<<set $rentTime to -1>>`],
+			widgets: [`<<set $bailey.rent.daysUntilDue to -1>>`],
 		},
 		{
 			link: [`Max Thug Anger`, stayOnPassageFn],
-			widgets: [`<<set $rentThug to { anger: 5, angerCountdown: 0, traps: [] }>>`],
+			widgets: [`<<set $bailey.thugs to { anger: 5, angerCountdown: 0, traps: [] }>>`],
 		},
 		{
 			link: [`Enemy Trust +++`, stayOnPassageFn],
@@ -415,7 +412,7 @@ setup.debugMenu.eventList = {
 			link: [`Get Pregnant with humans`, stayOnPassageFn],
 			widgets: [
 				() => {
-					return `<<playerPregnancy "Debug Man" "human" true "vagina" undefined true>>`;
+					return `<<playerPregnancy "Debug Man" "human" true "vagina" true>>`;
 				},
 			],
 			condition() {
@@ -426,7 +423,7 @@ setup.debugMenu.eventList = {
 			link: [`Get Pregnant with wolves`, stayOnPassageFn],
 			widgets: [
 				() => {
-					return `<<playerPregnancy "Debug Wolf" "wolf" true "vagina" undefined true>>`;
+					return `<<playerPregnancy "Debug Wolf" "wolf" true "vagina" true>>`;
 				},
 			],
 			condition() {
@@ -501,8 +498,8 @@ setup.debugMenu.eventList = {
 						}
 					}
 
-					if (Object.keys(testList).length != 0) compressionVerifier(testList, false, true);
-					if (Object.keys(invalidList).length != 0) console.log("The following NPC(s) in $NPCList could not be tested: " + invalidList.join(", "));
+					if (Object.keys(testList).length !== 0) compressionVerifier(testList, false, true);
+					if (Object.keys(invalidList).length !== 0) console.log("The following NPC(s) in $NPCList could not be tested: " + invalidList.join(", "));
 					else if (Object.keys(testList).length === 0 && Object.keys(invalidList).length === 0)
 						console.log("There are no NPCs in the NPCList to test.");
 
@@ -537,7 +534,7 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`Start Robin Event`, stayOnPassageFn],
-			widgets: [`<<set $robindebt to 9>>`],
+			widgets: [`<<set $robin.rent.missedPayments to 9>>`],
 		},
 		{
 			link: [`School Start`, `Oxford Street`],
@@ -721,11 +718,11 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`Robin Pillory Watch`, `Robin Pillory Watch`],
-			widgets: [`<<robinPunishment "pillory">>`, `<<set $robinmissing to "pillory">>`, `<<set $robinPillory.known to 1>>`],
+			widgets: [`<<robinPunishment "pillory">>`, `<<set $robin.punishment.current to "pillory">>`, `<<set $robin.punishment.pillory.known to true>>`],
 		},
 		{
 			link: [`Distract Robin Crowd`, stayOnPassageFn],
-			widgets: [`<<set $robinPillory.distracted to 1>>`],
+			widgets: [`<<set $robin.punishment.pillory.distracted to true>>`],
 		},
 		{
 			link: [`Briar Pay Refuse`, `Brothel Pay Refuse`],
@@ -757,7 +754,6 @@ setup.debugMenu.eventList = {
 				`<<set $outside to 0>>`,
 				`<<set $location to "hotel">>`,
 				`<<undressSleep "averyhotel">>`,
-				`<<set $uppertemp to "init">>`,
 				`<<upperwear "babydoll lingerie">>`,
 				`<<set $worn.upper.colour to either("black", "blue", "brown", "green", "pink", "purple", "red", "tangerine")>>`,
 				`<<set $phase to 1>>`,
@@ -830,7 +826,7 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`Wolf Pack`, `Forest Wolf Cave`],
-			widgets: [`<<set $wolfpacktrust to 12>>`],
+			widgets: [`<<set $wolfPack.standing.trust to 12>>`],
 		},
 		{
 			link: [`Halloween`, stayOnPassageFn],
@@ -972,10 +968,10 @@ setup.debugMenu.eventList = {
 		{
 			link: [`Bailey selling Robin`, `Orphanage`],
 			widgets: [
-				`<<set $rentTime to 0>>`,
-				`<<set $baileydefeatedchain to 3>>`,
-				`<<set $robinpaid to 1>>`,
-				`<<set $robinromance to 1>>`,
+				`<<set $bailey.rent.daysUntilDue to 0>>`,
+				`<<set $bailey.fights.pcWinsSinceLastPaid to 3>>`,
+				`<<set $robin.rent.pcPaysForRobin to true>>`,
+				`<<set $robin.romance to true>>`,
 				`<<set $bus to "home">>`,
 				`<<set $location to "home">>`,
 			],
@@ -1124,8 +1120,19 @@ setup.debugMenu.eventList = {
 			widgets: [
 				`<<set $outside to 0>>`,
 				`<<set $location to 'lake_ruin'>>`,
-				`<<set $wraithPrison to {timer: 0, timePassed: 0, search: 0, state: "present", possession: false, masturbation: false}>>`,
+				`<<run Memories.IvoryWraith.add("foundUnderwaterPrison")>>`,
+				`<<set $ivoryWraith.prison to {minutesUntilReturn: 0, minutesSpent: 0, searchProgress: 0, presence: "present", possessedPc: false, madePcMasturbate: false}>>`,
 				`<<set $lakeRuin ??= {}>><<set $lakeRuin.rune to true>>`,
+			],
+		},
+		{
+			link: [`Witness Quietus`, `Quietus Arrival`],
+			widgets: [
+				`<<run Time.timeTravel(new DateTime(Time.year, Time.month, Time.lastDayOfMonth, 21, 0))>>`,
+				`<<set $moonstate to "evening">>`,
+				`<<set $outside to 0>>`,
+				`<<set $location to 'home'>>`,
+				`<<wraithPossess "home">>`,
 			],
 		},
 		{
@@ -1176,6 +1183,24 @@ setup.debugMenu.eventList = {
 		{
 			link: [`Captured by Eden`, `Forest Hunter Intro`],
 			widgets: [`<<endcombat>>`, `<<set $location to "forest">>`, `<<badEndTracking "Eden" { reason: "edenHuntedSubmitted" }>>`],
+		},
+		{
+			link: [`Teleport to forest and start Ivory Wraith hunt`, `Forest`],
+			widgets: [
+				`<<run Time.timeTravel(new DateTime(Time.year, Time.month, Time.lastDayOfMonth, 21, 0))>>`,
+				`<<set $moonstate to "evening">>`,
+				`<<checkWraith>>`,
+				`<<set $ivoryWraith.state ||= "active">>`,
+				`<<set $forest to 50>>`,
+				`<<set $forestHunter to "Ivory Wraith">>`,
+				`<<set $ivoryWraith.hunt.progress to 1>>`,
+				`<<set $foresthunt to $ivoryWraith.hunt.progress>>`,
+				`<<set $eventskip to 1>>`,
+			],
+		},
+		{
+			link: [`Teleport to forest and start Eden hunt`, `Forest`],
+			widgets: [`<<set $forest to 50>>`, `<<set $forestHunter to "Eden">>`, `<<set $foresthunt to 1>>`, `<<set $eventskip to 1>>`],
 		},
 		{
 			link: [`Captured by The Great Hawk`, `Moor`],
@@ -1287,23 +1312,22 @@ setup.debugMenu.eventList = {
 		{
 			link: [`All Fame Up`, stayOnPassageFn],
 			widgets: [
-				`<<fameexhibitionism 1000 "none" true>>`,
-				`<<fameprostitution 1000 "none" true>>`,
-				`<<famebestiality 1000 "none" true>>`,
-				`<<famerape 1000 "none" true>>`,
-				`<<famesex 1000 "none" true>>`,
-				`<<famepregnancy 1000 "none" true>>`,
-				`<<famegood 1000 "none" true>>`,
-				`<<famebusiness 1000 "none" true>>`,
-				`<<famepimp 1000 "none" true>>`,
-				`<<famescrap 1000 "none" true>>`,
-				`<<famesocial 1000 "none" true>>`,
-				`<<famemodel 1000 "none" true>>`,
+				`<<fameexhibitionism 1000 true>>`,
+				`<<fameprostitution 1000 true>>`,
+				`<<famebestiality 1000 true>>`,
+				`<<famerape 1000 true>>`,
+				`<<famesex 1000 true>>`,
+				`<<famepregnancy 1000 true>>`,
+				`<<famegood 1000 true>>`,
+				`<<famebusiness 1000 true>>`,
+				`<<famescrap 1000 true>>`,
+				`<<famesocial 1000 true>>`,
+				`<<famemodel 1000 true>>`,
 			],
 		},
 		{
 			link: [`Fame Sex Up`, stayOnPassageFn],
-			widgets: [`<<famesex 2000 "none" true>>`],
+			widgets: [`<<famesex 2000 true>>`],
 		},
 		{
 			link: [`Timer Down`, stayOnPassageFn],
@@ -1644,11 +1668,11 @@ setup.debugMenu.eventList = {
 		},
 		{
 			link: [`Robin Note`, stayOnPassageFn],
-			widgets: [`<<set $robinnote to 1>>`],
+			widgets: [`<<run Memories.Robin.add("confessionNoteRead")>>`],
 		},
 		{
 			link: [`Robin Romance`, stayOnPassageFn],
-			widgets: [`<<set $robinromance to 1>>`],
+			widgets: [`<<set $robin.romance to true>>`],
 		},
 		{
 			text_only: "\n\n",
@@ -1775,10 +1799,6 @@ setup.debugMenu.eventList = {
 		{
 			link: [`Demon build down`, stayOnPassageFn],
 			widgets: [`<<set $demonbuild -= 40>>`],
-		},
-		{
-			link: [`Undertemp off`, stayOnPassageFn],
-			widgets: [`<<set $undertemp to 0>>`],
 		},
 		{
 			link: [`Goo Me`, stayOnPassageFn],
@@ -2169,10 +2189,10 @@ function checkEventCondition() {
 				if (Object.hasOwn(ev[i], "condition")) {
 					if ((typeof ev[i].condition === "function" && ev[i].condition()) || (typeof ev[i].condition !== "function" && ev[i].condition)) {
 						if (document.getElementById(section + "-" + i) == null) return;
-						document.getElementById(section + "-" + i).classList.remove("condhide");
+						document.getElementById(section + "-" + i).classList.remove("hidden");
 					} else {
 						if (document.getElementById(section + "-" + i) == null) return;
-						document.getElementById(section + "-" + i).classList.add("condhide");
+						document.getElementById(section + "-" + i).classList.add("hidden");
 					}
 				}
 			}
@@ -2267,7 +2287,7 @@ function submitNewDebugPassage() {
 		const eventTitle = inputList[0].value;
 		const passageName =
 			inputList[1].value.match(/function{1}[ \t]{0,1}\(\)[ \t]{0,2}{.*return.*}[;]{0,1}/g) == null
-				? inputList[1].value
+				? inputList[1].value // eslint-disable-next-line no-eval
 				: eval("(" + inputList[1].value.match(/function{1}[ \t]{0,1}\(\)[ \t]{0,2}{.*return.*}[;]{0,1}/g)[0] + ")");
 		const newObj = {
 			link: [eventTitle, passageName],

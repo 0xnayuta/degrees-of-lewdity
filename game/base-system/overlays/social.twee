@@ -4,8 +4,8 @@
 	<div class="relation-display">
 		<<silently>>
 			<<script>>
-				if (V.wolfpackharmony) C.npc["Black Wolf"].harmony = V.wolfpackharmony;
-				if (V.wolfpackferocity) C.npc["Black Wolf"].ferocity = V.wolfpackferocity;
+				if (V.wolfPack.mood.harmony) C.npc["Black Wolf"].harmony = V.wolfPack.mood.harmony;
+				if (V.wolfPack.mood.ferocity) C.npc["Black Wolf"].ferocity = V.wolfPack.mood.ferocity;
 				/*data config for non-standard NPCs boxes, allows for different stat configs, custom display data, and dynamic requirements*/
 				T.npcConfig = {
 					"Robin" : {
@@ -52,13 +52,16 @@
 						dom : { maxValue : 100 }
 					},
 					"Gwylan" : {
-						important: V.gwylanSeen?.includes("yearning"),
+						important: Memories.Gwylan.has("yearning"),
 						love : { maxValue : (getSpecialSets(sets => sets.shop.includes("forest")).length * 2),
-								activeIcon: V.gwylanSeen?.includes("yearning") ? "img/ui/sym-love-green.png" : "img/ui/sym-love.png",
+								activeIcon: Memories.Gwylan.has("yearning") ? "img/ui/sym-love-green.png" : "img/ui/sym-love.png",
 								color: 'green' },
-						dom : { name : "Yearning", activeIcon : "img/ui/sym-yearning.png", requirements : V.gwylanSeen?.includes("yearning"), maxValue : 150, color: 'forest-green' }
+						dom : { name : "Yearning", activeIcon : "img/ui/sym-yearning.png", requirements : Memories.Gwylan.has("yearning"), maxValue : 150, color: 'forest-green' }
 					},
 
+					"Bailey" : {
+						love : { maxValue : 50 }
+					},
 					"Mason" : {
 						love : { maxValue : 50 }
 					},
@@ -85,17 +88,17 @@
 						dom : { maxValue : 50 }
 					},
 					"Ivory Wraith" : {
-						lust : { name: "Obsession", activeIcon : (V.wraith && (V.wraith.state == "haunt" || V.wraith.state == "despair") ? "img/ui/sym-obsession-blood.png" : "img/ui/sym-obsession.png"), inactiveIcon : "img/ui/sym-obsession-empty.png", maxValue : 20 }
+						lust : { name: "Obsession", activeIcon : (["haunt", "despair"].includes(V.ivoryWraith.state) ? "img/ui/sym-obsession-blood.png" : "img/ui/sym-obsession.png"), inactiveIcon : "img/ui/sym-obsession-empty.png", maxValue : 20 }
 					}
 				};
 
 				/* This list dictates the order that the important NPCs will show up in on the social menu screen */
 				T.importantNpcOrder = ["Robin", "Whitney", "Eden", "Kylar", "Sydney", "Avery", "Great Hawk", "Black Wolf", "Alex"];
-				if (V.gwylanSeen?.includes("yearning")) T.importantNpcOrder.pushUnique("Gwylan");
+				if (Memories.Gwylan.has("yearning")) T.importantNpcOrder.pushUnique("Gwylan");
 				T.specialNPCs = ["Ivory Wraith"];
 
 				/* this list is sorted */
-				T.importantNPCs = T.importantNpcOrder.map(name => V.NPCName[V.NPCNameList.indexOf(name)]);
+				T.importantNPCs = T.importantNpcOrder.map(name => C.npc[name]);
 
 				/* this list is unsorted, let's sort it */
 				T.otherNPCs = V.NPCName
@@ -127,7 +130,7 @@
 				<<set _initNPC += _npcData.init>>
 			<</for>>
 			<<for _ik= 0; _ik lt _specialNPCs.length; _ik++>>
-				<<set $_npc to $NPCName[$NPCNameList.indexOf(_specialNPCs[_ik])]>>
+				<<set $_npc to C.npc[_specialNPCs[_ik]]>>
 				<<relation-box $_npc _npcConfig[_specialNPCs[_ik]]>>
 				<<set _initNPC += _npcData.init>>
 			<</for>>
@@ -367,10 +370,10 @@
 			<<if $pirate_rank gte 0>>
 				<<relation-box-simple _pirateBoxConfig>>
 			<</if>>
-				<<relation-box-wolves>>
+			<<relation-box-wolves>>
 		</div>
-		
-		<<if $farm_stage gte 2>>
+
+		<<if $alexFarm.stage gte 2>>
 			<<silently>>
 				/* Farm Animals */
 				/* Farm animal gender words reflect each species' own beast male chance. */
@@ -407,7 +410,7 @@
 					5 to 19		: Trust
 					20 to 30	: Respect
 					 -->
-				<<set _farmHorseRepConfig = { currentValue: $farm.beasts.horses, preText: `The ${monsterChanceForType("horse") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("horse")) ? 'centaurs ' : 'steeds '}`, postText: ' you.', states: [
+				<<set _farmHorseRepConfig = { currentValue: $alexFarm.animalRespect.horses, preText: `The ${monsterChanceForType("horse") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("horse")) ? 'centaurs ' : 'steeds '}`, postText: ' you.', states: [
 					{ requiredValue: -100,	color: 'pink',		description: 'see you as a fucktoy.', postText: ' '},
 					{ requiredValue: -20,	color: 'purple',	description: 'have little respect', postText: ' for you.'},
 					{ requiredValue: -5,	color: '',			description: 'are wary of'},
@@ -415,7 +418,7 @@
 					{ requiredValue: 20,	color: 'green',		description: 'respect'}
 				]}>>
 				/*Pigs*/
-				<<set _farmPigRepConfig = { currentValue: $farm.beasts.pigs, preText: `The ${monsterChanceForType("pig") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("pig")) ? 'pig' + _pigPeople : 'pigs '}`, postText: ' you.', states: [
+				<<set _farmPigRepConfig = { currentValue: $alexFarm.animalRespect.pigs, preText: `The ${monsterChanceForType("pig") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("pig")) ? 'pig' + _pigPeople : 'pigs '}`, postText: ' you.', states: [
 					{ requiredValue: -100,	color: 'pink',		description: 'see you as a fucktoy.', postText: ' '},
 					{ requiredValue: -20,	color: 'purple',	description: 'have little respect', postText: ' for you.'},
 					{ requiredValue: -5,	color: '',			description: 'are wary of'},
@@ -423,7 +426,7 @@
 					{ requiredValue: 20,	color: 'green',		description: 'respect'}
 				]}>>
 				/*Cattle*/
-				<<set _farmCattleRepConfig = { currentValue: $farm.beasts.cattle, preText: `The ${monsterChanceForType("cow") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("cow")) ? _cowpeople : 'cattle '}`, postText: ' you.', states: [
+				<<set _farmCattleRepConfig = { currentValue: $alexFarm.animalRespect.cattle, preText: `The ${monsterChanceForType("cow") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("cow")) ? _cowpeople : 'cattle '}`, postText: ' you.', states: [
 					{ requiredValue: -100,	color: 'pink',		description: 'see you as an annoyance.', postText: ' '},
 					{ requiredValue: -20,	color: 'purple',	description: 'have little respect', postText: ' for you.'},
 					{ requiredValue: -5,	color: '',			description: 'are wary of'},
@@ -431,7 +434,7 @@
 					{ requiredValue: 20,	color: 'green',		description: 'respect'}
 				]}>>
 				/*Dogs*/
-				<<set _farmDogRepConfig = { currentValue: $farm.beasts.dogs, preText: `The ${monsterChanceForType("dog") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("dog")) ? 'dog' + _dogPeople : 'dogs '}`, postText: ' you.', states: [
+				<<set _farmDogRepConfig = { currentValue: $alexFarm.animalRespect.dogs, preText: `The ${monsterChanceForType("dog") === 100 && (V.hallucinations >= 1 || !monsterHallucinationsOnlyForType("dog")) ? 'dog' + _dogPeople : 'dogs '}`, postText: ' you.', states: [
 					{ requiredValue: -100,	color: 'pink',		description: 'see you as a fucktoy.', postText: ' '},
 					{ requiredValue: -20,	color: 'purple',	description: 'have little respect', postText: ' for you.'},
 					{ requiredValue: -5,	color: '',			description: 'are wary of'},
@@ -443,9 +446,9 @@
 				<<set _farmCattleBoxConfig =	{ name: "Cattle",	icon : "img/misc/icon/cow.png", description : '<<relation-text _farmCattleRepConfig>>'}>>
 				<<set _farmDogBoxConfig =		{ name: "Dogs",		icon : "img/misc/icon/dog.png", description : '<<relation-text _farmDogRepConfig>>'}>>
 
-				<<if $farm_stage gte 5>>
+				<<if $alexFarm.stage gte 5>>
 					/* Farm Sabotage */
-					<<set _farmSabotageConfig = { currentValue: $farm.aggro, states: [
+					<<set _farmSabotageConfig = { currentValue: $alexFarm.remyEncroachment, states: [
 						{ requiredValue: 0,		color: 'green',		description: 'The farm is peaceful.'},
 						{ requiredValue: 1,		color: 'teal',		description: 'Strange people have been seen watching the farm.'},
 						{ requiredValue: 10,	color: 'lblue',		description: 'Signs of intrusion have been found around the farm.'},
@@ -465,7 +468,7 @@
 				<<relation-box-simple _farmPigBoxConfig>>
 				<<relation-box-simple _farmCattleBoxConfig>>
 				<<relation-box-simple _farmDogBoxConfig>>
-				<<if $farm_stage gte 5>>
+				<<if $alexFarm.stage gte 5>>
 				<<relation-box-simple _farmSabotageBoxConfig>>
 				<</if>>
 			</div>
@@ -527,14 +530,14 @@
 				<<set _businessFameConfig =			{ currentValue: $fame.business,			preText: 'Business:',		flavorText: 'entrepreneur',		states: _inverseFameStates }>>
 				<<set _socialFameConfig =			{ currentValue: $fame.social,			preText: 'Socialite:',		flavorText: 'schmoozer',		states: _inverseFameStates }>>
 				<<set _modelFameConfig =			{ currentValue: $fame.model,			preText: 'Modelling:',		flavorText: 'show off',			states: _inverseFameStates }>>
-				<<set _overallFameConfig =			{ currentValue: fameTotal(),			preText: 'Overall:',		flavorText: '',					states: [
+				<<set _overallFameConfig =			{ currentValue: Fame.total(),			preText: 'Overall:',		flavorText: '',					states: [
 					{ requiredValue: 0,		color: 'green',		description: ' Unknown'},
 					{ requiredValue: 100,	color: 'teal',		description: ' Obscure'},
 					{ requiredValue: 500,	color: 'lblue',		description: ' Low-key'},
 					{ requiredValue: 1000,	color: 'blue',		description: ' Known'},
 					{ requiredValue: 2000,	color: 'purple',	description: ' Recognised'},
 					{ requiredValue: 3000,	color: 'pink',		description: ' Famous'},
-					{ requiredValue: 4000,	color: fameSum('business', 'good', 'social', 'model') > 4000 ? 'green' : 'red',		description: ' Notorious'}
+					{ requiredValue: 4000,	color: Fame.sum('business', 'good', 'social', 'model') > 4000 ? 'green' : 'red',		description: ' Notorious'}
 				]}>>
 
 				<<set _sexFameBoxConfig =			{ description : '<<relation-text _sexFameConfig>>' }>>

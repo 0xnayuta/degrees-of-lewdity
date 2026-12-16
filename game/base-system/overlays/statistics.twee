@@ -2,7 +2,7 @@
 <<widget "statistics">>
 	<<foldout false "_virginitiesFoldout">>
 		<span class="gold">Virginities</span>
-		<<run ["vaginal", "penile", "anal", "oral", "handholding", "kiss"].forEach(type => {
+		<<run ["vaginal", "penile", "anal", "oral", "kiss"].forEach(type => {
 			if ($player.virginity[type] is true) {
 				T[type + "VirginityColour"] = "gold";
 			} else if (isPossibleLoveInterestVirginity($player.virginity[type])) {
@@ -13,28 +13,33 @@
 			} else {
 				T[type + "VirginityColour"] = "";
 			}
+			/* ???: If PC/Bcrush doesn't know who took their virginities. */
+			if ($player.virginity[type] is true) {
+				T[type + "VirginityText"] = "Present";
+			} else if ($player.virginity[type] is "???") {
+				T[type + "VirginityText"] = "???";
+			} else {
+				T[type + "VirginityText"] = "Taken by " + ($player.virginity[type] is false ? "unknown" : $player.virginity[type]);
+			}
 		})>>
 		<<if $player.vaginaExist or $player.virginity.vaginal isnot true>>
-			Vaginal virginity: <span @class="_vaginalVirginityColour"><<print ($player.virginity.vaginal is true ? "Present" : "Taken by " + ($player.virginity.vaginal is false ? "unknown" : $player.virginity.vaginal))>></span>
+			Vaginal virginity: <span @class="_vaginalVirginityColour"><<print _vaginalVirginityText>></span>
 			<<virginityToolTip $player.virginityDetails.vaginal $player.virginity.vaginal "pc" "vaginal">>
 			<br>
 		<</if>>
 		<<if $player.penisExist or $player.virginity.penile isnot true>>
-			Penile virginity: <span @class="_penileVirginityColour"><<print ($player.virginity.penile is true ? "Present" : "Taken by " + ($player.virginity.penile is false ? "unknown" : $player.virginity.penile))>></span>
+			Penile virginity: <span @class="_penileVirginityColour"><<print _penileVirginityText>></span>
 			<<virginityToolTip $player.virginityDetails.penile $player.virginity.penile "pc" "penile">>
 			<br>
 		<</if>>
 
-		Anal virginity: <span @class="_analVirginityColour"><<print ($player.virginity.anal is true ? "Present" : "Taken by " + ($player.virginity.anal is false ? "unknown" : $player.virginity.anal))>></span>
-		<<virginityToolTip $player.virginityDetails.anal $player.virginity.anal "pc" "penile">>
+		Anal virginity: <span @class="_analVirginityColour"><<print _analVirginityText>></span>
+		<<virginityToolTip $player.virginityDetails.anal $player.virginity.anal "pc" "anal">>
 		<br>
-		Oral virginity: <span @class="_oralVirginityColour"><<print ($player.virginity.oral is true ? "Present" : "Taken by " + ($player.virginity.oral is false ? "unknown" : $player.virginity.oral))>></span>
+		Oral virginity: <span @class="_oralVirginityColour"><<print _oralVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.oral $player.virginity.oral "pc" "oral">>
 		<br>
-		Handholding virginity: <span @class="_handholdingVirginityColour"><<print ($player.virginity.handholding is true ? "Present" : "Taken by " + ($player.virginity.handholding is false ? "unknown" : $player.virginity.handholding))>></span>
-		<<virginityToolTip $player.virginityDetails.handholding $player.virginity.handholding "pc" "handholding">>
-		<br>
-		First kiss: <span @class="_kissVirginityColour"><<print ($player.virginity.kiss is true ? "Present" : "Taken by " + ($player.virginity.kiss is false ? "unknown" : $player.virginity.kiss))>></span>
+		First kiss: <span @class="_kissVirginityColour"><<print _kissVirginityText>></span>
 		<<virginityToolTip $player.virginityDetails.kiss $player.virginity.kiss "pc" "kiss">>
 		<br>
 		<<if $temple_rank isnot undefined and $temple_rank isnot "prospective">>
@@ -43,6 +48,9 @@
 		<</if>>
 		<br>
 	<</foldout>>
+	<<if $quietusRunning>>
+		<<exit>>
+	<</if>>
 
 	<<foldout false "_virginitiesTakenFoldout">>
 		<span class="gold">Virginities taken</span>
@@ -50,7 +58,7 @@
 		<br>
 
 		<!-- For each individual virginity type, the number is named and unnamed combined, but the list of names has unnamed npcs filtered out. -->
-		<<run ["vaginal", "penile", "anal", "oral", "handholding", "kiss"].forEach((virginity) => {
+		<<run ["vaginal", "penile", "anal", "oral", "kiss"].forEach((virginity) => {
 			const virginityNamed = `${virginity}Named`;
 			T[virginityNamed] = []; /* _vaginalNamed, _penileNamed, ... */
 			for (const name of V.virginTaken[virginity]) {
@@ -78,10 +86,24 @@
 		<br>
 		Oral: $virginTaken.oral.length<<print (_oralNamed.length gte 1 ? ", including: " + _oralNamed.join(', ') : "")>>
 		<br>
-		First hands held: $virginTaken.handholding.length<<print (_handholdingNamed.length gte 1 ? ", including: " + _handholdingNamed.join(', ') : "")>>
-		<br>
 		First kisses: $virginTaken.kiss.length<<print (_kissNamed.length gte 1 ? ", including: " + _kissNamed.join(', ') : "")>>
 		<br><br>
+	<</foldout>>
+
+	<<foldout false "_handHolding">>
+		<span class="gold">Held hands with</span>
+		<<if !$player.heldHandsWith or $player.heldHandsWith.length is 0>>
+			None important<br>
+		<<else>>
+			<<for _entry range $player.heldHandsWith>>
+				<<if _entry[1].consensual isnot false>>
+					<<print _entry[0]>><br>
+				<<else>>
+					<span class="red"><<print _entry[0]>></span><br>
+				<</if>>
+			<</for>>
+		<</if>>
+		<br>
 	<</foldout>>
 
 	<<foldout false "_jobsFoldout">>
@@ -118,9 +140,9 @@
 		<</if>>
 		Fertiliser used: $fertiliser.used
 		<br>
-		Hours worked on a farm: <<print Math.trunc($farm_shift / 60)>>
+		Hours worked on a farm: <<print Math.trunc($alexFarm.totalMinutesWorked / 60)>>
 		<br>
-		Cattle milked: $cattle_milked
+		Cattle milked: $alexFarm.totalCattleMilked
 		<br>
 		Clients serviced as a masseur: $masseur_stat
 		<br>
@@ -552,9 +574,9 @@
 		Days in prison: $stat_police.prison
 		<br>
 		Hypnotised: $hypnotised
-		<<if $wraith.possessCount>>
+		<<if $ivoryWraith.timesPossessedPc>>
 			<br>
-			Possessed: $wraith.possessCount
+			Possessed: $ivoryWraith.timesPossessedPc
 		<</if>>
 		<br>
 		School lessons missed: <<print Object.values($schoolLessonsMissed).reduce((x, y) => x + y)>>
@@ -572,16 +594,16 @@
 		<br>
 		Swimming lessons missed: $schoolLessonsMissed.swimming
 		<br>
-		<<if $earSlimeDaysStat>>
-			Days with an ear slime: $earSlimeDaysStat
+		<<if $earSlime.daysStat>>
+			Days with an ear slime: $earSlime.daysStat
 			<br>
 		<</if>>
 		<<if $earSlime.days>>
 			Days with the current ear slime: $earSlime.days
 			<br>
 		<</if>>
-		<<if $earSlimePassiveDaysStat>>
-			Most days with a passive ear slime: $earSlimePassiveDaysStat
+		<<if $earSlime.passiveDaysStat>>
+			Most days with a passive ear slime: $earSlime.passiveDaysStat
 			<br>
 		<</if>>
 		<<if $whitney_smoke gte 1>>
@@ -596,15 +618,15 @@
 			Gwylan's requests fulfilled: $gwylan.requestCount
 			<br>
 		<</if>>
-		<<if $world_corruption_reduced and ($temple_confessor_intro or $gwylanSeen?.includes("ritual_beast"))>>
+		<<if $world_corruption_reduced and ($temple_confessor_intro or Memories.Gwylan.has("ritualBeast"))>>
 			Total world corruption purged: $world_corruption_reduced
 			<br>
 		<</if>>
 		Total paid to Bailey: <<printmoney `$moneyStats.baileyRent?.spent or 0`>>
 		<mouse class="tooltip linkBlue">(?)<span>Not tracked in versions '0.4.5.X' and older</span></mouse>
 		<br>
-		<<if $baileyRefusedToPayTotal>>
-			Total in missed payments to Bailey: <<printmoney $baileyRefusedToPayTotalStat "red">>
+		<<if $bailey.rent.unpaidRentMoney>>
+			Total in missed payments to Bailey: <<printmoney $bailey.rent.unpaidRentMoneyLifetime "red">>
 			<mouse class="tooltip linkBlue">(?)<span>Not tracked in versions '0.4.5.X' and older</span></mouse>
 			<br>
 		<</if>>
@@ -616,12 +638,12 @@
 		<span class="gold">Save Game Details</span>
 		<<if $passageCount>>
 			Total passages count: $passageCount
-			<mouse class="tooltip linkBlue">(?)<span>Total number of times a new passage has been loaded (Clicking on links in most cases). Passages such as the settings are excluded. Not tracked in versions '0.3.12.X' and older</span></mouse>
+			<mouse class="tooltip linkBlue">(?)<span>Total number of times a new passage has been loaded (clicking on links in most cases). Passages such as the settings are excluded. Not tracked in versions '0.3.12.X' and older</span></mouse>
 			<br>
 		<</if>>
 		<<if $passageChangesCount>>
 			Total passage changes count: $passageChangesCount
-			<mouse class="tooltip linkBlue">(?)<span>Total number of times a new passage has changed (Clicking on links in most cases). Passages such as the settings are excluded. Not tracked in versions '0.3.12.X' and older</span></mouse>
+			<mouse class="tooltip linkBlue">(?)<span>Total number of times a new passage has changed (clicking on links in most cases). Passages such as the settings are excluded. Not tracked in versions '0.3.12.X' and older</span></mouse>
 			<br>
 		<</if>>
 		<<if $saveDetails isnot undefined>>
@@ -914,10 +936,6 @@
 			<br>
 			Business fame: <<print Math.trunc($fame.business)>>
 			<br>
-			<<if $debug>>
-				Pimp fame: <<print Math.trunc($fame.pimp)>>
-				<br>
-			<</if>>
 			Socialite fame: <<print Math.trunc($fame.social)>>
 			<br>
 			Model fame: <<print Math.trunc($fame.model)>>
@@ -929,6 +947,37 @@
 			Mine hope: <<if $mine?.hope is undefined>>0<<else>><<print $mine.hope>><</if>>
 			<br><br>
 		<</foldout>>
+
+		<<if $officejobintro is 1 or $prison or $alexFarm.towerGuard.name or $kylar.stockholm>>
+			<<foldout false "_persistentNpcFoldout">>
+				<span class="gold">Persistent NPCs</span>
+				<<if $officejobintro is 1>>
+					<span class="manager"><<=$per_npc.manager?.name>></span>'s affection: <<= !$managerLove ? "0" : Math.trunc($managerLove)>>
+					<br>
+				<</if>>
+				<<if $prison>>
+					<span class="scarred"><<= $per_npc.scarred_inmate?.name_known is 1 ? $per_npc.scarred_inmate?.name : "Scarred inmate">></span>'s affection: <<print Math.trunc($prison?.scarred)>>
+					<br>
+					<span class="relaxed"><<= $per_npc.relaxed_guard?.name_known is 1 ? $per_npc.relaxed_guard?.name : "Relaxed guard">></span>'s trust: <<print Math.trunc($prison?.relaxed)>>
+					<br>
+					<span class="methodical"><<= $per_npc.methodical_guard?.name_known is 1 ? $per_npc.methodical_guard?.name : "Methodical guard">></span>'s trust: <<print Math.trunc($prison?.methodical)>>
+					<br>
+					<span class="veteran"><<= $per_npc.veteran_guard?.name_known is 1 ? $per_npc.veteran_guard?.name : "Veteran guard">></span>'s trust: <<print Math.trunc($prison?.veteran)>>
+					<br>
+					<span class="anxious"><<= $per_npc.anxious_guard?.name_known is 1 ? $per_npc.anxious_guard?.name : "Anxious guard">></span>'s trust: <<print Math.trunc($prison?.anxious)>>
+					<br>
+				<</if>>
+				<<if $alexFarm.towerGuard.name>>
+					<<=$alexFarm.towerGuard.name + "'s">> skill: <<print Math.trunc($alexFarm.towerGuard.skill)>>
+					<br>
+				<</if>>
+				<<if $kylar.stockholm>>
+					Kylar's parents' trust: <<print Math.trunc($kylar.parentsTrust)>>
+					<br>
+				<</if>>
+				<br>
+			<</foldout>>
+		<</if>>
 
 		<<foldout false "_crimeFoldout">>
 			<span class="gold">Crime</span>
@@ -1023,10 +1072,12 @@
 						/*The next cycle's length and fertile window aren't rolled until it begins, so the span is all that can honestly be given.*/
 						This cycle's fertile days have passed.
 						<br>
-						<<if _fertile.nextWindow.min is _fertile.nextWindow.max>>
-							Your next fertile days begin in about <<print _fertile.nextWindow.min>> <<= _fertile.nextWindow.min is 1 ? "day" : "days">>.
-						<<else>>
-							Your next fertile days begin in about <<print _fertile.nextWindow.min>> to <<print _fertile.nextWindow.max>> days.
+						<<if _fertile.nextWindow>>
+							<<if _fertile.nextWindow.min is _fertile.nextWindow.max>>
+								Your next fertile days begin in about <<print _fertile.nextWindow.min>> <<= _fertile.nextWindow.min is 1 ? "day" : "days">>.
+							<<else>>
+								Your next fertile days begin in about <<print _fertile.nextWindow.min>> to <<print _fertile.nextWindow.max>> days.
+							<</if>>
 						<</if>>
 					<<else>>
 						Risky days: <<print _fertile.risky>>
@@ -1210,7 +1261,7 @@
 <</widget>>
 
 <<widget "statisticsTimeCompare">><<silently>>
-	<<if $statFreeze is true>>
+	<<if $statFreeze is true and !isQuietusTime(_args[0])>>
 		<<set $_text_output to "Not available when stats are being frozen">>
 	<<elseif _args[0]>>
 		<<set _difference to new DateTime(_args[0]).compareWith(_args[1] or Time.date)>>
@@ -1704,7 +1755,7 @@
 				<<set $_special to "Helped Gwylan get out of a mouthful">>
 			<<default>>
 				<<if _args[0].passage?.includes("Gwylan Ritual Sex")>>
-					<<if ["vaginal", "penile"].includes(_args[3]) and $gwylanSeen?.includes("fallen_angel")>>
+					<<if ["vaginal", "penile"].includes(_args[3]) and Memories.Gwylan.has("fallenAngel")>>
 						<<set $_special to "Fell to a witch to cleanse the forest">>
 					<<elseif _args[3] is "kiss">>
 						<<set $_special to "Broke Gwylan's first rule in the heat of passion">>

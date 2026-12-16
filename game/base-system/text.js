@@ -276,12 +276,12 @@ statDisplay.create("gattention", loc => statDisplay.statChange("Attention", 1, "
 statDisplay.create("ggattention", loc => statDisplay.statChange("Attention", 2, "lewd", () => !loc || (loc === "prison" && !V.daily.prison.attentionDay)));
 statDisplay.create("gggattention", loc => statDisplay.statChange("Attention", 3, "lewd", () => !loc || (loc === "prison" && !V.daily.prison.attentionDay)));
 
-statDisplay.create("laggro", () => statDisplay.statChange("Remy's Encroachment", -1, "green", () => V.farm));
-statDisplay.create("llaggro", () => statDisplay.statChange("Remy's Encroachment", -2, "green", () => V.farm));
-statDisplay.create("lllaggro", () => statDisplay.statChange("Remy's Encroachment", -3, "green", () => V.farm));
-statDisplay.create("gaggro", () => statDisplay.statChange("Remy's Encroachment", 1, "red", () => V.farm));
-statDisplay.create("ggaggro", () => statDisplay.statChange("Remy's Encroachment", 2, "red", () => V.farm));
-statDisplay.create("gggaggro", () => statDisplay.statChange("Remy's Encroachment", 3, "red", () => V.farm));
+statDisplay.create("laggro", () => statDisplay.statChange("Remy's Encroachment", -1, "green", () => V.alexFarm.stage >= 2));
+statDisplay.create("llaggro", () => statDisplay.statChange("Remy's Encroachment", -2, "green", () => V.alexFarm.stage >= 2));
+statDisplay.create("lllaggro", () => statDisplay.statChange("Remy's Encroachment", -3, "green", () => V.alexFarm.stage >= 2));
+statDisplay.create("gaggro", () => statDisplay.statChange("Remy's Encroachment", 1, "red", () => V.alexFarm.stage >= 2));
+statDisplay.create("ggaggro", () => statDisplay.statChange("Remy's Encroachment", 2, "red", () => V.alexFarm.stage >= 2));
+statDisplay.create("gggaggro", () => statDisplay.statChange("Remy's Encroachment", 3, "red", () => V.alexFarm.stage >= 2));
 
 statDisplay.create("lksuspicion", () => statDisplay.statChange("Jealousy", -1, "green"));
 statDisplay.create("llksuspicion", () => statDisplay.statChange("Jealousy", -2, "green"));
@@ -518,7 +518,7 @@ statDisplay.create("lspurity", () => {
 	if (C.npc.Sydney.purity <= 50 && T.lustincrdisplay !== 1) {
 		result.append(statDisplay.statChange("Lust", 1, "lewd"));
 	}
-	T.warnstate = -1;
+	T.warnState = -1;
 	return result;
 });
 statDisplay.create("llspurity", () => {
@@ -531,7 +531,7 @@ statDisplay.create("llspurity", () => {
 	if (C.npc.Sydney.purity <= 50 && T.lustincrdisplay !== 1) {
 		result.append(statDisplay.statChange("Lust", 1, "lewd"));
 	}
-	T.warnstate = -2;
+	T.warnState = -2;
 	return result;
 });
 statDisplay.create("lllspurity", () => {
@@ -544,25 +544,25 @@ statDisplay.create("lllspurity", () => {
 	if (C.npc.Sydney.purity <= 50 && T.lustincrdisplay !== 1) {
 		result.append(statDisplay.statChange("Lust", 1, "lewd"));
 	}
-	T.warnstate = -3;
+	T.warnState = -3;
 	return result;
 });
 statDisplay.create("gspurity", () => {
-	T.warnstate = 1;
+	T.warnState = 1;
 	if (C.npc.Sydney.purity >= 1) {
 		return statDisplay.statChange("Sydney's Purity", 1, "teal");
 	}
 	return statDisplay.statChange("Sydney's Corruption", -1, "teal");
 });
 statDisplay.create("ggspurity", () => {
-	T.warnstate = 2;
+	T.warnState = 2;
 	if (C.npc.Sydney.purity >= 1) {
 		return statDisplay.statChange("Sydney's Purity", 2, "teal");
 	}
 	return statDisplay.statChange("Sydney's Corruption", -2, "teal");
 });
 statDisplay.create("gggspurity", () => {
-	T.warnstate = 3;
+	T.warnState = 3;
 	if (C.npc.Sydney.purity >= 1) {
 		return statDisplay.statChange("Sydney's Purity", 3, "teal");
 	}
@@ -804,74 +804,74 @@ statDisplay.create("ggadeviancy", () => statDisplay.statChange("Alex's Deviancy"
 statDisplay.create("gggadeviancy", () => statDisplay.statChange("Alex's Deviancy", 3, "red"));
 
 statDisplay.create("lyearning", () => {
-	if (V.gwylanSeen?.includes("yearning")) return statDisplay.statChange("Yearning", -1, "witchbloom");
+	if (Memories.Gwylan.has("yearning")) return statDisplay.statChange("Yearning", -1, "witchbloom");
 	return statDisplay.statChange("???", -1, "witchbloom");
 });
 statDisplay.create("llyearning", () => {
-	if (V.gwylanSeen?.includes("yearning")) return statDisplay.statChange("Yearning", -2, "witchbloom");
+	if (Memories.Gwylan.has("yearning")) return statDisplay.statChange("Yearning", -2, "witchbloom");
 	return statDisplay.statChange("???", -2, "witchbloom");
 });
 statDisplay.create("lllyearning", () => {
-	if (V.gwylanSeen?.includes("yearning")) return statDisplay.statChange("Yearning", -3, "witchbloom");
+	if (Memories.Gwylan.has("yearning")) return statDisplay.statChange("Yearning", -3, "witchbloom");
 	return statDisplay.statChange("???", -3, "witchbloom");
 });
 statDisplay.create("gyearning", (overrideStage = false) => {
 	const stage = Math.floor(C.npc.Gwylan.dom / 25);
 	if (
-		(stage >= 1 && !V.gwylanSeen?.includes("yearning") && !overrideStage) ||
-		(stage >= 3 && !V.gwylanSeen?.includes("partners") && !overrideStage) ||
+		(stage >= 1 && !Memories.Gwylan.has("yearning") && !overrideStage) ||
+		(stage >= 3 && !Memories.Gwylan.has("loveInterest") && !overrideStage) ||
 		V.gwylan?.wary > 1
 	)
 		return "";
-	if (V.gwylanSeen?.includes("yearning")) return statDisplay.statChange("Yearning", 1, "forest-green");
+	if (Memories.Gwylan.has("yearning")) return statDisplay.statChange("Yearning", 1, "forest-green");
 	return statDisplay.statChange("???", 1, "forest-green");
 });
 statDisplay.create("ggyearning", (overrideStage = false) => {
 	const stage = Math.floor(C.npc.Gwylan.dom / 25);
 	if (
-		(stage >= 1 && !V.gwylanSeen?.includes("yearning") && !overrideStage) ||
-		(stage >= 3 && !V.gwylanSeen?.includes("partners") && !overrideStage) ||
+		(stage >= 1 && !Memories.Gwylan.has("yearning") && !overrideStage) ||
+		(stage >= 3 && !Memories.Gwylan.has("loveInterest") && !overrideStage) ||
 		V.gwylan?.wary > 1
 	)
 		return "";
-	if (V.gwylanSeen?.includes("yearning")) return statDisplay.statChange("Yearning", 2, "forest-green");
+	if (Memories.Gwylan.has("yearning")) return statDisplay.statChange("Yearning", 2, "forest-green");
 	return statDisplay.statChange("???", 2, "forest-green");
 });
 statDisplay.create("gggyearning", (overrideStage = false) => {
 	const stage = Math.floor(C.npc.Gwylan.dom / 25);
 	if (
-		(stage >= 1 && !V.gwylanSeen?.includes("yearning") && !overrideStage) ||
-		(stage >= 3 && !V.gwylanSeen?.includes("partners") && !overrideStage) ||
+		(stage >= 1 && !Memories.Gwylan.has("yearning") && !overrideStage) ||
+		(stage >= 3 && !Memories.Gwylan.has("loveInterest") && !overrideStage) ||
 		V.gwylan?.wary > 1
 	)
 		return "";
-	if (V.gwylanSeen?.includes("yearning")) return statDisplay.statChange("Yearning", 3, "forest-green");
+	if (Memories.Gwylan.has("yearning")) return statDisplay.statChange("Yearning", 3, "forest-green");
 	return statDisplay.statChange("???", 3, "forest-green");
 });
 
 statDisplay.create("lworldcorruption", () =>
-	statDisplay.statChange("World Corruption", -1, "gold", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("World Corruption", -1, "gold", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("llworldcorruption", () =>
-	statDisplay.statChange("World Corruption", -2, "gold", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("World Corruption", -2, "gold", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("lllworldcorruption", () =>
-	statDisplay.statChange("World Corruption", -3, "gold", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("World Corruption", -3, "gold", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("gworldcorruption", () =>
-	statDisplay.statChange("World Corruption", 1, "tentacle", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("World Corruption", 1, "tentacle", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("ggworldcorruption", () =>
-	statDisplay.statChange("World Corruption", 2, "tentacle", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("World Corruption", 2, "tentacle", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("gggworldcorruption", () =>
-	statDisplay.statChange("World Corruption", 3, "tentacle", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("World Corruption", 3, "tentacle", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("lworldcorruptionhard", () =>
-	statDisplay.statChange("A hole in the world is sealed...", 0, "gold", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("A hole in the world is sealed...", 0, "gold", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 statDisplay.create("gworldcorruptionhard", () =>
-	statDisplay.statChange("A new hole forms in the world...", 0, "tentacle", () => V.temple_confessor_intro || V.gwylanSeen?.includes("ritual_beast"))
+	statDisplay.statChange("A new hole forms in the world...", 0, "tentacle", () => V.temple_confessor_intro || Memories.Gwylan.has("ritualBeast"))
 );
 
 statDisplay.create("lheat", () => statDisplay.statChange("Heat", -1, "green"));
@@ -898,7 +898,7 @@ statDisplay.create("gggwarmth", () => statDisplay.statChange("Warmth", 3, "orang
 statDisplay.create("lwarmth", () => statDisplay.statChange("Warmth", -1, "teal"));
 statDisplay.create("llwarmth", () => statDisplay.statChange("Warmth", -2, "teal"));
 statDisplay.create("lllwarmth", () => statDisplay.statChange("Warmth", -3, "teal"));
-statDisplay.create("gthuganger", () => statDisplay.statChange("Thug Anger", 1, "red", () => V.rentThug));
-statDisplay.create("lthuganger", () => statDisplay.statChange("Thug Anger", -1, "green", () => V.rentThug));
-statDisplay.create("llthuganger", () => statDisplay.statChange("Thug Anger", -2, "green", () => V.rentThug));
-statDisplay.create("lllthuganger", () => statDisplay.statChange("Thug Anger", -3, "green", () => V.rentThug));
+statDisplay.create("gthuganger", () => statDisplay.statChange("Thug Anger", 1, "red", () => V.bailey.thugs));
+statDisplay.create("lthuganger", () => statDisplay.statChange("Thug Anger", -1, "green", () => V.bailey.thugs));
+statDisplay.create("llthuganger", () => statDisplay.statChange("Thug Anger", -2, "green", () => V.bailey.thugs));
+statDisplay.create("lllthuganger", () => statDisplay.statChange("Thug Anger", -3, "green", () => V.bailey.thugs));

@@ -225,8 +225,6 @@
 			<br>
 			Oral: <<cheatVirginityToggle "oral">>
 			<br>
-			Handholding: <<cheatVirginityToggle "handholding">>
-			<br>
 			First kiss: <<cheatVirginityToggle "kiss">>
 			<<if $temple_rank isnot undefined and $temple_rank isnot "prospective">>
 				<br>
@@ -471,6 +469,7 @@
 
 			<br>
 			<label>Auto repair <<checkbox "$cheatClothes" false true autocheck>></label> |
+			<label>Auto dry <<checkbox "$cheatClothesAutoDry" false true autocheck>></label> |
 			/* Don't show links if player doesn't have anything to fix/destroy */
 			<<if $_clothes.length lt 8>>
 				<<link "Fix all">>
@@ -867,23 +866,27 @@
 	<div class="settingsGrid">
 		<div class="settingsHeader options">Fame</div>
 		<div class="settingsToggleItem">
-			<<set _positiveFames to ["good", "business", "scrap", "social", "model"]>>
-			<<set _negativeFames to ["exhibitionism", "prostitution", "bestiality", "sex", "rape", "pregnancy", "impreg"]>>
 			<span class="gold">Negative Fame</span>
 			<br>
 			<<link "Set all to 0">>
-				<<for _i range _negativeFames>>
-					<<set $fame[_i] to 0>>
-				<</for>>
-				<<fameclamp>>
+				<<fameexhibitionism -2000 true>>
+				<<fameprostitution -2000 true>>
+				<<famebestiality -2000 true>>
+				<<famesex -2000 true>>
+				<<famerape -2000 true>>
+				<<famepregnancy -2000 true>>
+				<<fameimpreg -2000 true>>
 				<<replace #cheatsNegative>><<cheatSection "negative">><</replace>>
 			<</link>>
 			|
 			<<link "Set all to max">>
-				<<for _i range _negativeFames>>
-					<<set $fame[_i] to 2000>>
-				<</for>>
-				<<fameclamp>>
+				<<fameexhibitionism 2000 true>>
+				<<fameprostitution 2000 true>>
+				<<famebestiality 2000 true>>
+				<<famesex 2000 true>>
+				<<famerape 2000 true>>
+				<<famepregnancy 2000 true>>
+				<<fameimpreg 2000 true>>
 				<<replace #cheatsNegative>><<cheatSection "negative">><</replace>>
 			<</link>>
 			<br><br>
@@ -894,18 +897,20 @@
 			<span class="gold">Positive Fame</span>
 			<br>
 			<<link "Set all to 0">>
-				<<for _i range _positiveFames>>
-					<<set $fame[_i] to 0>>
-				<</for>>
-				<<fameclamp>>
+				<<famegood -2000 true>>
+				<<famebusiness -2000 true>>
+				<<famescrap -2000 true>>
+				<<famesocial -2000 true>>
+				<<famemodel -2000 true>>
 				<<replace #cheatsPositive>><<cheatSection "positive">><</replace>>
 			<</link>>
 			|
 			<<link "Set all to max">>
-				<<for _i range _positiveFames>>
-					<<set $fame[_i] to 2000>>
-				<</for>>
-				<<fameclamp>>
+				<<famegood 2000 true>>
+				<<famebusiness 2000 true>>
+				<<famescrap 2000 true>>
+				<<famesocial 2000 true>>
+				<<famemodel 2000 true>>
 				<<replace #cheatsPositive>><<cheatSection "positive">><</replace>>
 			<</link>>
 			<br><br>
@@ -1068,7 +1073,7 @@
 		<div class="settingsToggleItem">
 			<span class="gold">Breast Size</span>
 			<<set _breastsText to ["Flat", "Budding", "Tiny", "Small", "Pert", "Modest", "Full", "Large", "Ample", "Massive", "Huge", "Gigantic", "Enormous"]>>
-			<<numberslider "$player.breastsize" $player.breastsize  0 _breastsText.length-1 1 {
+			<<numberslider "$player.breastsize" $player.breastsize 0 _breastsText.length-1 1 {
 				onInputChange: value => {
 					wikifier("<<updatesidebarimg false>>");
 				},
@@ -1080,7 +1085,7 @@
 
 			<span class="gold">Bottom Size</span>
 			<<set _buttsText to ["Slender", "Slim", "Modest", "Cushioned", "Soft", "Round", "Plump", "Large", "Huge"]>>
-			<<numberslider "$player.bottomsize" $player.bottomsize  0 _buttsText.length-1 1 {
+			<<numberslider "$player.bottomsize" $player.bottomsize 0 _buttsText.length-1 1 {
 				onInputChange: value => {
 					wikifier("<<updatesidebarimg false>>");
 				},
@@ -1296,7 +1301,7 @@
 			</span>
 		</div>
 		/* Gwylan's love is a calculated value and any change added here would not stick. */
-		<<if $gwylanSeen?.includes("yearning")>>
+		<<if Memories.Gwylan.has("yearning")>>
 			<div class="settingsToggleItemWide">
 				<span class="gold">Gwylan</span>
 				<span id="gwylandesc" class="description">
@@ -1344,25 +1349,25 @@
 	<hr>
 	<div class="settingsGrid">
 		<div class="settingsHeader options">Reputation</div>
-		<<if $farm_stage gte 2>>
+		<<if $alexFarm.stage gte 2>>
 			<div class="settingsToggleItem">
 				<<farmicon>><span class="gold">Farm Status</span>
-				<<numberStepper "Steeds' Respect" `V.farm.beasts.horses` { callback: value => { V.farm.beasts.horses = value }, min: -30, max: 30 }>>
-				<<numberStepper "Pigs' Respect" `V.farm.beasts.pigs` { callback: value => { V.farm.beasts.pigs = value }, min: -30, max: 30}>>
-				<<numberStepper "Cattle' Respect" `V.farm.beasts.cattle` { callback: value => { V.farm.beasts.cattle = value }, min: -30, max: 30 }>>
-				<<numberStepper "Dogs' Respect" `V.farm.beasts.dogs` { callback: value => { V.farm.beasts.dogs = value }, min: -30, max: 30 }>>
+				<<numberStepper "Steeds' Respect" `V.alexFarm.animalRespect.horses` { callback: value => { V.alexFarm.animalRespect.horses = value }, min: -30, max: 30 }>>
+				<<numberStepper "Pigs' Respect" `V.alexFarm.animalRespect.pigs` { callback: value => { V.alexFarm.animalRespect.pigs = value }, min: -30, max: 30}>>
+				<<numberStepper "Cattle' Respect" `V.alexFarm.animalRespect.cattle` { callback: value => { V.alexFarm.animalRespect.cattle = value }, min: -30, max: 30 }>>
+				<<numberStepper "Dogs' Respect" `V.alexFarm.animalRespect.dogs` { callback: value => { V.alexFarm.animalRespect.dogs = value }, min: -30, max: 30 }>>
 			</div>
 			<div class="settingsToggleItem">
 				<<farmicon>><span class="gold">Farm Progress</span>
 				<br>
-				<<if $farm_stage gte 12>>
+				<<if $alexFarm.stage gte 12>>
 					You've cleared <span class="green">all</span> of the fields.
 				<<else>>
 					<span id="farmYard"><<cheatsRep "farm">></span>
 				<</if>>
-				<<if $farm_stage gte 5>>
+				<<if $alexFarm.stage gte 5>>
 					<hr>
-					<<numberStepper "Remy's Encroachment" `V.farm.aggro` { reverse: true, callback: value => { V.farm.aggro = value; Wikifier.wikifyEval("<<replace #farmAggro>><<cheatsRep aggro>><</replace>>") } }>>
+					<<numberStepper "Remy's Encroachment" `V.alexFarm.remyEncroachment` { reverse: true, callback: value => { V.alexFarm.remyEncroachment = value; Wikifier.wikifyEval("<<replace #farmAggro>><<cheatsRep aggro>><</replace>>") } }>>
 					<span id="farmAggro"><<cheatsRep "aggro">></span>
 				<</if>>
 			</div>
@@ -1370,14 +1375,14 @@
 		<div class="settingsToggleItem">
 			<<wolfcaveicon "pup">><span class="gold">Wolf Pack</span>
 			<br>
-			<<if $syndromewolves is 1>>
-				Rank: <span id="wolfpackleader"><<cheatsRep "wolfpackleader">></span>
+			<<if $wolfPack.standing.stockholm>>
+				Rank: <span id="wolfPackLeader"><<cheatsRep "wolfPackLeader">></span>
 			<</if>>
-			<<numberStepper "Trust" $wolfpacktrust "wolfpacktrust" {max: 30}>>
-			<<numberStepper "Fear" $wolfpackfear "wolfpackfear" {max: 30}>>
-			<<if $syndromewolves is 1>>
-				<<numberStepper "Harmony" $wolfpackharmony "wolfpackharmony" {max: 20}>>
-				<<numberStepper "Ferocity" $wolfpackferocity "wolfpackferocity" {max: 20}>>
+			<<numberStepper "Trust" $wolfPack.standing.trust {max: 30, callback: value => { V.wolfPack.standing.trust = value }}>>
+			<<numberStepper "Fear" $wolfPack.standing.fear {max: 30, callback: value => { V.wolfPack.standing.fear = value }}>>
+			<<if $wolfPack.standing.stockholm>>
+				<<numberStepper "Harmony" $wolfPack.mood.harmony {max: 20, callback: value => { V.wolfPack.mood.harmony = value }}>>
+				<<numberStepper "Ferocity" $wolfPack.mood.ferocity {max: 20, callback: value => { V.wolfPack.mood.ferocity = value }}>>
 			<</if>>
 		</div>
 		<div class="settingsToggleItem">
@@ -1468,40 +1473,40 @@
 <<widget "cheatsRep">>
 	<<switch _args[0]>>
 		<<case "aggro">>
-			<<if $farm.aggro gte 100>>
+			<<if $alexFarm.remyEncroachment gte 100>>
 				<span class="red">Remy's goons operate in the open, sabotaging the farm and its business.</span>
-			<<elseif $farm.aggro gte 60>>
+			<<elseif $alexFarm.remyEncroachment gte 60>>
 				<span class="pink">The farm is being sabotaged, day and night.</span>
-			<<elseif $farm.aggro gte 40>>
+			<<elseif $alexFarm.remyEncroachment gte 40>>
 				<span class="purple">The farm is being sabotaged at night.</span>
-			<<elseif $farm.aggro gte 20>>
+			<<elseif $alexFarm.remyEncroachment gte 20>>
 				<span class="blue">Something is spooking the beasts of the farm.</span>
-			<<elseif $farm.aggro gte 10>>
+			<<elseif $alexFarm.remyEncroachment gte 10>>
 				<span class="lblue">Signs of intrusion have been found around the farm.</span>
-			<<elseif $farm.aggro gte 1>>
+			<<elseif $alexFarm.remyEncroachment gte 1>>
 				<span class="teal">Strange people have been seen watching the farm.</span>
 			<<else>>
 				<span class="green">The farm is peaceful.</span>
 			<</if>>
 		<<case "farm">>
 			One of the fields is being cleared,
-			<<if $farm.clearing lte 0>>
+			<<if $alexFarm.clearingLeft lte 0>>
 				<span class="green">and is ready for planting!</span>
-			<<elseif $farm.clearing lte 20>>
+			<<elseif $alexFarm.clearingLeft lte 20>>
 				<span class="teal">and is almost ready for planting.</span>
-			<<elseif $farm.clearing lte 40>>
+			<<elseif $alexFarm.clearingLeft lte 40>>
 				<span class="lblue">and is starting to look civilised.</span>
-			<<elseif $farm.clearing lte 60>>
+			<<elseif $alexFarm.clearingLeft lte 60>>
 				<span class="blue">and soil has been exposed in places.</span>
-			<<elseif $farm.clearing lte 80>>
+			<<elseif $alexFarm.clearingLeft lte 80>>
 				<span class="purple">but the tangle remains defiant.</span>
-			<<elseif $farm.clearing lte 99>>
+			<<elseif $alexFarm.clearingLeft lte 99>>
 				<span class="pink">but little progress has been made.</span>
 			<<else>>
 				<span class="red">but remains a jungle of weeds.</span>
 			<</if>>
-			<<if $farm.clearing gt 0>>
-				| <<farmicon "clear yard">><<link "Clear field">><<set $farm.clearing to 0>><<replace "#farmYard">><<cheatsRep "farm">><</replace>><</link>>
+			<<if $alexFarm.clearingLeft gt 0>>
+				| <<farmicon "clear yard">><<link "Clear field">><<set $alexFarm.clearingLeft to 0>><<replace "#farmYard">><<cheatsRep "farm">><</replace>><</link>>
 			<<else>>
 				<span class="green">Talk to Alex to advance farm progress.</span>
 			<</if>>
@@ -1525,8 +1530,8 @@
 				<<case 1>><span class="lblue">A few cliques at school have begun whispering about a student with both boy and girl parts.</span>
 				<<default>><span class="green">No one is spreading rumours about you at school.</span>
 			<</switch>>
-		<<case "wolfpackleader" "pirate_rank">>
-			<<set _ranks to _args[0] is "pirate_rank" ? {0: "Scum", 1: "Mate"} : {0: "Packmate", 1: "Pack leader"}>>
+		<<case "pirate_rank">>
+			<<set _ranks to {0: "Scum", 1: "Mate"}>>
 			<<capture _i, _ranks>>
 				<<for _i to 0; _i lt Object.keys(_ranks).length; _i++>>
 					<span @class="V[_args[0]] is _i ? 'goldLink' : 'unselected'">
@@ -1538,6 +1543,20 @@
 					<<= _i < Object.keys(_ranks).length - 1 ? "|" : "">>
 				<</for>>
 			<</capture>>
+		<<case "wolfPackLeader">>
+			<span @class="$wolfPack.standing.pcLeadsPack ? 'unselected' : 'goldLink'">
+				<<link "Packmate">>
+					<<set $wolfPack.standing.pcLeadsPack to false>>
+					<<replace "#wolfPackLeader">><<cheatsRep "wolfPackLeader">><</replace>>
+				<</link>>
+			</span>
+			|
+			<span @class="$wolfPack.standing.pcLeadsPack ? 'goldLink' : 'unselected'">
+				<<link "Pack leader">>
+					<<set $wolfPack.standing.pcLeadsPack to true>>
+					<<replace "#wolfPackLeader">><<cheatsRep "wolfPackLeader">><</replace>>
+				<</link>>
+			</span>
 		<<default>>
 	<</switch>>
 <</widget>>
@@ -1564,7 +1583,7 @@
 				<br>
 				<<shopicon>><<link [[Shopping Centre]]>><<cheats-teleport-function>><</link>>
 				<br>
-				<<if $dorenintro gte 1 and $exposed lte 0>>
+				<<if Memories.Doren.has("tookPcToFlat") and $exposed lte 0>>
 					<<dooricon "doren">><<link [[Doren's Flat|Doren Entrance]]>><<cheats-teleport-function>><</link>>
 					<br>
 				<</if>>
@@ -1613,7 +1632,7 @@
 					<<landfillicon>><<link [[Landfill|Trash Gate Enter]]>><<cheats-teleport-function>><</link>>
 					<br>
 				<</if>>
-				<<if $compound.card or $farm_stage gte 9>>
+				<<if $compound.card or $alexFarm.stage gte 9>>
 					<<landfillicon>><<link [[Elk Compound]]>><<cheats-teleport-function>><</link>>
 					<br>
 				<</if>>
@@ -2032,7 +2051,7 @@
 					<<else>>
 						<<set _impregnator += "foreigner">>
 					<</if>>
-					<<playerPregnancy _impregnator "human" true _womb undefined true>>
+					<<playerPregnancy _impregnator "human" true _womb true>>
 					<</link>>
 				<</if>>
 				<<if $settings.playerPregnancyBeastEnabled>>
@@ -2059,7 +2078,7 @@
 						<</if>>
 						<<set _spermType to "wolf">>
 					<</if>>
-					<<playerPregnancy _impregnator _spermType true _womb undefined true>>
+					<<playerPregnancy _impregnator _spermType true _womb true>>
 					<</link>>
 				<</if>>
 				<<for _pregEnabled range _impregnatorNPC>>
@@ -2084,13 +2103,13 @@
 					<</switch>>
 					<<capture _actor, _spermType, _womb>>
 					| <<link [[_actor.nam|$passage]]>>
-						<<playerPregnancy _actor.nam _spermType true _womb undefined true>>
+						<<playerPregnancy _actor.nam _spermType true _womb true>>
 					<</link>>
 					<</capture>>
 				<</for>>
 				<<if $player.penisExist>>
 					| <<link [[Yourself|$passage]]>>
-					<<playerPregnancy "pc" "human" true _womb undefined true>>
+					<<playerPregnancy "pc" "human" true _womb true>>
 					<</link>>
 				<</if>>
 				<br><br>
@@ -2543,23 +2562,23 @@
 			<</for>>
 			<<unset _cr>>
 		<<case "negative">>
-			<<numberStepper "Sex" $fame.sex { callback: value => { V.fame.sex = value }, max: 2000, reverse: true}>>
-			<<numberStepper "Prostitution" $fame.prostitution { callback: value => { V.fame.prostitution = value }, max: 2000, reverse: true}>>
-			<<numberStepper "Rape" $fame.rape { callback: value => { V.fame.rape = value }, max: 2000, reverse: true}>>
-			<<numberStepper "Bestiality" $fame.bestiality { callback: value => { V.fame.bestiality = value }, max: 2000, reverse: true}>>
-			<<numberStepper "Pregnancy" $fame.pregnancy { callback: value => { V.fame.pregnancy = value }, max: Math.clamp(playerNormalPregnancyTotal(),1,8) * 250, step: 2000 / 100, percentage: false, reverse: true, valueFormat: (value) => `<b>${Math.round(((value - 0) / (2000 - 0)) * 100)}%</b>`}>>
-			<<numberStepper "Impregnation" $fame.impreg { callback: value => { V.fame.impreg = value }, max: 2000, reverse: true}>>
-			<<numberStepper "Exhibitionism" $fame.exhibitionism { callback: value => { V.fame.exhibitionism = value }, max: 2000, reverse: true}>>
-			<<if playerNormalPregnancyTotal() lt 8>>
-				<span class="description"><<set _pregsNeeded to Math.trunc(8-playerNormalPregnancyTotal())>>
-				Your pregnancy fame is capped by the amount of pregnancies you've had. You need to get pregnant <span class="gold"><<number _pregsNeeded>></span> more <<pluralise _pregsNeeded "time">> to reach maximum pregnancy fame.</span>
+			<<numberStepper "Sex" $fame.sex { callback: value => { Fame.sex(value - V.fame.sex, true) }, max: 2000, reverse: true}>>
+			<<numberStepper "Prostitution" $fame.prostitution { callback: value => { Fame.prostitution(value - V.fame.prostitution, true) }, max: 2000, reverse: true}>>
+			<<numberStepper "Rape" $fame.rape { callback: value => { Fame.rape(value - V.fame.rape, true) }, max: 2000, reverse: true}>>
+			<<numberStepper "Bestiality" $fame.bestiality { callback: value => { Fame.bestiality(value - V.fame.bestiality, true) }, max: 2000, reverse: true}>>
+			<<numberStepper "Pregnancy" $fame.pregnancy { callback: value => { Fame.pregnancy(value - V.fame.pregnancy, true) }, max: Math.clamp(playerNormalPregnancyTotal() + 1, 1, 8) * 250, step: 2000 / 100, percentage: false, reverse: true, valueFormat: (value) => `<b>${Math.round(((value - 0) / (2000 - 0)) * 100)}%</b>`}>>
+			<<numberStepper "Impregnation" $fame.impreg { callback: value => { Fame.impreg(value - V.fame.impreg, true) }, max: 2000, reverse: true}>>
+			<<numberStepper "Exhibitionism" $fame.exhibitionism { callback: value => { Fame.exhibitionism(value - V.fame.exhibitionism, true) }, max: 2000, reverse: true}>>
+			<<if playerNormalPregnancyTotal() lt 7>>
+				<span class="description"><<set _pregsNeeded to Math.trunc(7-playerNormalPregnancyTotal())>>
+				Your pregnancy fame is capped by the number of times you've given birth. You need to give birth <span class="gold"><<number _pregsNeeded>></span> more <<pluralise _pregsNeeded "time">> to reach maximum pregnancy fame.</span>
 			<</if>>
 		<<case "positive">>
-			<<numberStepper "Combat" $fame.scrap { callback: value => { V.fame.scrap = value }, max: 2000}>>
-			<<numberStepper "Kindness" $fame.good { callback: value => { V.fame.good = value }, max: 2000}>>
-			<<numberStepper "Business" $fame.business { callback: value => { V.fame.business = value }, max: 2000}>>
-			<<numberStepper "Socialite" $fame.social { callback: value => { V.fame.social = value }, max: 2000}>>
-			<<numberStepper "Model" $fame.model { callback: value => { V.fame.model = value }, max: 2000}>>
+			<<numberStepper "Combat" $fame.scrap { callback: value => { Fame.scrap(value - V.fame.scrap, true) }, max: 2000}>>
+			<<numberStepper "Kindness" $fame.good { callback: value => { Fame.good(value - V.fame.good, true) }, max: 2000}>>
+			<<numberStepper "Business" $fame.business { callback: value => { Fame.business(value - V.fame.business, true) }, max: 2000}>>
+			<<numberStepper "Socialite" $fame.social { callback: value => { Fame.social(value - V.fame.social, true) }, max: 2000}>>
+			<<numberStepper "Model" $fame.model { callback: value => { Fame.model(value - V.fame.model, true) }, max: 2000}>>
 		<<case "skills">>
 			<<numberStepper "Skulduggery" $skulduggery "skulduggery" {max: 1000}>>
 			<<numberStepper "Dance" $danceskill "danceskill" {max: 1000}>>

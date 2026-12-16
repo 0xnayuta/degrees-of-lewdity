@@ -1,7 +1,7 @@
 :: Robin Chocolate Widgets [widget]
 
 <<widget "robinChocolateOfferHelp">>
-	<<if ["helped", "sabotaged"].includes($balloonStand.robin.status) and $balloonStand.robin.talked is false and $robin.timer.customer is 0>>
+	<<if ["helped", "sabotaged"].includes($balloonStand.robin.status) and $balloonStand.robin.talked is false and $robin.money.balloonStandDaysUntilTalk is 0>>
 		<<balloonRobinTalk>>
 		<br><br>
 		<<link [[Tell Robin the truth|Balloon Robin Check-In]]>><<endevent>><<set $phase to ("confess_"+$balloonStand.robin.status)>><</link>>
@@ -23,12 +23,12 @@
 <<set $outside to 0>><<set $location to "park">><<effects>>
 <<npc Robin>><<person1>>
 
-<<if $robinchocolateintro isnot 1>>
-	<<set $robinchocolateintro to 1>><<set $daily.robin.freeDrink to 1>>
+<<if !Memories.Robin.has("firstHotChocolateStandVisit")>>
+	<<run Memories.Robin.add("firstHotChocolateStandVisit")>><<set $daily.robin.gavePcFreeDrink to true>>
 
 	Robin waves when <<he>> sees you. <<He>> stirs a steaming pot with <<his>> other hand. "Hey," <<he>> says. "People don't buy much lemonade when it's so cold. I'm selling hot chocolate instead. Here." <<He>> mixes warm milk from the pot with cocoa powder and sugar, then hands you the mug. It's very sweet.<<lstress>><<stress -6>>
 <<else>>
-	You see Robin <<if $robin.stayup isnot 2>>stood<<else>>nodding off<</if>> behind <<his>> hot chocolate stand, wrapped up warm against the cold. <<print $robin.timer.hurt gte 1 ? "<<He>> glances away when <<he>> sees you." : C.npc.Robin.trauma gte 40 ? "<<He>> flinches whenever somebody passes <<him>>. When <<he>> sees you, <<he>> gives a timid wave." : $robin.stayup is 2 ? "<<He>> startles awake when you approach <<him>>." : "<<He>> waves when <<he>> sees you.">>
+	You see Robin <<if $robin.stayedUp isnot "lastNight">>stood<<else>>nodding off<</if>> behind <<his>> hot chocolate stand, wrapped up warm against the cold. <<print $robin.hurt.daysLeft gte 1 ? "<<He>> glances away when <<he>> sees you." : C.npc.Robin.trauma gte 40 ? "<<He>> flinches whenever somebody passes <<him>>. When <<he>> sees you, <<he>> gives a timid wave." : $robin.stayedUp is "lastNight" ? "<<He>> startles awake when you approach <<him>>." : "<<He>> waves when <<he>> sees you.">>
 <</if>>
 <br><br>
 <<robinChocolateOfferHelp>>
@@ -39,27 +39,27 @@
 <<wearProp "hot cocoa">>
 <<if Weather.bodyTemperature lte 39.0>><<set Weather.bodyTemperature to Weather.bodyTemperature + 1.0>><</if>>
 
-"<<print $robin.timer.hurt gte 1 ? "I guess." : "Sure!">> One hot chocolate, coming right up!" Robin says, turning to warm up the milk.
+"<<print $robin.hurt.daysLeft gte 1 ? "I guess." : "Sure!">> One hot chocolate, coming right up!" Robin says, turning to warm up the milk.
 <br><br>
 
 You slip £2 across the counter to <<him>>, and accept the offered mug once it's ready.
 <br><br>
 
-<<if $robin.timer.hurt gte 1>>
-	<<set $robinmoney += 2>>
+<<if $robin.hurt.daysLeft gte 1>>
+	<<set $robin.money.savings += 2>>
 	<<balloonRobinAngryPurchase>>
 
-<<elseif $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
-	<<set $daily.robin.freeDrink to 1>>
+<<elseif $robin.rent.pcPaysForRobin and !$daily.robin.gavePcFreeDrink>>
+	<<set $daily.robin.gavePcFreeDrink to true>>
 	"I-I can't take this from you..." <<he>> says, sliding the money back across the counter to you. "You're already paying Bailey for me. Besides, I'd just end up giving it back to you."
 	<<money 200>>
 
-<<elseif $robinpaid is 1>>
-	<<set $robinmoney += 2>>
+<<elseif $robin.rent.pcPaysForRobin>>
+	<<set $robin.money.savings += 2>>
 	"I... do have to take it from you this time," <<he>> says, frowning as <<he>> looks down at the money. "I have to pay for the powder and milk. I can't keep giving it away, even if I want to."
 
 <<else>>
-	<<set $robinmoney += 2>>
+	<<set $robin.money.savings += 2>>
 	"Thanks for your purchase!" <<he>> says with a smile, putting the money somewhere under the counter.
 
 <</if>>
@@ -89,14 +89,13 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 
 :: Robin Chocolate Help
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 <<effects>>
 <<if pcAreArmsBound("any")>>
 	<<He>> looks at your arms. "Oh. You can't help like that. Here." <<He>> walks behind you, and undoes your bindings with deft hands.<<unbind>>
 	<br><br>
 <</if>>
 <<if Time.hour gte 17>>
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"I think I want to go home," Robin says, shivering. "This is too much right now."
 	<<else>>
 		"I'd like help carrying my stuff home," Robin says. "It's getting nippy."
@@ -114,13 +113,13 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 	<<endevent>>
 	<<link [[Next|Orphanage]]>><</link>>
 	<br>
-<<elseif $robin.timer.hurt gte 1>>
+<<elseif $robin.hurt.daysLeft gte 1>>
 	<<balloonRobinAngryHelp>>
 	<<robinChocolateOfferHelp>>
 <<else>>
 	<<He>> smiles.
 	<<if $rng gte 81 and $cow gte 6 and $livestock.intro isnot undefined>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I think I'm okay right now, but could you please stay with me?" Robin asks you as <<he>> fidgets.
 		<<else>>
 			"I have everything I need. You're welcome to stay though. I would like the company."
@@ -132,7 +131,7 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 
 		<<generate2>><<person2>>
 		A <<person>> approaches the stand.
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"Hi," Robin says, looking down. "T-two pounds for chocolate if that's okay."
 		<<else>>
 			"Welcome," Robin says. "Two pounds for a warm mug of chocolate."
@@ -141,7 +140,7 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 		"Sure, sweetie," the <<person>> says before turning to you. <<He>> sprouts a lecherous, crooked smile. "I remember you. From the farm. Why don't you come with me? I'll bring you home." <<He>> holds <<his>> hand out.
 		<br><br>
 		You feel conflicted. Memories of your abuse conflict with pleasant thoughts of open fields. You hesitate, then bring your hand to <<hers>>.
-		<<if _robin.dom gte 60>>
+		<<if C.npc.Robin.dom gte 60>>
 			<br><br>
 			<<link [[Next|Robin Chocolate Cow]]>><</link>>
 			<br>
@@ -157,14 +156,14 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 			<<robinChocolateOfferHelp>>
 		<</if>>
 	<<elseif $rng gte 61>>
-		"I'd like to give out free samples. Could you take this tray around the park, and offer them to anyone who looks cold? I hope it's not too heavy."
+		"I'd like to give out free samples. Could you take this tray around the park and offer them to anyone who looks cold? I hope it's not too heavy."
 		<<wearProp "tray">>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			<<He>> pauses before handing you the tray. "Hurry back please," <<he>> adds in a quiet voice.
 		<</if>>
 		<br><br>
-		You take the tray, and walk through the park. You find no shortage of cold and thirsty hands, and make sure to mention Robin's stand.
-		<<set $robinmoney += 5>>
+		You take the tray and walk through the park. You find no shortage of cold and thirsty hands, and you make sure to mention Robin's stand.
+		<<set $robin.money.savings += 5>>
 		<<generate2>><<person2>>
 
 		<<if dangerEvent()>>
@@ -193,13 +192,13 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 			<<switch $rng>>
 				<<case 1>> Passing a bus stop is enough to empty half the tray.
 				<<case 2>> A red-nosed <<father>> is particularly grateful for two mugs, which <<he>> uses to coax <<his>> children down from a tree.
-				<<case 3>> A homeless <<personsimple>> takes one, and warms <<his>> hands against the mug.
+				<<case 3>> A homeless <<personSimple>> takes one, and warms <<his>> hands against the mug.
 				<<case 4>> A <<person>> grabs one as <<he>> jogs past, and drinks it without slowing.
 				<<case 5>> A lot of people weren't prepared for the cold.
 			<</switch>>
 			<br><br>
-			<<if isInPark("doren") and !$weekly.dorenchocolatebuy and random(0,50) gte 25>>
-				<<set $weekly.dorenchocolatebuy to true>><<set _dorenjustbought to true>>
+			<<if isInPark("doren") and !$weekly.doren.boughtFromHotChocolateStand and random(0,50) gte 25>>
+				<<set $weekly.doren.boughtFromHotChocolateStand to true>><<set _dorenjustbought to true>>
 				<<npc "Doren" 3>><<person3>>
 				"Hiya, <<lassie>>!" Doren takes a cup, looking at the stand, "Helping Robin out, eh?"
 				<br><br>
@@ -209,11 +208,11 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 				<br><br>
 				"See ya, <<lassie>>." Doren says before joining them.
 				<br><br>
-				<<set $robinmoney += 30>>
+				<<set $robin.money.savings += 30>>
 			<</if>>
 			<<person1>>
 			Robin smiles when you return to <<him>>.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				<<He>> hugs you the moment you place the tray down. "Thank you."
 			<<else>>
 				"Business has improved a lot," <<he>> says. "Thank you."
@@ -226,7 +225,7 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 			<<robinChocolateOfferHelp>>
 		<</if>>
 	<<elseif $rng gte 41 and Weather.isSnow>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I think I'm okay right now, but could you please stay with me?" Robin asks you as <<he>> fidgets.
 		<<else>>
 			"I have everything I need. You're welcome to stay though. I would like the company."
@@ -236,10 +235,10 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 		<<npcincr Robin love 1>><<glove>><<ltrauma>><<lstress>><<trauma -3>><<stress -6>>
 		<br><br>
 
-		<<if dangerEvent() and !$daily.robin.parkSnow>>
-			<<set $daily.robin.parkSnow to 1>>
+		<<if dangerEvent() and !$daily.robin.snowballsThrownAtStand>>
+			<<set $daily.robin.snowballsThrownAtStand to true>>
 			A snowball hurtles through the air.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				Robin sees the snowball but freezes, only managing to flinch before <<hes>> hit with a faceful of snow. You duck and pull <<him>> down.
 				<br><br>
 				Robin wipes the snow from <<his>> face and shivers. "Let's just w-wait," <<he>> says. "They'll leave us alone eventually."
@@ -255,8 +254,8 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 			<br>
 			<<link [[Take them all on|Robin Chocolate Take]]>><</link>>
 			<br>
-			<<if $robinromance is 1>>
-				<<link [[Make out|Robin Chocolate Kiss]]>><<npcincr Robin love 1>><<npcincr Robin lust 1>><</link>><<promiscuous1>><<glove>><<glust>>
+			<<if $robin.romance>>
+				<<link [[Make out|Robin Chocolate Kiss]]>><<npcincr Robin love 1>><<npcincr Robin lust 1>><</link>><<promiscuityLabel 1>><<glove>><<glust>>
 				<br>
 			<</if>>
 		<<else>>
@@ -264,25 +263,24 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 			<br><br>
 			<<robinChocolateOfferHelp>>
 		<</if>>
-	<<elseif $rng gte 21 and isInPark("doren") and !$weekly.dorenchocolatebuy>>
-		<<set $dorenhotchocoprice to 40 + Math.floor(Math.random()*31)*2>>
-		<<set $dorenhotchocoamount to $dorenhotchocoprice/2>>
+	<<elseif $rng gte 21 and isInPark("doren") and !$weekly.doren.boughtFromHotChocolateStand>>
+		<<set $doren.hotChocolateCupsOrdered to random(20, 50)>>
 
-		<<set $weekly.dorenchocolatebuy to true>>
+		<<set $weekly.doren.boughtFromHotChocolateStand to true>>
 		<<npc "Doren" 2>><<person2>>
-		Doren stops by the stall. "Good <<= Time.hour lt 12 ? "morning" : "afternoon">>. I know this is a tall order, but could you make me $dorenhotchocoamount cups of hot chocolate? I'm planning to give them out to the homeless." <<He>> hands Robin £$dorenhotchocoprice.
+		Doren stops by the stall. "Good <<= Time.hour lt 12 ? "morning" : "afternoon">>. I know this is a tall order, but could you make me $doren.hotChocolateCupsOrdered cups of hot chocolate? I'm planning to give them out to the homeless." <<He>> hands Robin £<<= $doren.hotChocolateCupsOrdered * 2>>.
 		<br><br>
 		Robin shakes <<person1>><<his>> head, returning the money to Doren. "If it's for people in need, then I'll give them for free—"
 		<br><br>
 		"No, no, Robin. I'll pay." Doren insists firmly.
 		<br><br>
-		<<print '<<link [[Offer to pay for the hot chocolate (£'+$dorenhotchocoprice+')|Hot Chocolate Doren]]>><<set $phase to 1>><</link>>'>>
+		<<print '<<link [[Offer to pay for the hot chocolate (£'+($doren.hotChocolateCupsOrdered * 2)+')|Hot Chocolate Doren]]>><<set $phase to 1>><</link>>'>>
 		<br>
 		<<link [[Convince Robin|Hot Chocolate Doren]]>><<set $phase to 2>><<npcincr Doren love 1>><</link>><<glove Doren>> /*Doren's love */
 		<br>
 		<<link [[Support Robin's point|Hot Chocolate Doren]]>><<set $phase to 3>><<npcincr Robin love 1>><</link>><<glove Robin>> /*Robin's love */
 	<<else>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I need some more milk. I'm sorry. I know it's heavy, but could you buy some more?" <<He>> shivers even through <<his>> warm attire. "Harvest Street has some." <<He>> hands you £5 and a large bottle. "That should be enough."
 		<<else>>
 			"I need to start heating another pot of milk. I don't like asking because it's heavy, but could you buy some more? You'll need to go to Harvest Street for the fresh stuff." <<He>> hands you £5 and a large bottle. "That should be enough to fill it."
@@ -292,7 +290,7 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 			A thought strikes as you pass the toilets. There's a closer source of fresh milk.
 			<br><br>
 
-			<<link [[Milk yourself|Robin Milk Masturbation]]>><<set $masturbationstart to 1>><</link>><<promiscuous3>>
+			<<link [[Milk yourself|Robin Milk Masturbation]]>><<set $masturbationstart to 1>><</link>><<promiscuityLabel 3>>
 			<br>
 		<<else>>
 			You leave the park, and follow the road to Harvest Street.
@@ -304,7 +302,7 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 		<<link [[Steal the milk|Robin Milk Steal]]>><<crimeUp 5 "petty">><</link>><<skulduggerydifficulty>><<crime "petty">>
 		<br>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[Flirt for cheaper milk|Robin Milk Seduction]]>><<endevent>><</link>><<promiscuous2>>
+			<<link [[Flirt for cheaper milk|Robin Milk Seduction]]>><<endevent>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
 	<</if>>
@@ -313,14 +311,13 @@ You take your time with the mug, letting it warm your hands as you sip away at t
 
 :: Robin Chocolate Set
 <<set $outside to 1>><<set $location to "park">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if pcAreArmsBound("any")>>
 	<<He>> looks at your arms. "Oh. You can't help like that. Here." <<He>> walks behind you, and undoes your bindings with deft hands.<<unbind>>
 	<br><br>
 <</if>>
 You help Robin carry <<his>> equipment to the park. "Thank you for the help," <<he>> says.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"I don't know what I'd do if I was by myself."
 <<else>>
 	"It's hard carrying it all on my own."
@@ -331,7 +328,7 @@ You help Robin carry <<his>> equipment to the park. "Thank you for the help," <<
 
 :: Robin Chocolate Set Tutorial
 <<set $outside to 1>><<set $location to "town">><<effects>>
-You and Robin leave for the park. You are walking a little ahead, carrying some of <<his>> equipment. Just as you leave the orphanage with Robin you bump into a <<endevent>><<generate1>><<person1>><<person>> passing by. The clash causes you to drop what you are holding.
+You and Robin leave for the park. You are walking a little ahead, carrying some of <<his>> equipment. Just as you leave the orphanage with Robin, you bump into a <<endevent>><<generate1>><<person1>><<person>> passing by. The clash causes you to drop what you are holding.
 <<He>> staggers back and looks at you with anger, but <<his>> rage turns to lechery as <<he>> beholds you. "You're the cutest thing I've seen all week! Come 'ere."
 <br><br>
 <<link [[Next|Tutorial]]>><<set $molestationstart to 1>><<set $tutorialExit to "Robin Chocolate Set Tutorial 2">><</link>>
@@ -347,10 +344,9 @@ You nod, pick up <<his>> dropped equipment and continue to walk to the park with
 
 :: Robin Chocolate Cow
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 Before your hand meets the <<persons>>, someone pulls your arm back. Robin pushes you behind <<person1>><<him>>.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Y-you're not taking <<phim>>!" <<he>> says, handing the <<person2>><<person>> <<his>> cup with a shaky hand.
 <<else>>
 	"I need to ask you to leave," <<he>> says, handing the <<person2>><<person>> <<his>> cup.
@@ -360,7 +356,7 @@ Before your hand meets the <<persons>>, someone pulls your arm back. Robin pushe
 "Careful, <<nnpc_gendery "Robin">>," the <<person2>><<person>> says. "Your friend is worth a lot. I'd hate to see you wind up like <<phim>>."
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	Robin flinches, but holds <<nnpc_his "Robin">> ground. "Leave before I call the police."
 <<else>>
 	Robin frowns. "I'm asking you to leave one last time before I call the police."
@@ -373,12 +369,12 @@ The <<person>> laughs and pours the chocolate into the snow. "Keep the money. Be
 You turn to Robin, tilt your head, and give a worried moo.
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Everything's okay," Robin says. "Here."
 <<else>>
 	"It's okay," Robin says. "Here."
 <</if>>
-<<person1>><<He>> mixes another mug of hot chocolate, and hands it to you.
+<<person1>><<He>> mixes another mug of hot chocolate and hands it to you.
 <br><br>
 
 "This should make you feel better." <<Hes>> right.<<gdom>><<npcincr Robin dom 1>><<lstress>><<stress -6>>
@@ -391,7 +387,6 @@ The other customers are less creepy.
 
 :: Robin Chocolate Slap
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 You throw the tray in the air, spin, and smack the <<person>> across the face. <<He>> skids on the icy ground, and falls on <<his>> ass.<<ltrauma>><<trauma -6>>
 <br><br>
@@ -404,7 +399,7 @@ You throw the tray in the air, spin, and smack the <<person>> across the face. <
 
 <<person1>>
 Robin smiles when you return to <<him>>.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	<<He>> hugs you the moment you place the tray down. "Thank you."
 <<else>>
 	"Business has improved a lot," <<he>> says. "Thank you."
@@ -419,7 +414,6 @@ Robin smiles when you return to <<him>>.
 
 :: Robin Chocolate Confess
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if $speech_attitude is "meek">>
 	"I-I'm sorry," you say. "I spilled some of the hot chocolate."
@@ -430,7 +424,7 @@ Robin smiles when you return to <<him>>.
 <</if>>
 <br><br>
 
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"It's fine," Robin mumbles. "As long as you're not hurt."
 <<else>>
 	"That's okay," Robin laughs. "Just be careful not to slip. The ground can get icy."
@@ -441,7 +435,6 @@ Robin smiles when you return to <<him>>.
 
 :: Robin Chocolate Endure
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<set _wearingSkirt to (setup.clothes.lower[clothesIndex('lower', $worn.lower)].skirt is 1)>>
 <<set _notWearingSet to ($worn.lower.set isnot $worn.upper.set)>>
@@ -495,10 +488,10 @@ Robin smiles when you return to <<him>>.
 <<He>> takes a mug of hot chocolate, thanks you, and walks away.
 <br><br>
 
-<<set $robinmoney += 5>>
+<<set $robin.money.savings += 5>>
 <<person1>>
 Robin smiles when you return to <<him>>.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	<<He>> hugs you the moment you place the tray down. "Thank you."
 <<else>>
 	"Business has improved a lot," <<he>> says. "Thank you."
@@ -519,14 +512,14 @@ Robin smiles when you return to <<him>>.
 	<<set $masturbation_bowl to 1>>
 	<<set $mouth to "disabled">>
 	You enter a cubicle, where you're unlikely to be disturbed.
-	<<promiscuity3>>
+	<<promiscuityMessage 3>>
 <</if>>
 <<masturbationeffects>>
 <<masturbationactions>>
 <<masturbationbowl>>
 <br><br>
 
-<<if $corruptionMasturbation>>
+<<if $earSlime.forcedMasturbation>>
 	<span class="red">The slime in your ear will not allow you to stop.</span>
 <</if>>
 <div id="masturbationButtons">
@@ -545,13 +538,12 @@ Robin smiles when you return to <<him>>.
 <<endcombat>>
 <<clothesontowel>>
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 <<if $masturbation_fluid gte 500>>
 	<<wearProp "bottle of breast milk">>
 	<span class="green">The bottle filled with milk,</span> you leave the toilets.
 	<br><br>
 	Robin smiles when <<he>> sees you.
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"Thanks for coming back so quickly,"
 	<<else>>
 		"You were quick,"
@@ -585,13 +577,13 @@ Robin smiles when you return to <<him>>.
 	<br><br>
 
 	<<set _moneySaved to Math.round($masturbation_fluid / 100)>>
-	<<set $robinmoney += _moneySaved>>
+	<<set $robin.money.savings += _moneySaved>>
 
 	You walk to Harvest Street, to a rustic shop advertising fresh farm produce. They sell milk by the millilitre, and the proprietor is willing to top up your bottle.
 	<br><br>
 
 	<<if $masturbation_fluid gte 1>>
-		You return to Robin. <<He>> smiles when <<he>> sees you, and takes the milk. <<He>> pours it into a pot while you quietly leave <<his>> change on the counter.<<glove>><<npcincr Robin love 1>>
+		You return to Robin. <<He>> smiles when <<he>> sees you and takes the milk. <<He>> pours it into a pot while you quietly leave <<his>> change on the counter.<<glove>><<npcincr Robin love 1>>
 	<<else>>
 		You return to Robin. <<He>> smiles when <<he>> sees you, and pours the milk into a pot.
 	<</if>>
@@ -614,7 +606,7 @@ You arrive at Harvest Street, and enter a rustic shop. The proprietor, a <<perso
 <<seductionskilluse>>
 
 "Is there any other way I could pay?" you coo.
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $seductionrating gte $seductionrequired>>
 
@@ -622,7 +614,7 @@ You arrive at Harvest Street, and enter a rustic shop. The proprietor, a <<perso
 	<br><br>
 
 	<<if $pronoun is "m">>
-		You slip behind the counter, and push your <<bottom>> against <<his>> crotch, just as another customer enters.
+		You slip behind the counter and push your <<bottom>> against <<his>> crotch, just as another customer enters.
 		<br><br>
 		The customer, a <<person2>><<person>>, frowns a little when <<he>> sees how close you and the <<person1>><<person>> are standing.
 		The proprietor manages to serve the customer, but stammers as you grind against <<his>> <<if $NPCList[0].penis isnot "none">>$NPCList[0].penisdesc<<else>>pussy<</if>>.
@@ -631,7 +623,7 @@ You arrive at Harvest Street, and enter a rustic shop. The proprietor, a <<perso
 		<br><br>
 
 	<<else>>
-		You slip behind the counter, and push your <<if $player.penisExist>><<penis>><<else>><<pussy>><</if>> against <<his>> ass, just as another customer enters.
+		You slip behind the counter and push your <<if $player.penisExist>><<penis>><<else>><<pussy>><</if>> against <<his>> ass, just as another customer enters.
 		You reach around <<his>> waist and grope <<his>> <<if $NPCList[0].penis isnot "none">>$NPCList[0].penisdesc<<else>>pussy<</if>>.
 		<br><br>
 		The customer, a <<person2>><<person>>, frowns a little when <<he>> sees how close you and the <<person1>><<person>> are standing.
@@ -642,7 +634,7 @@ You arrive at Harvest Street, and enter a rustic shop. The proprietor, a <<perso
 	<</if>>
 
 	<<npc Robin 3>><<person3>>
-	You return to Robin. <<He>> smiles when <<he>> sees you, and takes the milk. <<He>> pours it into a pot while you quietly leave <<his>> £5 on the counter.<<glove>><<npcincr Robin love 1>>
+	You return to Robin. <<He>> smiles when <<he>> sees you and takes the milk. <<He>> pours it into a pot while you quietly leave <<his>> £5 on the counter.<<glove>><<npcincr Robin love 1>>
 <<else>>
 
 	<span class="red">"You're not my type,"</span> the <<person>> says without looking away from the milk.
@@ -668,7 +660,7 @@ You enter a large room, full of tall metal tanks. You hear a low hum from deeper
 	<<skulduggeryuse>>
 
 	<<endevent>><<npc Robin>><<person1>>
-	You return to Robin. <<He>> smiles when <<he>> sees you, and takes the milk. <<He>> pours it into a pot while you quietly leave <<his>> £5 on the counter.<<glove>><<npcincr Robin love 1>>
+	You return to Robin. <<He>> smiles when <<he>> sees you and takes the milk. <<He>> pours it into a pot while you quietly leave <<his>> £5 on the counter.<<glove>><<npcincr Robin love 1>>
 <<else>>
 	<br><br>
 	<span class="red">"Oi," shouts a voice from above.</span> "Where do you think you're going? Security!" You turn and run the way you came, hauling yourself over the wall before anyone arrives.
@@ -707,7 +699,7 @@ You wait behind the stand until the delinquents find someone else to harass.
 :: Robin Chocolate Challenge
 <<effects>>
 
-You stand, and walk into the open. Robin grasps your leg to stop you, but you shake <<him>> off.
+You stand and walk into the open. Robin grasps your leg to stop you, but you shake <<him>> off.
 <br><br>
 
 <<generatey2>><<generatey3>><<generatey4>><!--<<generatey5>>-->
@@ -759,13 +751,13 @@ You crouch and gather snow, aware that the <<person>> is doing the same. Robin w
 You finish first. You hurl the snowball at your opponent. <<person2>><<He>> flinches, covering <<his>> face with <<his>> hands,
 
 <<if currentSkillValue("handskill") gte random(1, 800)>>
-	<span class="green">but the snowball thuds into <<his>> chest.</span> <<He>> loses <<his>> footing, and slips on the ice.<<ltrauma>><<trauma -6>>
+	<span class="green">but the snowball thuds into <<his>> chest.</span> <<He>> loses <<his>> footing and slips on the ice.<<ltrauma>><<trauma -6>>
 	<br><br>
 	<<person1>>Robin gasps. Your opponent's friends laugh. You return to a grateful Robin's side, the honour of the hot chocolate stand defended.<<person1>><<npcincr Robin love 1>><<glove>>
 	<br><br>
 	<<earnFeat "Flurry">>
 <<else>>
-	<span class="red">but the snowball sails over <<his>> shoulder.</span> <<He>> grins, and returns fire. The snowball smashes into your face.<<gstress>><<stress 6>><<gpain>><<pain 4>>
+	<span class="red">but the snowball sails over <<his>> shoulder.</span> <<He>> grins and returns fire. The snowball smashes into your face.<<gstress>><<stress 6>><<gpain>><<pain 4>>
 	<br><br>
 	<<person1>>
 	Robin gasps and rushes over. <<He>> shields you with <<his>> coat as the delinquents fire a volley, and together you take cover behind the stand.<<gdom>><<npcincr Robin dom 1>>
@@ -784,7 +776,7 @@ You finish first. You hurl the snowball at your opponent. <<person2>><<He>> flin
 You focus on making the snowball as sturdy as possible, until the <<person2>><<person>> prepares to fire. You plant your feet,
 
 <<if $danceSuccess>>
-	<span class="green">and step aside as the snowball hurtles towards you.</span> Now defenceless, the <<person>> can only cover <<his>> face as you take your time, lining up the perfect shot. It hits square in the chest. <<He>> loses <<his>> footing, and slips on the ice.<<ltrauma>><<trauma -6>>
+	<span class="green">and step aside as the snowball hurtles towards you.</span> Now defenceless, the <<person>> can only cover <<his>> face as you take your time, lining up the perfect shot. It hits square in the chest. <<He>> loses <<his>> footing and slips on the ice.<<ltrauma>><<trauma -6>>
 	<br><br>
 	Robin gasps. Your opponent's friends laugh. You return to a grateful Robin's side, the honour of the hot chocolate stand defended.<<person1>><<npcincr Robin love 1>><<glove>>
 	<br><br>
@@ -804,12 +796,11 @@ You focus on making the snowball as sturdy as possible, until the <<person2>><<p
 
 :: Robin Chocolate Take
 <<effects>><<wearProp "snowball">>
-<<set _robin to statusCheck("Robin")>>
 
 You start preparing your ammunition.
 
-<<if _robin.dom gte 20 and _robin.trauma lt 40>>
-	<<if _robin.dom gte 60>><<set $phase to 0>><<else>><<set $phase to 1>><</if>>
+<<if C.npc.Robin.dom gte 20 and C.npc.Robin.trauma lt 40>>
+	<<if C.npc.Robin.dom gte 60>><<set $phase to 0>><<else>><<set $phase to 1>><</if>>
 	Robin watches, <span class="green">then joins in.</span> Together you soon have enough snowballs.<<note "+ Preparedness" "green">>
 <<else>>
 	<<set $phase to 2>>
@@ -864,7 +855,7 @@ The delinquents are surprised by your sally. They're stood together in the open.
 		Outnumbered, you're knocked to the ground by a volley.<<gstress>><<stress 6>><<gpain>><<pain 4>>
 		<br><br>
 		<<person1>>
-		Robin gasps and rushes over. Shielding you with <<his>> coat, <<he>> helps you to your feet, and pulls you back behind the stand.<<gdom>><<npcincr Robin dom 1>>
+		Robin gasps and rushes over. Shielding you with <<his>> coat, <<he>> helps you to your feet and pulls you back behind the stand.<<gdom>><<npcincr Robin dom 1>>
 		<br><br>
 
 		You wait for the delinquents to lose interest, and leave to harass someone else.
@@ -910,7 +901,7 @@ The element of surprise gone, you slip behind a hedge while your adversaries are
 		The delinquents pelt you with another volley.<<gstress>><<stress 6>><<gpain>><<pain 4>>
 		<br><br>
 		<<person1>>
-		Robin gasps and rushes over. Shielding you with <<his>> coat, <<he>> helps you to your feet, and pulls you back behind the stand.<<gdom>><<npcincr Robin dom 1>>
+		Robin gasps and rushes over. Shielding you with <<his>> coat, <<he>> helps you to your feet and pulls you back behind the stand.<<gdom>><<npcincr Robin dom 1>>
 		<br><br>
 
 		You wait for the delinquents to lose interest, and leave to harass someone else.
@@ -922,20 +913,19 @@ The element of surprise gone, you slip behind a hedge while your adversaries are
 
 :: Robin Chocolate Kiss
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<person1>>
 "I know how we can pass the time," you say, crawling on top of Robin. <<He>> laughs at first, then gasps as you kiss <<his>> neck.
 <br><br>
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	<<He>> spends most of <<his>> time holding you close, rather than reciprocating. You eventually stop kissing and embrace <<him>> back.
 	<<npcincr Robin trauma -2>><<lrtrauma>>
 <</if>>
 <<generate2>>
-The delinquents find someone else to harass as predicated. Robin and you are too busy to care, until you hear a voice close by. "Hello?" a <<person2>><<personsimple>> says. "The hot chocolate smells good. Is anyone around?"
+The delinquents find someone else to harass as predicated. Robin and you are too busy to care, until you hear a voice close by. "Hello?" a <<person2>><<personSimple>> says. "The hot chocolate smells good. Is anyone around?"
 <br><br>
 <<person1>>
 You let Robin stand, surprising the customer with <<his>> sudden appearance. You decide to hide until the customer departs.
-<<if _robin.trauma lt 40>>
+<<if C.npc.Robin.trauma lt 40>>
 	<<person2>><<He>> would work out what you were up to, and Robin would be terribly embarrassed.
 <</if>>
 <br><br>
@@ -943,7 +933,6 @@ You let Robin stand, surprising the customer with <<his>> sudden appearance. You
 
 :: Hot Chocolate Doren
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<pass 60>><<famegood 1>>
 <<if $phase is 1>> /* offer to pay*/
 	<<if $speech_attitude is "meek">>
@@ -980,16 +969,16 @@ You let Robin stand, surprising the customer with <<his>> sudden appearance. You
 	<br><br>
 	However, after much more convincing from Doren, Robin nods,
 <</if>>
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Okay, if you say so..."
 <<else>>
 	"Alright. Let's do this!"
 <</if>>
 <br><br>
-You and Doren help Robin make the hot chocolate and pour it into $dorenhotchocoamount cups.
+You and Doren help Robin make the hot chocolate and pour it into $doren.hotChocolateCupsOrdered cups.
 <br><br>
-"Thanks a lot, you two!" Handing Robin £$dorenhotchocoprice, Doren packs them in <<person2>><<his>> bag, then waves goodbye with a smile before walking away.
+"Thanks a lot, you two!" Handing Robin £<<= $doren.hotChocolateCupsOrdered * 2>>, Doren packs them in <<person2>><<his>> bag, then waves goodbye with a smile before walking away.
 <br><br>
-<<set $robinmoney += $dorenhotchocoprice>>
-<<unset $dorenhotchocoprice>><<unset $dorenhotchocoamount>>
+<<set $robin.money.savings += $doren.hotChocolateCupsOrdered * 2>>
+<<unset $doren.hotChocolateCupsOrdered>>
 <<robinChocolateOfferHelp>>

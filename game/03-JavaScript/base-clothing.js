@@ -409,6 +409,7 @@ function getClothingOptionsItem(slot, item, stage) {
 		integrity: integrityKeyword(item, slot),
 		colour: item.colour,
 		alt: item.altposition,
+		altsleeve: item.altsleeve,
 		pattern: item.pattern,
 		pattern_layer: item.pattern_layer,
 	};
@@ -463,7 +464,7 @@ function exportOutfit(outfitIndex) {
 	const outfit = { ...V.outfit[outfitIndex] };
 
 	for (const property in outfit) {
-		if (["index", "location", "hairStyle"].includes(property) || outfit[property] === "naked") {
+		if (["location", "hairStyle"].includes(property) || outfit[property] === "naked") {
 			Reflect.deleteProperty(outfit, property);
 		}
 	}
@@ -518,7 +519,6 @@ function importOutfit() {
 			}
 		}
 
-		outfit.index = V.outfit.length;
 		outfit.location = undefined;
 		V.outfit.push(outfit);
 	} catch (error) {
@@ -539,3 +539,16 @@ function wearingSchoolOutfit() {
 }
 
 window.wearingSchoolOutfit = wearingSchoolOutfit;
+
+/**
+ * Whether an item's sleeves can be rolled up in this position.
+ *
+ * @param {ClothesItem} item
+ * @param {string} altposition "none" or "alt"
+ * @returns {boolean}
+ */
+function canRollSleeves(item, altposition) {
+	if (item.altsleeve === undefined) return false;
+	return item.altsleeveOnlyIn === undefined || item.altsleeveOnlyIn === altposition;
+}
+window.canRollSleeves = canRollSleeves;

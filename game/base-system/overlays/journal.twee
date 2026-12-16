@@ -3,7 +3,10 @@
 	<br>
 	<<print "It is " + getFormattedDate(Time.date) + ", " + Time.year + ".">>
 	<ul class="journal">
-	<<if Time.days lt 0>>
+	<<if $quietusRunning>>
+		<li>It is <<print Time.season>>.</li>
+		<li><<schoolterm>></li>
+	<<elseif Time.days lt 0>>
 		<<if Time.days lt -365>>
 			<<set _yearsBefore = Math.floor(Time.startDate.year - Time.year)>>
 			<li>It is around <span class="gold"><<print _yearsBefore>></span> <<pluralise _yearsBefore "year">> before you started the game.</li>
@@ -82,27 +85,34 @@
 			<</if>>
 		<</if>>
 	<</if>>
+	<<if $quietusRunning>>
+		<hr>
+		<h1 class="header gold bold">Time-Sensitive</h1>
+		<ul class="journal">
+			<<quietusJournal>>
+		</ul>
+	<</if>>
 	<<if $statFreeze>>
 		<<exit>>
 	<</if>>
 
-	<<if $rentTime isnot undefined || $rentMoney isnot undefined>>
+	<<if $bailey.rent.daysUntilDue isnot undefined || $bailey.rent.amount isnot undefined>>
 		<hr>
 		<h1 class="header gold bold">Time-Sensitive</h1>
 		<ul class="journal">
-			<<if $rentTime isnot undefined>>
+			<<if $bailey.rent.daysUntilDue isnot undefined>>
 				<<if isRentDue() or isBaileyLookingForPlayer()>>
 					<li>
-					<<if $baileyRefusedToPay>>
-						Bailey will try to visit you again on <<rentday>> and wants <<printmoney $rentMoney>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.
+					<<if $bailey.rent.safehouseRefusals>>
+						Bailey will try to visit you again on <<rentday>> and wants <<printmoney $bailey.rent.amount>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.
 					<<else>>
-						Bailey is looking for you and wants <<printmoney $rentMoney>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.
+						Bailey is looking for you and wants <<printmoney $bailey.rent.amount>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.
 					<</if>>
-					<<if $rentThug>>
-						<<if $rentTime is 0 and !$baileyRefusedToPay>>
+					<<if $bailey.thugs>>
+						<<if $bailey.rent.daysUntilDue is 0 and !$bailey.rent.safehouseRefusals>>
 							<span class="green"><<nnpc_His "Bailey">> thugs aren't after you yet.</span>
 						<<else>>
-							<<switch $rentThug?.anger>>
+							<<switch $bailey.thugs?.anger>>
 								<<case 0>><span class="teal"><<nnpc_His "Bailey">> thugs are looking for you.</span>
 								<<case 1>><span class="lblue"><<nnpc_His "Bailey">> thugs are focused on finding you.</span>
 								<<case 2>><span class="blue"><<nnpc_His "Bailey">> thugs are frustrated by you.</span>
@@ -113,15 +123,15 @@
 						<</if>>
 					<</if>></li>
 				<<elseif isAveryPayingBailey() isnot 2>>
-					<li>Bailey wants <<printmoney $rentMoney>> on <<rentday>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.</li>
+					<li>Bailey wants <<printmoney $bailey.rent.amount>> on <<rentday>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.</li>
 				<</if>>
-			<<elseif $rentMoney isnot undefined>>
-				<li>Bailey wants <<printmoney $rentMoney>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.</li>
+			<<elseif $bailey.rent.amount isnot undefined>>
+				<li>Bailey wants <<printmoney $bailey.rent.amount>><<babyRentDisplay " plus " " for not looking after your children" "gold">>.</li>
 			<</if>>
 
-			<<if $bailey_confiscation?.items?.length gt 0>> /* Bailey Confiscation System */
-				<<set _rentDueDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey_confiscation.day + 7) - Time.days), true)>>
-				<<set _discardDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey_confiscation.day + 8) - Time.days), true)>>
+			<<if $bailey.rent.confiscation?.items?.length gt 0>> /* Bailey Confiscation System */
+				<<set _rentDueDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey.rent.confiscation.day + 7) - Time.days), true)>>
+				<<set _discardDate to getFormattedDate(new DateTime(Time.date).addDays(($bailey.rent.confiscation.day + 8) - Time.days), true)>>
 				<li>Bailey confiscated your <<baileyConfiscationListFull>>. Pay your rent on <span class="gold"><<print _rentDueDate>></span> or buy your stuff back before <span class="gold"><<print _discardDate>></span>, or <<nnpc_he "Bailey">>'ll pawn it off.</li>
 			<</if>>
 
@@ -160,10 +170,10 @@
 				<</if>>
 			<</if>>
 
-			<<if $harper_appointments.enabled or $schoolPsych is 1>>
-				<li>You <<if $harper_appointments.enabled>>have an<<else>>may get an<</if>> appointment with Doctor Harper
+			<<if $harper.appointments.status>>
+				<li>You <<if $harper.appointments.status is "weekly">>have an<<else>>may get an<</if>> appointment with Doctor Harper
 				<<if Time.weekDay is 6>>
-					<<if $daily.harperVisit is 1>>
+					<<if $daily.harper.pcVisitedOffice>>
 						next <span class="gold">Friday</span>.
 					<<else>>
 						<span class="pink">today</span>.
@@ -222,7 +232,7 @@
 				<</if>>
 			<</if>>
 
-			<<if $wrenHeist is true and Time.hour lte 20 and $wrenHeistDance.attended isnot true>>
+			<<if $wren.heist.tonight and Time.hour lte 20 and !$wren.heist.tonight.pcArrived>>
 				<li>You are supposed to meet Wren <span class="pink">tonight</span> between <span class="gold"><<ampm 19 00>></span> and <span class="gold"><<ampm 21 00>></span>. <<nnpc_He "Wren">> gave you directions to the mansion on Danube Street.</li>
 			<</if>>
 
@@ -247,12 +257,12 @@
 				</li>
 			<</if>>
 
-			<<if $farm_stage gte 7>>
+			<<if $alexFarm.stage gte 7>>
 				<li>Remy will attack the farm
-					<<if $farm_attack_timer is 0>>
+					<<if $alexFarm.assault.daysUntilNext is 0>>
 						<span class="pink">tonight</span>.
 					<<else>>
-						<<nDays $farm_attack_timer>>.
+						<<nDays $alexFarm.assault.daysUntilNext>>.
 					<</if>>
 					<<nnpc_He Remy>>'ll arrive between <span class="gold"><<ampm 21 00>></span> and <span class="gold">midnight</span>.
 				</li>
@@ -319,13 +329,12 @@
 				</li>
 			<</if>>
 
-			<<if $gwylanSeen?.includes("ritual_beast")>>
+			<<if Memories.Gwylan.has("ritualBeast")>>
 				<li>
-					<<run statusCheck("Gwylan")>>
 					<<if $gwylan.timer.ritual and Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual)) > 0>>
 						<<set _ritualDays to Time.date.dayDifference(new DateTime(V.gwylan.timer.ritual))>>
 						<<if isGwylanAbsent() is "nobody">>Nobody<<else>>Gwylan<</if>> will be ready for another ritual in <span class="gold"><<number _ritualDays>></span> <<pluralise _ritualDays "day">>.
-					<<elseif _gwylanStatus.includes("badEndReady") or $gwylan.hunting is 3>>
+					<<elseif _gwylanStatus.includes("badEndReady") or $gwylan.hunting is "ritualMissedRomanceState">>
 						<span class="red"><<if isGwylanAbsent() is "nobody">>Nobody<<else>>Gwylan<</if>> is waiting to perform another ritual with you.</span>
 					<<else>>
 						<span class="pink"><<if isGwylanAbsent() is "nobody">>Nobody<<else>>Gwylan<</if>> is ready to perform another ritual.</span>
@@ -349,13 +358,13 @@
 				</li>
 			<</if>>
 
-			<<if $schoolfameblackmail isnot undefined and Time.schoolDay>>
-				<<set _blackmail_colour to $schoolfameconsensual is 1 ? "white" : $schoolfameblackmail gte 3 ? "red" : "pink">>
+			<<if $leighton.schoolDaysSincePhotoshoot isnot undefined and Time.schoolDay>>
+				<<set _blackmail_colour to Memories.Leighton.has("agreedToPayForPhotoshoots") ? "white" : $leighton.schoolDaysSincePhotoshoot gte 3 ? "red" : "pink">>
 				/*White for paid lewd photoshoots, red for when the school board event is possible, pink for unpaid lewd photoshoots */
-				<<if $schoolfameboard isnot 1 or $schoolfameconsensual is 1>>
-					<<if $schoolfameblackmail gt 0 and Time.hour lt 17>>
+				<<if (!Memories.Leighton.has("postedPhotosOnNoticeBoard") and !Memories.Leighton.has("pcDemandedPhotoshootStop")) or Memories.Leighton.has("agreedToPayForPhotoshoots")>>
+					<<if $leighton.schoolDaysSincePhotoshoot gt 0 and Time.hour lt 17>>
 						<li> Leighton expects to see you at <<nnpc_his "Leighton">> office <span @class=_blackmail_colour>today</span> between <<ampm 7 00>> and <<ampm 17 00>>. </li>
-					<<elseif $schoolfameblackmail is 0>>
+					<<elseif $leighton.schoolDaysSincePhotoshoot is 0>>
 						<li> You've done the photoshoot at Leighton's office today. </li>
 					<</if>>
 				<</if>>
@@ -363,7 +372,7 @@
 		</ul>
 	<</if>>
 
-	<<if $museumintro is 1>>
+	<<if Memories.Winter.has("firstMuseumVisit")>>
 		<<museumAntiqueText>><<museumPaintingText>><<set _museumItemsFound to []>><<set _museumItemsTalk to []>>
 		<<set _museumKeys to Object.keys($museumAntiques.antiques)>>
 		<<for _i to 0; _i lt _museumKeys.length; _i++>>
@@ -392,7 +401,7 @@
 		<</for>>
 	<</if>>
 
-	<<if !$statFreeze and (($location is "asylum" and ($eden_asylum_window is 1 or ($daily.eden.distract gte 1 and Time.hour lt 21))) || $temple_spear_mission gte 1 || $docks.hired || ($brothelshowdata.intro and $brothelshowdata.type is "none") || $exhibitionismrun || $robindebtevent gte 1 and $robinmissing isnot 0 || $pubtask2 is 1 || $pubtask || $police_hack is 1 || $pub_hack_job gte 1 || $pubfame ||( $earSlime.event and !_tempEventHide) || $earSlime.forcedCommando isnot undefined || $earSlime.forcedDressing isnot undefined || $temple_rank is "prospective" || $chef_state gte 4 || $mason_pond gte 1 || ($brothel_machine_repair gte 1 and $brothel_machine_repair lte 3) || ($harpy gte 6 and $birdFly isnot 1) || getChildrenAt("inventory").filter(child => child.species === "hawk").length gt 0 || $adultshopgrandopening || ($adultshopintro is 1 and $adultshopunlocked is undefined) || $gwylan?.request.event || _museumItemsFound?.length gte 1 || _museumItemsTalk?.length gte 1)>>
+	<<if !$statFreeze and (($location is "asylum" and ($eden_asylum_window is 1 or ($daily.eden.distract gte 1 and Time.hour lt 21))) || $temple_spear_mission gte 1 || $docks.hired || ($brothelshowdata.intro and $brothelshowdata.type is "none") || $exhibitionismrun || $robin.punishment.daysLeft gte 1 and $robin.punishment.current isnot "none" || $landry.blackBox.pcHasBox || $landry.blackBox.location || $police_hack is 1 || $pub_hack_job gte 1 || $pubfame ||( $earSlime.event and !_tempEventHide) || $earSlime.forcedCommando isnot undefined || $earSlime.forcedDressing isnot undefined || $temple_rank is "prospective" || $chef_state gte 4 || ($mason_pond gte 1 and $mason_pond lte 4) || ($brothel_machine_repair gte 1 and $brothel_machine_repair lte 3) || ($harpy gte 6 and $birdFly isnot 1) || getChildrenAt("inventory").filter(child => child.species === "hawk").length gt 0 || $adultshopgrandopening || ($adultshopintro is 1 and $adultshopunlocked is undefined) || $gwylan?.request.event || _museumItemsFound?.length gte 1 || _museumItemsTalk?.length gte 1)>>
 		/*TODO: streamline during eventual Journal UI Overhaul bc lol. lmao, even. */
 		<hr>
 		<h1 class="header gold bold">Reminders</h1>
@@ -444,10 +453,10 @@
 				<</if>>
 			<</if>>
 
-			<<if $pubtask2 is 1>>
+			<<if $landry.blackBox.pcHasBox>>
 				<li><<crimeicon "black box">> Return the black box to Landry at the pub.</li>
-			<<elseif $pubtask>>
-				<li><<crimeicon "black box">> Landry wants you to retrieve a black box from the $pubtask.</li>
+			<<elseif $landry.blackBox.location>>
+				<li><<crimeicon "black box">> Landry wants you to retrieve a black box from the $landry.blackBox.location.</li>
 			<</if>>
 
 			<<if $farm_manors_usb gte 1>>
@@ -483,7 +492,7 @@
 							<<case "river">>
 								<<investigateicon>> 'Mickey' wants you to check on River, the maths teacher at your school.
 							<<case "gwylan">>
-								<<icon "snowgsnowglobelobe.gif">> 'Mickey' wants you to find a specific snow globe at <<if $forest_shop_intro is 1>>Gwylan's shop<<else>>the shop on the outskirts of the forest<</if>>.
+								<<icon "snowgsnowglobelobe.gif">> 'Mickey' wants you to find a specific snow globe at <<if Memories.Gwylan.has("forestShopIntro")>>Gwylan's shop<<else>>the shop on the outskirts of the forest<</if>>.
 							<<case "temple">>
 								<<templeicon>> 'Mickey' wants you to find a book on architecture at the temple with a password on the inside cover.
 							<<case "kylar">>
@@ -494,7 +503,7 @@
 									Kylar<<if C.npc.Kylar.init isnot 1>>, a student at your school<</if>>.
 								<</if>>
 							<<case "wren">>
-								<<icon "manila-envelope.png">> 'Mickey' wants you to deliver a letter to <<if $wren_intro is undefined>>a <<nnpc_gender "Wren">> named Wren. <<nnpc_He "Wren">> can be found at Remy's estate in the moor, or at the docks at night<<else>>Wren<</if>>.
+								<<icon "manila-envelope.png">> 'Mickey' wants you to deliver a letter to <<if !Memories.Wren.has("toldPcName")>>a <<nnpc_gender "Wren">> named Wren. <<nnpc_He "Wren">> can be found at Remy's estate in the moor, or at the docks at night<<else>>Wren<</if>>.
 							<<case "hospital">>
 								<<icon "access-card.png">>
 								'Mickey' wants you to steal a keycard from the hospital.
@@ -502,7 +511,7 @@
 									However, you think they might be happy with a keycard from this place too.
 								<</if>>
 							<<case "morgan">>
-								<<techicon "usb">> 'Mickey' wants you to retrieve a USB drive from the old sewers. They think <<if $sewersintro is 1>>Morgan<<else>>someone down there<</if>> has it.
+								<<techicon "usb">> 'Mickey' wants you to retrieve a USB drive from the old sewers. They think <<if C.npc.Morgan.init is 1>>Morgan<<else>>someone down there<</if>> has it.
 							<<case "niki">>
 								<<photographystudioicon>> 'Mickey' wants you to retrieve a photo from Niki's photography studio, of a $per_npc.pubfame_model.fullDescription with $pubfame.niki.hair hair.
 							<<case "bailey">>
@@ -517,7 +526,7 @@
 								<</if>>.
 							<<case "remy">>
 								<!-- intentionally does not include the password -->
-								<<steedicon>> 'Mickey' wants you to retrieve a package from a contact at Remy's riding school<<if $ridingschoolintro is undefined>>, in the countryside beyond Harvest Street<</if>>.
+								<<steedicon>> 'Mickey' wants you to retrieve a package from a contact at Remy's riding school<<if !Memories.Remy.has("metAtRidingSchool")>>, in the countryside beyond Harvest Street<</if>>.
 							<<case "compound">>
 								<<techicon "vcam">> 'Mickey' wants you to set cameras around the compound on Elk Street.
 								<<if $pubfame.compound.cameras.length gte 1>>
@@ -531,15 +540,15 @@
 				<</if>>
 			<</if>>
 
-			<<if $robindebtevent gte 1 and $robinmissing is "docks" and $docksrobinintro isnot 1>>
+			<<if $robin.punishment.daysLeft gte 1 and $robin.punishment.current is "docks" and !Memories.Robin.has("foundAtDocks")>>
 				<li><<docksicon>> Robin is missing. <<nnpc_He "Robin">> was taken to the docks on Mer Street.</li>
 			<</if>>
 
-			<<if $robindebtevent gte 1 and $robinmissing is "landfill" and $mistrobinintro isnot 1 and $robinmistknown>>
+			<<if $robin.punishment.daysLeft gte 1 and $robin.punishment.current is "landfill" and !Memories.Robin.has("foundAtLandfill") and $robin.punishment.pcKnowsRobinAtLandfill>>
 				<li><<landfillicon>> Robin is missing. <<nnpc_He "Robin">> was taken to the landfill on Elk Street.</li>
 			<</if>>
 
-			<<if $robindebtevent gte 1 and $robinmissing is "pillory" and $robinPillory.known is 1>>
+			<<if $robin.punishment.daysLeft gte 1 and $robin.punishment.current is "pillory" and $robin.punishment.pillory.known>>
 				<li><<pilloryicon>> Robin is missing.
 					<<if Time.hour lte 14>>
 						<<nnpc_Hes "Robin">> scheduled to be put in the pillory on Cliff Street at <<ampm 15 00>>.
@@ -610,9 +619,9 @@
 				<li><<birdicon "eggs">> You're carrying <<number _eggIcon>> fertilised bird <<pluralise _eggIcon "egg. It needs" "eggs. They need">> to be brought to <<if $syndromebird>>your nest<<else>>the tower<</if>> in the moor to hatch.</li>
 			<</if>>
 
-			<<if $farm_stage gte 5 and $estate_fence is undefined>>
+			<<if $alexFarm.stage gte 5 and $estate_fence is undefined>>
 				<li><<mooricon "remy">> Remy is encroaching on Alex's farm, operating from the estate on the moor.</li>
-			<<elseif $farm_stage gte 5 or isPubfameTaskAccepted("wren")>>
+			<<elseif $alexFarm.stage gte 5 or isPubfameTaskAccepted("wren")>>
 				<<if $estate_fence is "quest" and currentSkillValue('skulduggery') lt 800>>
 					<li><<mooricon "remy">> Find someone who can help you break into the Remy Estate. Someone with underworld connections, or who knows the moor.</li>
 				<<elseif $estate_fence is "bird">>
@@ -622,8 +631,8 @@
 				<</if>>
 			<</if>>
 
-			<<if $farm>>
-				<<if $farm.tower gte 1 and !$farm.tower_guard>>
+			<<if $alexFarm.stage gte 2>>
+				<<if $alexFarm.upgrades.tower gte 1 and !$alexFarm.towerGuard.name>>
 					<li><<investigateicon>> The watchtower at the farm isn't staffed. You can find suitable candidates in the pub on Harvest Street.</li>
 				<</if>>
 			<</if>>
@@ -636,16 +645,16 @@
 				<</if>>
 			<</if>>
 
-			<<if $jordan_ritual_dance is 1>>
+			<<if $jordan.missingFlockQuest is "askedPc">>
 				<li><<danubeicon>> Jordan has asked you to investigate one of the manors on Danube Street. One of the temple's flock went missing after finding work there. You can get access through Charlie, and your status as a dancer.</li>
-			<<elseif $jordan_ritual_dance is 2>>
+			<<elseif $jordan.missingFlockQuest is "pcFoundRitual">>
 				<li><<templeicon>> You encountered a strange ritual in a manor on Danube Street. Inform Jordan, head <<nnpc_title "Jordan">> at the temple.</li>
 			<</if>>
 
-			<<if $farm>>
-				<<if $farm.build>>
+			<<if $alexFarm.stage gte 2>>
+				<<if $alexFarm.upgrades.buildInProgress>>
 				<li>
-					<<switch $farm.build>>
+					<<switch $alexFarm.upgrades.buildInProgress>>
 						<<case "parasites 1">>
 							<<farmicon 'parasitebarn'>> The parasite barn is being built.
 						<<case "parasites 2">>
@@ -677,7 +686,7 @@
 						<<case "nursery">>
 							<<childicon "crib">> A nursery is being built in the cottage.
 					<</switch>>
-					It'll be finished <<nDays $farm.build_timer>>.
+					It'll be finished <<nDays $alexFarm.upgrades.daysUntilBuilt>>.
 				</li>
 				<</if>>
 			<</if>>
@@ -785,7 +794,7 @@
 			<</if>>
 
 			<<if _museumItemsFound?.length gte 1>>
-				<li><<museumicon>>You should show the <<= formatList(_museumItemsFound, "and")>> to Winter<<if _museumItemsTalk.length gte 1>>, and ask <<nnpc_him "Winter">> about the <<= formatList(_museumItemsTalk, "and")>><</if>>.</li>
+				<li><<museumicon>>You should show the <<= formatList(_museumItemsFound, "and")>> to Winter<<if _museumItemsTalk.length gte 1>> and ask <<nnpc_him "Winter">> about the <<= formatList(_museumItemsTalk, "and")>><</if>>.</li>
 			<<elseif _museumItemsTalk?.length gte 1>>
 				<li><<museumicon>>You should ask Winter about the <<= formatList(_museumItemsTalk, "and")>>.</li>
 			<</if>>
@@ -824,10 +833,10 @@
 			<<if $halloween_whitney is 1 and C.npc.Whitney.state isnot "dungeon">>
 				<li>Whitney will be trick-or-treating on Domus Street from <<ampm 19 00>>.</li>
 			<</if>>
-			<<if $halloween_robin is 1 and $robinmissing is 0>>
+			<<if $robin.halloween.firstRoomVisit and $robin.punishment.current is "none">>
 				<li>Robin wants to go trick-or-treating between <<ampm 16 00>> and <<ampm 19 00>>.</li>
 			<</if>>
-			<<if $halloween_kylar is 1 and C.npc.Kylar.state isnot "prison">>
+			<<if $kylar.halloween.invitedPcToPark and C.npc.Kylar.state isnot "prison">>
 				<li>Kylar has asked you to meet in the park after <<ampm 21 00>>.</li>
 			<</if>>
 			<<if $halloween_eden is 1>>
@@ -835,7 +844,7 @@
 			<</if>>
 			<<if $halloween_lake is 1>>
 				<li>Students are throwing a party at the lake from <<ampm 18 00>> until midnight.</li>
-				<<if $halloweenWolves>>
+				<<if $wolfPack.halloweenWolfHurtAtLake>>
 					<li>One of the members of the wolf pack was injured at it.</li>
 				<</if>>
 			<</if>>
@@ -857,9 +866,9 @@
 				<</if>>
 			</li>
 
-			<<if $christmas_gift_robin is undefined and C.npc.Robin.init is 1>>
-				<li>You can buy Robin a gift at the shopping centre<<if $forest_shop_intro is 1>> or forest shop<</if>>.</li>
-			<<elseif $christmas_gift_robin and $christmas_gift_robin_wrapped isnot 1 and C.npc.Robin.init is 1>>
+			<<if $robin.christmas.giftFromPc is undefined and C.npc.Robin.init is 1>>
+				<li>You can buy Robin a gift at the shopping centre<<if Memories.Gwylan.has("forestShopIntro")>> or forest shop<</if>>.</li>
+			<<elseif $robin.christmas.giftFromPc and !$robin.christmas.pcWrappedGift and C.npc.Robin.init is 1>>
 				<li>You can wrap Robin's gift in your room.</li>
 			<</if>>
 			<<if !$christmas_wrap>>
@@ -963,7 +972,7 @@
 						<<else>>
 							<span class='fa-icon fa-unselected'></span>
 						<</if>>
-						<<sneakicon>>Greeting <<nnpc_him Avery>> by kneeling before <<nnpc_him Avery>>.
+						<<icon "actions/kneel.png">>Greeting <<nnpc_him Avery>> by kneeling before <<nnpc_him Avery>>.
 					<<elseif $avery_mansion.jobs.includes("bow")>>
 						<br>
 						<<if $avery_mansion.bow>>
@@ -971,7 +980,11 @@
 						<<else>>
 							<span class='fa-icon fa-unselected'></span>
 						<</if>>
-						<<sneakicon>>Greeting <<nnpc_him Avery>> by <<= $player.gender_appearance is "f" ? "curtsying" : "bowing">> to <<nnpc_him Avery>>.
+						<<if $player.gender_appearance is "f">>
+							<<icon "actions/curtsy.png">>Greeting <<nnpc_him Avery>> by curtsying to <<nnpc_him Avery>>.
+						<<else>>
+							<<icon "actions/bow.png">>Greeting <<nnpc_him Avery>> by bowing to <<nnpc_him Avery>>.
+						<</if>>
 					<</if>>
 					<<if $avery_mansion.jobs.includes("meek")>>
 						<br>
@@ -1022,24 +1035,24 @@
 		</ul>
 	<</if>>
 
-	<<if $kylar_altar_research and $kylar_sleep_abduction and !$kylar_altar_research.includes("tape")>>
+	<<if $kylar.altar.researchDone and Memories.Kylar.has("pcSleptAtManor") and !$kylar.altar.researchDone.includes("tape")>>
 		<h1 class="header gold bold">Investigate the forest altar.</h1>
-		<ul class="journal">		
-			<<if $kylar_altar_research.includes("library")>>
+		<ul class="journal">
+			<<if $kylar.altar.researchDone.includes("library")>>
 				<li><span class="black">You've learned all there is to know from the school library.</span></li>
-				<<if !$kylar_altar_research.includes("temple")>>
+				<<if !$kylar.altar.researchDone.includes("temple")>>
 					<li>Search for the missing pages at the temple.</li>
 				<<else>>
 					<li><span class="black">You found the missing pages at the temple.</span></li>
 				<</if>>
-				<<if $kylar_altar_research.includes("temple") and !$kylar_altar_research.includes("tape")>>
+				<<if $kylar.altar.researchDone.includes("temple") and !$kylar.altar.researchDone.includes("tape")>>
 					<li>Play the video tape you found. There's a player in Kylar's manor.</li>
 				<</if>>
 			<<else>>
-				<<if $kylar_altar_library gte 100>>
+				<<if $kylar.altar.libraryProgress gte 100>>
 					<li>Ask at the school library counter.</li>
-				<<elseif $kylar_altar_library gte 1>>
-					<li>School library research progress: <span class="gold">$kylar_altar_library%</span></li>
+				<<elseif $kylar.altar.libraryProgress gte 1>>
+					<li>School library research progress: <span class="gold">$kylar.altar.libraryProgress%</span></li>
 				<<else>>
 					<li>Search for information in the school library.</li>
 				<</if>>
@@ -1256,7 +1269,8 @@
 
 	<<set _foodstuffKeys to Object.keys($foodstuff)>>
 	<<set _hasProduce to Object.keys($foodstuff).some(key => $foodstuff[key].amount >= 1)>>
-	<<set _carrying to [$antiquemoney, $blackmoney, $phials_held, $lurkers_held, $popcorn, $milkshake, $panties_held, $prison?.teeth].some(i => i >= 1)>>
+	<<set _prisonTeeth to ["prison", "prison_beach"].includes($location) ? $prison.teeth : 0>>
+	<<set _carrying to [$antiqueMoney, $blackmoney, $phials_held, $lurkers_held, $popcorn, $milkshake, $panties_held, _prisonTeeth, $fertiliser.current].some(i => i >= 1)>>
 	<<if _carrying or _hasProduce>>
 		<hr>
 		<h1 class="header gold bold">Inventory</h1>
@@ -1271,15 +1285,15 @@
 	<<if _carrying or _hasProduce>>
 		You are carrying:
 		<ul class="journal carry">
-			<<if ["prison", "prison_beach"].includes($location) and $prison.teeth gte 1>>
+			<<if _prisonTeeth gte 1>>
 				<li><<icon "tending/sharks-teeth.png">> <span class="green"><<number $prison.teeth>></span> shark's teeth.
-				<<if $prison_wren_intro isnot 1>>
+				<<if Memories.Wren.has("metPcInPrison")>>
 					You can find Wren in the yard on Fridays after lunch.
 				<</if>>
 				</li>
 			<</if>>
-			<<if $antiquemoney gt 0>>
-				<li><<museumicon>><span class="green">£<<print $antiquemoney.toLocaleString("en-GB")>></span> in antiques. You can sell them to the museum.</li>
+			<<if $antiqueMoney gt 0>>
+				<li><<museumicon>><span class="green">£<<print $antiqueMoney.toLocaleString("en-GB")>></span> in antiques. You can sell them to the museum.</li>
 			<</if>>
 			<<if $blackmoney gt 0>>
 				<li><<highicon>><span class="green">£<<print $blackmoney.toLocaleString("en-GB")>></span> in stolen goods. You can sell them to someone on the black market.</li>
@@ -1358,12 +1372,12 @@
 				<ul class="journal">
 					<li>
 						<<switch $_plotToDisplay>>
-							<<case "garden">> Orphanage <<if $alex_greenhouse gte 3>>greenhouse<<else>>garden<</if>>
+							<<case "garden">> The orphanage <<if $alex_greenhouse gte 3>>greenhouse<<else>>garden<</if>>
 							<<case "farm">>   Alex's farm
-							<<case "wolf">>   Wolves' cave
-							<<case "eden">>   Clearing near Eden's cabin
+							<<case "wolf">>   The wolf cave
+							<<case "eden">>   The clearing near Eden's cabin
 							<<case "asylum">> Your asylum
-							<<default>> Garden $_plotToDisplay
+							<<default>> The $_plotToDisplay garden
 						<</switch>>
 						<<if $_currentPlot.length gt 1>>
 							has <<number $_currentPlot.length>>
@@ -1397,10 +1411,10 @@
 		<</for>>
 	<</if>>
 
-	<<if $museumintro is 1 or $plants_known.length gte 0>>
+	<<if Memories.Winter.has("firstMuseumVisit") or $plants_known.length gte 0>>
 		<hr>
 		<h1 class="header gold bold">Collectibles</h1>
-		<<if $museumintro is 1>>
+		<<if Memories.Winter.has("firstMuseumVisit")>>
 			<<museumAntiqueText>><<museumPaintingText>>
 			<<if $museumAntiqueJournalHints.length gte 1 || Object.values(V.museumAntiques.paintings).includes("found")>>
 				<<if $museumAntiqueJournalHints.length gte 1>>
@@ -1413,7 +1427,7 @@
 			<<set $_totalFound to $_antiquesFound + $_paintingsFound>>
 			<<if $_totalFound is 0>>
 				You haven't found any items for the museum yet. Explore the world more to discover antiques.
-			<<elseif $_antiquesFound is $museumAntiques.maxCount and !$museum_paintings_intro>>
+			<<elseif $_antiquesFound is $museumAntiques.maxCount and !Memories.Winter.has("askedPcToFindPaintings")>>
 				The museum has <span class="gold"><<= $_antiquesFound>></span> <<pluralise $_antiquesFound "antique">>.
 				You've found <span class="green">every</span> antique for the museum.
 			<<elseif $_totalFound is $museumAntiques.maxCount + Object.values($museumAntiques.paintings).length>>
@@ -1422,7 +1436,7 @@
 			<<else>>
 				You've found
 				<span class="gold"><<= $_antiquesFound>></span> <<pluralise $_antiquesFound "antique">>
-				<<if $museum_paintings_intro>>and <span class="gold"><<= $_paintingsFound>></span> <<pluralise $_paintingsFound "painting">><</if>>
+				<<if Memories.Winter.has("askedPcToFindPaintings")>>and <span class="gold"><<= $_paintingsFound>></span> <<pluralise $_paintingsFound "painting">><</if>>
 				for the museum.
 				<<set _antiquesMissing to $museumAntiques.maxCount - $_antiquesFound>>
 				<<set _paintingsMissing to Object.values($museumAntiques.paintings).length - $_paintingsFound>>
@@ -1433,13 +1447,13 @@
 						<span class="gold"><<= _antiquesMissing>></span> <<pluralise _antiquesMissing "antique">>.
 				<<else>>
 					You're missing
-					<span class="gold"><<= _antiquesMissing>></span> <<pluralise _antiquesMissing "antique">><<if $museum_paintings_intro>> and <span class="gold"><<= _paintingsMissing>></span> <<pluralise _paintingsMissing "painting">><</if>>.
+					<span class="gold"><<= _antiquesMissing>></span> <<pluralise _antiquesMissing "antique">><<if Memories.Winter.has("askedPcToFindPaintings")>> and <span class="gold"><<= _paintingsMissing>></span> <<pluralise _paintingsMissing "painting">><</if>>.
 				<</if>>
 			<</if>>
 			<br><br>
 			<details class="journal">
 				<summary class="journal">Museum Items</summary>
-				<<if $museum_paintings_intro>>
+				<<if Memories.Winter.has("askedPcToFindPaintings")>>
 					<span class="gold bold m-2">Antiques</span>
 					<br>
 				<</if>>
@@ -1471,7 +1485,7 @@
 						<</if>>
 					<</for>>
 				</div>
-				<<if $museum_paintings_intro>>
+				<<if Memories.Winter.has("askedPcToFindPaintings")>>
 					<hr>
 					<span class="gold bold m-2">Paintings</span>
 					<br>
@@ -1782,58 +1796,57 @@
 	<</if>>
 	<<if !_currentPage>><<set _currentPage to "default">><</if>>
 	<<set _listPageName to _currentPage>>
-	<<foldout false "_journalFoldout">>
-		<span>Extra</span>
-		Page:
-		<<listbox "_listPageName" autoselect>>
-			<<optionsfrom Object.keys($journalNotes)>>
-		<</listbox>>
-		<<link "Load">>
-			<<journalNotesTextareaSave>>
-			<<set _currentPage to _listPageName>>
-			<<replace "#journalNotesTextarea">><<journalNotesTextarea>><</replace>>
-		<</link>> |
-		<<link "Delete">>
-			<<if _listPageName is "default">>
-				<<set $journalNotes.default to "">>
-			<<else>>
-				<<run delete $journalNotes[_listPageName]>>
-			<</if>>
-			<<if !$journalNotes[_currentPage]>><<set _currentPage to "default">><</if>>
-			<<replace "#customOverlayContent">><<journalNotes>><</replace>>
-		<</link>> |
-		<<if $debug>>
-			<<link "DEBUG: <<=($options.enableJournalDebugTwee ? 'Disable' : 'Enable')>> Code Execution">>
-				<<if $options.enableJournalDebugTwee>>
-					<<set delete $options.enableJournalDebugTwee>>
-				<<else>>
-					<<set $options.enableJournalDebugTwee to true>>
-				<</if>>
-				<<replace "#customOverlayContent">><<journalNotes>><</replace>>
-			<</link>>
-			<mouse class="tooltip linkBlue">(?)<span>
-				Allows journal notes to run as Twee code.
-			</span></mouse> |
+	<br>
+	Page:
+	<<listbox "_listPageName" autoselect>>
+		<<optionsfrom Object.keys($journalNotes)>>
+	<</listbox>>
+	<<link "Load">>
+		<<journalNotesTextareaSave>>
+		<<set _currentPage to _listPageName>>
+		<<replace "#journalNotesTextarea">><<journalNotesTextarea>><</replace>>
+	<</link>> |
+	<<link "Delete">>
+		<<if _listPageName is "default">>
+			<<set $journalNotes.default to "">>
+		<<else>>
+			<<run delete $journalNotes[_listPageName]>>
 		<</if>>
-		<br><br>
-
-		New page name: <<textbox "_pageName" "">>
-		<<link "New Page">>
-			<<journalNotesTextareaSave>>
-			<<set _newName to journalNotesReplacer(_pageName).slice(0,20)>>
-			<<if $journalNotes[_newName] is undefined>>
-				<<set $journalNotes[_newName] to "">>
-				<<set _currentPage to _newName>>
-				<<replace "#customOverlayContent">><<journalNotes>><</replace>>
+		<<if !$journalNotes[_currentPage]>><<set _currentPage to "default">><</if>>
+		<<replace "#customOverlayContent">><<journalNotes>><</replace>>
+	<</link>>
+	<<if $debug>>
+		| 
+		<<link "DEBUG: <<=($options.enableJournalDebugTwee ? 'Disable' : 'Enable')>> Code Execution">>
+			<<if $options.enableJournalDebugTwee>>
+				<<set delete $options.enableJournalDebugTwee>>
 			<<else>>
-				<<replace "#journalNotesMessage">><span class="red">Unique name required.</span><</replace>>
+				<<set $options.enableJournalDebugTwee to true>>
 			<</if>>
+			<<replace "#customOverlayContent">><<journalNotes>><</replace>>
 		<</link>>
 		<mouse class="tooltip linkBlue">(?)<span>
-			Page names can only contain A-Z, numbers, underscore, dashes and spaces.
+			Allows journal notes to run as Twee code.
 		</span></mouse>
-		<div id="journalNotesMessage"></div>
-	<</foldout>>
+	<</if>>
+	<br><br>
+
+	New page name: <<textbox "_pageName" "">>
+	<<link "New Page">>
+		<<journalNotesTextareaSave>>
+		<<set _newName to journalNotesReplacer(_pageName).slice(0,20)>>
+		<<if $journalNotes[_newName] is undefined>>
+			<<set $journalNotes[_newName] to "">>
+			<<set _currentPage to _newName>>
+			<<replace "#customOverlayContent">><<journalNotes>><</replace>>
+		<<else>>
+			<<replace "#journalNotesMessage">><span class="red">Unique name required.</span><</replace>>
+		<</if>>
+	<</link>>
+	<mouse class="tooltip linkBlue">(?)<span>
+		Page names can only contain A-Z, numbers, underscore, dashes and spaces.
+	</span></mouse>
+	<div id="journalNotesMessage"></div>
 	<br>
 	<div id="journalNotesTextarea"><<journalNotesTextarea>></div>
 <</widget>>
@@ -1842,8 +1855,8 @@
 	<<if $options.enableJournalDebugTwee and $debug>>
 		<div class="settingsToggleItemWide">
 			<<foldout true "_journalDebugTweeFoldout">>
-				<span style="font-size:large">output</span>
-				<span id='journalDebugTweeOutput'>@@color:red;wiki&lpar;&rpar; executes Twee code from the textarea below.@@<br></span>
+				<span>Output:</span>
+				<span id='journalDebugTweeOutput'>@@color:red; Clicking the wiki&lpar;&rpar; button executes Twee code from the textarea below and prints any output here.@@<br></span>
 			<</foldout>>
 			<hr>
 			<<button "@@color:red;.wiki&lpar;'_currentPage'&rpar;@@">>

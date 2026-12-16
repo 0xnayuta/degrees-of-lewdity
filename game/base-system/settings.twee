@@ -10,6 +10,7 @@
 	<<set $player.skin.bodyFreckles to "none">>
 	<<set $player.breastsize to 0>>
 	<<set $player.penissize to 3>>
+	<<set $player.bottomsize to 0>>
 	<<set $bodysize to 2>>
 	<<set $mouthsensitivity to 1>>
 	<<set $breastsensitivity to 1>>
@@ -63,7 +64,7 @@
 	<<set $cheatsEnabled to false>>
 	<<set $settings.watersportsEnabled to false>>
 	<<set $settings.facesitEnabled to true>>
-	<<set $ruffledisable to "f">>
+	<<set $isHairRuffleProof to false>>
 	<<set $settings.forcedCrossdressingEnabled to true>>
 	<<set $saveName to "">>
 	<<set $settings.skillCheckStyle to "words">>
@@ -521,7 +522,9 @@
 	<</if>>
 	<<updatePersistentNPCs>>
 	<<hirsuteHideCheck>>
-	<<generateTipsList>>
+	<<if $passage isnot "Start">>
+		<<generateTipsList>>
+	<</if>>
 	<<if $player.skin.faceFreckles is "random">>
 		<<set $player.skin.faceFreckles to (random(1, 5) is 1)>>
 	<</if>>
@@ -653,7 +656,7 @@
 				</div>
 
 				<div class="settingsToggleItem">
-					<span class="gold">Named NPC Genders:</span> <mouse class="tooltip linkBlue">(?)<span>Sets the gender and genitals for every Named NPC. <strong class='gold inline-colour'>Random Genders</strong> have a chance of generating women with penises and men with vaginas, this can be changed under Custom Settings. <strong class='blue inline-colour'>All Male</strong> are generated with penises. <strong class='pink inline-colour'>All Female</strong> are generated with vaginas.<br><br>The genitals options override these default settings. Individual Named NPC Genders/Genitals can also be customized before starting the game or mid-game under Named NPC Settings.</span></mouse>
+					<span class="gold">Named NPC Genders:</span> <mouse class="tooltip linkBlue">(?)<span>Sets the gender and genitals for every Named NPC.<br>The genitals options override these default settings.<br><br><strong class='gold inline-colour'>Random Genders</strong> has a chance to generate women with penises and men with vaginas.<br><strong class='blue inline-colour'>All Male</strong> only generates men with penises.<br><strong class='pink inline-colour'>All Female</strong> only generates women with vaginas.<br><br>More granular control is available under Custom Settings. Individual Named NPC Genders/Genitals can also be customized before starting the game or mid-game under Named NPC Settings.</span></mouse>
 					<br>
 					<<if _namedNpcPreset is undefined>><<set _namedNpcPreset to "namedNpcDefaultGender">><</if>>
 					<label>All Male <<radiovar "_namedNpcPreset" "namedNpcAllMaleGender">><<namedNpcGenderApply "namedNpcAllMaleGender">><</radiovar>></label> |
@@ -1154,7 +1157,7 @@
 					<label><span class="lewd"><<= $player.gender isnot $player.sex ? `\"Crossdresser\"` : "Crossdresser">></span> <<radiobutton "$background" "crossdresser" autocheck>> - You've taken a liking to the clothing of the opposite sex. Stress decays faster when you look like a <<= $player.sex is "f" ? "boy" : "girl">>, but slower when you look like a <<pcSex>>.</label>
 					<br>
 				<</if>>
-				<label><span class="lewd">Lustful</span> <<radiobutton "$background" "lustful" autocheck>> - Arousal increases over time and needs to be managed.</label>
+				<label><span class="lewd">Lustful</span> <<radiobutton "$background" "lustful" autocheck>> - Arousal increases over time and needs to be managed. <i>Not recommended for beginners.</i></label>
 				<br>
 				<label><mouse class="tooltip"><span class="lewd">Dendrophile</span> <<radiobutton "$background" "plantlover" autocheck>> - Plants are everything to you.<span class="green">You're addicted to nectar. You're more vulnerable to aphrodisiacs and alcohol. Plantpeople and plant-based tentacles no longer require hallucinations to encounter. You get a bonus to Tending as your Trauma increases.</span></mouse>
 				</label>
@@ -1244,7 +1247,6 @@
 				<div id="featsPointsMenu">
 					<<featsPointsMenu>>
 				</div>
-				<<featsPointsMenuReset>>
 	</div>
 <</widget>>
 
@@ -1554,13 +1556,13 @@
 			</div>
 			<div class="settingsToggleItem numberslider-inline">
 				<span class="gold">Average Female NPC Breast Size:
-				<mouse class="tooltip linkBlue">(?)<span>A bigger number means bigger breasts in the world. At 12 everyone will have enormous breasts. At -12 everyone will have flat chests. Defaults to 0, which will result in a broad range of sizes.</span></mouse>
+				<mouse class="tooltip linkBlue">(?)<span>A bigger number means bigger breasts in the world.<br>At 12, everyone will have enormous breasts.<br>At -12, everyone will have flat chests.<br>Defaults to 0, which will result in a broad range of sizes.</span></mouse>
 				</span>
 				<<numberslider "$settings.breastModifier" $settings.breastModifier -12 12 1>>
 			</div>
 			<div class="settingsToggleItem numberslider-inline">
 				<span class="gold">Average NPC Penis Size:
-				<mouse class="tooltip linkBlue">(?)<span>A bigger number means bigger penises in the world. At 8 everyone will have enormous penises. At -8 everyone will have tiny penises. Defaults to 0, which will result in a broad range of sizes.</span></mouse>
+				<mouse class="tooltip linkBlue">(?)<span>A bigger number means bigger penises in the world.<br>At 8, everyone will have enormous penises.<br>At -8, everyone will have tiny penises.<br>Defaults to 0, which will result in a broad range of sizes.</span></mouse>
 				</span>
 				<<numberslider "$settings.penisModifier" $settings.penisModifier -8 8 1>>
 			</div>
@@ -2645,7 +2647,7 @@
 				<<set _npcList[_sortedNPCList[$_i]] to $NPCNameList.indexOf(_sortedNPCList[$_i])>>
 			<</for>>
 
-			<<if $passage is "Start" or !$wraithIntro>>
+			<<if $passage is "Start" or !Memories.IvoryWraith.has("firstEncounter")>>
 				<<run delete _npcList["Ivory Wraith"]>>
 				<<run _sortedNPCList.delete("Ivory Wraith")>>
 			<</if>>
@@ -2703,16 +2705,16 @@
 		<</if>>
 		<<set $NPCName[$_i][$_characteristic] to $_value>>
 		<<if $_characteristic is "breastsize">>
-			<<set $NPCName[$_i].breastdesc to $_value > 0 ? setup.breastsizes[$_value] + " breast" : "nipple">>
-			<<set $NPCName[$_i].breastsdesc to $_value > 0 ? setup.breastsizes[$_value] + " breasts" : "nipples">>
+			<<set $NPCName[$_i].breastdesc to $_value > 0 ? setup.breastSizes[$_value] + " breast" : "nipple">>
+			<<set $NPCName[$_i].breastsdesc to $_value > 0 ? setup.breastSizes[$_value] + " breasts" : "nipples">>
 		<</if>>
 	<</for>>
 	<<if $passage isnot "start" and $per_npc and Object.keys($per_npc).length gt 0 and ($_characteristic isnot "gender" or $_value isnot "h")>>
 		<<for $_i range Object.keys($per_npc)>>
 			<<set $per_npc[$_i][$_characteristic] to $_value>>
 			<<if $_characteristic is "breastsize">>
-				<<set $per_npc[$_i].breastdesc to $_value > 0 ? setup.breastsizes[$_value] + " breast" : "nipple">>
-				<<set $per_npc[$_i].breastsdesc to $_value > 0 ? setup.breastsizes[$_value] + " breasts" : "nipples">>
+				<<set $per_npc[$_i].breastdesc to $_value > 0 ? setup.breastSizes[$_value] + " breast" : "nipple">>
+				<<set $per_npc[$_i].breastsdesc to $_value > 0 ? setup.breastSizes[$_value] + " breasts" : "nipples">>
 			<</if>>
 		<</for>>
 	<</if>>
@@ -2825,7 +2827,7 @@
 
 			<label>
 				<<checkbox "$disableAutoSelect" false true autocheck>>
-				Disables auto select.
+				Disable automatically selecting all text when clicking the text box
 			</label>
 			<br>
 			<span style="font-size: 80%">Settings exports made prior to version 0.5.13 are no longer supported.</span>
@@ -2917,11 +2919,11 @@
 		<br>
 		<<numberslider "$NPCName[_npcId].breastsize" $NPCName[_npcId].breastsize 0 12 1 {
 			onInputChange: v => {
-				V.NPCName[_npcId].breastdesc = (v > 0) ? setup.breastsizes[v] + " breast" : "nipple";
-				V.NPCName[_npcId].breastsdesc = (v > 0) ? setup.breastsizes[v] + " breasts" : "nipples";
+				V.NPCName[_npcId].breastdesc = (v > 0) ? setup.breastSizes[v] + " breast" : "nipple";
+				V.NPCName[_npcId].breastsdesc = (v > 0) ? setup.breastSizes[v] + " breasts" : "nipples";
 			},
 			value: v => {
-				return (v > 0) ? setup.breastsizes[v] + " breasts" : "nipples";
+				return (v > 0) ? setup.breastSizes[v] + " breasts" : "nipples";
 			}
 		}>>
 		</div>
@@ -3122,11 +3124,11 @@
 				<br>
 				<<numberslider "$per_npc[_pNPCId].breastsize" $per_npc[_pNPCId].breastsize 0 12 1 {
 					onInputChange: v => {
-						V.per_npc[_pNPCId].breastdesc = (v > 0) ? setup.breastsizes[v] + " breast" : "nipple";
-						V.per_npc[_pNPCId].breastsdesc = (v > 0) ? setup.breastsizes[v] + " breasts" : "nipples";
+						V.per_npc[_pNPCId].breastdesc = (v > 0) ? setup.breastSizes[v] + " breast" : "nipple";
+						V.per_npc[_pNPCId].breastsdesc = (v > 0) ? setup.breastSizes[v] + " breasts" : "nipples";
 					},
 					value: v => {
-						return (v > 0) ? setup.breastsizes[v] + " breasts" : "nipples";
+						return (v > 0) ? setup.breastSizes[v] + " breasts" : "nipples";
 					}
 				}>>
 			</div>
@@ -3230,15 +3232,12 @@
 
 :: Attitudes
 <<attitudes>>
-<<set $attitudesControl.showGoldLink to "false">>
 <div class="settingsGrid">
 	<<button [[Confirm|$attitudesExitPassage]]>>
 		<<unset $attitudesExitPassage>>
 		<<run DefaultActions.save(T.defaultActions)>>
-		<<if $LIChanged>>
-			<<unset $LIChanged>>
-			<<set $stress += 2000>><<set $trauma += 600>>
-		<</if>>
+		<<attitudesControlCheck>>
+		<<set $attitudesControl.showGoldLink to false>>
 	<</button>>
 </div>
 <br>

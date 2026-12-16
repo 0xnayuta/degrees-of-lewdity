@@ -233,14 +233,11 @@ The hairdresser makes small talk as <<he>> rings up your purchase. "That stuff's
 			<<set $hairdressersHairColour to ["red", "ebony", "jetblack", "black", "blond", "softblond", "platinumblond", "golden", "ashyblond", "strawberryblond", "darkbrown", "brown", "copperbrown", "softbrown", "lightbrown", "burntorange", "ginger", "bloodorange", "blue", "deepblue", "neonblue", "frostblue", "green", "darklime", "toxicgreen", "teal", "aquamarine", "pink", "brightpink", "hotpink", "softpink", "rosegold", "crimson", "wine", "purple", "mediumpurple", "brightpurple", "grey", "white", "snowwhite"]>>
 
 			<<if $money gte _currentCost + 3000 or $dyeOption isnot "noChange" or $twoToneHairDye>>
+				<<set _dyeCost to ($dyedHairPart is "hair" ? 6000 : 5000)>>
 				<<if $dyeOption is "removeDye">>
 					<<set _currentCost += 3000>>
 				<<elseif not $twoToneHairDye and $dyeOption isnot "noChange">>
-					<<if $dyedHairPart is "hair">>
-						<<set _currentCost += 6000>>
-					<<else>>
-						<<set _currentCost += 5000>>
-					<</if>>
+					<<set _currentCost += _dyeCost>>
 				<<elseif $twoToneHairDye>>
 					<<set _currentCost += 25000>>
 				<</if>>
@@ -258,7 +255,7 @@ The hairdresser makes small talk as <<he>> rings up your purchase. "That stuff's
 				<<if $haircolour isnot $naturalhaircolour or $hairColourStyle is "gradient">>
 					<<set _dyeOptions["Remove dye"] to "removeDye">>
 				<</if>>
-				<<if $money gte _currentCost + 6000 or ($dyeOption isnot "noChange" and $dyeOption isnot "removeDye")>>
+				<<if $money gte _currentCost + _dyeCost or ($dyeOption isnot "noChange" and $dyeOption isnot "removeDye")>>
 					<<for _i to 0; _i lt _dyeNames.length; _i++>>
 						<<if ($haircolour is $hairdressersHairColour[_i] and $hairColourStyle is "simple") or $naturalhaircolour is $hairdressersHairColour[_i]>>
 							<<continue>>
@@ -297,6 +294,13 @@ The hairdresser makes small talk as <<he>> rings up your purchase. "That stuff's
 					<</listbox>>
 					<<dyeSwatch $twoToneDyeOption2>>
 					<br>
+					<div id="swap-colours-button">
+						<<link "Swap colours">>
+							<<script>>
+								[V.twoToneDyeOption1, V.twoToneDyeOption2] = [V.twoToneDyeOption2, V.twoToneDyeOption1];
+							<</script>>
+						<</link>>
+					</div>
 					<br>
 				<</if>>
 			<<else>>
@@ -354,8 +358,13 @@ The hairdresser makes small talk as <<he>> rings up your purchase. "That stuff's
 		<<elseif $money lt _currentCost>>
 			<span class="blue">You don't have enough money to pay the hairdresser.</span>
 			<br><br>
-			<<hairdressericon "chair">><<link [[Continue|Sydney Hairdressers Session]]>><</link>>
-			<br>
+			<<if !_cancel>>
+				<<hairdressericon "chair">><<link [[Continue|Sydney Hairdressers Session]]>>
+					<<set $hairOption to $hairlength>><<set $fringeOption to $fringelength>>
+					<<set $dyeOption to "noChange">><<set $browsDyeOption to "noChange">><<set $twoToneHairDye to false>>
+				<</link>>
+				<br>
+			<</if>>
 		<</if>>
 		<<if _cancel>>
 			<br><br>
@@ -419,10 +428,10 @@ The hairdresser makes small talk as <<he>> rings up your purchase. "That stuff's
 		<<set $makeup.browscolour to clone($browsDyeOption)>>
 		<<if _pass gt 0>>
 			Then <<he>> asks you to tilt your head back. <<He>> applies selected eyebrow tint to a small brush and then brushes your eyebrows for a few minutes.
-			Soon <<he>> brings up a mirror for you to see your newly <<hairmapcolourtext $makeup.browscolour>> eyebrows.
+			Soon <<he>> brings up a mirror for you to see your newly <<hairMapColourText $makeup.browscolour>> eyebrows.
 		<<else>>
 			The hairdresser begins to apply selected eyebrow tint to a small brush and then brushes your eyebrows for a few minutes.
-			Soon <<he>> brings up a mirror for you to see your newly <<hairmapcolourtext $makeup.browscolour>> eyebrows.
+			Soon <<he>> brings up a mirror for you to see your newly <<hairMapColourText $makeup.browscolour>> eyebrows.
 		<</if>>
 		<br><br>
 		<<set _pass += 10>>

@@ -375,26 +375,26 @@ You wake up in an unfamiliar bed. Thin curtains surround you, hiding the rest of
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 /* overrides random outcome if it's too late for anyone else to be at school, or if the pc meets conditions for unlocking Harper's therapy but hasn't yet done so */
-<<if Time.hour gte 17 or ($trauma gt ($traumamax / 10) * 2 and !$harper_appointments.enabled and !$schoolPsych)>>
+<<if Time.hour gte 17 or ($trauma gt ($traumamax / 10) * 2 and !$harper.appointments.status)>>
 	<<set _infirmaryVisitor to "nurse">>
 <<else>>
 	<<set _possibleVisitors to []>>
 	<<set _possibleVisitors.push("none")>>
 	<<set _possibleVisitors.push("nurse")>>
 
-	<<if $dorenintro gte 1 and ["morning","lunch","third","afternoon"].includes($schoolstate)>>
+	<<if Memories.Doren.has("tookPcToFlat") and ["morning","lunch","third","afternoon"].includes($schoolstate)>>
 		<<set _possibleVisitors.push("Doren")>>
 	<</if>>
-	<<if $soup_kitchen_init gte 1 and ["morning","lunch","second","afternoon"].includes($schoolstate)>>
+	<<if Memories.River.has("firstSoupKitchenMeeting") and ["morning","lunch","second","afternoon"].includes($schoolstate)>>
 		<<set _possibleVisitors.push("River")>>
 	<</if>>
-	<<if $museumhorseintro gte 1 and ["morning","lunch","fourth","afternoon"].includes($schoolstate)>>
+	<<if $museum.demonstrations.horseDemonstration is "agreed" and ["morning","lunch","fourth","afternoon"].includes($schoolstate)>>
 		<<set _possibleVisitors.push("Winter")>>
 	<</if>>
 	<<if C.npc.Robin.init is 1 and C.npc.Robin.trauma lte 10>>
 		<<set _possibleVisitors.push("Robin")>>
 	<</if>>
-	<<if $kylarenglish gte 1 and C.npc.Kylar.state isnot "prison">>
+	<<if $kylar.romance and C.npc.Kylar.state isnot "prison">>
 		<<set _possibleVisitors.push("Kylar")>>
 	<</if>>
 	<<if C.npc.Whitney.init is 1 and C.npc.Whitney.state isnot "dungeon">>
@@ -433,7 +433,7 @@ You don't know how much time has passed by the time you wake up, but your head f
 			<br><br>
 			The nurse jots something down in <<his>> journal, brow furrowed. "Sounds like you've been having a rough time, sweetheart."
 
-			<<if !$harper_appointments.enabled and !$schoolPsych>><<set $schoolPsych to 1>>
+			<<if !$harper.appointments.status>><<set $harper.appointments.status to "referredBySchoolNurse">>
 				<br><br>
 				<<He>> rummages through <<his>> desk drawer, then hands you a small card. "Doctor Harper - Psychiatric Specialist" is emblazoned across the top in crisp letters. Underneath is an address to the civic hospital on Nightingale Street.
 				<br><br>
@@ -506,7 +506,7 @@ You don't know how much time has passed by the time you wake up, but your head f
 		<br><br>
 
 		<<if $schoolstate is "second">>
-			River follows you out into the hall, and waves you towards the maths room. "Come on, now. If we're lucky, the class will still be in one piece."
+			River follows you out into the hall and waves you towards the maths room. "Come on, now. If we're lucky, the class will still be in one piece."
 			<br><br>
 
 			<<link [[Go with River|School Infirmary River]]>><<set $phase to 1>><</link>>
@@ -557,9 +557,9 @@ You don't know how much time has passed by the time you wake up, but your head f
 		<br><br>
 
 		<<if C.npc.Robin.dom gte 20>>
-			"You got me scared, you know." <<He>> takes your hand in <<his>> own and gives it a gentle squeeze. <<takeHandholdingVirginity "Robin" `($robinromance is 1 ?'romantic':'consensual')` null true>>
+			"You got me scared, you know." <<He>> takes your hand in <<his>> own and gives it a gentle squeeze. <<holdHands "Robin" `($robin.romance ?'romantic':'consensual')` null true>>
 		<<else>>
-			"Thank goodness you're okay," <<he>> sighs, resting <<if $robinromance is 1>><<his>> head<<else>>a hand<</if>> on your shoulder.
+			"Thank goodness you're okay," <<he>> sighs, resting <<if $robin.romance>><<his>> head<<else>>a hand<</if>> on your shoulder.
 		<</if>>
 		"What happened?"
 		<br><br>
@@ -607,11 +607,10 @@ You don't know how much time has passed by the time you wake up, but your head f
 		<</if>>
 	<<case "Kylar">>
 		<<npc Kylar>><<person1>>
-		<<run statusCheck("Kylar")>>
 		You almost trip over something. As you right yourself, Kylar pops up from the floor, <<his>> sketchbook tucked under <<his>> arm. You gasp in surprise.
 		<br><br>
 
-		<<if _kylarStatus.includes("Rage")>>
+		<<if kylarStatus("Rage")>>
 			"What happened? Who were you with? Did they do this to you? Who was it?"
 			<br>
 			<<His>> breaths are heavy, and <<he>> inches closer with each question. The nurse has to forcibly separate <<him>> from you. <<Hes>> told to wait outside. Reluctantly, <<he>> complies.
@@ -631,7 +630,7 @@ You don't know how much time has passed by the time you wake up, but your head f
 			<br>
 			<<link [[Resist|School Infirmary Kylar Refuse]]>><<npcincr Kylar rage 3>><</link>><<gksuspicion>>
 			<br>
-		<<elseif _kylarStatus.includes("Sus")>>
+		<<elseif kylarStatus("Sus")>>
 			"D-don't worry! It's just me!" <<he>> exclaims, before looking away with a sour expression. "Or would you prefer someone else with you, watching you sleep..."
 			<br><br>
 
@@ -695,15 +694,15 @@ You don't know how much time has passed by the time you wake up, but your head f
 			<br><br>
 
 			<<if hasSexStat("promiscuity", 5)>>
-				<<link [[Suggest fucking with the curtains open|School Infirmary Whitney Sex Open]]>><<set $sexstart to 1>><<trauma 3>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuous5>><<gtrauma>><<glove>><<gdom>>
+				<<link [[Suggest fucking with the curtains open|School Infirmary Whitney Sex Open]]>><<set $sexstart to 1>><<trauma 3>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuityLabel 5>><<gtrauma>><<glove>><<gdom>>
 				<br>
 			<</if>>
 			<<if hasSexStat("promiscuity", 4)>>
-				<<link [[Suggest fucking behind the curtains|School Infirmary Whitney Sex Closed]]>><<set $sexstart to 1>><<npcincr Whitney dom 1>><</link>><<promiscuous4>><<gdom>>
+				<<link [[Suggest fucking behind the curtains|School Infirmary Whitney Sex Closed]]>><<set $sexstart to 1>><<npcincr Whitney dom 1>><</link>><<promiscuityLabel 4>><<gdom>>
 				<br>
 			<</if>>
 			<<if $whitneyromance is 1>>
-				<<link [[Comply lovingly|School Infirmary Whitney Oral]]>><<set $sexstart to 1>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuous1>><<glove>><<gdom>>
+				<<link [[Comply lovingly|School Infirmary Whitney Oral]]>><<set $sexstart to 1>><<npcincr Whitney love 1>><<npcincr Whitney dom 1>><</link>><<promiscuityLabel 1>><<glove>><<gdom>>
 				<br>
 			<</if>>
 			<<link [[Comply grudgingly|School Infirmary Whitney Oral]]>><<set $molestationstart to 1>><<trauma 6>><<stress 6>><<npcincr Whitney dom 1>><</link>><<gtrauma>><<gstress>><<gdom>>
@@ -743,13 +742,13 @@ You don't know how much time has passed by the time you wake up, but your head f
 	Doren keeps you close as <<he>> walks you to class. <<He>> tells you to visit <<him>> after school if you need to talk, before gently pushing you through the door.
 	<br><br>
 
-	<<if C.npc.Kylar.state is "active" and $kylarenglish gte 1>>
+	<<if C.npc.Kylar.state is "active" and $kylar.romance>>
 		You spot Kylar sat near the back of the class. <<nnpc_His "Kylar">> eyes go wide when <<nnpc_he "Kylar">> sees you. Smiling, <<nnpc_he "Kylar">> beckons for you to sit next to <<nnpc_him "Kylar">>.
 		<br><br>
 
-		<<link [[Sit next to Kylar|School Infirmary Doren 2]]>><<set $kylarenglishstate to "active">><<set $phase to 0>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><</link>><<glove>><<lksuspicion>>
+		<<link [[Sit next to Kylar|School Infirmary Doren 2]]>><<set $kylar.school.englishClassStatus to "nextToPc">><<set $phase to 0>><<npcincr Kylar love 1>><<npcincr Kylar rage -1>><</link>><<glove>><<lksuspicion>>
 		<br>
-		<<link [[Sit somewhere else|School Infirmary Doren 2]]>><<set $kylarenglishstate to "watching">><<set $phase to 1>><<npcincr Kylar love -5>><<npcincr Kylar rage 5>><</link>><<lllove>><<ggksuspicion>>
+		<<link [[Sit somewhere else|School Infirmary Doren 2]]>><<set $kylar.school.englishClassStatus to "acrossRoom">><<set $phase to 1>><<npcincr Kylar love -5>><<npcincr Kylar rage 5>><</link>><<lllove>><<ggksuspicion>>
 		<br>
 	<<else>>
 		You find an open desk and take a seat.
@@ -775,9 +774,8 @@ You don't know how much time has passed by the time you wake up, but your head f
 <<if $phase is 1>>
 	You ignore Kylar and find a seat far away from <<nnpc_his "Kylar">>. You can't see <<nnpc_him "Kylar">> from this angle, but you know <<nnpc_hes "Kylar">> staring.<<stress 2>><<gstress>>
 <<else>>
-	<<run statusCheck("Kylar")>>
 	You take a seat next to Kylar.
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		<<nnpc_He "Kylar">> immediately bombards you with questions. Where you were, why you were late, who you were with. Before you can answer, Doren gets into a lecture, drawing your attention to the front of the class.
 		<br><br>
 
@@ -818,7 +816,7 @@ You don't know how much time has passed by the time you wake up, but your head f
 <</if>>
 
 :: School Infirmary Winter
-<<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<run statusCheck("Robin")>>
+<<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>><<run getRobinLocation()>>
 
 <<if $phase is 1>>
 	Winter has a quiet chat with you during your walk to the classroom. <<He>> does most of the talking. Once you arrive, <<he>> holds the door open and motions for you to enter.
@@ -826,7 +824,7 @@ You don't know how much time has passed by the time you wake up, but your head f
 
 	<<if _robin_location is "school">>
 		You spot Robin sat near the front of the class. <<nnpc_His "Robin">> eyes light up as you take a seat beside <<nnpc_him "Robin">>. <<nnpc_He "Robin">> opens <<nnpc_his "Robin">> mouth to speak, but the sound of Winter's voice silences <<nnpc_him "Robin">>.
-		<<set $robinhistory to "seat">>
+		<<set $robin.school.historyClassStatus to "nextToPc">>
 	<<else>>
 		You find an open desk and take a seat.
 	<</if>>
@@ -845,7 +843,7 @@ You don't know how much time has passed by the time you wake up, but your head f
 :: School Infirmary Robin Accept
 <<set $outside to 1>><<set $location to "town">><<schooleffects>><<effects>>
 
-You leave school and walk through the town with Robin<<if $robinromance is 1>>, <<his>> arm hooked around yours<</if>>.
+You leave school and walk through the town with Robin<<if $robin.romance>>, <<his>> arm hooked around yours<</if>>.
 <br><br>
 
 <<if C.npc.Robin.dom gte 40>>
@@ -912,7 +910,7 @@ Once you're home, Robin leads you straight to your room.
 	Winter doesn't look up when you enter. <<He>> wordlessly motions for you both to sit down. You take a seat beside to Robin as Winter continues <<nnpc_his "Winter">> lecture.
 	<br><br>
 
-	<<link [[Next|History Lesson]]>><<endevent>><<set $robinhistory to "seat">><</link>>
+	<<link [[Next|History Lesson]]>><<endevent>><<set $robin.school.historyClassStatus to "nextToPc">><</link>>
 	<br>
 <<else>>
 	Robin nods. "That's okay. I'll tell Winter you're feeling sick." <<He>> frowns. "I hope you don't get in trouble..."
@@ -927,7 +925,6 @@ Once you're home, Robin leads you straight to your room.
 
 :: School Infirmary Kylar Accept
 <<set $outside to 1>><<set $location to "town">><<schooleffects>><<effects>>
-<<run statusCheck("Kylar")>>
 
 <<if $speech_attitude is "meek">>
 	You smile. "I'd love to—"
@@ -941,11 +938,11 @@ Once you're home, Robin leads you straight to your room.
 Before you can finish, Kylar takes your arm and starts down the hallway. You're still woozy, so <<he>> practically drags you along. You stumble to keep up.
 <br><br>
 
-<<if _kylarStatus.includes("MaxRage")>>
+<<if kylarStatus("MaxRage")>>
 	<<His>> grip on your arm is almost painful as <<he>> leads you through the town. <<He>> looks ready to lash out at any moment. Passers-by give the two of you a wide berth, shooting concerned glances your way.<<stress 6>><<gstress>>
-<<elseif _kylarStatus.includes("Rage")>>
+<<elseif kylarStatus("Rage")>>
 	<<His>> grip on your arm is almost painful as <<he>> leads you through the town. <<His>> eyes dart about the streets nervously. "Too many people," <<he>> mutters. <<He>> drags you between alleys, away from their gazes.<<stress 4>><<gstress>>
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	<<Hes>> happy to walk with you, but <<he>> tenses up at any passers-by. <<He>> mutters something under <<his>> breath, but you can't make it out.<<stress 2>><<gstress>>
 <<else>>
 	<<Hes>> happy to walk with you, rubbing up against your arm as you walk.
@@ -955,7 +952,7 @@ Before you can finish, Kylar takes your arm and starts down the hallway. You're 
 	<br><br>
 
 	<<set _kylarWalkHandhold to true>>
-	<<link [[Take Kylar's hand|School Infirmary Kylar Walk]]>><<set $phase to 1>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<npcincr Kylar rage -3>><</link>><<glove>><<glust>><<lksuspicion>><<handholdingvirginitywarning>><<NPCvirginitywarning "Kylar" "handholding">>
+	<<link [[Take Kylar's hand|School Infirmary Kylar Walk]]>><<set $phase to 1>><<npcincr Kylar love 1>><<npcincr Kylar lust 1>><<npcincr Kylar rage -3>><</link>><<glove>><<glust>><<lksuspicion>>
 	<br>
 	<<link [[Just keep walking|School Infirmary Kylar Walk]]>><<set $phase to 0>><</link>>
 	<br>
@@ -969,11 +966,11 @@ Before you can finish, Kylar takes your arm and starts down the hallway. You're 
 <</if>>
 
 :: School Infirmary Kylar Walk
-<<set $outside to 1>><<schooleffects>><<effects>><<run statusCheck("Kylar")>>
+<<set $outside to 1>><<schooleffects>><<effects>>
 
 <<if $phase is 1>>
 	You entwine your arm around Kylar's and grasp <<his>> hand. It clenches tight around yours.
-	<<takeHandholdingVirginity "Kylar" "romantic" null true>>
+	<<holdHands "Kylar" "romantic" null true>>
 	You glance at <<him>>. <<Hes>> looking away from you, but <<hes>> smiling.
 	<br><br>
 <</if>>
@@ -1021,9 +1018,9 @@ Before you can finish, Kylar takes your arm and starts down the hallway. You're 
 	<br><br>
 
 	<<He>> disappears beyond the front gate,
-	<<if _kylarStatus.includes("Rage")>>
+	<<if kylarStatus("Rage")>>
 		muttering under <<his>> breath
-	<<elseif _kylarStatus.includes("Sus")>>
+	<<elseif kylarStatus("Sus")>>
 		gazing over <<his>> shoulder
 	<<else>>
 		waving at you
@@ -1037,10 +1034,9 @@ Before you can finish, Kylar takes your arm and starts down the hallway. You're 
 
 :: School Infirmary Kylar Refuse
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
-<<run statusCheck("Kylar")>>
 
 
-<<if _kylarStatus.includes("Rage")>>
+<<if kylarStatus("Rage")>>
 	Kylar's eyes narrow. <<He>> takes a step closer. You're backed up against the wall. "Come on," <<he>> repeats. "Let's go for a walk."<<stress 2>><<gstress>>
 	<br><br>
 
@@ -1062,7 +1058,7 @@ Before you can finish, Kylar takes your arm and starts down the hallway. You're 
 	<br><br>
 
 	You quickly depart in the other direction.
-<<elseif _kylarStatus.includes("Sus")>>
+<<elseif kylarStatus("Sus")>>
 	Kylar pouts, but refrains from making a scene. "Okay," <<he>> says, <<his>> tone bitter. "Maybe another time."
 	<br><br>
 
@@ -1100,7 +1096,7 @@ Before you can finish, Kylar takes your arm and starts down the hallway. You're 
 	Kylar ignores <<nnpc_him "Doren">> and leads you towards the back of the class. You find a pair of empty desks and take a seat next with Kylar.
 	<br><br>
 
-	<<link [[Next|English Lesson]]>><<endevent>><<set $kylarenglishstate to "active">><</link>>
+	<<link [[Next|English Lesson]]>><<endevent>><<set $kylar.school.englishClassStatus to "nextToPc">><</link>>
 	<br>
 <</if>>
 
@@ -1157,7 +1153,7 @@ You refuse to comply with Whitney's whims. A cruel spark lights up in <<his>> ey
 	<<else>>
 		"You sure my mouth will suffice?" you ask in a coquettish tone, opening your legs a bit.
 	<</if>>
-	<<promiscuity5>>
+	<<promiscuityMessage 5>>
 
 	Whitney breaks into a broad smile and joins you on the bed. The thought of having sex in front of <<his>> friends makes your heart flutter with anticipation.
 	<br><br>
@@ -1260,7 +1256,7 @@ You refuse to comply with Whitney's whims. A cruel spark lights up in <<his>> ey
 	<<else>>
 		"Let's close the curtains, and I'll show you a much better time," you say.
 	<</if>>
-	<<promiscuity4>>
+	<<promiscuityMessage 4>>
 
 	Whitney breaks into a smile and joins you on the bed. Once hidden behind the curtains, the two of you get down to the main course.
 	<br><br>
@@ -1361,7 +1357,7 @@ You refuse to comply with Whitney's whims. A cruel spark lights up in <<his>> ey
 	<<enable_rescue>>
 	<<maninit>>
 
-	You give Whitney a sultry smile and show <<him>> your tongue, ready for servicing. <<promiscuity1>>
+	You give Whitney a sultry smile and show <<him>> your tongue, ready for servicing. <<promiscuityMessage 1>>
 
 	Pleased by your response, Whitney comes closer and guides your head towards <<his>> crotch.
 	<br><br>
@@ -1490,28 +1486,28 @@ When you wake up, you're somewhere new, in a different bed. It looks like a hosp
 Beside the bed stands a person in a white coat, speaking with another blurry figure. Your head is still cloudy, and you can't make out what they're saying.
 <br><br>
 
-The two of them talk for some time, until one leaves, and the other turns around. Your vision starts to clear, giving you a good look at the <<personsimple>>.
+The two of them talk for some time, until one leaves, and the other turns around. Your vision starts to clear, giving you a good look at the <<personSimple>>.
 
-<<if !$harperSeen.includes("hospital")>>
+<<if !Memories.Harper.has("metAsDoctor")>>
 	<br><br>
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		It's the doctor from the farm. The one who experimented on you.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		It's the doctor from Avery's party. The one with the pink powder.
 	<</if>>
 
 	<<He>> smiles at you. "Hello, I'm Doctor Harper," <<he>> says.
 
-	<<if $harperSeen.includes("livestock")>>
+	<<if Memories.Harper.has("metAtRemysFarm")>>
 		There's no recognition on <<his>> face. <<He>> takes a seat by your bedside, holding a clipboard in <<his>> hands.
-	<<elseif $harperSeen.includes("party")>>
+	<<elseif Memories.Harper.has("metAtAverysParty")>>
 		<<He>> dons an innocent smile and takes a seat by your bedside, holding a clipboard in <<his>> hands.
 	<<else>>
 		<<He>> takes a seat by your bedside and pulls <<his>> blond fringe away from <<his>> eyes. <<He>> looks young for a doctor, can't be older than 25. <<He>> holds a clipboard in <<his>> hands.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	It's Doctor Harper. <<He>> smiles as <<he>> pulls out <<his>> clipboard.
 <</if>>

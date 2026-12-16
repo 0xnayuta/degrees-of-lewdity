@@ -16,21 +16,21 @@
 	"Good idea," Robin says. "Where do you want to go?"
 	<br><br>
 <</if>>
-<<if !$daily.robin.walk>>
-	<<foresticon>><<link [[Forest (0:30)|Robin Forest]]>><<pass 30>><<set $daily.robin.walk to 1>><</link>>
+<<if !$daily.robin.forestWalkUsed>>
+	<<foresticon>><<link [[Forest (0:30)|Robin Forest]]>><<pass 30>><<set $daily.robin.forestWalkUsed to true>><</link>>
 	<br>
 <</if>>
-<<if C.npc.Robin.love gte 20 and $money gte 1500 and !$daily.robin.cinema>>
+<<if C.npc.Robin.love gte 20 and $money gte 1500 and !$daily.robin.wentOnOuting>>
 	<<socialiseicon "cinema">><<link [[Cinema (£15 2:00)|Robin Walk Cinema]]>><<if Time.hour lt 12 and (Time.schoolDay or Time.isWeekEnd())>><<pass 15>><</if>><</link>>
 	<br>
 <</if>>
-<<if C.npc.Robin.love gte 40 and $money gte 2100 and !$daily.robin.amusements>>
+<<if C.npc.Robin.love gte 40 and $money gte 2100 and !$daily.robin.wentOnOuting>>
 	<<starfishicon>><<link [[Amusements (£21 1:15)|Robin Amusements]]>><<pass 15>><</link>>
 	<br>
 <</if>>
-<<if $halloween_robin is 1 and $halloween_robin_costume is "ghost" and !(Time.monthDay is 31 and Time.hour gte 16)>>
+<<if $robin.halloween.firstRoomVisit and $robin.halloween.costumeWorn is "ghost" and !(Time.monthDay is 31 and Time.hour gte 16)>>
 	<!-- SANITY: Intentional mismatch between stated time and actual time. Extra time is passed later on in the event -->
-	<<if !$robin_forest_visited>>
+	<<if !Memories.Robin.has("visitedForestShop")>>
 		<<foodicon "halloween">><<link [[Go shopping for Halloween costumes (0:30)|Robin Forest Shop]]>><<pass 10>><</link>>
 	<<else>>
 		<<foodicon "halloween">><<link [[Go shopping for Halloween costumes (0:20)|Robin Forest Shop]]>><<pass 10>><</link>>
@@ -41,7 +41,6 @@
 <<robinoptions>>
 
 :: Robin Walk Cinema
-<<set _robin to statusCheck("Robin")>>
 
 <<if $speech_attitude is "meek">>
 	"Would you like to go to the cinema?" you ask.
@@ -58,28 +57,27 @@
 	<<robinoptions>>
 <<else>>
 	<<set $outside to 0>><<set $location to "town">><<effects>>
-	<<set $daily.robin.cinema to 1>>
-	<!-- note: changes to _robin *will* affect C.npc.Robin -->
+	<<set $daily.robin.wentOnOuting to true>>
 	<!-- does not use the new NPC clothes system completely, needs Robin crossdressing events to better determine when Robin will crossdress -->
-	<<if _robin.outfits isnot undefined>>
-		<<if _robin.outfits.length gt 0 and _robin.outfits.some(x => x.includes("robinGift"))>>
-			<<set _robinOutfits to clone(_robin.outfits)>>
+	<<if C.npc.Robin.outfits isnot undefined>>
+		<<if C.npc.Robin.outfits.length gt 0 and C.npc.Robin.outfits.some(x => x.includes("robinGift"))>>
+			<<set _robinOutfits to clone(C.npc.Robin.outfits)>>
 			<<set _robinOutfits to _robinOutfits.filter(x => x.includes("robinGift")).random()>>
-			<<npcClothesName _robin _robinOutfits>><<npcClothesName $NPCList[0] _robin.clothes.set>>
+			<<npcClothesName `C.npc.Robin` _robinOutfits>><<npcClothesName $NPCList[0] C.npc.Robin.clothes.set>>
 		<</if>>
 	<</if>>
-	<<set $daily.robin.walk to 2>><<money -1500 "robin">>
-	<<if (["robinGiftTuxedo", "robinGiftShirt"].includes(_robin.clothes.set) and _robin.pronoun is "m") or (["robinGiftSundress", "robinGiftGown"].includes(_robin.clothes.set) and _robin.pronoun is "f") or ["robinGiftKimono"].includes(_robin.clothes.set)>>
-		<<His>> eyes light up and <<he>> jumps to <<his>> feet. "Let me get changed first", as <<he>> pulls out <<his>> <<print _robin.clothes.upper.name>>.
-		<<if $robinromance is 1>>
+	<<set $daily.robin.forestWalkUsed to true>><<money -1500 "robin">>
+	<<if (["robinGiftTuxedo", "robinGiftShirt"].includes(C.npc.Robin.clothes.set) and C.npc.Robin.pronoun is "m") or (["robinGiftSundress", "robinGiftGown"].includes(C.npc.Robin.clothes.set) and C.npc.Robin.pronoun is "f") or ["robinGiftKimono"].includes(C.npc.Robin.clothes.set)>>
+		<<His>> eyes light up and <<he>> jumps to <<his>> feet. "Let me get changed first", as <<he>> pulls out <<his>> <<print C.npc.Robin.clothes.upper.name>>.
+		<<if $robin.romance>>
 			<<He>> looks at you, blushing, "I don't mind if you want to watch me change."<<glust>><<npcincr Robin lust 1>>
 		<<else>>
 			<<He>> looks at you, blushing, "Can you turn around while I change, please?"
 		<</if>>
 		<br><br>
-	<<elseif ((["robinGiftTuxedo", "robinGiftShirt"].includes(_robin.clothes.set) and _robin.pronoun is "f") or (["robinGiftSundress", "robinGiftGown"].includes(_robin.clothes.set) and _robin.pronoun is "m"))
-	and $robinromance is 1 and _robin.crossdress gte 5>>
-		<<His>> eyes light up and <<he>> jumps to <<his>> feet. "Let me get changed first," <<he>> says as <<he>> pulls out <<his>> <<print _robin.clothes.upper.name>>.
+	<<elseif ((["robinGiftTuxedo", "robinGiftShirt"].includes(C.npc.Robin.clothes.set) and C.npc.Robin.pronoun is "f") or (["robinGiftSundress", "robinGiftGown"].includes(C.npc.Robin.clothes.set) and C.npc.Robin.pronoun is "m"))
+	and $robin.romance and $robin.crossdressingStory.comfortableAt is "atSchool">>
+		<<His>> eyes light up and <<he>> jumps to <<his>> feet. "Let me get changed first," <<he>> says as <<he>> pulls out <<his>> <<print C.npc.Robin.clothes.upper.name>>.
 		"I wonder if anyone will recognise me." <<He>> looks at you, blushing. "I don't mind if you want to watch me change."<<glust>><<npcincr Robin lust 1>>
 		<br><br>
 	<<else>>
@@ -88,7 +86,7 @@
 	"What will we see?" <<he>> asks. <<His>> smile falters a moment. "Nothing scary I hope."
 	<br><br>
 
-	<<if $robinromance is 1>>
+	<<if $robin.romance>>
 		You walk hand in hand to High Street. The cinema stands beside the shopping centre. Three films are showing.
 		<br><br>
 	<<else>>
@@ -133,7 +131,7 @@ _popcornIntro
 		The person who runs it seems nice. I'm happy to support another entrepreneur." Robin smiles.
 	<<elseif $balloonStand.robin.status is "sabotaged">>
 		<<if $balloonStand.robin.knows is false>>
-			Why would you give them your custom?" Robin asks, sounding wounded. "I'm struggling as is, and I don't need my <<print $robinromance is 1 ? "<<girlfriend>>" : "best friend">> shopping at the competitor."
+			Why would you give them your custom?" Robin asks, sounding wounded. "I'm struggling as is, and I don't need my <<print $robin.romance ? "<<girlfriend>>" : "best friend">> shopping at the competitor."
 		<<else>>
 			You're shopping there too?" Robin asks, sounding aghast. "Giving them business ideas wasn't enough?"
 		<</if>>
@@ -158,8 +156,8 @@ _popcornIntro
 			"I'm sorry," you say. "I can't afford it."
 		<</if>>
 		<br><br>
-		<<if $robinmoney gte 10>>
-			"That's okay," Robin assures you. "My treat!" <<He>> purchases a bag of popcorn for the two of you to share. <<set $robinmoney -= 10>><<set $popcorn += 1>>
+		<<if $robin.money.savings gte 10>>
+			"That's okay," Robin assures you. "My treat!" <<He>> purchases a bag of popcorn for the two of you to share. <<set $robin.money.savings -= 10>><<set $popcorn += 1>>
 			<br><br>
 			<<socialiseicon "cinema">><<link [[Enter theatre|"Robin Cinema " + _theatreLink]]>><<set $phase2 to "popcorn">><</link>>
 		<<else>>
@@ -182,8 +180,8 @@ Robin runs ahead of you into the theatre. You find <<him>> waiting by the attend
 The film soon starts. It's pretty good. Robin enjoys it, and laughs along with the rest of the audience.
 <br><br>
 
-<<if $robinromance is 1>>
-	<<link [[Fondle|Robin Cinema Fondle]]>><<npcincr Robin lust 1>><</link>><<promiscuous1>><<glust>>
+<<if $robin.romance>>
+	<<link [[Fondle|Robin Cinema Fondle]]>><<npcincr Robin lust 1>><</link>><<promiscuityLabel 1>><<glust>>
 	<br>
 <</if>>
 <<link [[Keep watching (0:15)|Robin Cinema Watch]]>><<pass 15>><</link>>
@@ -193,20 +191,20 @@ The film soon starts. It's pretty good. Robin enjoys it, and laughs along with t
 <<set $outside to 0>><<set $location to "town">><<effects>>
 <<if $phase2 is "popcorn">><<popcornEat>><</if>>
 
-You spill popcorn on Robin's lap. You clean the mess off <<him>>, and feel around <<his>> thighs for any you missed. In a moment of daring, you
-<<npcUndressText `C.npc.Robin` "lower">> and
+You spill popcorn on Robin's lap. You clean the mess off <<him>> and feel around <<his>> thighs for any you missed. In a moment of daring, you
+<<npcUndressText `C.npc.Robin` "lower">> and fondle <<his>>
 <<if $NPCList[0].penis isnot "none">>
-	fondle <<his>> penis through <<his>> underwear. <<Hes>> soon erect under your attention.
+	penis through <<his>> underwear. <<Hes>> soon erect under your attention.
 <<else>>
-	fondle <<his>> pussy through <<his>> underwear. <<Hes>> soon wet under your attention.
+	pussy through <<his>> underwear. <<Hes>> soon wet under your attention.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<He>> stares at the screen, but you hear a small moan escape <<him>>.
 <br><br>
 
 <<if hasSexStat("promiscuity", 4)>>
-	<<link [[Give oral (0:15)|Robin Cinema Oral]]>><<pass 15>><<npcincr Robin love 1>><</link>><<promiscuous4>><<glove>>
+	<<link [[Give oral (0:15)|Robin Cinema Oral]]>><<pass 15>><<npcincr Robin love 1>><</link>><<promiscuityLabel 4>><<glove>>
 	<br>
 <</if>>
 <<link [[Cover Robin and watch the movie (0:15)|Robin Cinema Watch]]>><<set $phase to 1>><<pass 15>><</link>>
@@ -216,7 +214,7 @@ You spill popcorn on Robin's lap. You clean the mess off <<him>>, and feel aroun
 <<set $outside to 0>><<set $location to "town">><<effects>>
 
 You glance around. Everyone's watching the film. You lean into Robin's lap and pull down <<his>> underwear. <<He>> looks down, incredulous, but <<he>> doesn't stop you.
-<<promiscuity4>>
+<<promiscuityMessage 4>>
 
 <<if $NPCList[0].penis isnot "none">>
 	You kiss <<his>> shaft a couple of times, then <<oraltext>> lick <<his>> glans. <<He>> rests <<his>> hands on your head as you circle and tease <<his>> tip. <<He>> grips your hair.
@@ -231,7 +229,7 @@ You keep working at it, until <<he>> shudders and moans in climax.
 Someone in front turns and shushes <<him>>. "S-sorry," <<he>> pants in response. You clean up the spilled juices with a tissue, then sit back upright. <<He>> pants as <<he>> covers <<his>> lap.
 <br><br>
 
-You watch the film to its satisfying conclusion. Robin doesn't say much on the way home, but insists on holding your hand. <<takeHandholdingVirginity "Robin" "romantic">>
+You watch the film to its satisfying conclusion. Robin doesn't say much on the way home, but insists on holding your hand. <<holdHands "Robin" "romantic">>
 <br><br>
 
 <<link [[Next|Robin Options]]>><</link>>
@@ -257,7 +255,7 @@ You watch the film to its satisfying conclusion.
 <<if $phase is "purchase">>You purchase a bag of overpriced, if tasty, popcorn.<</if>>
 <<if $phase2 is "popcorn">><<wearProp "popcorn">><</if>>
 
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	<<set $dateCount.Total++>><<set $dateCount.Robin++>>
 
 	You enter the theatre. Robin picks seats near the back. "I hope it's good," <<he>> says. You don't have to wait long.
@@ -276,7 +274,7 @@ You watch the film to its satisfying conclusion.
 	You enter the theatre. Robin picks seats near the middle. "I hope it's good," <<he>> says. You don't have to wait long.
 	<br><br>
 
-	You find the film too slow-paced, but Robin is engrossed. <<He>> doesn't take <<his>> eyes off the screen. <<He>> applauds when the credits roll, and talks about the film on the way home.
+	You find the film too slow-paced, but Robin is engrossed. <<He>> doesn't take <<his>> eyes off the screen. <<He>> applauds when the credits roll and talks about the film on the way home.
 	<br><br>
 
 	<<link [[Flirt (0:15)|Robin Cinema Flirt]]>><<pass 15>><<npcincr Robin love 1>><</link>><<glove>>
@@ -322,7 +320,7 @@ You lean into Robin and lower your hands to <<his>> hips, right as the film's pr
 You move closer and closer to Robin. <<He>> turns to you just in time, but you still catch <<him>> by surprise.
 <br><br>
 
-You wrap your arms around <<him>> as your lips meet. <<takeKissVirginity "Robin" `($robinromance is 1?"loveInterest":"romantic")`>>
+You wrap your arms around <<him>> as your lips meet. <<takeKissVirginity "Robin" `($robin.romance?"loveInterest":"romantic")`>>
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
@@ -335,7 +333,7 @@ No one in the room seems to notice what you're up to.
 <<if hasSexStat("promiscuity", 2)>>
 	<<link [[Pull away|Robin Cinema Frisky Leave]]>><<npcincr Robin lust 1>><</link>><<glust>>
 	<br>
-	<<link [[Pull Robin to the floor|Robin Cinema Floor]]>><</link>><<promiscuous2>>
+	<<link [[Pull Robin to the floor|Robin Cinema Floor]]>><</link>><<promiscuityLabel 2>>
 	<br>
 <<else>>
 	<<link [[Next|Robin Cinema Frisky Leave]]>><<npcincr Robin lust 1>><</link>><<glust>>
@@ -359,7 +357,7 @@ You pull away from Robin and steal a quick glance to make sure nobody is watchin
 <br><br>
 
 <<He>> leans forward and kisses you with an astonishing hunger. Without interrupting your embrace, you pull Robin out of <<his>> seat and onto the floor.
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 Hidden by the unoccupied row of seats in front of you, the two of you have free reign to explore each other.
 <br><br>
@@ -387,7 +385,7 @@ Hidden by the unoccupied row of seats in front of you, the two of you have free 
 		"What a cop-out, fuck this!" yells a man from in front. Robin sits up and looks toward the source, only to catch a half-full cup with <<his>> face. It splatters, soaking <<him>> as <<he>> recoils. Small ice cubes scatter across the floor. Robin's body shielded you from the fluid. You hear the man being removed from the showroom by security, shouting profanities the whole way.
 		<br><br>
 
-		The liquid drips from Robin. <<He>> looks utterly defeated as <<he>> slinks back down to the floor. "I'm going to get all sticky," <<he>> laments with <<his>> arms outstretched. Luckily, one of the security guards notices you, and calls for the staff to bring in some towels.
+		The liquid drips from Robin. <<He>> looks utterly defeated as <<he>> slinks back down to the floor. "I'm going to get all sticky," <<he>> laments with <<his>> arms outstretched. Luckily, one of the security guards notices you and calls for the staff to bring in some towels.
 		<br><br>
 
 		You help Robin dry off outside the showroom. "I'm so sorry about this," says the security guard. "I'll make sure you get your money back for the tickets." Robin still looks upset, but seems to cheer up knowing that the two of you at least got a free movie out of this.
@@ -401,7 +399,7 @@ Hidden by the unoccupied row of seats in front of you, the two of you have free 
 
 		However, a cascade of footsteps snap you and Robin to attention. A large group of theatre patrons is moving up the alley towards your row.
 		<br><br>
-		Afraid you'll be caught, the two of you share a disappointed glance, and get back into your seats.
+		Afraid you'll be caught, the two of you share a disappointed glance and get back into your seats.
 		<<stress 3>><<npcincr Robin lust 1>><<gstress>><<glust>>
 		<br><br>
 
@@ -446,7 +444,7 @@ Applause rings through the showroom as the credits roll. Robin can't look away f
 
 <<link [[Talk (0:10)|Robin Park Talk]]>><<pass 10>><</link>>
 <br>
-<<link [[Tease Robin|Robin Park Tease]]>><<npcincr Robin lust 1>><</link>><<promiscuous1>><<glust>>
+<<link [[Tease Robin|Robin Park Tease]]>><<npcincr Robin lust 1>><</link>><<promiscuityLabel 1>><<glust>>
 <br>
 
 :: Robin Park Talk
@@ -478,7 +476,7 @@ Robin takes your hand with more force than usual. <<He>> stands, but looks confl
 <br><br>
 
 In one swift motion, Robin pulls you back, turns, and pushes all of <<his>> body weight onto you. You both fall into the thick bushes behind the bench.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<link [[Next|Robin Park Tease 2]]>><</link>>
 
@@ -564,7 +562,7 @@ You strip yourself naked. You barely have enough time to remove the last piece b
 	<br><br>
 <</if>>
 
-<<He>> gazes into your eyes. "I love you." <<He>> kisses you again. <<takeKissVirginity "Robin" `($robinromance is 1?"loveInterest":"romantic")`>>
+<<He>> gazes into your eyes. "I love you." <<He>> kisses you again. <<takeKissVirginity "Robin" `($robin.romance?"loveInterest":"romantic")`>>
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
@@ -686,7 +684,7 @@ You leave the theatre, hand-in-hand. <<He>> looks frustrated, and clings to you 
 
 <<link [[Talk (0:10)|Robin Park Talk]]>><<pass 10>><</link>>
 <br>
-<<link [[Tease Robin|Robin Park Tease]]>><<npcincr Robin lust 1>><</link>><<promiscuous1>><<glust>>
+<<link [[Tease Robin|Robin Park Tease]]>><<npcincr Robin lust 1>><</link>><<promiscuityLabel 1>><<glust>>
 <br>
 
 :: Robin Cinema Wet
@@ -757,7 +755,7 @@ The two of you fix your clothing. <<He>> clings to you tight, only letting out t
 <<set $outside to 0>><<set $location to "town">><<effects>>
 <<if $phase2 is "popcorn">><<popcornEat>><</if>>
 
-Robin applauds when the credits roll, and talks about the film on the way home.
+Robin applauds when the credits roll and talks about the film on the way home.
 <br><br>
 
 <<link [[Flirt (0:15)|Robin Cinema Flirt]]>><<pass 15>><<npcincr Robin love 1>><</link>><<glove>>
@@ -772,8 +770,8 @@ Robin applauds when the credits roll, and talks about the film on the way home.
 You quote one of the film's leads, from the part right before the two protagonists first kiss. Robin smiles and takes the other role. You think you get the lines right. <<He>> says the final line.
 <br><br>
 
-<<if $robinromance is 1>>
-	<<He>> hugs you and leans close. "We have to kiss now," <<he>> says. "Or it won't be proper." <<He>> kisses you with more vigour than usual, trying to replicate the movie. <<Hes>> blushing when <<he>> pulls away, and continues to until you make it back to <<his>> room.<<takeKissVirginity "Robin" `($robinromance is 1?"loveInterest":"romantic")`>>
+<<if $robin.romance>>
+	<<He>> hugs you and leans close. "We have to kiss now," <<he>> says. "Or it won't be proper." <<He>> kisses you with more vigour than usual, trying to replicate the movie. <<Hes>> blushing when <<he>> pulls away, and continues to until you make it back to <<his>> room.<<takeKissVirginity "Robin" `($robin.romance?"loveInterest":"romantic")`>>
 	<br><br>
 
 	<<link [[Next|Robin Options]]>><</link>>
@@ -836,7 +834,7 @@ The film starts. Robin screams and wraps <<his>> arms around you whenever someth
 <br><br>
 <<popcornSpill>>
 
-The film starts. It's quite frightening. You think you're getting used to it when it catches you off guard. Instinct takes over, and you grope for Robin's hand. <<takeHandholdingVirginity "Robin" "romantic">>
+The film starts. It's quite frightening. You think you're getting used to it when it catches you off guard. Instinct takes over, and you grope for Robin's hand. <<holdHands "Robin" "romantic">>
 <br><br>
 
 <<He>> stays close beside you on the way home, asking if you think the monster is real. <<He>> almost sounds excited by the time you get back to <<his>> room.
@@ -917,7 +915,7 @@ The film starts. It's quite frightening. You think you're getting used to it whe
 		<br><br>
 	<</if>>
 
-	<<link [[Stand beneath|Robin Forest Beneath]]>><<npcincr Robin lust 1>><</link>><<glust>><<promiscuous1>>
+	<<link [[Stand beneath|Robin Forest Beneath]]>><<npcincr Robin lust 1>><</link>><<glust>><<promiscuityLabel 1>>
 	<br>
 	<<link [[Cheer from a distance|Robin Forest Cheer]]>><<npcincr Robin love 1>><</link>><<glove>>
 	<br>
@@ -942,12 +940,12 @@ The film starts. It's quite frightening. You think you're getting used to it whe
 	There's not much food in the basket. "I took what I could get away with," <<he>> says. "It's more for the fun of it anyway."
 	<br><br>
 
-	<<if $milk_amount gte 100 and $lactating gte 1 and hasSexStat("exhibitionism", 5) and $robinromance is 1 and $settings.breastFeedingEnabled>>
-		<<link [[Get milked|Robin Forest Milking]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><</link>><<glove>><<glust>><<exhibitionist5>>
+	<<if $milk_amount gte 100 and $lactating gte 1 and hasSexStat("exhibitionism", 5) and $robin.romance and $settings.breastFeedingEnabled>>
+		<<link [[Get milked|Robin Forest Milking]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><</link>><<glove>><<glust>><<exhibitionismLabel 5>>
 		<br>
 	<</if>>
-	<<if $robinromance is 1>>
-		<<link [[Kiss|Robin Forest Kiss]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><</link>><<glove>><<glust>><<promiscuous1>>
+	<<if $robin.romance>>
+		<<link [[Kiss|Robin Forest Kiss]]>><<npcincr Robin lust 1>><<npcincr Robin love 1>><</link>><<glove>><<glust>><<promiscuityLabel 1>>
 		<br>
 	<</if>>
 	<<link [[Talk|Robin Forest Talk]]>><<npcincr Robin love 1>><<stress -6>><<trauma -3>><</link>><<glove>><<ltrauma>><<lstress>>
@@ -967,7 +965,7 @@ Robin finishes packing up the rug and together you return to the orphanage. <<Hi
 You offer to go shopping for a new one with Robin. <<His>> eyes light up. "Thank you. I've been needing a new basket anyway."
 <br><br>
 
-Together you walk to the market and pick out a new picnic basket to buy. Afterwards, you make your way back to the orphanage. You hold Robin's hand with your own, and the new basket in the other. <<takeHandholdingVirginity "Robin" "romantic">>
+Together you walk to the market and pick out a new picnic basket to buy. Afterwards, you make your way back to the orphanage. You hold Robin's hand with your own, and the new basket in the other. <<holdHands "Robin" "romantic">>
 <br><br>
 <<robinoptions>>
 
@@ -1032,7 +1030,7 @@ You spot it caught under a root. As you bend over to free it, you feel something
 		<br><br>
 	<</if>>
 
-	<<link [[Next|Robin Forest Double Vore]]>><<set $daily.robin.walk to 2>><</link>>
+	<<link [[Next|Robin Forest Double Vore]]>><<set $daily.robin.forestWalkUsed to true>><</link>>
 <<else>>
 	<<wearProp "picnic basket">>
 	<<tearful>> you escape the snake's ravenous maw, then remember what you came here for. The picnic basket is still where you last saw it, so you dash away from the snake, now too slow without the element of surprise, and bring the basket back to Robin.
@@ -1050,7 +1048,7 @@ You spot it caught under a root. As you bend over to free it, you feel something
 	<br>
 	<<link [[Explain|Robin Forest Explain]]>><<trauma -6>><<stress -6>><<npcincr Robin love 1>><</link>><<ltrauma>><<lstress>><<glove>>
 	<br>
-	<<link [[Brag|Robin Forest Brag]]>><<npcincr Robin love 1>><<llstress>><<npcincr Robin dom -1>><</link>><<lstress>><<glove>><<ldom>>
+	<<link [[Brag|Robin Forest Brag]]>><<npcincr Robin love 1>><<stress -6>><<npcincr Robin dom -1>><</link>><<lstress>><<glove>><<ldom>>
 	<br>
 <</if>>
 
@@ -1074,7 +1072,7 @@ Robin's shriek is muffled. When <<he>> cries out again, it sounds a lot closer t
 <<link [[Comfort Robin|Robin Forest Vore Comfort]]>><<upperruined>><<lowerruined>><<underruined>><<npcincr Robin love 5>><<trauma 6>><<stress 6>><<npcincr Robin dom -1>><</link>><<gglove>><<ldom>><<gtrauma>><<gstress>>
 <br>
 <<if hasSexStat("deviancy", 5) and $voretrait gte 1>>
-	<<link [[Drag Robin down|Robin Forest Vore Tasty]]>><</link>><<deviant5>><<voreTrait>>
+	<<link [[Drag Robin down|Robin Forest Vore Tasty]]>><</link>><<deviancyLabel 5>><<voreTrait>>
 	<br>
 <</if>>
 
@@ -1158,7 +1156,7 @@ Robin hugs you but doesn't say anything. The ordeal must have been as traumatisi
 You reach your hand towards where you think Robin is trapped in the snake's gullet, searching for the entrance to the stomach. You push your hand through a fleshy valve and feel <<his>> slime-covered head. You tell <<him>> to take your hand. "I'm glad I'm not alone in here," <<he>> says. "These slimy walls keep squeezing me." <<He>> takes your hand.
 <br><br>
 
-You pull <<him>> towards you. "W-wait," <<he>> cries. "What are you doing? Don't pull me deeper!" Before <<he>> can complain any more, you pull <<him>> into the stomach headfirst and kiss <<him>>. <<He>> fidgets at first, but starts to calm down. You break the kiss, and explain that you've been through situations like this before, and that you're not in any real danger of being digested. Robin gives you an incredulous look before the snake's stomach shifts and the rest of <<his>> body slides into the stomach.<<deviancy5>>
+You pull <<him>> towards you. "W-wait," <<he>> cries. "What are you doing? Don't pull me deeper!" Before <<he>> can complain any more, you pull <<him>> into the stomach headfirst and kiss <<him>>. <<He>> fidgets at first, but starts to calm down. You break the kiss, and explain that you've been through situations like this before, and that you're not in any real danger of being digested. Robin gives you an incredulous look before the snake's stomach shifts and the rest of <<his>> body slides into the stomach. <<takeKissVirginity "Robin" `($robin.romance?"loveInterest":"romantic")`>><<deviancyMessage 5>>
 
 The stomach is now even tighter than before with two people stuck in it. You feel the smooth skin of Robin's legs press against your face. You can feel <<his>> breath on your crotch. The walls of the stomach close in again and your mouth is pressed against <<his>> <<if $NPCList[0].penis isnot "none">>penis<<else>>pussy<</if>>, eliciting a gasp. You take the chance to start licking and sucking on <<his>> crotch through the fabric, trying to help <<him>> enjoy this situation as much as you are.
 <br><br>
@@ -1286,7 +1284,7 @@ You stand right beneath <<him>>.
 <<else>>
 	<<Hes>> wearing pink underwear.
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 You cheer Robin on as <<he>> climbs the tree. <<He>> makes it to the top. "I knew I could do it," <<he>> shouts. You can barely make <<him>> out in the canopy. "It's quite <<if Weather.precipitation is "rain">>wet<<else>>cold<</if>> up here. I should come down."
 <br><br>
 <<Hes>> panting by the time <<he>> reaches the floor. "That was fun, but I got <<if Weather.precipitation is "rain">>pretty soaked<<else>>a bit chilly<</if>>," <<he>> says. "Let's go home, or I'll catch a cold."
@@ -1329,11 +1327,11 @@ You talk with Robin.
 :: Robin Forest Milking
 <<location "forest">><<effects>>
 <<wearProp "ham sandwich">>
-Robin seems engrossed in <<his>> sandwich, though you catch <<him>> glancing in your direction. <<Hes>> blushing, and avoids eye contact.
+Robin seems engrossed in <<his>> sandwich, though you catch <<him>> glancing in your direction. <<Hes>> blushing and avoids eye contact.
 <br><br>
 You smirk as a lewd idea strikes you. You stand and take Robin's sandwich from <<his>> hand, placing it back in the basket. Robin looks embarrassed, and stares at <<his>> lap.
 <br><br>
-You remove your top, <span class="pink">exposing your <<breasts>>.</span> <<He>> glances up, but <<his>> head snaps back down when <<he>> sees what you've done. <<exhibitionism5>>
+You remove your top, <span class="pink">exposing your <<breasts>>.</span> <<He>> glances up, but <<his>> head snaps back down when <<he>> sees what you've done. <<exhibitionismMessage 5>>
 <<overupperstrip>><<upperstrip>><<underupperstrip>>
 You let out a <<if $cow gte 6>>moo and <</if>>laugh, reminding Robin that <<hes>> seen you naked before. "I know," <<he>> says "But—" You cut <<him>> off, grabbing <<his>> hand and placing it on your left breast.
 <br>
@@ -1358,7 +1356,7 @@ Robin releases your breast in shock. You laugh. "It's okay," you say, grabbing b
 <<if hasSexStat("promiscuity", 3)>>
 	<span class="blue">Another idea strikes you.</span>
 	<br><br>
-	<<link [[Ask Robin to drink from the source|Robin Forest Milking 3]]>><</link>><<promiscuous3>>
+	<<link [[Ask Robin to drink from the source|Robin Forest Milking 3]]>><</link>><<promiscuityLabel 3>>
 	<br>
 <</if>>
 <<link [[Continue with the glass|Robin Forest Milking 4]]>><</link>>
@@ -1367,7 +1365,7 @@ Robin releases your breast in shock. You laugh. "It's okay," you say, grabbing b
 :: Robin Forest Milking 3
 <<location "forest">><<effects>>
 You drop the glass, and wiggle your chest. "Drink from the source," you say. "It'll feel better for me."
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 "Straight from—" Robin begins, then realises what you mean. <<He>> looks away, mortified.
 <br>
 "I want you to drink from me," you add.
@@ -1390,7 +1388,7 @@ You lean over the glass. Robin watches with embarrassed curiosity as you squeeze
 <br><br>
 You hand it to Robin. <<He>> stares at the white liquid. "I drink cow's milk all the time," <<he>> tells <<himself>>. "This isn't strange." <<He>> still closes <<his>> eyes as <<he>> takes a sip. "It's so sweet."
 <br><br>
-You have another idea. You search the basket, and find a packet of biscuits. "Dip one," you say, offering the packet.
+You have another idea. You search the basket and find a packet of biscuits. "Dip one," you say, offering the packet.
 <br><br>
 Robin seems more confident eating the milky cookie. <<He>> does like sweet things. Still, <<he>> still seems uncomfortable about drinking your milk, and you don't push <<him>> further.
 <br><br>
@@ -1400,6 +1398,7 @@ The rest of the picnic is uneventful. Robin seems less embarrassed by the end.
 
 :: Robin Forest Milking Source
 <<location "forest">><<effects>>
+<<set $phase to 0>>
 
 <<if $milk_amount gte 100 and $milk_amount lt 400>>
 	You squeeze your <<breasts>>, squirting milk into Robin's mouth. <<He>> pulls away and squints as <<he>> swallows.
@@ -1421,7 +1420,7 @@ The rest of the picnic is uneventful. Robin seems less embarrassed by the end.
 	<<milk_amount -1400>>
 	You squeeze your <<breasts>>, shooting milk into Robin's mouth. It spills from <<his>> mouth as <<he>> pulls away and swallows.
 	<br><br>
-	<<set $overflow to true>>
+	<<set $phase to 1>>
 <</if>>
 <<Hes>> a little overwhelmed by the situation, but you can tell <<hes>> keen to please you.
 <br><br>
@@ -1430,11 +1429,10 @@ The rest of the picnic is uneventful. Robin seems less embarrassed by the end.
 
 :: Robin Forest Milking End
 <<location "forest">><<effects>>
-<<set $robinSeen.pushUnique("forestMilking")>>
+<<run Memories.Robin.add("drankPcMilkInForest")>>
 
-<<if $overflow is true>>
-	<<unset $overflow>>
-	Robin cleans <<his>> chin with tissues, and tries to dry <<his>> shirt. <<He>> pushes them against your <<breasts>> next, trying to dry you as well.
+<<if $phase is 1>>
+	Robin cleans <<his>> chin with tissues and tries to dry <<his>> shirt. <<He>> pushes them against your <<breasts>> next, trying to dry you as well.
 	<br><br>
 <<else>>
 	Robin dabs your <<breasts>> with tissues.
@@ -1443,7 +1441,7 @@ The rest of the picnic is uneventful. Robin seems less embarrassed by the end.
 <br><br>
 You walk back to the orphanage, Robin at your side. <<He>> hugs you from behind once back in <<his>> room.
 <br><br>
-"Sorry, I wasn't more into it," <<he>> whispers. "I mean, I was, but it's a little strange. If you like it, I do."
+"Sorry I wasn't more into it," <<he>> whispers. "I mean, I was, but it's a little strange. If you like it, I do."
 <br><br>
 <<robinoptions>>
 
@@ -1451,7 +1449,7 @@ You walk back to the orphanage, Robin at your side. <<He>> hugs you from behind 
 
 <<location "forest">><<effects>>
 "We're all alone out here," you say, leaning over and kissing <<his>> neck.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 <<He>> laughs and holds you close to <<him>>.
 You sit together for several minutes, before packing up the picnic and walking back to the orphanage.
 <br><br>
@@ -1461,7 +1459,7 @@ You sit together for several minutes, before packing up the picnic and walking b
 
 <<widget "robinForestCostumePose">>
 	<<He>> turns back to the mirror and
-	<<switch $forest_costume.name>>
+	<<switch $robin.halloween.costumeBeingTriedOn.name>>
 		<<case "witch">> swishes the skirt around.
 		<<case "vampire">> strikes a menacing pose.
 	<</switch>>
@@ -1469,7 +1467,7 @@ You sit together for several minutes, before packing up the picnic and walking b
 
 <<widget "robinForestCostumeBuy">>
 	<<if $money gte 8000>>
-		<<link [[Buy the costume for Robin (£80)|Robin Forest Costume Buy]]>><<npcincr Robin love 3>><<money -8000 "robin">><<set $halloween_robin_costume to $forest_costume.name>><<set $forest_costume.bought to true>><</link>><<gglove>>
+		<<link [[Buy the costume for Robin (£80)|Robin Forest Costume Buy]]>><<npcincr Robin love 3>><<money -8000 "robin">><<set $robin.halloween.costumeWorn to $robin.halloween.costumeBeingTriedOn.name>><<set $robin.halloween.costumeBeingTriedOn.bought to true>><</link>><<gglove>>
 		<br>
 	<<else>>
 		You don't have enough money to buy the costume. (£80)
@@ -1478,7 +1476,7 @@ You sit together for several minutes, before packing up the picnic and walking b
 <</widget>>
 
 <<widget "robinForestCostumeOptions">>
-	<<if !$forest_costume.bought>>
+	<<if !$robin.halloween.costumeBeingTriedOn.bought>>
 		<<if _args[0] isnot "witch">>
 			<<link [[Ask Robin to try on the girl's witch costume|Robin Forest Costume]]>><<set $phase to "witch">><</link>>
 			<br>
@@ -1497,7 +1495,7 @@ You sit together for several minutes, before packing up the picnic and walking b
 :: Robin Forest Shop
 
 <<set $outside to 1>><<set $location to "town">><<effects>>
-<<if !$robin_forest_visited>>
+<<if !Memories.Robin.has("visitedForestShop")>>
 	"Would you like to go look at Halloween costumes?" you ask. Robin's eyes light up, and <<he>> nods.
 	<br><br>
 	Together you walk to High Street. Robin knows exactly where to visit and rushes ahead of you. <<He>> has <<his>> hands and nose pressed against a shop window when you catch up. <<He>> turns to you, looking disappointed. "They're sold out," <<he>> says. <<His>> frown vanishes in an instant. "I know another shop." <<He>> rushes away again.
@@ -1537,9 +1535,9 @@ You sit together for several minutes, before packing up the picnic and walking b
 	"You're right," Robin says, a smile returning to <<person1>><<his>> face. "We need to—" <<Hes>> interrupted by a witch hat blowing into <<his>> face.
 <</if>>
 <br><br>
-<<He>> pulls it off and stares at it with a blank expression. You look the way it came, and see a <<npc "Gwylan" 2>><<person2>><<personsimple>> with mousy hair walking in the opposite direction, carrying a large box. The lid is ajar. Inside you see another witch hat flop with each step.
+<<He>> pulls it off and stares at it with a blank expression. You look the way it came and see a <<npc "Gwylan" 2>><<person2>><<personSimple>> with mousy hair walking in the opposite direction, carrying a large box. The lid is ajar. Inside you see another witch hat flop with each step.
 <br><br>
-"Wait!" Robin shouts. The mousy <<personsimple>> doesn't hear, and disappears around the corner. Robin runs after <<him>>. You follow close behind.
+"Wait!" Robin shouts. The mousy <<personSimple>> doesn't hear, and disappears around the corner. Robin runs after <<him>>. You follow close behind.
 <br><br>
 <<link [[Next|Robin Forest Shop 3]]>><<pass 5>><</link>>
 <br>
@@ -1547,9 +1545,9 @@ You sit together for several minutes, before packing up the picnic and walking b
 :: Robin Forest Shop 3
 
 <<location "forest">><<effects>>
-Each time you round a corner you see the mousy <<personsimple>> about to disappear around another, despite <<his>> casual pace.
+Each time you round a corner you see the mousy <<personSimple>> about to disappear around another, despite <<his>> casual pace.
 <br><br>
-You arrive at Wolf Street just in time to see the <<personsimple>> disappear into the trees. Robin hesitates, then breaks into a run. You follow <<person1>><<him>> into the forest.
+You arrive at Wolf Street just in time to see the <<personSimple>> disappear into the trees. Robin hesitates, then breaks into a run. You follow <<person1>><<him>> into the forest.
 <br><br>
 <<link [[Next|Robin Forest Shop 4]]>><<pass 5>><</link>>
 <br>
@@ -1557,15 +1555,15 @@ You arrive at Wolf Street just in time to see the <<personsimple>> disappear int
 :: Robin Forest Shop 4
 
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
-<<set $robin_in_forest_shop to true>><<set $forest_costume to {}>>
-<<npc "Gwylan" 2>><<run statusCheck("Gwylan")>>
+<<set $robin.outings.inForestShop to true>><<set $robin.halloween.costumeBeingTriedOn to {}>>
+<<npc "Gwylan" 2>>
 
 /* ToDo: Gwylan - account for Gwylan being absent or nobody */
-<<if !$robin_forest_visited>>
-	<<set $robin_forest_visited to 1>>
-	You catch occasional glimpses of the <<person2>><<personsimple>> through the trees, until at last you come to a strange building.
+<<if !Memories.Robin.has("visitedForestShop")>>
+	<<run Memories.Robin.add("visitedForestShop")>>
+	You catch occasional glimpses of the <<person2>><<personSimple>> through the trees, until at last you come to a strange building.
 	<<person1>>
-	<<if $forest_shop_intro isnot 1>>
+	<<if !Memories.Gwylan.has("forestShopIntro")>>
 		<<if !_gwylanStatus.includes("met")>>
 			You hear shuffling inside. A sign on the door says "Open."
 			<br><br>
@@ -1579,7 +1577,7 @@ You arrive at Wolf Street just in time to see the <<personsimple>> disappear int
 		<</if>>
 		<br><br>
 
-		The interior is dark and crowded by tall shelves holding all manner of items. The quiet is broken by a scraping, then a thud. A <<person2>><<personsimple>> holding a stepladder appears at the end of the closest aisle.
+		The interior is dark and crowded by tall shelves holding all manner of items. The quiet is broken by a scraping, then a thud. A <<person2>><<personSimple>> holding a stepladder appears at the end of the closest aisle.
 		<<if !_gwylanStatus.includes("met")>>
 			"Customers!" <<he>> says, dropping the ladder and walking over. <<He>> wipes <<his>> hands on <<his>> apron. "Welcome to my shop."
 			<br><br>
@@ -1602,18 +1600,18 @@ You arrive at Wolf Street just in time to see the <<personsimple>> disappear int
 		<br><br>
 
 		"You brought a friend!" <<person2>><<he>> says, rushing over and grasping Robin's hand in both <<his>> own. "I'm Gwylan. Welcome to my shop."
-		<<if $gwylanRescue?.failed>>
+		<<if $gwylan.rescue?.failed>>
 			<<gwylanRescueApology "shop" "Robin">>
 		<</if>>
 	<</if>>
-	<<set $forest_shop_intro to 1>>
+	<<run Memories.Gwylan.add("forestShopIntro")>>
 	<br><br>
 	<<link [[Next|Robin Forest Shop 5]]>><</link>>
 	<br>
 <<else>>
 	Gwylan greets you as you enter. "I'm glad to see you again," <<person2>><<he>> says, shaking both your and Robin's hand. "Let me know if you need anything."
 
-	<<if $gwylanRescue?.failed>>
+	<<if $gwylan.rescue?.failed>>
 		<<gwylanRescueApology "shop" "Robin">>
 	<</if>>
 	<br><br>
@@ -1629,8 +1627,8 @@ You arrive at Wolf Street just in time to see the <<personsimple>> disappear int
 
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
 <<endevent>><<npc "Robin" 1>><<npc "Gwylan" 2>>
-<<set $gwylanSeen.pushUnique("robin_halloween")>>
-<<set $gwylan.robinShop to true>><<gwylanRobin 5>>
+<<run Memories.Gwylan.add("robinHalloween")>>
+<<run Memories.Gwylan.add("robinVisitedShop")>><<gwylanRobin 5>>
 "Pleased to meet you," Robin says. <<person1>><<He>> holds out the witch hat. "You dropped this."
 <br><br>
 Gwylan smiles. "Thank you," <<person2>><<he>> says. "I just picked up some new clothes."
@@ -1647,13 +1645,13 @@ Gwylan pauses. "You could wear them as such," <<he>> decides. "They're behind th
 <<set $outside to 0>><<set $location to "home">><<effects>>
 <<npc "Robin">><<person1>>
 You bid Gwylan farewell. Together you and Robin walk back to the orphanage.
-<<if $forest_costume.bought>>
-	Robin is <<if $forest_costume.cd>>nervous but<</if>> excited, and clutches the $forest_costume.name costume close to <<his>> chest the entire time.
+<<if $robin.halloween.costumeBeingTriedOn.bought>>
+	Robin is <<if $robin.halloween.costumeBeingTriedOn.crossdressing>>nervous but<</if>> excited, and clutches the $robin.halloween.costumeBeingTriedOn.name costume close to <<his>> chest the entire time.
 <<else>>
-	Robin is excited the whole way, and talks about how cool the Halloween costumes were.
+	Robin is excited the whole way and talks about how cool the Halloween costumes were.
 <</if>>
 <br><br>
-<<unset $forest_costume>><<unset $robin_in_forest_shop>>
+<<unset $robin.halloween.costumeBeingTriedOn>><<unset $robin.outings.inForestShop>>
 
 <<if Time.monthDay is 31 and Time.hour is 16>>
 	Robin sees the orphans gathered in costumes once you reach the main hall. "I'm going to be late. I'd better go change into my costume," <<he>> hurriedly says.
@@ -1671,7 +1669,7 @@ You bid Gwylan farewell. Together you and Robin walk back to the orphanage.
 :: Robin Forest Costume Intro
 
 <<npc "Robin" 1>><<person1>>
-You catch up with Robin, and find <<him>> admiring two outfits. A witch costume for girls and a vampire costume for boys. "They're so authentic," <<he>> says.
+You catch up with Robin and find <<him>> admiring two outfits. A witch costume for girls and a vampire costume for boys. "They're so authentic," <<he>> says.
 <br><br>
 <<robinForestCostumeOptions>>
 
@@ -1679,28 +1677,28 @@ You catch up with Robin, and find <<him>> admiring two outfits. A witch costume 
 
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
 <<switch $phase>>
-	<<case "witch">> <<set $forest_costume to {"name": "witch", "gender": "f"}>>
-	<<case "vampire">> <<set $forest_costume to {"name": "vampire", "gender": "m"}>>
+	<<case "witch">> <<set $robin.halloween.costumeBeingTriedOn to {"name": "witch", "gender": "f"}>>
+	<<case "vampire">> <<set $robin.halloween.costumeBeingTriedOn to {"name": "vampire", "gender": "m"}>>
 <</switch>>
-<<set $forest_costume.cd to (C.npc.Robin.pronoun isnot $forest_costume.gender)>>
+<<set $robin.halloween.costumeBeingTriedOn.crossdressing to (C.npc.Robin.pronoun isnot $robin.halloween.costumeBeingTriedOn.gender)>>
 
-"You should try this on," you say, holding the $forest_costume.name outfit against <<him>>.
+"You should try this on," you say, holding the $robin.halloween.costumeBeingTriedOn.name outfit against <<him>>.
 <br><br>
-<<if $forest_costume.cd>>
-	"But it's for <<print ($forest_costume.gender is "m" ? "boys" : "girls")>>," Robin says.
+<<if $robin.halloween.costumeBeingTriedOn.crossdressing>>
+	"But it's for <<print ($robin.halloween.costumeBeingTriedOn.gender is "m" ? "boys" : "girls")>>," Robin says.
 	<br><br>
 	"So?" you respond. "You're only dressing up for fun."
 	<br><br>
 	<<if C.npc.Robin.love lt 60>>
 		Robin hesitates, then shakes <<his>> head. "It's a really cool outfit," <<he>> says. "But I'd be too embarrassed."
 		<br><br>
-		<<robinForestCostumeOptions $forest_costume.name>>
+		<<robinForestCostumeOptions $robin.halloween.costumeBeingTriedOn.name>>
 		<br>
 	<<else>>
 		Robin hesitates, then takes the outfit. You leave the screen to give <<him>> some privacy.
 		<br><br>
 		"Promise you won't laugh," Robin says after a minute. <<He>> doesn't wait for your response before stepping out,
-		<<switch $forest_costume.name>>
+		<<switch $robin.halloween.costumeBeingTriedOn.name>>
 			<<case "witch">> still adjusting <<his>> hat. The costume is oddly tight around <<his>> waist, giving the impression of feminine contours. It fits well.
 			<<case "vampire">> still adjusting <<his>> collar. It fits well.
 		<</switch>>
@@ -1716,7 +1714,7 @@ You catch up with Robin, and find <<him>> admiring two outfits. A witch costume 
 	"Okay," Robin says, taking the outfit. You leave the screen to give <<him>> some privacy.
 	<br><br>
 	"I'm ready," Robin says after a minute. <<He>> doesn't wait for your response before stepping out,
-	<<switch $forest_costume.name>>
+	<<switch $robin.halloween.costumeBeingTriedOn.name>>
 		<<case "witch">> still adjusting <<his>> hat. The costume is tight around <<his>> waist, and shows off <<his>> feminine contours. It fits well.
 		<<case "vampire">> still adjusting <<his>> collar. It fits well.
 	<</switch>>
@@ -1733,12 +1731,12 @@ You catch up with Robin, and find <<him>> admiring two outfits. A witch costume 
 
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
 
-<<if $forest_costume.cd>>
-	"You make such a <<print ($forest_costume.gender is "m" ? "handsome boy" : "cute girl")>>," you laugh. "It suits you."
+<<if $robin.halloween.costumeBeingTriedOn.crossdressing>>
+	"You make such a <<print ($robin.halloween.costumeBeingTriedOn.gender is "m" ? "handsome boy" : "cute girl")>>," you laugh. "It suits you."
 	<br><br>
 	"No, I don't," <<he>> says, blushing yet smiling.
 <<else>>
-	"You make such a <<print ($forest_costume.gender is "m" ? "handsome" : "cute")>> $forest_costume.name," you laugh. "It suits you."
+	"You make such a <<print ($robin.halloween.costumeBeingTriedOn.gender is "m" ? "handsome" : "cute")>> $robin.halloween.costumeBeingTriedOn.name," you laugh. "It suits you."
 	<br><br>
 	"Does it?" <<he>> asks, smiling.
 <</if>>
@@ -1746,27 +1744,27 @@ You catch up with Robin, and find <<him>> admiring two outfits. A witch costume 
 <br><br>
 
 <<robinForestCostumeBuy>>
-<<robinForestCostumeOptions $forest_costume.name>>
+<<robinForestCostumeOptions $robin.halloween.costumeBeingTriedOn.name>>
 
 :: Robin Forest Costume Compliment
 
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
-"It suits you," you say. "You look like a scary $forest_costume.name."
+"It suits you," you say. "You look like a scary $robin.halloween.costumeBeingTriedOn.name."
 <br><br>
 "Really?" <<he>> asks, smiling.
 <<robinForestCostumePose>>
 <br><br>
 
 <<robinForestCostumeBuy>>
-<<robinForestCostumeOptions $forest_costume.name>>
+<<robinForestCostumeOptions $robin.halloween.costumeBeingTriedOn.name>>
 
 :: Robin Forest Costume Buy
 
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
 "I'm going to buy it," you announce. "You need a proper costume for Halloween."
 <br><br>
-<<if $forest_costume.cd>>
-	"But I can't dress as a <<print ($forest_costume.gender is "m" ? "boy" : "girl")>>," Robin says. "I'm not brave enough."
+<<if $robin.halloween.costumeBeingTriedOn.crossdressing>>
+	"But I can't dress as a <<print ($robin.halloween.costumeBeingTriedOn.gender is "m" ? "boy" : "girl")>>," Robin says. "I'm not brave enough."
 	<br><br>
 	"Yes, you are," you reply. "You like the outfit, don't you?"
 	<br><br>
@@ -1828,13 +1826,13 @@ Robin doesn't say anything more as <<he>> sets out the food. You keep glancing a
 <</if>>
 <br><br>
 
-Robin clears <<his>> throat. "Thank you for coming out with me," <<he>> says. "It's better <<= $robinromance is 1 ? "when I'm with you." : "if I'm not alone.">>"
+Robin clears <<his>> throat. "Thank you for coming out with me," <<he>> says. "It's better <<= $robin.romance ? "when I'm with you." : "if I'm not alone.">>"
 <br><br>
 
 <<link [[Offer to share food|Robin Forest Crash Food]]>><</link>>
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	<br>
-	<<link [[Kiss|Robin Forest Crash Kiss]]>><</link>><<promiscuous1>>
+	<<link [[Kiss|Robin Forest Crash Kiss]]>><</link>><<promiscuityLabel 1>>
 <</if>>
 
 :: Robin Forest Crash Food
@@ -1865,8 +1863,8 @@ You break a piece of bread in half and hand <<him>> the bigger piece. <<He>> smi
 
 <<link [[Go home|Robin Forest Crash Home]]>><</link>>
 <br>
-<<if $robinromance is 1>>
-	<<link [[Kiss|Robin Forest Crash Kiss]]>><</link>><<promiscuous1>><<kissvirginitywarning>>
+<<if $robin.romance>>
+	<<link [[Kiss|Robin Forest Crash Kiss]]>><</link>><<promiscuityLabel 1>><<kissvirginitywarning>>
 	<br>
 <</if>>
 
@@ -1882,11 +1880,11 @@ You only relax when you're safe in Robin's room.
 :: Robin Forest Crash Kiss
 <<effects>>
 
-You lean forwards and kiss Robin. <<He>> kisses back, pulling you closer. "I feel so safe with you," <<he>> says.<<takeKissVirginity "Robin" `($robinromance is 1?"loveInterest":"romantic")`>>
+You lean forwards and kiss Robin. <<He>> kisses back, pulling you closer. "I feel so safe with you," <<he>> says.<<takeKissVirginity "Robin" `($robin.romance?"loveInterest":"romantic")`>>
 <<if _pcKissVirginityTaken>>
 	<br><br>
 <</if>>
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 Heavy footsteps interrupt before you can continue. A hand grabs your hair and yanks you back. You catch a glimpse of Eden's face contorted into a snarl, right before <<npc Eden 2>><<person2>><<he>> slams <<his>> fist into Robin's gut. <<set $edenSeen.pushUnique("robinGutPunch")>>
 <br><br>
@@ -2095,7 +2093,7 @@ After a moment, Robin pulls back.
 <br><br>
 "Who was that?" <<he>> asks. "<<nnpc_He "Eden">> acted like <<nnpc_he "Eden">> knew you."
 <br><br>
-You hesitate, unsure how to explain. Robin waits for an answer. When it becomes apparent you won't—or can't—answer, <<he>> heads to <<his>> bed and <<= $robinconsole is 1 ? "picks up <<his>> controller" : "sits down">>.
+You hesitate, unsure how to explain. Robin waits for an answer. When it becomes apparent you won't—or can't—answer, <<he>> heads to <<his>> bed and <<= $robin.room.hasConsole ? "picks up <<his>> controller" : "sits down">>.
 <br><br>
 <<endevent>>
 
@@ -2125,7 +2123,6 @@ You hesitate, unsure how to explain. Robin waits for an answer. When it becomes 
 <<link [[Next|Eden Robin Caged Caught]]>><<endevent>><</link>>
 
 :: Robin Amusements
-<<set _robin to statusCheck("Robin")>>
 
 <<if $speech_attitude is "meek">>
 	"Would you like to go to the amusements?" you ask.
@@ -2142,15 +2139,15 @@ You hesitate, unsure how to explain. Robin waits for an answer. When it becomes 
 	<<robinoptions>>
 <<else>>
 	<<set $outside to 0>><<set $location to "town">><<effects>>
-	<<set $daily.robin.cinema to 1>>
+	<<set $daily.robin.wentOnOuting to true>>
 	<<robin_amusements_init>>
 	Robin clasps <<his>> hands together. "That would be wonderful," <<he>> says. "I can't wait to see the prizes."
 	<br><br>
 
-	<<if $robinromance is 1>>
-		You walk hand in hand to Starfish Street, and hear the dinging of the machines before you arrive, even over the sound of the waves.
+	<<if $robin.romance>>
+		You walk hand in hand to Starfish Street and hear the dinging of the machines before you arrive, even over the sound of the waves.
 	<<else>>
-		You walk together to Starfish Street, and hear the dinging of the machines before you arrive, even over the sound of the waves.
+		You walk together to Starfish Street and hear the dinging of the machines before you arrive, even over the sound of the waves.
 	<</if>>
 	There's a range of games. Some reward money for winning, others tickets that can be traded in for sweets and knick-knacks.
 	<br><br>
@@ -2159,17 +2156,17 @@ You hesitate, unsure how to explain. Robin waits for an answer. When it becomes 
 	<br><br>
 
 	<<robin_amusements_list>>
-	<<link [[Let Robin decide|Robin Amusements Robin]]>><<set $robin_amusements.choice to $robin_amusements.games.pluck()>><</link>>
+	<<link [[Let Robin decide|Robin Amusements Robin]]>><<set $robin.outings.amusements.choice to $robin.outings.amusements.games.pluck()>><</link>>
 <</if>>
 
 :: Robin Amusements Main
 <<effects>>
 
-<<if $robin_amusements.games.length gte 4>>
+<<if $robin.outings.amusements.games.length gte 4>>
 	"What do you want to play next?" Robin asks.
 	<br><br>
 	<<robin_amusements_list>>
-	<<link [[Let Robin decide|Robin Amusements Robin]]>><<set $robin_amusements.choice to $robin_amusements.games.pluck()>><</link>>
+	<<link [[Let Robin decide|Robin Amusements Robin]]>><<set $robin.outings.amusements.choice to $robin.outings.amusements.games.pluck()>><</link>>
 	<br>
 <<else>>
 	Robin looks at the window, at the clocktower on the promenade.
@@ -2184,35 +2181,35 @@ You hesitate, unsure how to explain. Robin waits for an answer. When it becomes 
 	<br>
 	<i>Small bag of sweets: 50 tickets.</i>
 	<br>
-	You have <span class="gold"><<print $robin_amusements.tickets>></span> tickets.
+	You have <span class="gold"><<print $robin.outings.amusements.tickets>></span> tickets.
 	<br><br>
-	<<if $robin_amusements.tickets lt 50>>
+	<<if $robin.outings.amusements.tickets lt 50>>
 		Unfortunately, you don't have enough tickets for anything.
 		<br><br>
 		You leave the amusements, stepping into the wind.
 		<<robin_amusements_end_links>>
 	<<else>>
-		<<if $robin_amusements.tickets gte 300>>
+		<<if $robin.outings.amusements.tickets gte 300>>
 			<<link [[A giant lollipop for both of you (300 tickets)|Robin Amusements Lollipop 2]]>><<npcincr Robin love 3>><<trauma -6>><<control 6>><</link>><<gglove>><<gcontrol>><<ltrauma>>
 			<br>
 		<</if>>
-		<<if $robin_amusements.tickets gte 150>>
+		<<if $robin.outings.amusements.tickets gte 150>>
 			<<link [[A giant lollipop to share (150 tickets)|Robin Amusements Lollipop]]>><<npcincr Robin love 3>><<trauma -6>><</link>><<gglove>><<ltrauma>>
 			<br>
 		<</if>>
-		<<if $robin_amusements.tickets gte 200>>
+		<<if $robin.outings.amusements.tickets gte 200>>
 			<<link [[A bubble blower each (200 tickets)|Robin Amusements Bubble 2]]>><<npcincr Robin love 3>><</link>><<gglove>>
 			<br>
 		<</if>>
-		<<if $robin_amusements.tickets gte 100>>
+		<<if $robin.outings.amusements.tickets gte 100>>
 			<<link [[A bubble blower to share (100 tickets)|Robin Amusements Bubble]]>><<npcincr Robin love 1>><<stress -6>><</link>><<glove>><<lstress>>
 			<br>
 		<</if>>
-		<<if $robin_amusements.tickets gte 100>>
+		<<if $robin.outings.amusements.tickets gte 100>>
 			<<link [[A small bag of sweets each (100 tickets)|Robin Amusements Sweets 2]]>><<npcincr Robin love 1>><<stress -6>><</link>><<glove>><<lstress>>
 			<br>
 		<</if>>
-		<<if $robin_amusements.tickets gte 50>>
+		<<if $robin.outings.amusements.tickets gte 50>>
 			<<link [[A small bag of sweets to share (50 tickets)|Robin Amusements Sweets]]>><<npcincr Robin love 1>><</link>><<glove>>
 			<br>
 		<</if>>
@@ -2226,33 +2223,33 @@ You hesitate, unsure how to explain. Robin waits for an answer. When it becomes 
 
 Robin walks a loop around the amusements, examining each in turn, before settling on
 
-<<if $robin_amusements.choice is "claw">>
+<<if $robin.outings.amusements.choice is "claw">>
 	the claw machine.
 	<br><br>
 
 	<<link [[Next|Robin Amusements Claw]]>><<money -700 "robin">><<pass 15>><</link>>
 	<br>
-<<elseif $robin_amusements.choice is "coin">>
+<<elseif $robin.outings.amusements.choice is "coin">>
 	the coin pusher.
 	<br><br>
 	<<link [[Next|Robin Amusements Coin]]>><<money -700 "robin">><<pass 15>><</link>>
 	<br>
-<<elseif $robin_amusements.choice is "shooting">>
+<<elseif $robin.outings.amusements.choice is "shooting">>
 	the shooting gallery.
 	<br><br>
 	<<link [[Next|Robin Amusements Shooting]]>><<money -700 "robin">><<pass 15>><</link>>
 	<br>
-<<elseif $robin_amusements.choice is "ring">>
+<<elseif $robin.outings.amusements.choice is "ring">>
 	the ring toss.
 	<br><br>
 	<<link [[Next|Robin Amusements Ring]]>><<money -700 "robin">><<pass 15>><</link>>
 	<br>
-<<elseif $robin_amusements.choice is "slot">>
+<<elseif $robin.outings.amusements.choice is "slot">>
 	the slot machines.
 	<br><br>
 	<<link [[Next|Robin Amusements Slot]]>><<money -700 "robin">><<pass 15>><</link>>
 	<br>
-<<elseif $robin_amusements.choice is "dance">>
+<<elseif $robin.outings.amusements.choice is "dance">>
 	the dance platform.
 	<br><br>
 	<<link [[Next|Robin Amusements Dance]]>><<money -700 "robin">><<pass 15>><</link>>
@@ -2275,7 +2272,7 @@ Robin peers through the glass of a claw machine, at the plush toys within. "Thos
 
 You push a coin into one of the machines, and Robin does likewise beside you. You aim for a toy sat above the others, looking ready to pluck. The claws stutter into motion, travel across the top, and fall to grope the toys below.
 <br><br>
-Robin runs out of coins, and leans against the glass, defeated. You push in your last. This time, the claw has some strength to it. Robin steps back when the claw lifts the toy an inch, as if afraid <<he>>'ll ruin it if too close.
+Robin runs out of coins and leans against the glass, defeated. You push in your last. This time, the claw has some strength to it. Robin steps back when the claw lifts the toy an inch, as if afraid <<he>>'ll ruin it if too close.
 <br><br>
 Robin's gaze remains fixed on the toy as it rises to the top of the machine, carries it across the ceiling,
 <<if random(1, 10) is 10>>
@@ -2306,7 +2303,7 @@ The toy rolls to a stop by your knee.
 
 <<link [[Give it to Robin|Robin Amusements Claw Robin]]>><<npcincr Robin love 1>><</link>><<glove>>
 <br>
-<<link [[Suggest giving it to an orphan|Robin Amusements Claw Orphan]]>><<set $robin_amusements.toy to true>><<npcincr Robin love 1>><</link>><<glove>>
+<<link [[Suggest giving it to an orphan|Robin Amusements Claw Orphan]]>><<set $robin.outings.amusements.toy to true>><<npcincr Robin love 1>><</link>><<glove>>
 <br>
 
 :: Robin Amusements Claw Keep
@@ -2340,7 +2337,7 @@ Robin nods. "It will look nice in your room," <<he>> says.
 <</if>>
 <br><br>
 
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	Robin clasps <<his>> hands together. "Thank you so much," <<he>> says, stepping closer than necessary to take the toy, and planting a kiss on your cheek. "You're too good to me."
 <<else>>
 	Robin clasps <<his>> hands together. "Thank you so much," <<he>> says, taking the toy and holding it close. "You're so kind."
@@ -2392,15 +2389,15 @@ Robin smiles and nods.
 <<if $speech_attitude is "meek">>
 	"I'm sorry I failed you," you say.
 <<elseif $speech_attitude is "bratty">>
-	"Sorry, I'm not good enough," you say.
+	"Sorry I'm not good enough," you say.
 <<else>>
-	"Sorry, I'm not better at it," you say.
+	"Sorry I'm not better at it," you say.
 <</if>>
 <br><br>
 
 Robin puts a reassuring hand on your back. "It's okay! I didn't succeed either. I worry you put too much on yourself."
 
-<<if $robinromance>>
+<<if $robin.romance>>
 	<<He>> presses <<his>> forehead against your shoulder.
 <</if>>
 <br><br>
@@ -2426,7 +2423,7 @@ Robin puts a reassuring hand on your back. "It's okay! I didn't succeed either. 
 	<br><br>
 	"Is your hand okay?" <<he>> asks. "Please don't hurt yourself! We can win next time."
 <<else>>
-	You slap the machine, and hurt your hand. Robin looks alarmed.<<gpain>><<pain 1>>
+	You slap the machine and hurt your hand. Robin looks alarmed.<<gpain>><<pain 1>>
 	<br><br>
 
 	"Please don't hurt yourself!" <<he>> says. "We can win next time."
@@ -2439,14 +2436,14 @@ Robin puts a reassuring hand on your back. "It's okay! I didn't succeed either. 
 :: Robin Amusements Coin
 <<effects>>
 
-You approach the coin pushers with Robin. "This one looks ready to fall," <<he>> says, gesturing at one, and taking the machine beside it.
+You approach the coin pushers with Robin. "This one looks ready to fall," <<he>> says, gesturing at one and taking the machine beside it.
 <br><br>
 
 The coins indeed look ready to fall, but no matter how many additional coins you add, you're never able to get more than a few to fall at once. Robin's luck is no better. <<He>> occasionally dips to check <<his>> winnings, but <<his>> funds grow ever smaller.
 <br><br>
 
-<<if $robinromance>>
-	You crouch to check on yourself, and find more than you were expecting. Almost enough to replace your losses.
+<<if $robin.romance>>
+	You crouch to check on your own and find more than you were expecting. Almost enough to replace your losses.
 	<br><br>
 
 	<<link [[Accept it|Robin Amusements Coin Accept]]>><</link>>
@@ -2454,9 +2451,9 @@ The coins indeed look ready to fall, but no matter how many additional coins you
 	<<link [[Accuse Robin of giving you <<his>> coins|Robin Amusements Coin Accuse]]>><</link>>
 	<br>
 <<else>>
-	You crouch to check on yourself, and find that you've recouped less than half of your losses. Robin hasn't faired much better.
+	You crouch to check on your own and find that you've recouped less than half of your losses. Robin hasn't faired much better.
 	<br><br>
-	The rest of the your coins soon disappear, along with your further meagre winnings. Robin stands back, looking satisfied despite the result.
+	The rest of your coins soon disappear, along with your further meagre winnings. Robin stands back, looking satisfied despite the result.
 	<br><br>
 	"That was fun," <<he>> says. "It's a shame we didn't win more, but we've prepared them for the next person."
 	<br><br>
@@ -2470,7 +2467,7 @@ The coins indeed look ready to fall, but no matter how many additional coins you
 :: Robin Amusements Coin Accept
 <<effects>>
 
-The rest of the your coins soon disappear, along with your further meagre winnings. Robin stands back, looking satisfied despite the result.
+The rest of your coins soon disappear, along with your further meagre winnings. Robin stands back, looking satisfied despite the result.
 <br><br>
 "That was fun," <<he>> says. "It's a shame we didn't win more, but we've prepared them for the next person."
 <br><br>
@@ -2518,16 +2515,16 @@ You approach the shooting gallery. Robin takes one of the guns, eager, and pushe
 	A series of electronic targets spring to life. You take each down almost as soon as they appear, and it's soon clear that Robin isn't quick enough to keep up with you. You're too experienced with the real thing.
 	<br><br>
 
-	When it's over, a long ream of tickets trails across the floor. "You're so good at this," Robin says. "Sorry, I didn't help much." <span class="teal">You win many prize tickets.</span>
+	When it's over, a long ream of tickets trails across the floor. "You're so good at this," Robin says. "Sorry I didn't help much." <span class="teal">You win many prize tickets.</span>
 	<br><br>
-	<<set $robin_amusements.tickets += 100>>
+	<<set $robin.outings.amusements.tickets += 100>>
 <<else>>
 	A series of electronic targets spring to life. Together, you and Robin take down each target in turn, though they come thick and fast, and you notice you're missing hits.
 	<br><br>
 
 	The game ends, and a ream of tickets emerges from the machine. "That was fun," Robin says. <span class="blue">You win some prize tickets.</span>
 	<br><br>
-	<<set $robin_amusements.tickets += 50>>
+	<<set $robin.outings.amusements.tickets += 50>>
 <</if>>
 
 
@@ -2554,7 +2551,7 @@ Robin pushes a coin into the ring toss machine, and a number of rings roll to <<
 
 	The music reaches a crescendo, and the pins retract, leaving the rings to slide down into the machine. Robin looks up at the score, and a modest line of tickets emerges by your knees. <span class="blue">You win some prize tickets.</span>
 	<br><br>
-	<<set $robin_amusements.tickets += 50>>
+	<<set $robin.outings.amusements.tickets += 50>>
 
 	<<link [[Next|Robin Amusements Main]]>><</link>>
 	<br>
@@ -2568,7 +2565,7 @@ You throw your rings at the top pin on Robin's side of the machine. It's a bit m
 
 The pins retract, leaving the rings to slide down into the machine. Robin looks up at the score, and a considerable line of tickets emerges by your knees. <span class="green">You win a lot of prize tickets.</span>
 <br><br>
-<<set $robin_amusements.tickets += 150>>
+<<set $robin.outings.amusements.tickets += 150>>
 
 Robin applauds. "I usually do best at ring toss," Robin says. "When I come with my friends. But you're so much better than anyone."
 <br><br>
@@ -2585,7 +2582,7 @@ You focus on filling the rings on your side, landing each one. The music reaches
 
 Robin looks up at the score, and a long line of tickets emerges by your knees. <span class="teal">You win many prize tickets.</span>
 <br><br>
-<<set $robin_amusements.tickets += 100>>
+<<set $robin.outings.amusements.tickets += 100>>
 
 Robin looks at the tickets with awe. "You're so good! I'll have to pay more attention to how you throw."
 <br><br>
@@ -2619,7 +2616,7 @@ They come to a stop on a <<robin_amusements_slots_stop>>, <<robin_amusements_slo
 	<br><br>
 	"The machine says there's <span class="gold">£200</span> here." <<He>> says. "It's heavy."<<gdom>><<npcincr Robin dom 1>>
 	<br><br>
-	<<set $robin_amusements.slot_win to 1>>
+	<<set $robin.outings.amusements.slotWin to true>>
 	<<link [[Next|Robin Amusements Main]]>><</link>>
 	<br>
 <<else>>
@@ -2670,7 +2667,7 @@ Music begins, and the figures on the screen tap their feet. Arrows scroll down t
 		<<link [[Lick Robin's face|Robin Amusements Dance Lick]]>><<npcincr Robin lust 1>><</link>><<wolfgirl>><<glust>>
 		<br>
 	<</if>>
-	<<if $robinromance is 1>>
+	<<if $robin.romance>>
 		<<link [[Kiss|Robin Amusements Dance Kiss]]>><<npcincr Robin love 1>><<npcincr Robin lust 1>><</link>><<kissvirginitywarning>><<glust>><<glove>>
 	<</if>>
 <<else>>
@@ -2682,7 +2679,7 @@ Music begins, and the figures on the screen tap their feet. Arrows scroll down t
 
 	<span class="blue">You win some prize tickets.</span>
 	<br><br>
-	<<set $robin_amusements.tickets += 50>>
+	<<set $robin.outings.amusements.tickets += 50>>
 	<<link [[Next|Robin Amusements Main]]>><</link>>
 	<br>
 <</if>>
@@ -2705,7 +2702,7 @@ Music begins, and the figures on the screen tap their feet. Arrows scroll down t
 A ream of tickets emerge from the machine. <span class="teal">You win many prize tickets.</span>
 <br><br>
 
-<<set $robin_amusements.tickets += 100>>
+<<set $robin.outings.amusements.tickets += 100>>
 
 <<link [[Next|Robin Amusements Main]]>><</link>>
 <br>
@@ -2719,7 +2716,7 @@ You rise to your feet. Robin rolls to get out of your way, then does likewise.
 A ream of tickets emerge from the machine. <span class="teal">You win many prize tickets.</span>
 <br><br>
 
-<<set $robin_amusements.tickets += 100>>
+<<set $robin.outings.amusements.tickets += 100>>
 
 <<link [[Next|Robin Amusements Main]]>><</link>>
 <br>
@@ -2733,7 +2730,7 @@ You assault Robin's face with a barrage of licks. <<He>> starts giggling. "Why a
 A ream of tickets emerge from the machine. <span class="teal">You win many prize tickets.</span>
 <br><br>
 
-<<set $robin_amusements.tickets += 100>>
+<<set $robin.outings.amusements.tickets += 100>>
 
 <<link [[Next|Robin Amusements Main]]>><</link>>
 <br>
@@ -2751,7 +2748,7 @@ You lean forwards, and plant a kiss on Robin's lips. You both close your eyes fo
 "Sorry," Robin says. <<He>> pulls away, and you both rise to your feet as a ream of tickets emerges from the machine. <span class="teal">You win many prize tickets.</span>
 <br><br>
 
-<<set $robin_amusements.tickets += 100>>
+<<set $robin.outings.amusements.tickets += 100>>
 
 <<link [[Next|Robin Amusements Main]]>><</link>>
 <br>
@@ -2776,7 +2773,7 @@ You trade 150 tickets for a giant lollipop. Robin laughs at its size as you walk
 :: Robin Amusements Bubble 2
 <<effects>>
 
-You trade 200 tickets for a bubble blower each, and walk onto the promenade. Robin stands at the edge, and blows bubbles out over the sea. You stand beside <<him>>, and do likewise. The sea answers with a playful spray. Robin laughs, and blows all the harder.
+You trade 200 tickets for a bubble blower each, then walk onto the promenade. Robin stands at the edge and blows bubbles out over the sea. You stand beside <<him>> and do likewise. The sea answers with a playful spray. Robin laughs and blows all the harder.
 <br><br>
 
 <<robin_amusements_end_links>>
@@ -2784,7 +2781,7 @@ You trade 200 tickets for a bubble blower each, and walk onto the promenade. Rob
 :: Robin Amusements Bubble
 <<effects>>
 
-You trade 100 tickets for a bubble blower, and walk onto the promenade. Robin is careful to make sure you get plenty of time with it, despite being eager to have a go <<himself>>. <<He>> blows bubbles out over the sea, and the sea answers with a playful spray. Robin laughs, and blows all the harder.
+You trade 100 tickets for a bubble blower, then walk onto the promenade. Robin is careful to make sure you get plenty of time with it, despite being eager to have a go <<himself>>. <<He>> blows bubbles out over the sea, and the sea answers with a playful spray. Robin laughs and blows all the harder.
 <br><br>
 
 <<robin_amusements_end_links>>
@@ -2835,9 +2832,9 @@ looks at you.
 
 <<link [[Deluxe sandwich (Expensive)|Robin Amusements Cafe Sandwich]]>><<trauma -6>><<stress -6>><</link>><<ltrauma>><<lstress>>
 <br>
-<<link [[Scones (Not so expensive)|Robin Amusements Cafe Scones]]>><<set $robinmoney += 20>><<trauma -6>><<stress -6>><</link>><<ltrauma>><<lstress>>
+<<link [[Scones (Not so expensive)|Robin Amusements Cafe Scones]]>><<set $robin.money.savings += 20>><<trauma -6>><<stress -6>><</link>><<ltrauma>><<lstress>>
 <br>
-<<link [[Salad (Relatively cheap)|Robin Amusements Cafe Salad]]>><<set $robinmoney += 40>><<trauma -6>><<stress -6>><</link>><<ltrauma>><<lstress>>
+<<link [[Salad (Relatively cheap)|Robin Amusements Cafe Salad]]>><<set $robin.money.savings += 40>><<trauma -6>><<stress -6>><</link>><<ltrauma>><<lstress>>
 <br>
 
 :: Robin Amusements Cafe Sandwich
@@ -2862,7 +2859,7 @@ Robin places <<his>> cutlery on the plate when finished.
 <br>
 <<link [[Thank Robin for the meal|Robin Amusements Cafe Meal]]>><<npcincr Robin love 1>><</link>><<glove>>
 <br>
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	<<link [[Thank Robin for the date|Robin Amusements Cafe Date]]>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<glove>><<gdom>>
 	<br>
 <</if>>
@@ -2886,7 +2883,7 @@ Robin seems to enjoy <<his>> sandwich, as well as the accompanying chips. <<He>>
 <br>
 <<link [[Thank Robin for the meal|Robin Amusements Cafe Meal]]>><<npcincr Robin love 1>><</link>><<glove>>
 <br>
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	<<link [[Thank Robin for the date|Robin Amusements Cafe Date]]>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<glove>><<gdom>>
 	<br>
 <</if>>
@@ -2910,7 +2907,7 @@ Robin seems to enjoy <<his>> sandwich, as well as the accompanying chips. Robin 
 <br>
 <<link [[Thank Robin for the meal|Robin Amusements Cafe Meal]]>><<npcincr Robin love 1>><</link>><<glove>>
 <br>
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	<<link [[Thank Robin for the date|Robin Amusements Cafe Date]]>><<npcincr Robin love 1>><<npcincr Robin dom 1>><</link>><<glove>><<gdom>>
 	<br>
 <</if>>
@@ -2960,7 +2957,7 @@ Robin smiles, and dabs <<his>> mouth with a napkin. "You're welcome!" <<he>> say
 <<if C.npc.Robin.dom gte 50>>
 	Robin smiles and meets your gaze. <<He>> reaches across the table, and rests a gentle hand on yours.
 <<else>>
-	Robin smiles, and tries to meet your gaze, but can't manage it.
+	Robin smiles and tries to meet your gaze, but can't manage it.
 <</if>>
 <br><br>
 
@@ -2979,12 +2976,12 @@ Robin tips out <<his>> winnings to pay for the meal. The one pound coins clatter
 flashes a knowing smile.
 <br><br>
 
-<<if $robinromance is 1>>
+<<if $robin.romance>>
 	Bill paid, you return to the orphanage with Robin, hand in hand.
 <<else>>
 	Bill paid, you return to the orphanage with Robin.
 <</if>>
-<<if $robin_amusements.toy>>
+<<if $robin.outings.amusements.toy>>
 	You make a detour to deliver the toy you won from the claw machine to the orphans. Robin seems as happy as they.<<ghope>><<hope 1>>
 	<br><br>
 <</if>>
@@ -3010,8 +3007,8 @@ You find Robin's room as you left it.
 Robin opens <<his>> mouth, then closes it and nods. "You're right. Let's get back to the orphanage."
 <br><br>
 
-<<if $robin_amusements.toy>>
-	<<if $robinromance is 1>>
+<<if $robin.outings.amusements.toy>>
+	<<if $robin.romance>>
 		You return to the orphanage with Robin, hand in hand.
 	<<else>>
 		You return to the orphanage with robin.
@@ -3021,7 +3018,7 @@ Robin opens <<his>> mouth, then closes it and nods. "You're right. Let's get bac
 	<<His>> room is as you left it.
 	<br><br>
 <<else>>
-	<<if $robinromance is 1>>
+	<<if $robin.romance>>
 		You return to the orphanage with Robin, hand in hand. <<His>> room is as you left it.
 	<<else>>
 		You return to the orphanage with robin. <<His>> room is as you left it.

@@ -18,7 +18,7 @@ You shake your head. <<He>> holds open the door for you, and you leave the offic
 :: Pregnancy Discussion
 
 <<set $outside to 0>><<set $location to "town">><<effects>>
-<<if !$harperSeen?.includes("hospital")>>
+<<if !Memories.Harper.has("metAsDoctor")>>
 	<<harper_intro>>
 <<else>>
 	<<if $firstOption is undefined>><<set $firstOption to true>><</if>>
@@ -78,13 +78,13 @@ You pull out the small container <<he>> gave you. <<He>> looks inside. Seeming s
 		<<set _paleAmount++>>
 	<</if>>
 <</for>>
-<<if $wraith.state and _wraithMessage is true>>
-	<<set $wraith.offspring to "sold">>
-	<<set $wraithCompoundChance to ($wraithCompoundChance ? $wraithCompoundChance += 10 : 10)>>
-	<<if $wraithAngerCooldown>>
-		<<set $wraithAngerCooldown += (15 * _paleAmount)>>
+<<if $ivoryWraith.state and _wraithMessage is true>>
+	<<set $ivoryWraith.offspring.status to "sold">>
+	<<set $ivoryWraith.compound.chance to ($ivoryWraith.compound.chance ? $ivoryWraith.compound.chance += 10 : 10)>>
+	<<if $ivoryWraith.offspring.angerDaysLeft>>
+		<<set $ivoryWraith.offspring.angerDaysLeft += (15 * _paleAmount)>>
 	<<else>>
-		<<set $wraithAngerCooldown to (15 * _paleAmount)>>
+		<<set $ivoryWraith.offspring.angerDaysLeft to (15 * _paleAmount)>>
 	<</if>>
 	You feel a sudden sense of dread and regret as you watch your pale <<pluralise _paleAmount "child">> slip out of your reach. <<gobsession _paleAmount>>
 	<br><br>
@@ -200,7 +200,7 @@ Harper stares unblinking at your <<= _vaginaFuta ? "<<genitals>>" : "<<bottom>>"
 <<set _newlyBirthed to {}>>
 <<set _allSeen to $pregnancyStats.parasiteTypesSeen.length + $pregnancyStats.parasiteVariantsSeen.length>>
 
-<<if $harperSeen?.includes("hospital")>>
+<<if Memories.Harper.has("metAsDoctor")>>
 	Following the directions from Doctor Harper, you
 <<else>>
 	You
@@ -517,12 +517,12 @@ You feel yourself being lifted. You hear a voice, but the words don't make sense
 <<npc "Harper">><<person1>>
 <<setKnowsAboutPregnancy "pc" "Harper">>
 
-<<if !$harperSeen.includes("hospital")>>
+<<if !Memories.Harper.has("metAsDoctor")>>
 	<<if $phase is 1>>
-		You awaken in a hospital bed. Several blurry figures move around. One leans closer, <<his>> features coalescing into those of a young <<personsimple>>.
-		<<if $harperSeen.includes("livestock")>>
+		You awaken in a hospital bed. Several blurry figures move around. One leans closer, <<his>> features coalescing into those of a young <<personSimple>>.
+		<<if Memories.Harper.has("metAtRemysFarm")>>
 			It's the doctor from the farm. The one who experimented on you. "I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face. "Please don't be alarmed, but your waters have broken. You're in the hospital."
-		<<elseif $harperSeen.includes("party")>>
+		<<elseif Memories.Harper.has("metAtAverysParty")>>
 			It's the doctor from Avery's party. The one with the pink powder. "I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile. "Please don't be alarmed, but your waters have broken. You're in the hospital."
 		<<else>>
 			"I'm Doctor Harper," <<he>> says, brushing <<his>> blond fringe away from <<his>> eyes. "Please don't be alarmed, but your waters have broken. You're in the hospital." <<Hes>> young for a doctor, can't be older than 25.
@@ -531,10 +531,10 @@ You feel yourself being lifted. You hear a voice, but the words don't make sense
 		The receptionist nods. "Please take a seat, the doctor will be right with you."
 		<br><br>
 
-		You don't need to wait long. A young <<personsimple>> dressed like a doctor arrives.
-		<<if $harperSeen.includes("livestock")>>
+		You don't need to wait long. A young <<personSimple>> dressed like a doctor arrives.
+		<<if Memories.Harper.has("metAtRemysFarm")>>
 			It's the doctor from the farm. The one who experimented on you. "I'm Doctor Harper," <<he>> says. There's no recognition on <<his>> face. "We've prepared a bed for you. This way."
-		<<elseif $harperSeen.includes("party")>>
+		<<elseif Memories.Harper.has("metAtAverysParty")>>
 			It's the doctor from Avery's party. The one with the pink powder. "I'm Doctor Harper," <<he>> says. <<He>> dons an innocent smile. "We've prepared a bed for you. This way."
 		<<else>>
 			"I'm Doctor Harper," <<he>> says, brushing <<his>> blond fringe away from <<his>> eyes. "We've prepared a bed for you. This way." <<Hes>> young for a doctor, can't be older than 25.
@@ -544,7 +544,7 @@ You feel yourself being lifted. You hear a voice, but the words don't make sense
 		<<He>> leads you through the hospital, to a room in the labour ward. A midwife adjusts a machine by the bed.
 	<</if>>
 
-	<<set $harperSeen.pushUnique("hospital")>>
+	<<run Memories.Harper.add("metAsDoctor")>>
 <<else>>
 	<<if $phase is 1>>
 		You awaken in a hospital bed. Several blurry figures move around. One leans closer, <<his>> features coalescing into those of Doctor Harper. "Please don't be alarmed, but your waters have broken. You're in the hospital."
@@ -585,7 +585,10 @@ The midwife places a mask over your face. You feel your consciousness fade. Seve
 <br><br>
 
 <<set _pregnancy to getLabouringPregnancy("pc")>>
-<<set $alex_pregnancy to _pregnancy?.possibleDonors.length is 1 and _pregnancy?.donor is "Alex">>
+<<set $alex.birth.hospitalBabiesAreAlexs to _pregnancy?.possibleDonors.length is 1 and _pregnancy?.donor is "Alex">>
+<<if $alex.birth.hospitalBabiesAreAlexs and C.npc.Alex.pregnancy.pcKnowledge is true>>
+	<<set $alex.birth.alexKnewHospitalBabies to true>>
+<</if>>
 
 <<set _timeCalc to birthLaborTime()>>
 
@@ -607,7 +610,7 @@ The midwife places a mask over your face. You feel your consciousness fade. Seve
 	<<case "wolf">>
 		Harper's voice floats through the fog. "Not human. This will be an abnormal delivery. Follow my instructions to the letter..."
 		<br><br>
-		<<link [[Next (<<print getTimeString(_timeCalc)>>)| Pregnancy Birth Hospital Wolf]]>><<endevent>><<pass _timeCalc>><</link>>
+		<<link [[Next (<<print getTimeString(_timeCalc)>>)| Pregnancy Birth Hospital Wolf]]>><<endevent>><<unset $alex.birth.hospitalBabiesAreAlexs $alex.birth.rescuedPcInLabour $alex.birth.calledAmbulanceForPc>><<pass _timeCalc>><</link>>
 <</switch>>
 
 :: Pregnancy Birth Hospital 3
@@ -734,20 +737,20 @@ The midwife places a mask over your face. You feel your consciousness fade. Seve
 <</if>>
 "Someone's waiting for you.
 
-<<if $alex_pregnancy>>
+<<if $alex.birth.hospitalBabiesAreAlexs>>
 
 	<<if C.npc.Alex.pregnancy.nursery is true>>
 		Your <<nnpc_girlfriend "Alex">> I think."
 		<br><br>
 
-		<<link [[Next|Pregnancy Birth Hospital Alex]]>><</link>>
+		<<link [[Next|Pregnancy Birth Hospital Alex]]>><<unset $alex.birth.hospitalBabiesAreAlexs $alex.birth.calledAmbulanceForPc $alex.birth.alexKnewHospitalBabies>><</link>>
 
 	<<else>>
 		<<set C.npc.Alex.pregnancy.hospitalBirth to true>>
 		Your <<nnpc_mum "Bailey">> I think."
 		<br><br>
 
-		<<link [[Next|Pregnancy Birth Hospital 6]]>><<endevent>><</link>>
+		<<link [[Next|Pregnancy Birth Hospital 6]]>><<endevent>><<unset $alex.birth.hospitalBabiesAreAlexs $alex.birth.rescuedPcInLabour>><</link>>
 
 	<</if>>
 
@@ -755,7 +758,7 @@ The midwife places a mask over your face. You feel your consciousness fade. Seve
 	Your <<nnpc_mum "Bailey">> I think."
 	<br><br>
 
-	<<link [[Next|Pregnancy Birth Hospital 6]]>><<endevent>><</link>>
+	<<link [[Next|Pregnancy Birth Hospital 6]]>><<endevent>><<unset $alex.birth.hospitalBabiesAreAlexs $alex.birth.rescuedPcInLabour $alex.birth.calledAmbulanceForPc>><</link>>
 <</if>>
 
 :: Pregnancy Birth Hospital 6
@@ -785,7 +788,7 @@ The engine comes to life.
 <<else>>
 	"You're an irresponsible slut," <<he>> says. "Remember that if I have to intervene in the care of your offspring, it'll cost you an extra <span class="red">£100</span> a week.<<if $litter_size gte 2>> Each.<</if>>"
 <</if>>
-<<if $baileydefeatedchain gte 3>>
+<<if $bailey.fights.pcWinsSinceLastPaid gte 3>>
 	You see <<him>> sneer, but only for a brief instant. "I'd rather not make someone else take care of your twerps, but if you keep being a difficult little shit, don't think you'll be allowed to see them again."
 <</if>>
 <br><br>
@@ -868,7 +871,7 @@ You arrive at Domus Street. Bailey holds open the car door for you.
 	<br><br>
 <</if>>
 
-<<if isRentDue() or isBaileyLookingForPlayer() or $rentPregInterruption>>
+<<if isRentDue() or isBaileyLookingForPlayer() or $bailey.rent.labourInterruption>>
 	<<link [[Next|Rent Pregnant Return]]>><<unset $first_birth>><<endevent>><<set $ward_unlocked to true>><<unset $bornChildrenIds>><</link>>
 <<else>>
 	<<link [[Next|Orphanage]]>><<unset $litter_size>><<unset $first_birth>><<endevent>><<set $ward_unlocked to true>><<unset $bornChildrenIds>><</link>>
@@ -902,7 +905,7 @@ You awaken again. You hang limp between two figures. The branches of the forest 
 <<location "forest">><<effects>>
 You hit the ground. A pair of footsteps rush away from you.
 <br><br>
-<<if $syndromewolves is 1>>
+<<if $wolfPack.standing.stockholm>>
 	You remember this smell. You're outside the wolf cave.
 <<else>>
 	You're outside a cave. It's shelter, at least. You stumble inside.
@@ -915,7 +918,7 @@ You hit the ground. A pair of footsteps rush away from you.
 <<location "forest">><<effects>>
 The movement stops. You feel yourself being lowered onto something soft.
 <br><br>
-<<if $syndromewolves is 1>>
+<<if $wolfPack.standing.stockholm>>
 	You remember this smell. You're in the wolf cave.
 <<else>>
 	You're in a cave. It's shelter, at least.
@@ -925,9 +928,9 @@ The movement stops. You feel yourself being lowered onto something soft.
 
 
 :: Pregnancy Birth Forest Shop Rescue
-<<set $outside to 0>><<set $location to "forest_shop_garden">><<effects>><<run statusCheck("Gwylan")>>
+<<set $outside to 0>><<set $location to "forest_shop_garden">><<effects>>
 <<npc Gwylan>><<person1>>
-<<if $gwylanSeen.includes("garden")>>
+<<if Memories.Gwylan.has("gardenSeen")>>
 	You awaken in Gwylan's garden. <<He>> scrambles around, gathering things and placing them nearby.
 <<else>>
 	You awaken to the smell of roses.
@@ -948,7 +951,7 @@ The movement stops. You feel yourself being lowered onto something soft.
 <</if>>
 <br><br>
 
-Upon noticing that you're awake, <<he>> smiles at you, and kneels down. "Stay here, don't forget to breathe. You're going to be alright. I promise." <<He>> takes your hand and squeezes it before running off again. <<takeHandholdingVirginity "Gwylan" "consensual">>
+Upon noticing that you're awake, <<he>> smiles at you, and kneels down. "Stay here, don't forget to breathe. You're going to be alright. I promise." <<He>> takes your hand and squeezes it before running off again. <<holdHands "Gwylan" "consensual">>
 <br><br>
 
 <<link [[Next|Pregnancy Birth Forest Shop]]>><<endevent>><</link>>
@@ -956,13 +959,13 @@ Upon noticing that you're awake, <<he>> smiles at you, and kneels down. "Stay he
 :: Pregnancy Birth Forest Shop
 /* Forest shop birth (human). Gwylan delivers with herbs. 3-4 = the birth.
    Shares prose with the hospital chain via pregnancy-widgets.twee. */
-<<set $outside to 0>><<set $location to "forest_shop_garden">><<effects>><<run statusCheck("Gwylan")>>
+<<set $outside to 0>><<set $location to "forest_shop_garden">><<effects>>
 <<set $first_birth to !$pregnancyStats.humanToysUnlocked>>
 <<npc Gwylan>><<person1>>
 <<setKnowsAboutPregnancy "pc" "Gwylan">>
 
 You do your best to stay calm, but panic starts to set in.
-<<if $gwylanSeen.includes("ritual_beast")>>
+<<if Memories.Gwylan.has("ritualBeast")>>
 	You know Gwylan can be clumsy, but <<he>> always seems to know what <<hes>> doing.
 <<else>>
 	Does Gwylan really know anything about this?
@@ -982,7 +985,7 @@ Your panic is snuffed as <<he>> returns with a heap of pillows, towels, and a ba
 <br>
 
 :: Pregnancy Birth Forest Shop 2
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $phase is 1>>
 	You spit it out into Gwylan's hand. <<He>> doesn't seem bothered at all, and simply sticks the next one in your mouth.
@@ -1009,7 +1012,7 @@ You start chewing. It tastes warm. You feel your body start to relax. <<pain -8>
 <</if>>
 <br><br>
 
-<<He>> dons a pair of gloves and a medical mask, and slides over a bucket full of water. <<He>> dips a few towels in, placing one on your forehead, and using another to start cleaning you. You're astounded by how fast <<hes>> working.
+<<He>> dons a pair of gloves and a medical mask and slides over a bucket full of water. <<He>> dips a few towels in, placing one on your forehead, and using another to start cleaning you. You're astounded by how fast <<hes>> working.
 <<wash>><<undress "forest_shop_birth">>
 <br><br>
 
@@ -1019,7 +1022,7 @@ You start chewing. It tastes warm. You feel your body start to relax. <<pain -8>
 <br>
 
 :: Pregnancy Birth Forest Shop 3
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	<<switch $speech_attitude>>
 		<<case "meek">>"Shouldn't I be seeing a doctor?!" You ask.
@@ -1115,7 +1118,7 @@ You hear that familiar humming again.
 <<birthUi "pc" "forest_shop" "home" "Pregnancy Birth Forest Shop 5" _time>>
 
 :: Pregnancy Birth Forest Shop 5
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<childSelect `getChildrenOf($recentBirthId).last().childId`>>
 <<if $litter_size is 1>>
 	You cradle your baby for a while longer, enjoying <<childhis>> tiny breaths and movements. <<childHe>> spends most of the time sleeping, but opens <<childhis>> eyes occasionally and gazes into yours.
@@ -1249,7 +1252,7 @@ The engine comes to life.
 <<else>>
 	"You're an irresponsible slut," <<he>> says. "Remember that if I have to intervene in the care of your offspring, it'll cost you an extra <span class="red">£100</span> a week.<<if $litter_size gte 2>> Each.<</if>>"
 <</if>>
-<<if $baileydefeatedchain gte 3>>
+<<if $bailey.fights.pcWinsSinceLastPaid gte 3>>
 	You see <<him>> sneer, but only for a brief instant. "I'd rather not make someone else take care of your twerps, but if you keep being a difficult little shit, don't think you'll be allowed to see them again."
 <</if>>
 <br><br>
@@ -1307,7 +1310,7 @@ You arrive at Domus Street. Bailey holds open the car door for you.
 <br>
 
 :: Pregnancy Birth Forest Shop Wolf
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<endevent>>
 <<npc Gwylan>><<person1>>
 
@@ -1329,7 +1332,7 @@ You awaken wrapped up tightly in blankets. Your eyes open slowly. Gwylan stands 
 <<birthUi "pc" "forest_shop" "wolf_cave" "Pregnancy Birth Forest Shop Wolf 2" _time>>
 
 :: Pregnancy Birth Forest Shop Wolf 2
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 You cradle your pups for a while longer, enjoying their tiny breaths and movements. Gwylan rubs your shoulders.
 
@@ -1342,7 +1345,7 @@ You want nothing more than to hold them, but you find yourself dozing all the sa
 <br>
 
 :: Pregnancy Birth Forest Shop Wolf 3
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 Gwylan shares some tea with you, and the two of you spend some time chatting. <<He>> has a lot to say about the joy of raising children. <<stress -6>><<llstress>>
 <br><br>
@@ -1389,7 +1392,7 @@ Player spends time looking after and feeding their children.
 Player re-equips clothes.
 <<clotheson>>
 <br><br>
-<<if $syndromewolves isnot 1>>
+<<if !$wolfPack.standing.stockholm>>
 	<<if animalSexEnabledForType("wolf")>>
 		<span class="red"><i>After giving birth to pups of your own, you see they're just cute animals.</i> You've gained the "Stockholm Syndrome: Wolves" trait.</span>
 		<br><br>
@@ -1397,13 +1400,9 @@ Player re-equips clothes.
 		<span class="red"><i>After giving birth to pups of your own, you see they're just cute monsters.</i> You've gained the "Stockholm Syndrome: Wolf People" trait.</span>
 		<br><br>
 	<</if>>
-	<<set $syndromewolves to 1>>
-	<<set $wolfevent to 0>>
-	<<set $wolfstate to "cave">>
-	<<set $wolfpackferocity to 10>>
-	<<set $wolfpackharmony to 10>>
+	<<joinWolfPack>>
 <</if>>
-<<link [[Next (24:00)|Wolf Cave]]>><<pass 15>><<endevent>><<set $wolfevent to 0>><</link>>
+<<link [[Next (24:00)|Wolf Cave]]>><<pass 15>><<endevent>><<set $wolfPack.eventDue to false>><</link>>
 /*Player giving birth ends here*/
 
 /*ToDo: Pregnancy Story Content: add in additional location*/
@@ -1621,12 +1620,12 @@ You strip and lie down.
 			<<elseif pregnancyProgress(_pregnancy) gte 0.7>>
 			/*28-32 weeks */
 				<<if !_multiple>>
-					"Look, there's movement," the doctor says. "Can you see the fingers?" You look at the screen, and see a hand. It almost looks like it is waving at you. You can feel what you see on the screen as well, happening inside your body. <<llstress>><<stress -7>>
+					"Look, there's movement," the doctor says. "Can you see the fingers?" You look at the screen and see a hand. It almost looks like it is waving at you. You can feel what you see on the screen as well, happening inside your body. <<llstress>><<stress -7>>
 					<br><br>
 
 					"Your child is growing well," Harper continues. "Make sure to take healthy choices right now. The baby's growth depends entirely on your body, and taking care of it will assure a healthy development."
 				<<else>>
-					"Look, there's movement," the doctor says. "Can you see the fingers?" You look at the screen, and see a pair of hands. It almost looks like one of them is waving at you. You can feel what you see on the screen as well, happening inside your body.<<llstress>><<stress -7>>
+					"Look, there's movement," the doctor says. "Can you see the fingers?" You look at the screen and see a pair of hands. It almost looks like one of them is waving at you. You can feel what you see on the screen as well, happening inside your body.<<llstress>><<stress -7>>
 					<br><br>
 					"Your children are growing well," Harper continues. "Make sure to take healthy choices right now. The babies' growth depends entirely on your body, and taking care of it will assure a healthy development."
 				<</if>>
@@ -1741,12 +1740,12 @@ You strip and lie down.
 			<<elseif pregnancyProgress(_pregnancy) gte 0.7>>
 			/*28-32 weeks */
 				<<if !_multiple>>
-					"Look, there's movement," the doctor says. "Can you see the toes?" You look at the screen, and see a paw. It almost looks like it is waving at you. You can feel what you see on the screen as well, happening inside your body. <<llstress>><<stress -7>>
+					"Look, there's movement," the doctor says. "Can you see the toes?" You look at the screen and see a paw. It almost looks like it is waving at you. You can feel what you see on the screen as well, happening inside your body. <<llstress>><<stress -7>>
 					<br><br>
 
 					"Your child is growing well," Harper continues. "Make sure to take healthy choices right now. The baby's growth depends entirely on your body, and taking care of it will assure a healthy development. It's especially important that you take care with such an unusual pregnancy."
 				<<else>>
-					"Look, there's movement," the doctor says. "Can you see the toes?" You look at the screen, and see a pair of paws. It almost looks like one of them is waving at you. You can feel what you see on the screen as well, happening inside your body.<<llstress>><<stress -7>>
+					"Look, there's movement," the doctor says. "Can you see the toes?" You look at the screen and see a pair of paws. It almost looks like one of them is waving at you. You can feel what you see on the screen as well, happening inside your body.<<llstress>><<stress -7>>
 					<br><br>
 					"Your children are growing well," Harper continues. "Make sure to take healthy choices right now. The babies' growth depends entirely on your body, and taking care of it will assure a healthy development. It's especially important that you take care with such an unusual pregnancy."
 				<</if>>
@@ -1881,9 +1880,9 @@ You thank Doctor Harper for the scan as <<he>> hands you a warm towel. You wipe 
 <<npc "Alex">>
 <<childSelect `getChildrenOf($recentBirthId).last().childId`>>
 
-<<if $alexRescued>>
+<<if $alex.birth.rescuedPcInLabour>>
 	Alex taps <<his>> foot as <<he>> waits for you in the hospital foyer. <<He>> runs over to you, very nearly knocking you over. "Partner! I'm so glad you're alright. You know how to scare a farm<<nnpc_gendery "Alex">>."
-	<<unset $alexRescued>>
+	<<unset $alex.birth.rescuedPcInLabour>>
 <<else>>
 	Alex waits for you in the hospital foyer. <<He>> smiles when <<he>> sees you. "Hey, I got a call from the hospital saying that you were in labour. I got here as fast as I could."
 <</if>>
@@ -1952,7 +1951,6 @@ Alex laughs. "I know, dummy. You didn't really think I would do that, do you?" <
 :: Pregnancy Birth Hospital Alex 3
 /*This part may only happen if the player first birth was at the hospital*/
 <<effects>>
-<<set _alex to statusCheck("Alex")>>
 
 "Hold on just a sec," a voice says from behind. <span class="red">It's Bailey.</span>
 <br>
@@ -1998,7 +1996,6 @@ A long and deafening silence fills the environment. Bailey keeps staring at you 
 
 :: Pregnancy Birth Hospital Alex 5
 <<effects>>
-<<set _alex to statusCheck("Alex")>>
 <<loadNPC 0 "alexs_parent1">>
 <<npc "Alex" 2>><<person2>>
 
@@ -2062,4 +2059,4 @@ Alex helps you leave the vehicle and take your <<print $litter_size > 1 ? "child
 
 <</if>>
 
-<<link [[Next|Farm Work]]>><<endevent>><<unset $litter_size>><<unset $alex_pregnancy>><</link>>
+<<link [[Next|Farm Work]]>><<endevent>><<unset $litter_size>><</link>>

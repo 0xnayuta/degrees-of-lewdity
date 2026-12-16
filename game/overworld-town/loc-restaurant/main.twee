@@ -1,0 +1,836 @@
+:: Restaurant
+<<set $outside to 0>><<effects>>
+
+You are in a restaurant on Starfish Street.
+<<if Time.hour is 21>>
+	The tables are mostly empty, but you hear busy work in the kitchen.
+<<elseif Time.openingHours()>>
+	The smell of cooking fish and vegetables wafts over the packed tables. Looks like people need to book tables well in advance.
+	<<if !$deliveryJob>>
+		A sign by the kitchen door reads "Deliverers Needed."
+	<</if>>
+<<else>>
+	The smell of seafood lingers.
+<</if>>
+A large aquarium sits in the front window, facing both the street and interior.
+<br><br>
+
+<<if $stress gte $stressmax>>
+	<<passoutshop "restaurant">>
+<<else>>
+	<<if Time.hour is 21>>
+		It's closing time. Security is herding everyone outside.
+		<br><br>
+		<<icon "starfish.png">><<link [[Leave|Starfish Street]]>><<endevent>><</link>>
+		<br>
+	<<elseif !Time.openingHours()>>
+		<<if !$weekly.theft.restaurant>>
+			<<shopicon "register">><<link [[Examine the cash register|Restaurant Register]]>><</link>>
+			<br>
+		<</if>>
+		<br><br>
+		<<icon "starfish.png">><<link [[Leave|Starfish Street]]>><<endevent>><</link>>
+		<br>
+	<<elseif $restaurantThiefWarning is 1>>
+		<<loadNPC 0 "seaChef">><<person1>>
+		The chef emerges from a cloud of steam and stands in front of you, arms folded.
+		<br><br>
+		"No stealing on the job," <<he>> says. "I don't care how tempting it is. We've a reputation to maintain."
+		<br><br>
+		<<He>> examines the edge of a knife, and scowls. "There are deliveries waiting." <<He>> sticks <<his>> thumb behind <<him>>, then walks away.
+		<br><br>
+		<<link [[Next|Restaurant]]>><<endevent>><<set $restaurantThiefWarning to 0>><</link>>
+		<br>
+	<<elseif $restaurantThiefWarning is 2>>
+		<<loadNPC 0 "seaChef">><<person1>>
+		The chef emerges from a cloud of steam and stands in front of you, arms folded.
+		<br><br>
+		"What did I say about thieving?" <<he>> says. "I can't very well hire you if you're going to nick things on the job, can I? <span class="red">No more deliveries for you.</span> <span class="pink">Not until you make amends with a particular service.</span> I'll even pay you for it."
+		<<set $restaurantDeliveryFailed to 2>>
+		<br><br>
+		A crash sounds from the other side of the kitchen, and the chef storms in that direction.
+		<br><br>
+
+		<<link [[Next|Restaurant]]>><<endevent>><<set $restaurantThiefWarning to 0>><</link>>
+		<br>
+	<<elseif $restaurantDeliveryFailed is 1>>
+		<<loadNPC 0 "seaChef">><<person1>>
+		You enter the kitchen, where the chef blocks your path. "You lost that last delivery," <<he>> says, no emotion in <<his>> voice. <<He>> looks you up and down. "Normally there are no second chances. I can't waste my good work. But you're cute enough I'll make an exception. If you do the restaurant a service. I'll even pay you for it."
+		<br><br>
+		<<He>> opens <<his>> mouth to continue, but a high pitched whistling pulls <<his>> attention to the other side of the kitchen.
+		<br><br>
+		<<link [[Next|Restaurant]]>><<endevent>><<set $restaurantDeliveryFailed to 2>><</link>>
+		<br>
+	<<else>>
+		<<if !$deliveryJob>>
+			<<restaurantIcon>><<link [[Inquire about the delivery job (0:05)|Restaurant Inquire]]>><<pass 5>><</link>>
+			<br>
+		<<elseif $restaurantDeliveryFailed is 2>>
+			<<if $restaurantWindowStage is undefined>>
+				<<ind>><<link [[Ask about the service (0:05)|Restaurant Delivery Service]]>><<pass 5>><<set $restaurantWindowStage to 0>><</link>>
+				<br>
+			<<elseif $restaurantWindowStage is 0>>
+				<<ind>><<link [[Accept the display job (0:05)|Restaurant Delivery Service]]>><<pass 5>><</link>>
+				<br>
+			<<else>>
+				<span class="blue">You'll need to complete the display job before you can accept more deliveries.</span>
+				<br>
+				<<ind>><<link [[Display job (1:00)|Restaurant Display Start]]>><</link>>
+				<br>
+			<</if>>
+		<<elseif $deliveryJob gte 1>>
+			<<restaurantIcon>><<link [[Deliver food|Restaurant Delivery]]>><</link>>
+			<br>
+			<<if StartConfig.sneaky>>
+				<<link [[Enable punishment|Restaurant]]>><<set $restaurantDeliveryFailed to 2>><</link>> SNEAKY
+				<br>
+			<</if>>
+		<</if>>
+		<br>
+
+		<<icon "starfish.png">><<link [[Leave|Starfish Street]]>><<endevent>><</link>>
+		<br>
+	<</if>>
+<</if>>
+<br>
+
+:: Restaurant Lock
+<<set $outside to 1>><<effects>><<set $lock to 200>>
+The restaurant is closed. <<openinghours>>
+<br><br>
+
+<<if currentSkillValue('skulduggery') gte $lock>>
+	<<if pcAreArmsBound("both")>>
+		You think you'd be able to pick the lock, <span class="blue">if your arms weren't bound.</span>
+		<br><br>
+	<<else>>
+		<<wearProp "lockpick">>
+		<span class="green">The lock looks easy to pick.</span>
+		<br><br>
+
+		<<lockicon "pick">><<link [[Pick it (0:10)|Restaurant]]>><<pass 10>><<crimeUp 5 "trespassing">><</link>><<crime "trespassing">>
+		<br>
+	<</if>>
+<<else>>
+	<span class="red">The lock looks beyond your ability to pick.</span><<skulduggeryrequired>>
+	<br><br>
+<</if>>
+
+<<clifficon>><<link [[Leave|Starfish Street]]>><</link>>
+<br>
+
+:: Restaurant Inquire
+<<effects>>
+
+<<generate1>><<person1>>
+You approach a <<if $NPCList[0].pronoun is "m">>waiter<<else>>waitress<</if>> and ask about the delivery job. "Leave through the front, then go down the alley to the left."
+<br><br>
+
+You follow the instructions, and find an open door with the restaurant smell wafting through. You enter.
+<br><br>
+<<endevent>>
+<<if !$per_npc.seaChef>>
+	<<generate1>>
+	<<saveNPC 0 "seaChef">>
+<<else>>
+	<<loadNPC 0 "seaChef">>
+<</if>>
+<<person1>>
+
+A <<person>> in a chef's apron towers over everyone else in the room, barking orders while wielding a knife like a weapon. <<He>> peers at you.
+<br><br>
+"Here for a delivery job?" <<he>> asks. <<His>> hand doesn't stop cutting and slicing. "It's simple enough. We get orders from across town, you just have to get them there. You get <span class="gold">£5</span> per delivery, paid upfront, with bonuses for more difficult deliveries."
+<br><br>
+
+"You keep any tips. Interested?"
+<br><br>
+
+<<link [[Nod|Restaurant Inquire Nod]]>><<set $deliveryJob to 1>><</link>>
+<br>
+<<link [[Decline|Restaurant Inquire Decline]]>><<set $deliveryJob to 0>><</link>>
+<br>
+
+
+:: Restaurant Inquire Nod
+<<effects>>
+<<restaurantInit>>
+You nod.
+<br><br>
+"Start whenever you're ready," the <<person>> says. "We're always busy during the day." <<He>> turns away from you, and barks another order.
+<br><br>
+
+<<link [[Next|Restaurant]]>><<endevent>><</link>>
+<br>
+
+:: Restaurant Inquire Decline
+<<effects>>
+
+The <<person>> nods. "We're always hiring if you change your mind." <<He>> returns to barking orders.
+<br><br>
+
+<<link [[Next|Restaurant]]>><<endevent>><</link>>
+<br>
+
+:: Restaurant Delivery
+<<effects>>
+
+You walk to the back of the restaurant, and enter through the staff door.
+<br><br>
+
+There are three deliveries waiting.
+<br><br>
+
+<<deliveryList>>
+
+<<link [[Reconsider|Restaurant]]>><</link>>
+<br>
+
+
+:: Restaurant Delivery Service
+<<effects>>
+
+<<loadNPC 0 "seaChef">><<person1>>
+You find the chef in the kitchen, stirring a pot so large it could be called a cauldron. <<He>> senses your approach despite all the noise, and beckons you follow <<him>> outside.
+<br><br>
+
+<<He>> comes to a stop in front of the front window. "I've decided to perform a stunt. Something to get people talking. I'd like our very own merperson for the aquarium.
+<br><br>
+
+<<link [[Ask if <<he>> wants you to be that merperson|Restaurant Delivery Service You]]>><</link>>
+<br>
+<<link [[Ask if <<he>> expects you to capture a merperson|Restaurant Delivery Service Mer]]>><</link>>
+<br>
+<<link [[Remain Silent|Restaurant Delivery Service Silent]]>><</link>>
+<br>
+
+:: Restaurant Delivery Service You
+<<effects>>
+
+<<if $speech_attitude is "meek">>
+	"You want me to swim in there?" you ask.
+<<elseif $speech_attitude is "bratty">>
+	"I suppose you want me to dress up as a merperson," you say.
+<<else>>
+	"Do you want me to dress up as a merperson?" you ask.
+<</if>>
+<br><br>
+
+The chef nods. "Just for an hour. I'll give you <span class="gold">£10</span> for it, and trust you with deliveries again. I've had a costume made, and even tested it myself to make sure it's safe."
+<br><br>
+
+"Up for it?"
+<br><br>
+
+<<link [[Accept|Restaurant Delivery Service Accept]]>><<set $restaurantWindowStage to 1>><</link>>
+<br>
+<<link [[Decline|Restaurant Delivery Service Decline]]>><</link>>
+<br>
+
+:: Restaurant Delivery Service Mer
+<<effects>>
+
+<<if $speech_attitude is "meek">>
+	"I don't think I'm much of a hunter," you say.	
+<<elseif $speech_attitude is "bratty">>
+	"You expect me to find you a mythological creature?" you ask.
+<<else>>
+	"I don't think I know how to capture a merperson," you say.
+<</if>>
+<br><br>
+The chef glances at you without turning <<his>> head. "Funny. No, I want you to dress up. Just for an hour. I'll give you <span class="gold">£10</span> for it, and trust you with deliveries again. I've had a costume made, and even tested it myself to make sure it's safe."
+<br><br>
+
+"Up for it?"
+<br><br>
+
+<<link [[Accept|Restaurant Delivery Service Accept]]>><<set $restaurantWindowStage to 1>><</link>>
+<br>
+<<link [[Decline|Restaurant Delivery Service Decline]]>><</link>>
+<br>
+
+
+:: Restaurant Delivery Service Silent
+<<effects>>
+
+You remain silent. The chef observes your face. "I want you to dress up. Just for an hour. I'll give you <span class="gold">£10</span> for it, and trust you with deliveries again. I've had a costume made, and even tested it myself to make sure it's safe."
+<br><br>
+
+"Up for it?"
+<br><br>
+
+<<link [[Accept|Restaurant Delivery Service Accept]]>><<set $restaurantWindowStage to 1>><</link>>
+<br>
+<<link [[Decline|Restaurant Delivery Service Decline]]>><</link>>
+<br>
+
+:: Restaurant Delivery Service Accept
+<<effects>>
+
+The chef nods, and beckons you follow <<him>> back inside.
+<br><br>
+
+You pass through the kitchen, to a back room with a small dresser. A mer tail large enough to step into lies draped over the back of a chair.
+<br><br>
+
+"Your costume," <<he>> says, gesturing at the mer tail. "Also this." <<He>> opens a drawer, and pulls out a shell bikini top." <<He>> hesitates. "If you want it."
+<br><br>
+
+"Any time during opening hours should be good," <<he>> says. "Let me know when you're ready."
+<br><br>
+
+<<link [[Next|Restaurant]]>><<endevent>><</link>>
+<br>
+
+
+:: Restaurant Delivery Service Decline
+<<effects>>
+
+"Suit yourself," the chef says. "You know where to find me if you change your mind."
+<br><br>
+
+<<link [[Next|Restaurant]]>><<endevent>><</link>>
+<br>
+
+:: Restaurant Display Start
+<<effects>>
+<<undress "restaurant">>
+<<exposure>>
+You enter the back room, undress, and examine the mer costume. It's well-made, but there's no room for any clothing beneath it.
+<br><br>
+
+The shell bikini top sits on a counter.
+<br><br>
+
+<<if $player.gender_appearance is "f">>
+	<<if hasSexStat("exhibitionism", 4)>>
+		<<link [[Go topless|Restaurant Display Dress]]>><<overlowerwear "mer tail">><</link>><<exhibitionismLabel 4>>
+		<br>
+	<<else>>
+		<span class="blue">You're not exhibitionistic enough to go topless.</span>
+		<br>
+	<</if>>
+	<<link [[Wear the shell bikini top|Restaurant Display Dress]]>><<overlowerwear "mer tail">><<underupperwear 40>><</link>><<exhibitionismLabel 1>>
+	<br>
+<<else>>
+	<<link [[Go topless|Restaurant Display Dress]]>><<overlowerwear "mer tail">><</link>><<exhibitionismLabel 1>>
+	<br>
+	<<link [[Wear the shell bikini top|Restaurant Display Dress]]>><<overlowerwear "mer tail">><<underupperwear 40>><</link>><<exhibitionismLabel 1>>
+	<br>
+<</if>>
+<<link [[Reconsider|Restaurant]]>><<storeon "restaurant">><</link>>
+<br>
+
+
+:: Restaurant Display Dress
+<<effects>>
+
+<<loadNPC 0 "seaChef">><<person1>><<set _bikini to $worn.under_upper.name is "shell bikini top">><<set _toplessF to !_bikini and $player.gender_appearance is "f">>
+You sit down, and wiggle into the mer costume<<if _bikini>>, before putting on the shell bikini top<</if>>. It's a bit loose, but should be okay. Standing is difficult, however, and walking harder. You make it to the far side of the room, when the chef arrives.
+<<exhibitionismMessage `_toplessF ? 4 : 1`>>
+
+<<He>> examines your costume<<if _toplessF>>, not lingering on your exposed breasts<</if>>. "Good." Without further comment, and with seemingly no effort, <<he>> scoops you into <<his>> arms, and carries you through the door.
+<br><br>
+
+<<link [[Next|Restaurant Display Start 2]]>><</link>>
+<br>
+
+:: Restaurant Display Start 2
+<<effects>>
+
+Rather than enter the kitchen, the chef carries you through a side door, up a thin flight of steps, and into a room above. The top of the aquarium sits on the far side, concealed from view of the street.
+<br><br>
+
+<<He>> carries you closer, then lowers you into the water. It's not too cold. There's room to float with your head above the water, and you can steady yourself on the many decorative rocks.
+<br><br>
+
+You're already attracting gawkers, from both inside and out. The lid above you shuts, and locks with a click. <<covered>>
+<br><br>
+
+A fish swims by, unbothered by your presence.
+<br><br>
+
+<<link [[Next|Restaurant Display]]>><<endevent>><<restaurantDisplayInit>><</link>>
+<br>
+
+:: Restaurant Display
+<<effects>>
+<<water>>
+<<cleareventpool>>
+
+You float in the aquarium window display in front of the restaurant. Onlookers gawk from both the street outside, and the restaurant within.
+<br><br>
+
+<<if $worn.under_upper.type.includes("naked")>>
+	<span class="pink">You feel eyes on your <<breasts>>.</span>
+	<br><br>
+<</if>>
+
+<<if $restaurantDisplaySquidLower gte 3>>
+	<span class="pink">You feel the squid in your mer costume, swimming around your thighs.</span>
+	<br><br>
+<<elseif $restaurantDisplaySquidLower gte 2>>
+	<span class="purple">You feel the squid in your mer costume, swimming around your knees.</span>
+	<br><br>
+<<elseif $restaurantDisplaySquidLower gte 1>>
+	<span class="blue">You feel the squid in your mer costume, swimming around your ankles.</span>
+	<br><br>
+<</if>>
+
+<<addinlineevent "restaurant_display_1" 1>>
+	A crowd gathers, some pointing cameras your way.
+	<br><br>
+	<<link [[Pose|Restaurant Display Pose]]>><<restaurantDisplayInterest 1>><</link>><<ginterest>>
+	<br>
+	<<link [[Act nonchalant|Restaurant Display Nonchalant]]>><</link>>
+	<br>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_2" 1>>
+	<<generate1>><<person1>>
+	A <<person>> places <<his>> hand on the glass.
+	<br><br>
+
+	<<link [[Place your hand on the glass opposite <<his>>|Restaurant Display Place]]>><</link>>
+	<br>
+	<<link [[Ignore|Restaurant Display Place Ignore]]>><</link>>
+	<br>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_3" 1>>
+	A bus disgorges a large group outside. They look like tourists. They seem taken by your costume.<<ginterest>><<restaurantDisplayInterest 1>>
+	<br><br>
+
+	<<restaurantDisplayLinks>>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_4" 1>>
+	<<generate1>><<person1>>A <<person>> bangs on the window from the interior. <<He>> says something to you with <<his>> mouth full, but you can't make out more than a mumble.
+	<br><br>
+	
+	<<restaurantDisplayLinks>>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_5" 1>>
+	<<generate1>><<person1>>
+	<<if $worn.under_upper.type.includes("naked")>>
+		A <<person>> stops to ogle your <<breasts>>, then enters the restaurant.<<ginterest>><<restaurantDisplayInterest 1>>
+		<br><br>
+
+		<<restaurantDisplayLinks>>
+	<<else>>
+		A <<person>> stops to ogle your <<breasts>>.
+		<br><br>
+
+		<<if hasSexStat("exhibitionism", 4)>>
+			<<link [[Give <<him>> a peek|Restaurant Display Peek]]>><<restaurantDisplayInterest 1>><</link>><<exhibitionismLabel 4>><<ginterest>>
+			<br>
+		<</if>>
+		<<link [[Wave|Restaurant Display Peek Wave]]>><</link>>
+		<br>
+		<<link [[Ignore|Restaurant Display Peek Ignore]]>><</link>>
+		<br>
+	<</if>>
+<</addinlineevent>>
+
+<<addinlineevent "restaurant_display_6" 1>>
+	You see a group of students from school. You're not sure what they'd think if they saw you.
+	<br><br>
+
+	<<link [[Hide your face|Restaurant Display Hide]]>><</link>>
+	<br>
+	<<link [[Don't hide|Restaurant Display Hide Open]]>><</link>><<difficulty 50>>
+	<br>
+<</addinlineevent>>
+
+
+<<addinlineevent "restaurant_display_7" 1>>
+	One of the tables in the restaurant is celebrating someone's birthday. They sing, and you can even hear the lyrics through the glass.
+	<br><br>
+
+	<<restaurantDisplayLinks>>
+<</addinlineevent>>
+
+<<if isBestialityOnForAnyCreature()>>
+	<<if $worn.under_upper.name is "naked">>
+		<<if $restaurantDisplaySquidLower gte 3>>
+			<<addinlineevent "restaurant_display_squid_bikini_strip" 1>>
+				A squid emerges from behind a rock, and darts straight for your <<breasts>>. It flicks your nipples with its arms, fleeing before you can react, only to swim around your back and grope you from a different angle.<<garousal>><<gstress>><<arousal 600>><<stress 6>><<ginterest>><<restaurantDisplayInterest 1>>
+				<br><br>
+				
+				<<restaurantDisplayLinks>>
+			<</addinlineevent>>
+		<<else>>
+			<<addinlineevent "restaurant_display_squid_bikini_strip" 1>>
+
+			A squid emerges from behind a rock, and darts straight for your <<breasts>>. At the same moment, another squid darts towards your waist, and tries to slip into your costume.<<gstress>><<stress 6>>
+			<br><br>
+
+			<<link [[Defend your <<breasts>>|Restaurant Display Defend Breasts]]>><</link>>
+			<br>
+			<<link [[Defend your costume|Restaurant Display Defend Costume]]>><<restaurantDisplayInterest 1>><<arousal 600>><</link>><<garousal>><<ginterest>>
+			<br> 
+			<<link [[Defend both|Restaurant Display Defend Both]]>><</link>><<difficulty 50>>
+			<br>
+			
+			<</addinlineevent>>
+		<</if>>
+	<<else>>
+		<<addinlineevent "restaurant_display_squid_bikini_strip" 1>>
+			A squid emerges from behind a rock, and darts straight for your bikini top. It entwines its arms around the string, <span class="pink">threatening to pull it off.</span>
+			<br><br>
+			At the same moment, another swims up behind you, and <span class="pink">tries to squeeze into your mer bottoms.</span>
+			<br><br>
+
+			<<link [[Protect your bikini top|Restaurant Display Top Bikini]]>><</link>>
+			<br>
+			<<link [[Prevent the second squid from squirming into your tail|Restaurant Display Top Tail]]>><</link>>
+			<br>
+			<<link [[Protect both|Restaurant Display Top Both]]>><</link>><<difficulty 50>>
+			<br>
+		<</addinlineevent>>
+	<</if>>
+	<<if $restaurantDisplaySquidLower gte 3>>
+		<<addinlineevent "restaurant_display_squid_lower_3" 1>>
+			The squid in your mer costume tease your <<genitals>> and <<bottom>> with relentless focus, squirming and unpredictable.<<gggarousal>><<arousal 1800>>
+			<br><br>
+			
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+
+		<<addinlineevent "restaurant_display_squid_lower_pull_3" 1>>
+			<<physiquedifficulty 1 9000 no_text>>
+			The squid in your mer costume swim to the top. They grasp the hem with their arms, <span class="pink">and try to pull it down.</span>
+			<br><br>
+			<<if $physiqueSuccess>>
+				You grasp your costume with both hands, <span class="green">grip firm</span>, and prevent the squid from pulling it down.
+				<br><br>
+				They swim deeper once more, plotting some other mischief.
+				<br><br>
+			<<else>>
+				You grasp your costume with both hands, <span class="red">but your fingers slide on slimy material.</span> The squid pull it down your thighs, <span class="pink">just enough to give onlookers a peek at your <<genitals>>.</span>
+				<br><br>
+
+				You hear the click of cameras as you struggle to restore your dignity.<<gtrauma>><<trauma 6>><<gstress>><<stress 6>><<garousal>><<arousal 600>><<fameexhibitionism 5 "pic">>
+				<br><br>
+			<</if>>
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+	<<elseif $restaurantDisplaySquidLower gte 2>>
+		<<addinlineevent "restaurant_display_squid_lower_3" 1>>
+			The squid in your mer costume tease your <<genitals>>, caressing you with their arms and threatening worse.<<ggarousal>><<arousal 1200>>
+			<br><br>
+
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+
+		<<addinlineevent "restaurant_display_squid_lower_pull_2" 1>>
+			<<physiquedifficulty 1 6000 no_text>>
+			The squid in your mer costume swim to the top. They grasp the hem with their arms, <span class="pink">and try to pull it down.</span>
+			<br><br>
+			<<if $physiqueSuccess>>
+				You grasp your costume with both hands, <span class="green">grip firm</span>, and prevent the squid from pulling it down.
+				<br><br>
+				They swim deeper once more, plotting some other mischief.
+				<br><br>
+			<<else>>
+				You grasp your costume with both hands, <span class="red">but your fingers slide on slimy material.</span> The squid pull it down your thighs, <span class="pink">just enough to give your onlookers a peek at your <<genitals>>.</span>
+				<br><br>
+
+				You hear the click of cameras as you struggle to restore your dignity.<<gtrauma>><<trauma 6>><<gstress>><<stress 6>><<garousal>><<arousal 600>><<fameexhibitionism 5 "pic">>
+				<br><br>
+			<</if>>
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+	<<elseif $restaurantDisplaySquidLower gte 1>>
+		<<addinlineevent "restaurant_display_squid_lower_2" 1>>
+			The squid in your mer costume teases your <<bottom>>, making you shiver.<<garousal>><<arousal 600>>
+			<br><br>
+
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+		<<addinlineevent "restaurant_display_squid_lower_pull_1" 1>>
+			<<physiquedifficulty 1 3000 no_text>>
+			The squid in your mer costume swims to the top. It grasps the hem with its arms, <span class="pink">and tries to pull it down.</span>
+			<br><br>
+			<<if $physiqueSuccess>>
+				You grasp your costume with both hands, <span class="green">grip firm</span>, and prevent the squid from pulling it down.
+				<br><br>
+				It swims deeper once more, planning some other mischief.
+				<br><br>
+			<<else>>
+				You grasp your costume with both hands, <span class="red">but your fingers slide on slimy material.</span> The squid pulls it down your thighs, <span class="pink">just enough to give onlookers a peek at your <<genitals>>.</span>
+				<br><br>
+
+				You hear the click of cameras as you struggle to restore your dignity.<<gtrauma>><<trauma 6>><<gstress>><<stress 6>><<garousal>><<arousal 600>><<fameexhibitionism 5 "pic">>
+				<br><br>
+			<</if>>
+			<<restaurantDisplayLinks>>
+		<</addinlineevent>>
+	<</if>>
+<</if>>
+
+<<runeventpool>>
+
+:: Restaurant Display Defend Breasts
+<<effects>>
+
+You slap the squid away from your chest, sparing you its molestations, but the other slips into your costume.
+<br><br>
+<<set $restaurantDisplaySquidLower += 1>>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Defend Costume
+<<effects>>
+
+You slap the squid away from your costume, leaving your <<breasts>> exposed to the other squid. It flicks and squeezes you for a moment, amusing the crowd, until you're able to drive it away.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Defend Both
+<<effects>>
+
+<<if random(1, 2) is 2>>
+	You slap one squid away from your chest, while grabbing and hurling the other away. <span class="green">They vanish beneath rocks, for now.</span>
+	<br><br>
+<<else>>
+	You try to slap the squid away from your breasts, while blocking the other from entering your costume, <span class="red">but fail on both counts.</span> The first squid evades your blows, while the second manages to squeeze between the gaps in your fingers, squirming into your costume.<<garousal>><<arousal 600>><<ginterest>><<restaurantDisplayInterest 1>><<set $restaurantDisplaySquidLower += 1>>
+	<br><br>
+<</if>>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Pose
+<<effects>>
+
+You make peace signs with both hands, and smile for the cameras. More people reach for their phones, while others arrive to investigate the commotion. You hear rapid clicking, from in front and behind.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Nonchalant
+<<effects>>
+
+You act like floating in the water were the most normal thing in the world to you, and that the people with their cameras were of no consequence. They seem to find it appealing enough.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Top Bikini
+<<effects>>
+
+You pull the squid away from your bikini top, and it flees back to the safety of the rocks. Meanwhile, the other squid <span class="pink">dives into your mer costume,</span> beyond your reach.<<gstress>><<stress 6>><<set $restaurantDisplaySquidLower += 1>>
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Top Tail
+<<effects>>
+
+You pull the squid away from your mer tail, and it flees back to the safety of the rocks. Meanwhile, the other squid <span class="pink">tears your shell bikini top away, exposing your <<breasts>>.</span>
+<br><br>
+
+The offending squid slips into a thin crevice, taking your bikini top with it. <<underupperruined>><<covered>><<garousal>><<gstress>><<arousal 600>><<stress 6>>
+<br><br>
+
+The audience loves it, both in the restaurant, and the street outside.<<restaurantDisplayInterest 2>><<gginterest>>.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+
+
+:: Restaurant Display Top Both
+<<effects>>
+
+<<if random(1, 2) is 2>>
+	You pull the squid away from your bikini top with one hand, and defend your mer costume from the other. <span class="green">Both flee, slipping into cracks in the rocks.</span>
+	<br><br>
+<<else>>
+	You try to pull the squid away from your bikini top with one hand, and defend your mer costume from the other. <span class="red">Both slip through your fingers,</span> one tearing off your bikini top, while the other slips inside your costume.<<set $restaurantDisplaySquidLower += 1>>
+	<br><br>
+
+	The first squid escapes into a thin crevice, taking your bikini top with it.<<underupperruined>> <<covered>><<garousal>><<gstress>><<arousal 600>><<stress 6>>
+	<br><br>
+
+	The audience loves it, both in the restaurant, and the street outside.<<restaurantDisplayInterest 2>><<gginterest>>.
+	<br><br>
+<</if>>
+
+<<restaurantDisplayLinks>>
+
+
+
+
+:: Restaurant Display Place
+<<effects>>
+
+You place your hand on the glass. The act touches something in the <<person>>, though you don't know what. <<He>> looks like <<hes>> about to burst into tears, then runs away.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Place Ignore
+<<effects>>
+
+You ignore the <<person>>, until <<he>> walks away.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+
+
+
+:: Restaurant Display End
+<<effects>>
+
+<<loadNPC 0 "seaChef">><<person1>>
+You hear a click above, followed by the lid opening. The chef reaches into the water, grabs you by the shoulders, and starts pulling you from the water.
+<br><br>
+
+<<if $restaurantDisplaySquidLower gte 3>>
+	As the cool air touches your skin, you feel the squid in your costume swim downward, <span class="pink">threatening to pull your mer tail off your legs.</span>
+	<br><br>
+	<<link [[Struggle|Restaurant Display End Struggle]]>><</link>><<swimmingdifficulty 1 900>>
+	<br>
+<<elseif $restaurantDisplaySquidLower gte 2>>
+	As the cool air touches your skin, you feel the squid in your costume swim downward, <span class="pink">threatening to pull your mer tail off your legs.</span>
+	<br><br>
+	<<link [[Struggle|Restaurant Display End Struggle]]>><</link>><<swimmingdifficulty 1 600>>
+	<br>
+<<elseif $restaurantDisplaySquidLower gte 1>>
+	As the cool air touches your skin, you feel the squid in your costume swim downward, <span class="pink">threatening to pull your mer tail off your legs.</span>
+	<br><br>
+	<<link [[Struggle|Restaurant Display End Struggle]]>><</link>><<swimmingdifficulty 1 300>>
+	<br>
+<<else>>
+	<<He>> seats you on the ledge, and has a towel ready.
+	<br><br>
+	<<link [[Next|Restaurant Display End 2]]>><</link>>
+	<br>
+<</if>>
+
+:: Restaurant Display End Struggle
+<<effects>>
+
+<<if $swimmingSuccess>>
+	In a brief moment, you twist in the water, giving the squid the opportunity to flee your costume instead of dragging it downwards. <span class="green">They play along, fleeing your costume and preserving your dignity.</span>
+	<br><br>
+
+	The chef seats you on the ledge, and has a towel ready.
+	<br><br>
+	
+	<<link [[Next|Restaurant Display End 2]]>><</link>>
+	<br>
+<<else>>
+	You try to struggle to remain in the water a bit longer, long enough to free your costume of
+	<<if $restaurantDisplaySquidLower is 1>>
+		the
+	<</if>>
+	squid, <span class="red">but it's no use.</span> The chef hauls you up as the squid
+	<<if $restaurantDisplaySquidLower is 1>>
+		pulls
+	<<else>>
+		pull
+	<</if>>
+	down your costume from your body, exposing your <<genitals>> to the street, and your <<bottom>> to the restaurant.
+	<br><br>
+
+	You're only exposed for a moment before the chef has you out of view, but if the amused tittering you hear is any indication, that was enough.<<gtrauma>><<gstress>><<trauma 6>><<stress 6>><<fameexhibitionism 15 "pic">><<overlowerruined>>
+	<br><br>
+	<<exposure>>
+	The chef has you seated on the ledge before noticing your missing tail. <<He>> looks away, and offers you a towel.
+	<br><br>
+
+	<<link [[Next|Restaurant Display End 2]]>><<towelup>><</link>>
+	<br>
+<</if>>
+
+:: Restaurant Display End 2
+<<effects>>
+
+<<if $restaurantDisplayInterest gte 10>>
+	"Not bad at all," the chef says. "Tempted to offer you another round, but I think that would spook the fish too much."<<gggcool>><<restaurantRep 3>>
+<<elseif $restaurantDisplayInterest gte 6>>
+	"I think that'll get people talking," the chef says. "Nice work."<<ggcool>><<restaurantRep 2>>
+<<elseif $restaurantDisplayInterest gte 2>>
+	"The patrons sound amused," the chef says. "Good."<<gcool>><<restaurantRep 1>>
+<<else>>
+	"Hope the water wasn't too cold," the chef says.
+<</if>>
+<br><br>
+
+<<if $worn.over_lower.type.includes("naked")>>
+	<<He>> helps you stand, and you walk together back to the room with your clothes. 
+<<else>>
+	<<He>> lifts you again, and carries you back to the room with your clothes.
+<</if>>
+"Consider your previous mistakes forgiven, as agreed."
+<br><br>
+<<He>> gives you some cash, and leaves you to dress.
+You've made 
+<<if $restaurantDisplayInterest gte 10>>
+	<<moneyGain 50>>.
+<<elseif $restaurantDisplayInterest gte 6>>
+	<<moneyGain 30>>.
+<<elseif $restaurantDisplayInterest gte 2>>
+	<<moneyGain 20>>.
+<<else>>
+	<<moneyGain 10>>.
+<</if>>
+<br><br>
+<<strip>>
+<<storeon "restaurant">>
+<<set $restaurantDeliveryFailed to 0>>
+
+<<link [[Next|Restaurant]]>><<endevent>><<restaurantDisplayEnd>><</link>>
+<br>
+
+:: Restaurant Display Peek
+<<effects>>
+
+You shift your shell bikini aside, giving the <<person>> a teasing peek. <<He>> seems surprised when <<his>> nose touches the glass.
+<<exhibitionismMessage 4>>
+
+<<restaurantDisplayLinks>>
+
+
+:: Restaurant Display Peek Wave
+<<effects>>
+
+You wave at the <<person>>, and <<he>> waves back with a sudden look of embarrassment.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Peek Ignore
+<<effects>>
+
+You ignore the <<person>>, until <<hes>> had <<his>> fill.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+
+:: Restaurant Display Hide
+<<effects>>
+
+You turn to face the restaurant until the students pass, concealing your identity.
+<br><br>
+
+<<restaurantDisplayLinks>>
+
+:: Restaurant Display Hide Open
+<<effects>>
+
+	<<generatey1>><<generatey2>><<person1>>
+<<if random(1, 2) is 2>>
+	The students stop in front of you. A <<person>> whispers something into a <<person2>><<person>>'s ear, then they walk away. You wonder what was said.<<gcool>><<status 1>>
+	<br><br>
+<<else>>
+	The students stop in front of you. A <<person>> whispers something into a <<person2>><<person>>'s ear, then they walk away. You wonder what was said.<<lcool>><<status -1>>
+	<br><br>
+<</if>>
+
+<<restaurantDisplayLinks>>

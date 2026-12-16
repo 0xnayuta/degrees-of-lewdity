@@ -89,7 +89,7 @@
 <</widget>>
 
 <!-- Named NPC aka NNPC notes -->
-<!-- $NPCNameList.indexOf("Eden") returns the index value of Eden array, allowing name-friendly calls -->
+<!-- C.npc.Eden (or C.npc["Great Hawk"] for names with spaces) returns Eden's entry in $NPCName, allowing name-friendly calls -->
 <!-- To call NNPC Eden, use <<npc Eden>>. To put them away, use <<endnpc>>. -->
 
 /*Gender neutral names for future reference
@@ -100,6 +100,7 @@ Alexis
 Ariel
 Armani
 Ashanti
+Ashley
 Ashton
 Aspen
 Aubrey
@@ -138,6 +139,8 @@ Hudson
 Ira
 Ivory
 Jamie
+Jan
+Jay
 Jayden
 Jean
 Jeryn
@@ -156,14 +159,17 @@ Kris
 Kyrie
 Lashawn
 Lee
+Leigh
 Lesley
 Lincoln
 Linden
+Lindsay
 Mackenzie
 Maddox
 Madison
 Mel
 Michael
+Michele
 Monroe
 Nakia
 Nasim
@@ -177,6 +183,7 @@ Paris
 Payson
 Peyton
 Phoenix
+Raja
 Raz
 Reagan
 Rebel
@@ -187,6 +194,7 @@ Riley
 Roan
 Rotem
 Ryan
+Sandy
 Shannon
 Sharon
 Shaw
@@ -198,6 +206,7 @@ Teagan
 Toby
 Tracy
 Tyne
+Vivian
 Willow
 Wynne
 Yael
@@ -398,62 +407,54 @@ Zohar
 
 <<widget "initnpc">>
 	<<set _nam to _args[0]>>
-	<<set _i to $NPCNameList.indexOf(_nam)>>
-	<<if $NPCName[_i].init is 0>> <!-- This prevents double-init from wiping variables -->
-		<<set $NPCName[_i].init to 1>>
+	<<if C.npc[_nam].init is 0>> <!-- This prevents double-init from wiping variables -->
+		<<set C.npc[_nam].init to 1>>
 
-		<<set $NPCName[_i].trust to 0>>
-		<<set $NPCName[_i].love to 0>>
-		<<set $NPCName[_i].dom to 0>>
-		<<set $NPCName[_i].lust to 0>>
-		<<set $NPCName[_i].trauma to 0>>
-		<<set $NPCName[_i].rage to 0>>
-		<<set $NPCName[_i].state to "active">>
-		<<set $NPCName[_i].purity to 0>>
-		<<set $NPCName[_i].corruption to 0>>
-		<<set $NPCName[_i].chastity to {penis:"", vagina:"", anus:""}>>
-		<<set $NPCName[_i].name_known to 1>>
-		<<if $NPCName[_i].skincolour is undefined>>
-			<<set $NPCName[_i].skincolour to randomSkinTone()>>
+		<<set C.npc[_nam].trust to 0>>
+		<<set C.npc[_nam].love to 0>>
+		<<set C.npc[_nam].dom to 0>>
+		<<set C.npc[_nam].lust to 0>>
+		<<set C.npc[_nam].trauma to 0>>
+		<<set C.npc[_nam].rage to 0>>
+		<<set C.npc[_nam].state to "active">>
+		<<set C.npc[_nam].purity to 0>>
+		<<set C.npc[_nam].corruption to 0>>
+		<<set C.npc[_nam].chastity to {penis:"", vagina:"", anus:""}>>
+		<<set C.npc[_nam].name_known to 1>>
+		<<if C.npc[_nam].skincolour is undefined>>
+			<<set C.npc[_nam].skincolour to randomSkinTone()>>
 		<</if>>
-		<<generatePronouns $NPCName[_i]>>
+		<<generatePronouns `C.npc[_nam]`>>
 		<<initNNPCClothes _nam>>
-		<<initNNPCstrapon $NPCName[_i]>>
+		<<initNNPCstrapon `C.npc[_nam]`>>
 
-		/* initnpc doesn't modify $NPCList or do anything <<personselect>> does, but we still want to use pronoun-based widgets for intro text */
+		/* initnpc doesn't modify $NPCList or do anything <<personSelect>> does, but we still want to use pronoun-based widgets for intro text */
 		<<set _lastPronoun to $pronoun>>
-		<<set $pronoun to $NPCName[_i].pronoun>>
+		<<set $pronoun to C.npc[_nam].pronoun>>
 
 		<!-- Special Cases NNPC Variables, Introductions, Adjustments -->
 		<<switch _nam>>
 			<<case Kylar>>
 				<<set C.npc.Kylar.state to 0>>
-			<<case Robin>>
-				<<set $robinSeen to []>>
-				<<set $NPCName[_i].cdquest to 0>>
 			<<case River>>
 				//River teaches maths and housekeeping at the local school. <<His>> <<if $pronoun is "m">>short<<else>>long<</if>> brown hair is flecked with grey and <<his>> piercing blue eyes scrutinise <<his>> surroundings. Students tend to be well-behaved in <<his>> class.//<br><br>
 			<<case Leighton>>
-				<<set $NPCName[_i].title to $pronoun is "m" ? "headmaster" : "headmistress">>
+				<<set C.npc[_nam].title to $pronoun is "m" ? "headmaster" : "headmistress">>
 				//Leighton is the head<<master>> of the local school. <<He>> has green eyes and <<if $pronoun is "m">>well-kept greying black hair<<else>>greying black hair, held behind her head in a bun<</if>>. Tall and stately, <<he>> has a firm attitude towards the students at <<his>> school.//<br><br>
 			<<case Mason>>
 				//Mason is the swimming teacher at the local school. <<Hes>> the youngest teacher, only a few years older than some of the students. <<His>> toned body is naturally shown off during class, but if <<he>> notices the way <<hes>> leered at, <<he>> gives no indication.//
-				<<set $NPCName[_i].chastityKeyCarried to 0>> /* Mason is carrying the key to unlock Winter's Chastity belt. 1 is carried, 2 player knows it is carried */
-				<<set $NPCName[_i].chastityRemoved to 0>> /* Number of chastity devices Mason has removed */
-				<<set $NPCName[_i].chastityRemovalDeclined to 0>> /* Whether you've declined Mason's offer to remove it (prompts more passive checking). Resets when a device is removed */
 			<<case Winter>>
 				//Winter teaches history at the local school. <<Hes>> an older <<gentleman_npc>>, well-groomed and sophisticated.//<br><br>
 			<<case Doren>>
 				//Doren teaches English at the local school. <<His>> shaggy red hair<<if $pronoun is "m">> and beard<</if>> gives <<him>> a savage look.//<br><br>
-				<<set $dorenSeen to []>>
 			<<case Sirris>>
 				//Sirris teaches science at the local school. <<Hes>> calm and patient, which sometimes leads to a disordered classroom.//<br><br>
 			<<case Eden>>
-				<<set $NPCName[_i].title to $pronoun is "m" ? "hunter" : "huntress">>
-				<<set $NPCName[_i].name_known to 0>>
+				<<set C.npc[_nam].title to $pronoun is "m" ? "hunter" : "huntress">>
+				<<set C.npc[_nam].name_known to 0>>
 				<<set $edenSeen to []>>
 			<<case Avery>>
-				<<set $NPCName[_i].title to $pronoun is "m" ? "businessman" : "businesswoman">>
+				<<set C.npc[_nam].title to $pronoun is "m" ? "businessman" : "businesswoman">>
 				<<if $averySeen is undefined>>
 					<<set $averySeen to []>>
 				<</if>>
@@ -462,7 +463,7 @@ Zohar
 					<<set $weekly.averyRejected to {}>>
 				<</if>>
 			<<case Jordan>>
-				<<set $NPCName[_i].title to $pronoun is "m" ? "priest" : "priestess">>
+				<<set C.npc[_nam].title to $pronoun is "m" ? "priest" : "priestess">>
 			<<case Whitney>>
 				<<set C.npc.Whitney.dom to 10>>
 				<<set $whitneySeen to []>>
@@ -471,8 +472,8 @@ Zohar
 			<<case "Great Hawk">>
 				<<set C.npc["Great Hawk"].dom to 50>>
 			<<case Sydney>>
-				<<set $NPCName[_i].purity to 100>>
-				<<set $NPCName[_i].chastity to {penis:"chastity belt", vagina:"chastity belt", anus:"anal shield"}>>
+				<<set C.npc[_nam].purity to 100>>
+				<<set C.npc[_nam].chastity to {penis:"chastity belt", vagina:"chastity belt", anus:"anal shield"}>>
 				<<set $sydneySeen to []>>
 				<<set $sydneyFirstSeen to "">>
 				<<set $sydney to {
@@ -482,55 +483,32 @@ Zohar
 					sexTotal: 0,
 					rank: "initiate",
 				}>>
-			<<case Alex>>
-				<<set $alexSeen to []>>
 			<<case "Ivory Wraith">>
 				<<checkWraith>>
 				<<set $genderknown.pushUnique("Ivory Wraith")>>
 				<<set C.npc["Ivory Wraith"].lust to 0>>
-				<<if $wraith.state is "haunt">>
+				<<if $ivoryWraith.state is "haunt">>
 					<<set C.npc["Ivory Wraith"].lust to 20>>
-					<<if $wraithPrison?.vision>>
+					<<if Memories.IvoryWraith.has("pcFinishedSchismVision")>>
 						<<set C.npc["Ivory Wraith"].lust -= 5>>
 					<</if>>
 				<</if>>
 				<<set C.npc["Ivory Wraith"].skinType to "ghost">>
-			<<case Remy>>
-				<<if $remySeen is undefined>>
-					<<set $remySeen to []>>
-				<</if>>
-			<<case Harper>>
-				<<if $harperSeen is undefined>>
-					<<set $harperSeen to []>>
-				<</if>>
-			<<case Wren>>
-				<<if $wrenSeen is undefined>>
-					<<set $wrenSeen to []>>
-				<</if>>
-			<<case Niki>>
-				<<if $nikiSeen is undefined>>
-					<<set $nikiSeen to []>>
-				<</if>>
 			<<case Gwylan>>
-				<<set $gwylanSeen to []>>
-				<<set $gwylanTalked to []>>
 				<<set $gwylan to {
 					progress: 0,
-					stage: 0,
-					sea: 0,
+					loveMilestone: 0,
+					seaWatchedCount: 0,
 					wary: 0,
-					robin: 0,
+					robinInterest: 0,
 					purged: 0,
 					timer: {},
 					request: {},
 					requestCount: 0,
 					requestDone: false,
+					clothesTalkedAbout: [],
 				}>>
 				<<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
-			<<case Sam>>
-				<<if $samSeen is undefined>>
-					<<set $samSeen to []>>
-				<</if>>
 			<<default>>
 		<</switch>>
 
@@ -541,71 +519,70 @@ Zohar
 
 <<widget "initNNPCClothes">>
 	<<set _nam to _args[0]>>
-	<<set _i to $NPCNameList.indexOf(_nam)>>
 	<<set $_generation to (_args[1] ? _args[1] : "none")>>
-	<<if !$NPCName[_i].outfits or $_generation is "reset" or $_generation is "update">>
+	<<if !C.npc[_nam].outfits or $_generation is "reset" or $_generation is "update">>
 		<<if $_generation isnot "update">>
-			<<set $NPCName[_i].outfits to ["naked", "maleDefault", "femaleDefault"]>>
+			<<set C.npc[_nam].outfits to ["naked", "maleDefault", "femaleDefault"]>>
 		<</if>>
 		<<switch _nam>>
 			<<case Kylar>>
-				<<set $NPCName[_i].outfits.pushUnique(
+				<<set C.npc[_nam].outfits.pushUnique(
 					"maleSchool", "femaleSchool",
 					"maleSchoolSwim", "femaleSchoolSwim",
 					"maleTown1", "femaleTown1", "maleWarm1", "femaleWarm1", "coldHoodie"
 				)>>
 			<<case Robin>>
-				<<set $NPCName[_i].outfits.pushUnique(
+				<<set C.npc[_nam].outfits.pushUnique(
 					"maleSchool", "femaleSchool", "maleSchoolLong", "femaleSchoolLong",
 					"maleSchoolSwimShirt", "femaleSchoolSwim",
 					"maleTown1", "femaleTown1", "maleWarm1", "femaleWarm1", "coldPuffer", "pyjamas"
 				)>>
 			<<case Whitney>>
-				<<set $NPCName[_i].outfits.pushUnique(
+				<<set C.npc[_nam].outfits.pushUnique(
 					"Whitney", "maleSchoolBlazer", "femaleSchoolBlazer",
 					"maleSchoolSwim", "femaleSchoolSwim", "coldHoodie"
 				)>>
 			<<case Sydney>>
-				<<set $NPCName[_i].outfits.pushUnique(
+				<<set C.npc[_nam].outfits.pushUnique(
 					"maleSchoolLong", "femaleSchoolLong",
 					"maleSchoolSwimShirt", "femaleSchoolSwim",
 					"neutralRobe", "coldTrench"
 				)>>
 			<<case Gwylan>>
-				<<set $NPCName[_i].outfits.pushUnique(
+				<<set C.npc[_nam].outfits.pushUnique(
 					"gwylanTown", "gwylanCold", "maleWarm2", "femaleWarmTank",
 					"witch", "gloomyTunic", "ritualRobes", "vintageMale", "vintageFemale"
 				)>>
-			<<case Alex>><<set $NPCName[_i].outfits.pushUnique("wildsFlannel", "AlexJorts", "AlexSkirt", "coldCoat")>>
-			<<case Avery>><<set $NPCName[_i].outfits.pushUnique("business", "maleFormal1", "femaleFormal1", "pyjamas")>>
-			<<case Eden>><<set $NPCName[_i].outfits.pushUnique("Eden")>>
-			<<case Morgan>><<set $NPCName[_i].outfits.pushUnique("Morgan")>>
-			<<case Briar>><<set $NPCName[_i].outfits.pushUnique("maleBriar", "femaleBriar")>>
-			<<case Darryl>><<set $NPCName[_i].outfits.pushUnique("maleFormal1", "femaleFormal1")>>
-			<<case Remy>><<set $NPCName[_i].outfits.pushUnique("ridingFormal")>>
-			<<case Landry>><<set $NPCName[_i].outfits.pushUnique("maleLandry", "femaleLandry")>>
-			<<case Charlie>><<set $NPCName[_i].outfits.pushUnique("dance")>>
-			<<case Harper>><<set $NPCName[_i].outfits.pushUnique("doctor")>>
-			<<case Jordan>><<set $NPCName[_i].outfits.pushUnique("jordanHabit")>>
-			<<case Sirris>><<set $NPCName[_i].outfits.pushUnique("teacher", "townTurtleneck", "townCollar")>>
-			<<case Doren>><<set $NPCName[_i].outfits.pushUnique("teacher", "townTrack", "townCollar")>>
-			<<case River>><<set $NPCName[_i].outfits.pushUnique("teacher", "neutralRobe", "townCollar")>>
-			<<case Winter>><<set $NPCName[_i].outfits.pushUnique("teacher")>>
-			<<case Mason>><<set $NPCName[_i].outfits.pushUnique("teacher", "maleSchoolSwim", "neutralSwim", "townTrack")>>
-			<<case Leighton>><<set $NPCName[_i].outfits.pushUnique("teacher", "maleFormal1", "femaleFormal1")>>
-			<<case "Black Wolf" "Great Hawk" "Night Monster">><<set $NPCName[_i].outfits to ["naked"]>>
-			<<case "Ivory Wraith">><<set $NPCName[_i].outfits to ["naked", "moonRobe"]>>
-			<<case Bailey>><<set $NPCName[_i].outfits.pushUnique("townTurtleneck", "baileyJacket")>>
-			<<case Niki>><<set $NPCName[_i].outfits.pushUnique("nikiCoat")>>
-			<<case Quinn>><<set $NPCName[_i].outfits.pushUnique("quinnSuit", "quinnSkirtSuit", "quinnCoat", "quinnFurCoat")>>
-			<<case Sam>><<set $NPCName[_i].outfits.pushUnique("samCardigan")>>
-			<<case Wren>><<set $NPCName[_i].outfits.pushUnique("maleWren", "femaleWren")>>
-			<<case Zephyr>><<set $NPCName[_i].outfits.pushUnique("Zephyr")>>
+			<<case Alex>><<set C.npc[_nam].outfits.pushUnique("wildsFlannel", "AlexJorts", "AlexSkirt", "coldCoat")>>
+			<<case Avery>><<set C.npc[_nam].outfits.pushUnique("business", "maleFormal1", "femaleFormal1", "pyjamas")>>
+			<<case Eden>><<set C.npc[_nam].outfits.pushUnique("Eden")>>
+			<<case Morgan>><<set C.npc[_nam].outfits.pushUnique("Morgan")>>
+			<<case Briar>><<set C.npc[_nam].outfits.pushUnique("maleBriar", "femaleBriar")>>
+			<<case Darryl>><<set C.npc[_nam].outfits.pushUnique("maleFormal1", "femaleFormal1")>>
+			<<case Remy>><<set C.npc[_nam].outfits.pushUnique("ridingFormal")>>
+			<<case Landry>><<set C.npc[_nam].outfits.pushUnique("maleLandry", "femaleLandry")>>
+			<<case Charlie>><<set C.npc[_nam].outfits.pushUnique("dance")>>
+			<<case Harper>><<set C.npc[_nam].outfits.pushUnique("doctor")>>
+			<<case Jordan>><<set C.npc[_nam].outfits.pushUnique("jordanHabit")>>
+			<<case Sirris>><<set C.npc[_nam].outfits.pushUnique("teacher", "townTurtleneck", "townCollar")>>
+			<<case Doren>><<set C.npc[_nam].outfits.pushUnique("teacher", "townTrack", "townCollar")>>
+			<<case River>><<set C.npc[_nam].outfits.pushUnique("teacher", "neutralRobe", "townCollar")>>
+			<<case Winter>><<set C.npc[_nam].outfits.pushUnique("teacher")>>
+			<<case Mason>><<set C.npc[_nam].outfits.pushUnique("teacher", "maleSchoolSwim", "neutralSwim", "townTrack")>>
+			<<case Leighton>><<set C.npc[_nam].outfits.pushUnique("teacher", "maleFormal1", "femaleFormal1")>>
+			<<case "Black Wolf" "Great Hawk" "Night Monster">><<set C.npc[_nam].outfits to ["naked"]>>
+			<<case "Ivory Wraith">><<set C.npc[_nam].outfits to ["naked", "moonRobe"]>>
+			<<case Bailey>><<set C.npc[_nam].outfits.pushUnique("townTurtleneck", "baileyJacket")>>
+			<<case Niki>><<set C.npc[_nam].outfits.pushUnique("nikiCoat")>>
+			<<case Quinn>><<set C.npc[_nam].outfits.pushUnique("quinnSuit", "quinnSkirtSuit", "quinnCoat", "quinnFurCoat")>>
+			<<case Sam>><<set C.npc[_nam].outfits.pushUnique("samCardigan")>>
+			<<case Wren>><<set C.npc[_nam].outfits.pushUnique("maleWren", "femaleWren")>>
+			<<case Zephyr>><<set C.npc[_nam].outfits.pushUnique("Zephyr")>>
 			<<default>>
 				<!-- Maybe should be left as a default case for futureproofing?
 				Assigns area-appropriate clothes without saving them to the NPC.
 				If this does not run, named NPC will only have default and naked clothes.
-				<<set $NPCName[_i].outfits to undefined>> -->
+				<<set C.npc[_nam].outfits to undefined>> -->
 		<</switch>>
 	<</if>>
 	<<getNNPCClothes _nam>>
@@ -613,168 +590,164 @@ Zohar
 
 <<widget "getNNPCClothes">>
 	<<set _nam to _args[0]>>
-	<<set _i to $NPCNameList.indexOf(_nam)>>
-	<<if !$NPCName[_i].outfits>>
-		<<generateNPCClothes $NPCName[_i]>>
-		<<run console.log('Named NPC [', $NPCName[_i], '] generated with area-appropriate clothes due to a lack of outfits.')>>
+	<<if !C.npc[_nam].outfits>>
+		<<generateNPCClothes `C.npc[_nam]`>>
+		<<run console.log('Named NPC [', C.npc[_nam], '] generated with area-appropriate clothes due to a lack of outfits.')>>
 	<<else>>
 		<<switch _nam>>
 			<<case Alex>>
 				<<if $location is "alex_cottage" and Time.betweenHours(21, 5)>>
-					<<if $NPCName[_i].pronoun is "m">>
-						<<npcClothesName $NPCName[_i] "maleAlexSleep">>
+					<<if C.npc[_nam].pronoun is "m">>
+						<<npcClothesName `C.npc[_nam]` "maleAlexSleep">>
 					<<else>>
-						<<npcClothesName $NPCName[_i] "femaleAlexSleep">>
+						<<npcClothesName `C.npc[_nam]` "femaleAlexSleep">>
 					<</if>>
 				<<else>>
-					<<generateNPCClothes $NPCName[_i]>>
+					<<generateNPCClothes `C.npc[_nam]`>>
 				<</if>>
 			<<case Avery>>
 				<<if $location is "avery_mansion" and $avery_mansion.schedule is "sleep">>
-					<<npcClothesType $NPCName[_i] "sleep">>
+					<<npcClothesType `C.npc[_nam]` "sleep">>
 				<<elseif Time.hour gte 18>>
-					<<npcClothesType $NPCName[_i] "formal">>
+					<<npcClothesType `C.npc[_nam]` "formal">>
 				<<else>>
-					<<npcClothesType $NPCName[_i] "business">>
+					<<npcClothesType `C.npc[_nam]` "business">>
 				<</if>>
 			<<case Robin>>
-				<<run getRobinCrossdressingStatus($NPCName[_i].crossdress)>>
-				<<set $NPCName[_i].crossdressing to _robin_cd>>
-				<<run statusCheck("Robin")>>
+				<<set C.npc[_nam].crossdressing to robinCrossdressesHere() ? 2 : 0>>
+				<<run getRobinLocation()>>
 				<<switch _robin_location>>
 					<<case "sleep">>
-						<<npcClothesType $NPCName[_i] "sleep">>
+						<<npcClothesType `C.npc[_nam]` "sleep">>
 					<<case "school">>
-						<<npcClothesType $NPCName[_i] "school">>
+						<<npcClothesType `C.npc[_nam]` "school">>
 					<<case "park">>
-						<<npcClothesType $NPCName[_i] "cold">>
+						<<npcClothesType `C.npc[_nam]` "cold">>
 					<<case "halloween">>
-						<<if $halloween_robin_costume>>
-							<<npcClothesName $NPCName[_i] $halloween_robin_costume>>
+						<<if $robin.halloween.costumeWorn>>
+							<<npcClothesName `C.npc[_nam]` $robin.halloween.costumeWorn>>
 						<<else>>
-							<<generateNPCClothes $NPCName[_i]>>
+							<<generateNPCClothes `C.npc[_nam]`>>
 						<</if>>
 					<<default>>
-						<<generateNPCClothes $NPCName[_i]>>
+						<<generateNPCClothes `C.npc[_nam]`>>
 				<</switch>>
 			<<case Sydney>>
 				<<sydneySchedule>>
 				<<switch _sydney_location>>
 					<<case "temple">>
-						<<npcClothesType $NPCName[_i] "temple">>
+						<<npcClothesType `C.npc[_nam]` "temple">>
 					<<case "school" "class" "lunch" "library">>
-						<<npcClothesType $NPCName[_i] "school">>
+						<<npcClothesType `C.npc[_nam]` "school">>
 					<<default>>
-						<<generateNPCClothes $NPCName[_i]>>
+						<<generateNPCClothes `C.npc[_nam]`>>
 				<</switch>>
 			<<case Kylar>>
-				<<if $kylar_clothes is "formal">>
-					<<npcClothesType $NPCName[_i] "formal">>
-				<<elseif $kylar_clothes is "goth">>
-					<<npcClothesType $NPCName[_i] "formalRare">>
-				<<elseif $kylar_clothes is "swimsuit">>
-					<<npcClothesType $NPCName[_i] "beach">>
+				<<if $kylar.abduction.outfit is "formal">>
+					<<npcClothesType `C.npc[_nam]` "formal">>
+				<<elseif $kylar.abduction.outfit is "goth">>
+					<<npcClothesType `C.npc[_nam]` "formalRare">>
+				<<elseif $kylar.abduction.outfit is "swimsuit">>
+					<<npcClothesType `C.npc[_nam]` "beach">>
 				<<else>>
-					<<generateNPCClothes $NPCName[_i]>>
+					<<generateNPCClothes `C.npc[_nam]`>>
 				<</if>>
 			<<case Gwylan>>
 				<<if gwylanSchedule() is "shop">>
 					<<if $location is "forest_shop_garden" and ($beastRitual or $sexRitual)>>
-						<<npcClothesName $NPCName[_i] "ritualRobes">>
+						<<npcClothesName `C.npc[_nam]` "ritualRobes">>
 					<<else>>
-						<<npcClothesName $NPCName[_i] "gloomyTunic">>
+						<<npcClothesName `C.npc[_nam]` "gloomyTunic">>
 					<</if>>
 				<<else>>
 					<<if Time.season is "winter">>
-						<<npcClothesType $NPCName[_i] "cold">>
+						<<npcClothesType `C.npc[_nam]` "cold">>
 					<<else>>
-						<<generateNPCClothes $NPCName[_i]>>
+						<<generateNPCClothes `C.npc[_nam]`>>
 					<</if>>
 				<</if>>
 			<<case Eden Morgan Briar Landry Remy Zephyr>>
-				<<npcClothesType $NPCName[_i] _nam>>
+				<<npcClothesType `C.npc[_nam]` _nam>>
 			<<case Darryl>>
-				<<npcClothesType $NPCName[_i] "formal">>
+				<<npcClothesType `C.npc[_nam]` "formal">>
 			<<case Charlie>>
-				<<npcClothesType $NPCName[_i] "dance_studio">>
+				<<npcClothesType `C.npc[_nam]` "dance_studio">>
 			<<case Harper>>
-				<<npcClothesType $NPCName[_i] "hospital">>
+				<<npcClothesType `C.npc[_nam]` "hospital">>
 			<<case Jordan>>
-				<<npcClothesName $NPCName[_i] "jordanHabit">>
+				<<npcClothesName `C.npc[_nam]` "jordanHabit">>
 			<<case Mason>>
-				<<npcClothesType $NPCName[_i] "beach">>
+				<<npcClothesType `C.npc[_nam]` "beach">>
 			<<case "Black Wolf" "Great Hawk" "Night Monster">>
-				<<npcClothesType $NPCName[_i] "naked">>
+				<<npcClothesType `C.npc[_nam]` "naked">>
 			<<case "Ivory Wraith">>
-				<<npcClothesType $NPCName[_i] "Wraith">>
+				<<npcClothesType `C.npc[_nam]` "Wraith">>
 			<<case Bailey>>
 				<<if $location is "home">>
-					<<npcClothesName $NPCName[_i] "townTurtleneck">>
+					<<npcClothesName `C.npc[_nam]` "townTurtleneck">>
 				<<else>>
-					<<npcClothesName $NPCName[_i] "baileyJacket">>
+					<<npcClothesName `C.npc[_nam]` "baileyJacket">>
 				<</if>>
 			<<default>>
-				<<generateNPCClothes $NPCName[_i]>>
+				<<generateNPCClothes `C.npc[_nam]`>>
 		<</switch>>
 	<</if>>
-	<<if $NPCName[_i].penis isnot "none">>
-		<<set $NPCName[_i].penis to ($NPCName[_i].clothes.lower.name is "naked" ? 0 : "clothed")>>
+	<<if C.npc[_nam].penis isnot "none">>
+		<<set C.npc[_nam].penis to (C.npc[_nam].clothes.lower.name is "naked" ? 0 : "clothed")>>
 	<</if>>
-	<<if $NPCName[_i].vagina isnot "none">>
-		<<set $NPCName[_i].vagina to ($NPCName[_i].clothes.lower.name is "naked" ? 0 : "clothed")>>
+	<<if C.npc[_nam].vagina isnot "none">>
+		<<set C.npc[_nam].vagina to (C.npc[_nam].clothes.lower.name is "naked" ? 0 : "clothed")>>
 	<</if>>
-	<<set $NPCName[_i].chest to ($NPCName[_i].clothes.upper.name is "naked" ? 0 : "clothed")>>
+	<<set C.npc[_nam].chest to (C.npc[_nam].clothes.upper.name is "naked" ? 0 : "clothed")>>
 <</widget>>
 
 <!-- addNNPCOutfit and removeNNPCOutfit should only ever be used on named NPCs! -->
 <<widget "addNNPCOutfit">>
 	<<set _nam to _args[0]>>
-	<<set _i to $NPCNameList.indexOf(_nam)>>
 	<<set $_newNPCOutfit to _args[1]>>
 	<<if _args[0] and _args[1]>>
 		<<if !setup.npcClothesSets.some(set => set.name.includes($_newNPCOutfit))>>
 			<<error {
-				message	: `NPC (${_nam}) was given invalid outfit (Outfit name: ${$_newNPCOutfit}). Please inform PurityGuy.`,
+				message	: `NPC (${_nam}) was given invalid outfit (Outfit name: ${$_newNPCOutfit}). Please report this in the discord server with a save.`,
 				source	: Utils.GetStack()
 			}>>
-		<<elseif _i lt 0>>
+		<<elseif !C.npc[_nam]>>
 			<<error {
-				message	: `NPC (${_nam}) ${"is"} invalid (Must be a named NPC. check for typos!). Please inform PurityGuy.`,
+				message	: `NPC (${_nam}) ${"is"} invalid (Must be a named NPC. check for typos!). Please report this in the discord server with a save.`,
 				source	: Utils.GetStack()
 			}>>
 		<<else>>
-			<<if !$NPCName[_i].outfits>>
-				<<set $NPCName[_i].outfits to ["naked", "maleDefault", "femaleDefault"]>>
+			<<if !C.npc[_nam].outfits>>
+				<<set C.npc[_nam].outfits to ["naked", "maleDefault", "femaleDefault"]>>
 			<</if>>
-			<<set $NPCName[_i].outfits.pushUnique($_newNPCOutfit)>>
+			<<set C.npc[_nam].outfits.pushUnique($_newNPCOutfit)>>
 		<</if>>
 	<</if>>
 <</widget>>
 
 <<widget "removeNNPCOutfit">>
 	<<set _nam to _args[0]>>
-	<<set _i to $NPCNameList.indexOf(_nam)>>
 	<<set $_newNPCOutfit to _args[1]>>
 	<<if _args[0] and _args[1]>>
-		<<if _i lt 0>>
+		<<if !C.npc[_nam]>>
 			<<error {
-				message	: `NPC (${_nam}) ${"is"} invalid (Must be a named NPC. Check for typos!). Please inform PurityGuy.`,
+				message	: `NPC (${_nam}) ${"is"} invalid (Must be a named NPC. Check for typos!). Please report this in the discord server with a save.`,
 				source	: Utils.GetStack()
 			}>>
-		<<elseif !$NPCName[_i].outfits>>
+		<<elseif !C.npc[_nam].outfits>>
 			<<error {
-				message	: `NPC (${_nam}) attempted to remove outfit (Outfit name: ${$_newNPCOutfit}) while having no outfits. Please inform PurityGuy.`,
+				message	: `NPC (${_nam}) attempted to remove outfit (Outfit name: ${$_newNPCOutfit}) while having no outfits. Please report this in the discord server with a save.`,
 				source	: Utils.GetStack()
 			}>>
-		<<elseif !$NPCName[_i].outfits.some(x => x.includes($_newNPCOutfit))>>
+		<<elseif !C.npc[_nam].outfits.some(x => x.includes($_newNPCOutfit))>>
 			<<error {
-				message	: `NPC (${_nam}) had non-existent outfit removed (Outfit name: ${$_newNPCOutfit}). Please inform PurityGuy.`,
+				message	: `NPC (${_nam}) had non-existent outfit removed (Outfit name: ${$_newNPCOutfit}). Please report this in the discord server with a save.`,
 				source	: Utils.GetStack()
 			}>>
 		<<else>>
-			<<set $NPCName[_i].outfits.delete($_newNPCOutfit)>>
-			<<if $NPCName[_i].outfits.length is 0>>
-				<<set $NPCName[_i].outfits to undefined>>
+			<<set C.npc[_nam].outfits.delete($_newNPCOutfit)>>
+			<<if C.npc[_nam].outfits.length is 0>>
+				<<set C.npc[_nam].outfits to undefined>>
 			<</if>>
 		<</if>>
 	<</if>>
@@ -852,24 +825,23 @@ Zohar
 	<<set $lastgenerated to $passage>>
 
 	<<set _nam to _args[0]>>
-	<<set _i to $NPCNameList.indexOf(_nam)>>
 
 	<!-- Initialise NPC on first time called, introducing them to PC -->
-	<<if $NPCName[_i].init isnot 1>>
+	<<if C.npc[_nam].init isnot 1>>
 		<<initnpc _nam>>
 	<</if>>
 
 	<!-- Determine what outfit the NPC should be wearing -->
-	<<if !$NPCName[_i].outfits>>
+	<<if !C.npc[_nam].outfits>>
 		<<initNNPCClothes _nam>>
 	<<else>>
 		<<getNNPCClothes _nam>>
 	<</if>>
 
-	<<if !$NPCName[_i].strapons>>
-		<<initNNPCstrapon $NPCName[_i]>>
+	<<if !C.npc[_nam].strapons>>
+		<<initNNPCstrapon `C.npc[_nam]`>>
 	<</if>>
-	<<set $NPCList[_npcno].virginity to $NPCName[_i].virginity>>
+	<<set $NPCList[_npcno].virginity to C.npc[_nam].virginity>>
 
 	<!-- Set global variables -->
 	/* Both $npc and $npcnum will keep defined NPCs in the order they were defined.
@@ -877,7 +849,7 @@ Zohar
 	* Since when defining an NPC one can choose in which row of $NPCList to put it, comparing them could result in mismatches.
 	*/
 	<<set $npc.push(_nam)>>
-	<<set $npcnum.push(_i)>>
+	<<set $npcnum.push($NPCNameList.indexOf(_nam))>>
 	<<set $NPCList[_npcno].fullDescription to _nam>>
 	<!-- Set a variable to be compared to $NPCList, for simplicity. The row indicates which NPC it is, value is where in $NPCList it was defined. -->
 	<<set $npcrow.push(_npcno)>>
@@ -885,7 +857,7 @@ Zohar
 	<<if $npc.length gt 1>>
 		<<set $pronoun to "t">> <!-- In case more than 1 Named NPC is defined, we set pronoun to "they". -->
 	<<else>>
-		<<set $pronoun to $NPCName[_i].pronoun>>
+		<<set $pronoun to C.npc[_nam].pronoun>>
 	<</if>>
 	/*Sets up multiple orgasms, code needs work*/
 	/*<<set $NPCList[0].maxOrgasms to 1>>
@@ -900,10 +872,10 @@ Zohar
 
 
 
-	<<set $NPCList[_npcno].pronoun to $NPCName[_i].pronoun>>
-	<<set $NPCList[_npcno].pronouns to clone($NPCName[_i].pronouns)>>
-	<<set $NPCList[_npcno].gender to $NPCName[_i].gender>>
-	<<set $NPCList[_npcno].type to $NPCName[_i].type>>
+	<<set $NPCList[_npcno].pronoun to C.npc[_nam].pronoun>>
+	<<set $NPCList[_npcno].pronouns to clone(C.npc[_nam].pronouns)>>
+	<<set $NPCList[_npcno].gender to C.npc[_nam].gender>>
+	<<set $NPCList[_npcno].type to C.npc[_nam].type>>
 
 	<<set $NPCList[_npcno].lefthand to 0>>
 	<<set $NPCList[_npcno].righthand to 0>>
@@ -967,7 +939,7 @@ Zohar
 	<<case "Leighton">>
 		<<set $NPCList[_npcno].health to 200>>
 		<<set $NPCList[_npcno].healthmax to 200>>
-		<<if $headblackmailed is 1>>
+		<<if Memories.Leighton.has("pcBlackmailedWithDarrylPhotos")>>
 			<<set $NPCList[_npcno].traits.push("unforgiving")>>
 		<</if>>
 	<<case "Night Monster">>
@@ -980,42 +952,42 @@ Zohar
 		<<set $NPCList[_npcno].healthmax to 200>>
 	<</switch>>
 
-	<<set $NPCList[_npcno].breastsize to $NPCName[_i].breastsize>>
-	<<set $NPCList[_npcno].breastsdesc to $NPCName[_i].breastsdesc>>
-	<<set $NPCList[_npcno].breastdesc to $NPCName[_i].breastdesc>>
-	<<set $NPCList[_npcno].vagina to $NPCName[_i].vagina>>
+	<<set $NPCList[_npcno].breastsize to C.npc[_nam].breastsize>>
+	<<set $NPCList[_npcno].breastsdesc to C.npc[_nam].breastsdesc>>
+	<<set $NPCList[_npcno].breastdesc to C.npc[_nam].breastdesc>>
+	<<set $NPCList[_npcno].vagina to C.npc[_nam].vagina>>
 
-	<<if $settings.breastFeedingEnabled and (_nam is "Morgan" or _nam is "Gwylan" or npcIsPregnant(_nam)) and $NPCName[_i].pronoun is "f" and $NPCName[_i].breastsize gt 0>>
+	<<if $settings.breastFeedingEnabled and (_nam is "Morgan" or _nam is "Gwylan" or npcIsPregnant(_nam)) and C.npc[_nam].pronoun is "f" and C.npc[_nam].breastsize gt 0>>
 		<<set $NPCList[_npcno].lactation to 1>>
 	<</if>>
 
-	<<set $NPCList[_npcno].penis to $NPCName[_i].penis>>
-	<<set $NPCList[_npcno].penissize to $NPCName[_i].penissize>>
-	<<set $NPCList[_npcno].penisdesc to $NPCName[_i].penisdesc>>
+	<<set $NPCList[_npcno].penis to C.npc[_nam].penis>>
+	<<set $NPCList[_npcno].penissize to C.npc[_nam].penissize>>
+	<<set $NPCList[_npcno].penisdesc to C.npc[_nam].penisdesc>>
 
-	<<set $NPCList[_npcno].chastity to clone($NPCName[_i].chastity)>>
-	<<set $NPCList[_npcno].clothes to clone($NPCName[_i].clothes)>>
-	<<set $NPCList[_npcno].chest to clone($NPCName[_i].chest)>>
+	<<set $NPCList[_npcno].chastity to clone(C.npc[_nam].chastity)>>
+	<<set $NPCList[_npcno].clothes to clone(C.npc[_nam].clothes)>>
+	<<set $NPCList[_npcno].chest to clone(C.npc[_nam].chest)>>
 
-	<<if $NPCList[_npcno].penis is "none" and $NPCName[_i].strapons?.length gt 0 and random(0,99) lt $settings.straponChance>>
+	<<if $NPCList[_npcno].penis is "none" and C.npc[_nam].strapons?.length gt 0 and random(0,99) lt $settings.straponChance>>
 		<<set $NPCList[_npcno].penis to $NPCList[_npcno].vagina>>
 		<<set $NPCList[_npcno].vagina to "none">>
 		<<set $NPCList[_npcno].gender to "m">>
-		<<set $_strapon to clone($NPCName[_i].strapons.random())>>
+		<<set $_strapon to clone(C.npc[_nam].strapons.random())>>
 		<<setNPCStrapon $NPCList[_npcno] $_strapon>>
 	<</if>>
 
-	<<set $NPCList[_npcno].skincolour to $NPCName[_i].skincolour>>
-	<<set $NPCList[_npcno].skinType to $NPCName[_i].skinType>>
+	<<set $NPCList[_npcno].skincolour to C.npc[_nam].skincolour>>
+	<<set $NPCList[_npcno].skinType to C.npc[_nam].skinType>>
 
-	<<set $NPCList[_npcno].insecurity to $NPCName[_i].insecurity>>
-	<<set $NPCList[_npcno].description to $NPCName[_i].title>>
+	<<set $NPCList[_npcno].insecurity to C.npc[_nam].insecurity>>
+	<<set $NPCList[_npcno].description to C.npc[_nam].title>>
 
-	<<set $NPCList[_npcno].insecurity to $NPCName[_i].insecurity>>
-	<<set $NPCList[_npcno].description to $NPCName[_i].title>>
+	<<set $NPCList[_npcno].insecurity to C.npc[_nam].insecurity>>
+	<<set $NPCList[_npcno].description to C.npc[_nam].title>>
 
-	<<set $NPCList[_npcno].adult to $NPCName[_i].adult>>
-	<<set $NPCList[_npcno].teen to $NPCName[_i].teen>>
+	<<set $NPCList[_npcno].adult to C.npc[_nam].adult>>
+	<<set $NPCList[_npcno].teen to C.npc[_nam].teen>>
 
 	<<set $NPCList[_npcno].location to {
 		head: 0,
@@ -1024,8 +996,8 @@ Zohar
 
 	<<set $NPCList[_npcno].bold to 0>>
 	<<set $NPCList[_npcno].condom to false>>
-	<<set $NPCList[_npcno].pregnancyAvoidance to $NPCName[_i].pregnancyAvoidance>>
-	<<set $NPCList[_npcno].name_known to $NPCName[_i].name_known>>
+	<<set $NPCList[_npcno].pregnancyAvoidance to C.npc[_nam].pregnancyAvoidance>>
+	<<set $NPCList[_npcno].name_known to C.npc[_nam].name_known>>
 
 	<<if $settings.condomLevel gte 2>>
 		<!-- 50 is the threshold for named NPCs bringing their own condoms, do not change -->
@@ -1181,33 +1153,32 @@ Zohar
 		<<error { message: "NNPC '" + _nam + "' is not whitelisted for use with <<npcincr>>"}>>
 	<</if>>
 
-	<<set _i to $NPCNameList.indexOf(_nam)>>
 
 	<<switch _var>>
 	<<case love>>
 		<<if $valentines and Time.monthDay is 14 and setup.loveInterestNpc.includes(_nam)>>
 			<<set _val += _val>>
 		<</if>>
-		<<set $NPCName[_i].love += _val>>
+		<<set C.npc[_nam].love += _val>>
 	<<case dom>>
 		<<if ["Sydney", "Black Wolf", "Ivory Wraith"].includes(_nam)>>
 			<<error { message: "<<npcincr>> attempted to modify dom for " + _nam + ", who has no dom clamp" }>>
 		<</if>>
 		<<if _nam is "Gwylan" and _val gt 0>>
-			<<set $_stage to Math.floor($NPCName[_i].dom / 25)>>
-			<<if $_stage gte 1 and !$gwylanSeen?.includes("yearning") or $_stage gte 3 and !$gwylanSeen?.includes("partners") or $gwylan?.wary gt 1>>
+			<<set $_stage to Math.floor(C.npc[_nam].dom / 25)>>
+			<<if $_stage gte 1 and !Memories.Gwylan.has("yearning") or $_stage gte 3 and !Memories.Gwylan.has("loveInterest") or $gwylan?.wary gt 1>>
 				<!-- No increase -->
 			<<else>>
-				<<set $NPCName[_i].dom += _val>>
+				<<set C.npc[_nam].dom += _val>>
 			<</if>>
 		<<else>>
-			<<set $NPCName[_i].dom += _val>>
+			<<set C.npc[_nam].dom += _val>>
 		<</if>>
 	<<case trust>>
 		<<if _nam isnot "Eden">>
 			<<error { message: "<<npcincr>> attempted to modify trust for someone other than Eden (" + _nam + ")" }>>
 		<</if>>
-		<<set $NPCName[_i].trust += _val>>
+		<<set C.npc[_nam].trust += _val>>
 	<<case lust>>
 		<<set _lustwhitelist to ["Robin", "Whitney", "Eden", "Kylar", "Avery",
 								 "Alex", "Sydney", "Gwylan", "Bailey",
@@ -1219,64 +1190,64 @@ Zohar
 			<<set _val += _val>>
 		<</if>>
 		<<if _nam is "Sydney" and !_sydneyChastity and _val gt 0 and !_cheat>>
-			<<set $NPCName[_i].lust += (_val + 1)>>
+			<<set C.npc[_nam].lust += (_val + 1)>>
 		<<else>>
-			<<set $NPCName[_i].lust += _val>>
+			<<set C.npc[_nam].lust += _val>>
 		<</if>>
 		<<set _lustincr to 1>>
 	<<case rage>>
 		<<if !["Avery", "Kylar"].includes(_nam)>>
 			<<error { message: "<<npcincr>> attempted to modify rage for someone other than Avery or Kylar (" + _nam + ")" }>>
 		<</if>>
-		<<set $NPCName[_i].rage += _val>>
+		<<set C.npc[_nam].rage += _val>>
 	<<case trauma>>
 		<<if !["Robin", "Whitney"].includes(_nam)>>
 			<<error { message: "<<npcincr>> attempted to modify trauma for someone other than Robin or Whitney (" + _nam + ")" }>>
 		<</if>>
 		<<if _nam is "Robin" and _val lt 0>>
-			<<set $NPCName[_i].trauma += Math.round(_val * ($robinTraumaMultiplier || 1))>>
-			<<if $NPCName[_i].trauma lt 0>>
-				<<set $NPCName[_i].trauma = 0>>
+			<<set C.npc[_nam].trauma += Math.round(_val * ($robin.traumaHealMultiplier || 1))>>
+			<<if C.npc[_nam].trauma lt 0>>
+				<<set C.npc[_nam].trauma = 0>>
 			<</if>>
 		<<else>>
-			<<set $NPCName[_i].trauma += _val>>
-			<<if $NPCName[_i].trauma gt 100>>
-				<<set $NPCName[_i].trauma = 100>>
+			<<set C.npc[_nam].trauma += _val>>
+			<<if C.npc[_nam].trauma gt 100>>
+				<<set C.npc[_nam].trauma = 100>>
 			<</if>>
 		<</if>>
 	<<case purity>>
 		<<if _nam isnot "Sydney">>
 			<<error { message: "<<npcincr>> attempted to modify purity for someone other than Sydney (" + _nam + ")" }>>
 		<</if>>
-		<<if $NPCName[_i].corruption gt 0>>
-			<<set $NPCName[_i].corruption -= _val>>
-			<<if $NPCName[_i].corruption lte 0>>
+		<<if C.npc[_nam].corruption gt 0>>
+			<<set C.npc[_nam].corruption -= _val>>
+			<<if C.npc[_nam].corruption lte 0>>
 				<<if $purityEvent is 1>>
-					<<set _rollover to -$NPCName[_i].corruption>>
-					<<set $NPCName[_i].purity += (_rollover + 4)>>
-					<<set $NPCName[_i].corruption = 0>>
+					<<set _rollover to -C.npc[_nam].corruption>>
+					<<set C.npc[_nam].purity += (_rollover + 4)>>
+					<<set C.npc[_nam].corruption = 0>>
 					<<set $purityRollover to 1>>
 				<<else>>
-					<<set $NPCName[_i].corruption = 1>>
+					<<set C.npc[_nam].corruption = 1>>
 				<</if>>
 			<</if>>
 		<<else>>
-			<<set $NPCName[_i].purity += _val>>
-			<<if $NPCName[_i].purity lte 0>>
+			<<set C.npc[_nam].purity += _val>>
+			<<if C.npc[_nam].purity lte 0>>
 				<<if $corruptionEvent is 1>>
-					<<set _rollover to -$NPCName[_i].purity>>
-					<<set $NPCName[_i].corruption += (_rollover + 10)>>
-					<<set $NPCName[_i].purity = 0>>
+					<<set _rollover to -C.npc[_nam].purity>>
+					<<set C.npc[_nam].corruption += (_rollover + 10)>>
+					<<set C.npc[_nam].purity = 0>>
 					<<set $corruptionRollover to 1>>
 				<<else>>
-					<<set $NPCName[_i].purity = 1>>
+					<<set C.npc[_nam].purity = 1>>
 				<</if>>
 			<</if>>
-			<<if $NPCName[_i].purity gte 100 and ($NPCName[_i].virginity.vaginal isnot true or $NPCName[_i].virginity.penile isnot true)>>
-				<<set $NPCName[_i].purity = 99>>
+			<<if C.npc[_nam].purity gte 100 and (C.npc[_nam].virginity.vaginal isnot true or C.npc[_nam].virginity.penile isnot true)>>
+				<<set C.npc[_nam].purity = 99>>
 			<</if>>
 		<</if>>
-		<<if $NPCName[_i].purity lte 50 and _val lt 0 and _lustincr isnot 1>>
+		<<if C.npc[_nam].purity lte 50 and _val lt 0 and _lustincr isnot 1>>
 			<<npcincr Sydney lust 1>>
 		<</if>>
 		<<unset $purityEvent>>
@@ -1296,29 +1267,28 @@ Zohar
 	<<set _var to _args[1]>>
 	<<set _val to _args[2]>>
 
-	<<set _i to $NPCNameList.indexOf(_nam)>>
 
 	<<switch _var>>
 		<<case love>>
-			<<set $NPCName[_i].love to _val>>
+			<<set C.npc[_nam].love to _val>>
 		<<case dom>>
-			<<set $NPCName[_i].dom to _val>>
+			<<set C.npc[_nam].dom to _val>>
 		<<case trust>>
-			<<set $NPCName[_i].trust to _val>>
+			<<set C.npc[_nam].trust to _val>>
 		<<case lust>>
-			<<set $NPCName[_i].lust to _val>>
+			<<set C.npc[_nam].lust to _val>>
 		<<case rage>>
-			<<set $NPCName[_i].rage to _val>>
+			<<set C.npc[_nam].rage to _val>>
 		<<case state>>
-			<<set $NPCName[_i].state to _val>>
+			<<set C.npc[_nam].state to _val>>
 		<<case init>>
-			<<set $NPCName[_i].init to _val>>
+			<<set C.npc[_nam].init to _val>>
 		<<case trauma>>
-			<<set $NPCName[_i].trauma to _val>>
+			<<set C.npc[_nam].trauma to _val>>
 		<<case purity>>
-			<<set $NPCName[_i].purity to _val>>
+			<<set C.npc[_nam].purity to _val>>
 		<<case corruption>>
-			<<set $NPCName[_i].corruption to _val>>
+			<<set C.npc[_nam].corruption to _val>>
 		<<default>>
 			<span class="red">NPCSET error - Unknown value _var</span>
 			<br><br>
@@ -1330,11 +1300,11 @@ Zohar
 	<<switch _npc>>
 		<<case Robin>>
 			Robin
-			<<if $robin.timer.hurt gte 2>>
+			<<if isRobinTooHurtToSeePc()>>
 				feels <span class="red">betrayed</span>.
-			<<elseif $robin.timer.hurt gte 1>>
+			<<elseif $robin.hurt.daysLeft gte 1>>
 				feels <span class="purple">conflicted</span>.
-			<<elseif $robinromance is 1>>
+			<<elseif $robin.romance>>
 				<<if $NPCName[_i].trauma gte 80>>
 					<<if $NPCName[_i].lust gte 50>>
 						is <span class="red">lost in need for you</span>.
@@ -1623,7 +1593,7 @@ Zohar
 			<</if>>
 		<<case Alex>>
 			Alex
-			<<if $alex_countdown is undefined and $farm_stage gte 7>>
+			<<if $alex.romance>>
 				<<if $NPCName[_i].lust gte 60>>
 					wants to <span class="lewd">ride until sun<<if Time.dayState is "night">>rise<<else>>set<</if>></span>.
 				<<elseif $NPCName[_i].dom gte 30>>
@@ -1633,7 +1603,7 @@ Zohar
 				<<else>>
 					thinks you're <span class="lewd"><<nnpc_his "Alex">> partner</span>.
 				<</if>>
-			<<elseif $farm_stage gte 6>>
+			<<elseif $alexFarm.stage gte 6>>
 				<<if $NPCName[_i].dom gte 30>>
 					is <span class="pink">in control</span>.
 				<<elseif $NPCName[_i].dom lte -30>>
@@ -1641,7 +1611,7 @@ Zohar
 				<<else>>
 					<span class="blue">can't be more grateful</span>.
 				<</if>>
-			<<elseif $farm_stage gte 5>>
+			<<elseif $alexFarm.stage gte 5>>
 				<<if $NPCName[_i].dom gte 10>>
 					<span class="blue">respects you</span>.
 				<<elseif $NPCName[_i].dom lte -10>>
@@ -1649,7 +1619,7 @@ Zohar
 				<<else>>
 					<span class="blue">appreciates you</span>.
 				<</if>>
-			<<elseif $farm_stage gte 4>>
+			<<elseif $alexFarm.stage gte 4>>
 				<<if $NPCName[_i].dom gte 10>>
 					thinks you're <span class="green">responsible</span>.
 				<<elseif $NPCName[_i].dom lte -10>>
@@ -1671,46 +1641,44 @@ Zohar
 				has no strong opinion of you.
 			<</if>>
 		<<case "Ivory Wraith">>
-			<<if $wraith>>
-				<<if $wraith.hunt and !$wraith.type>>
-					The Wraith
-					<<if $wraith.state is "haunt">>
-						is <span class="red">fiercely hunting you</span>.
-					<<else>>
-						is <span class="blue">stalking you</span>.
-					<</if>>
-				<<elseif _rngWraithLineChance is 1>>
-					<<if !_rngWraithLine>>
-						<<set _rngWraithLine to true>>
-						<<silently>><<speechWraith "lines">><</silently>>
-					<</if>>
-					_line1
+			<<if $ivoryWraith.hunt.progress and !$ivoryWraith.fight.combatType>>
+				The Wraith
+				<<if $ivoryWraith.state is "haunt">>
+					is <span class="red">fiercely hunting you</span>.
 				<<else>>
-					The Wraith
-					<<if $wraith.state is "haunt">>
-						<<if $NPCName[_i].lust gte 18>>
-							is <span class="red">manic</span>.
-						<<elseif $NPCName[_i].lust gte 14>>
-							is <span class="pink">enraged</span>.
-						<<else>>
-							<span class="purple">holds a grudge</span>.
-						<</if>>
-					<<elseif $wraith.state is "despair">>
-						<<if $NPCName[_i].lust gte 18>>
-							is <span class="red">manic</span>.
-						<<elseif $NPCName[_i].lust gte 14>>
-							is <span class="pink">in anguish</span>.
-						<<else>>
-							is <span class="purple">melancholic</span>.
-						<</if>>
+					is <span class="blue">stalking you</span>.
+				<</if>>
+			<<elseif _rngWraithLineChance is 1>>
+				<<if !_rngWraithLine>>
+					<<set _rngWraithLine to true>>
+					<<silently>><<speechWraith "lines">><</silently>>
+				<</if>>
+				_line1
+			<<else>>
+				The Wraith
+				<<if $ivoryWraith.state is "haunt">>
+					<<if $NPCName[_i].lust gte 18>>
+						is <span class="red">manic</span>.
+					<<elseif $NPCName[_i].lust gte 14>>
+						is <span class="pink">enraged</span>.
 					<<else>>
-						<<if $NPCName[_i].lust gte 15>>
-							is <span class="purple">obsessed with you</span>.
-						<<elseif $NPCName[_i].lust gte 6>>
-							is <span class="purple">intrigued by you</span>.
-						<<else>>
-							is <span class="blue">entertained by you</span>.
-						<</if>>
+						<span class="purple">holds a grudge</span>.
+					<</if>>
+				<<elseif $ivoryWraith.state is "despair">>
+					<<if $NPCName[_i].lust gte 18>>
+						is <span class="red">manic</span>.
+					<<elseif $NPCName[_i].lust gte 14>>
+						is <span class="pink">in anguish</span>.
+					<<else>>
+						is <span class="purple">melancholic</span>.
+					<</if>>
+				<<else>>
+					<<if $NPCName[_i].lust gte 15>>
+						is <span class="purple">obsessed with you</span>.
+					<<elseif $NPCName[_i].lust gte 6>>
+						is <span class="purple">intrigued by you</span>.
+					<<else>>
+						is <span class="blue">entertained by you</span>.
 					<</if>>
 				<</if>>
 			<</if>>
@@ -1747,27 +1715,27 @@ Zohar
 			<</if>>
 		<<case "Black Wolf">>
 			Black Wolf
-			<<if $syndromewolves is 1>>
+			<<if $wolfPack.standing.stockholm>>
 				<<if $NPCName[_i].love gte $npclovehigh>>
-					<<if $wolfpackferocity gt $wolfpackharmony>>
+					<<if $wolfPack.mood.ferocity gt $wolfPack.mood.harmony>>
 						<<print resolveIfNamedBeastIsMonster("blackwolf") ? "is" : "seems">> <span class="lewd">proud you're <<if resolveIfNamedBeastIsMonster("blackwolf")>><<nnpc_his "Black Wolf">><<else>>its<</if>> mate</span>.
-					<<elseif $wolfpackharmony gt $wolfpackferocity>>
+					<<elseif $wolfPack.mood.harmony gt $wolfPack.mood.ferocity>>
 						<<print resolveIfNamedBeastIsMonster("blackwolf") ? "is" : "seems">> <span class="lewd">glad you're <<if resolveIfNamedBeastIsMonster("blackwolf")>><<nnpc_his "Black Wolf">><<else>>its<</if>> mate</span>.
 					<<else>>
 						thinks of you <span class="lewd">as <<if resolveIfNamedBeastIsMonster("blackwolf")>><<nnpc_his "Black Wolf">><<else>>its<</if>> mate</span>.
 					<</if>>
 				<<elseif $NPCName[_i].love lte $npclovelow>>
-					<<if $wolfpackferocity gt $wolfpackharmony>>
+					<<if $wolfPack.mood.ferocity gt $wolfPack.mood.harmony>>
 						wants you <span class="red">out of the pack</span>.
-					<<elseif $wolfpackharmony gt $wolfpackferocity>>
+					<<elseif $wolfPack.mood.harmony gt $wolfPack.mood.ferocity>>
 						is <span class="red">wary of you</span>.
 					<<else>>
 						thinks you're <span class="red">a terrible packmate</span>.
 					<</if>>
 				<<else>>
-					<<if $wolfpackferocity gt $wolfpackharmony>>
+					<<if $wolfPack.mood.ferocity gt $wolfPack.mood.harmony>>
 						thinks you're <span class="pink">a strong packmate</span>.
-					<<elseif $wolfpackharmony gt $wolfpackferocity>>
+					<<elseif $wolfPack.mood.harmony gt $wolfPack.mood.ferocity>>
 						thinks you're <span class="teal">a worthy packmate</span>.
 					<<else>>
 						<span class="teal">values your place in the pack</span>.
@@ -1775,25 +1743,25 @@ Zohar
 				<</if>>
 			<<else>>
 				<<if $NPCName[_i].love gte $npclovehigh>>
-					<<if $wolfpackferocity gt $wolfpackharmony>>
+					<<if $wolfPack.mood.ferocity gt $wolfPack.mood.harmony>>
 						thinks you'd be <span class="green">a powerful packmate</span>.
-					<<elseif $wolfpackharmony gt $wolfpackferocity>>
+					<<elseif $wolfPack.mood.harmony gt $wolfPack.mood.ferocity>>
 						thinks you'd be <span class="green">a valuable packmate</span>.
 					<<else>>
 						thinks you'd be <span class="green">a good packmate</span>.
 					<</if>>
 				<<elseif $NPCName[_i].love lte $npclovelow>>
-					<<if $wolfpackferocity gt $wolfpackharmony>>
+					<<if $wolfPack.mood.ferocity gt $wolfPack.mood.harmony>>
 						thinks you'd be <span class="red">a weak packmate</span>.
-					<<elseif $wolfpackharmony gt $wolfpackferocity>>
+					<<elseif $wolfPack.mood.harmony gt $wolfPack.mood.ferocity>>
 						thinks you'd be <span class="red">a useless packmate</span>.
 					<<else>>
 						thinks you'd be <span class="red">a poor packmate</span>.
 					<</if>>
 				<<else>>
-					<<if $wolfpackferocity gt $wolfpackharmony>>
+					<<if $wolfPack.mood.ferocity gt $wolfPack.mood.harmony>>
 						wants to <span class="pink">tussle with you</span>.
-					<<elseif $wolfpackharmony gt $wolfpackferocity>>
+					<<elseif $wolfPack.mood.harmony gt $wolfPack.mood.ferocity>>
 						wants to <span class="teal">spend more time with you</span>.
 					<<else>>
 						has no strong opinion of you.
@@ -1801,19 +1769,24 @@ Zohar
 				<</if>>
 			<</if>>
 		<<case Gwylan>>
-			<<run statusCheck("Gwylan")>>
-			<<if isGwylanAbsent() is "nobody">><span class="red">Nobody</span><<else>>Gwylan<</if>>
+			<<if isGwylanAbsent() is "nobody">>
+				<span class="red">Nobody</span>
+			<<elseif Memories.Gwylan.has("romance") and (($hypnosis_traits.devotion gte 5 and random(1,4) is 1) or $hypnosis_traits.devotion gte 6)>>
+				<span class="witch">Your <<nnpc_master "Gwylan">></span>
+			<<else>>
+				Gwylan
+			<</if>>
 			<<if C.npc.Gwylan.state is "scorned">>
-				<<if $yearningLetter is 2>>
+				<<if $gwylan.yearningLetter is "seen">>
 					is <span class="blue">waiting for you at the forest shop</span>.
-				<<elseif $gwylanSeen?.includes("yearning_pub")>>
+				<<elseif Memories.Gwylan.has("pubSulk")>>
 					is <span class="pink">sulking</span>.
 				<<else>>
 					has <span class="red">scorned your affections</span>.
 				<</if>>
-			<<elseif $gwylanSeen?.includes("ritual_sex") and $gwylan?.timer.ritual and Time.date.dayDifference(new DateTime($gwylan.timer.ritual)) lte 0>>
-				<<if $gwylan.hunting gte 2>>
-					<<if $gwylanSeen?.includes("romance")>>
+			<<elseif Memories.Gwylan.has("ritualSex") and $gwylan?.timer.ritual and Time.date.dayDifference(new DateTime($gwylan.timer.ritual)) lte 0>>
+				<<if ["ritualMissed", "ritualMissedRomanceState"].includes($gwylan.hunting)>>
+					<<if Memories.Gwylan.has("romance")>>
 						<span class="red">can't do this without you anymore</span>.
 					<<else>>
 						is <span class="red">looking for you</span>.
@@ -1825,7 +1798,7 @@ Zohar
 				<<else>>
 					is <span class="blue">ready to enact the ritual with you</span>.
 				<</if>>
-			<<elseif $gwylanSeen?.includes("romance")>>
+			<<elseif Memories.Gwylan.has("romance")>>
 				<<if isGwylanAbsent() is "nobody">>
 					is home.
 				<<elseif $gwylan.taken>>
@@ -1836,12 +1809,14 @@ Zohar
 					<<else>>
 						will <span class="lewd">care for you</span>.
 					<</if>>
-				<<elseif $gwylan?.wary gte 2 && ($brownFoxRevealed or $gwylanSeen?.includes("auriga_scar"))>>
+				<<elseif $gwylan?.wary gte 2 && (Memories.Gwylan.has("brownFoxRevealed") or Memories.Gwylan.has("aurigaScar"))>>
 					<<if $avery_fate is "ascended" and $auriga_scar gte 1>>
 						has been <span class="red">broken by your betrayal</span>.
 					<<else>>
 						is <span class="red">disappointed in you</span>.
 					<</if>>
+				<<elseif C.npc.Gwylan.dom gte 150>>
+					<span class="witch">loves you</span>.
 				<<elseif C.npc.Gwylan.dom gte 140>>
 					<span class="forest-green">won't stop thinking of you</span>.
 				<<elseif C.npc.Gwylan.dom gte 110>>
@@ -1853,8 +1828,8 @@ Zohar
 				<<else>>
 					<span class="teal">thinks of you fondly</span>.
 				<</if>>
-			<<elseif $gwylanSeen?.includes("partners")>>
-				<<if $gwylan?.wary gte 2 && ($brownFoxRevealed or $gwylanSeen?.includes("auriga_scar"))>>
+			<<elseif Memories.Gwylan.has("loveInterest")>>
+				<<if $gwylan?.wary gte 2 && (Memories.Gwylan.has("brownFoxRevealed") or Memories.Gwylan.has("aurigaScar"))>>
 					<<if $avery_fate is "ascended" and $auriga_scar gte 1>>
 						feels <span class="red">betrayed</span>.
 					<<else>>
@@ -1879,8 +1854,8 @@ Zohar
 				<<else>>
 					<span class="teal">thinks of you fondly</span>.
 				<</if>>
-			<<elseif $gwylanSeen?.includes("yearning") and C.npc.Gwylan.dom gte 25>>
-				<<if $gwylan?.wary gte 2 && ($brownFoxRevealed or $gwylanSeen?.includes("auriga_scar"))>>
+			<<elseif Memories.Gwylan.has("yearning") and C.npc.Gwylan.dom gte 25>>
+				<<if $gwylan?.wary gte 2 && (Memories.Gwylan.has("brownFoxRevealed") or Memories.Gwylan.has("aurigaScar"))>>
 					<<if $avery_fate is "ascended" and $auriga_scar gte 1>>
 						feels <span class="red">betrayed</span>.
 					<<else>>
@@ -1896,13 +1871,13 @@ Zohar
 					wants things to go <span class="purple">back to the way they were</span>.
 				<</if>>
 			<<else>>
-				<<if $gwylan?.wary gt 1 && ($brownFoxRevealed or $gwylanSeen?.includes("auriga_scar"))>>
+				<<if $gwylan?.wary gt 1 && (Memories.Gwylan.has("brownFoxRevealed") or Memories.Gwylan.has("aurigaScar"))>>
 					is <span class="red">wary of you</span>.
 				<<elseif _gwylanStatus.includes("aroused")>>
 					is <span class="pink">nervous about how close you are becoming</span>.
 				<<elseif _gwylanLovePercent gte 70>>
 					<span class="green">knows there's something special about you</span>.
-				<<elseif _gwylanLovePercent lt 55 and $gwylanTalked?.length gte 6 and !$daily.gwylan.clothesTalk>>
+				<<elseif _gwylanLovePercent lt 55 and $gwylan.clothesTalkedAbout?.length gte 6 and !$daily.gwylan.clothesTalk>>
 					is <span class="blue">eager to hear more of your stories</span>.
 				<<elseif _gwylanLovePercent gte 50>>
 					<span class="teal">thinks there's something special about you</span>.
@@ -1921,9 +1896,9 @@ Zohar
 			Bailey
 			<<if isRentDue() or isBaileyLookingForPlayer()>>
 				is <span class="red">ready to collect</span>.
-			<<elseif $NPCName[_i].love gte 50>>
-				thinks you <span class="blue">can handle yourself</span>.
 			<<elseif $NPCName[_i].love gte 25>>
+				thinks you <span class="blue">can handle yourself</span>.
+			<<elseif $NPCName[_i].love gte 10>>
 				thinks you're merchandise.
 			<<else>>
 				thinks you're bait.
@@ -2007,7 +1982,7 @@ Zohar
 			<</if>>
 		<<case Doren>>
 			Doren
-			<<if $dorenintro gte 1>>
+			<<if Memories.Doren.has("tookPcToFlat")>>
 				<<if $NPCName[_i].love gte 50>>
 					<span class="green">watches out for you</span>.
 				<<else>>
@@ -2090,7 +2065,7 @@ Zohar
 			Leighton
 			<<if $NPCName[_i].love gte 50>>
 				<<if $NPCName[_i].dom gte 20>>
-					<<if $headdrive is 1>>
+					<<if Memories.Leighton.has("pcCopiedDarrylPhotos")>>
 						has <span class="red">a folder devoted to you</span>.
 					<<else>>
 						shows <span class="lewd">special interest</span> in you.
@@ -2396,5 +2371,36 @@ Zohar
 			<<run $npc.forEach(npc => $genderknown.pushUnique(npc))>>
 		<</if>>
 	<</if>>
+<</widget>>
+
+<!-- Creates the named NPC memory arrays. -->
+<<widget "initNNPCMemories">>
+	<<set $npcMemories ??= {}>>
+	<<set $npcMemories.Sirris ??= []>>
+	<<set $npcMemories.Bailey ??= []>>
+	<<set $npcMemories.Leighton ??= []>>
+	<<set $npcMemories.Robin ??= []>>
+	<<set $npcMemories.Quinn ??= []>>
+	<<set $npcMemories.Niki ??= []>>
+	<<set $npcMemories["Night Monster"] ??= []>>
+	<<set $npcMemories.Zephyr ??= []>>
+	<<set $npcMemories.Jordan ??= []>>
+	<<set $npcMemories.Darryl ??= []>>
+	<<set $npcMemories.Charlie ??= []>>
+	<<set $npcMemories.Briar ??= []>>
+	<<set $npcMemories.Remy ??= []>>
+	<<set $npcMemories.Sam ??= []>>
+	<<set $npcMemories.Winter ??= []>>
+	<<set $npcMemories["Ivory Wraith"] ??= []>>
+	<<set $npcMemories.Doren ??= []>>
+	<<set $npcMemories.River ??= []>>
+	<<set $npcMemories.Mason ??= []>>
+	<<set $npcMemories.Landry ??= []>>
+	<<set $npcMemories.Wren ??= []>>
+	<<set $npcMemories.Harper ??= []>>
+	<<set $npcMemories["Black Wolf"] ??= []>>
+	<<set $npcMemories.Kylar ??= []>>
+	<<set $npcMemories.Gwylan ??= []>>
+	<<set $npcMemories.Alex ??= []>>
 <</widget>>
 

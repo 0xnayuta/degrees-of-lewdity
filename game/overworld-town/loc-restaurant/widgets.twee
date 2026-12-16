@@ -1,0 +1,169 @@
+:: Widgets Restaurant [widget]
+
+<<widget "restaurantInit">>
+	<<set $restaurantRep to 0>>
+	<<set $restaurantState to "fine">>
+	<<set $deliverySmallStat to 0>>
+	<<set $deliveryMediumStat to 0>>
+	<<set $deliveryLargeStat to 0>>
+<</widget>>
+
+<<widget "restaurantRep">>
+	<<set $restaurantRep += _args[0]>>
+	<<set $restaurantRep to Math.clamp($restaurantRep, 0, 100)>>
+<</widget>>
+
+<<widget "deliveryGenerate">>
+	<<set $daily.restaurantDelivery[_args[0]] to {}>>
+
+	<<rng 6>>
+	<<if $rng is 6>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "starfish">>
+	<<elseif $rng is 5>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "barb">>
+	<<elseif $rng is 4>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "domus">>
+	<<elseif $rng is 3>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "danube">>
+	<<elseif $rng is 2>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "wolf">>
+	<<else>>
+		<<set $daily.restaurantDelivery[_args[0]].location to "nightingale">>
+	<</if>>
+	<<rng 2>>
+	<<if $rng is 2>>
+		<<set $daily.restaurantDelivery[_args[0]].order to "pungent">>
+	<<else>>
+		<<set $daily.restaurantDelivery[_args[0]].order to "none">>
+	<</if>>
+
+<</widget>>
+
+<<widget "deliveryEnd">>
+	<<set $daily.restaurantDelivery[_args[0]].done to true>>
+<</widget>>
+
+<<widget "deliveryList">>
+
+	<<if $daily.restaurantDeliverySet isnot true>>
+		<<set $daily.restaurantDeliverySet to true>>
+		<<set $daily.restaurantDelivery to {}>>	
+	<</if>>
+	<<if !$daily.restaurantDelivery.small or $daily.restaurantDelivery.small?.done>>
+		<<deliveryGenerate "small">>
+	<</if>>
+	<<if !$daily.restaurantDelivery.medium or $daily.restaurantDelivery.medium?.done>>
+		<<deliveryGenerate "medium">>
+	<</if>>
+	<<if !$daily.restaurantDelivery.large or $daily.restaurantDelivery.large?.done>>
+		<<deliveryGenerate "large">>
+	<</if>>
+
+	A <span class="lblue">small</span> delivery waits, bound for <<deliveryDestination $daily.restaurantDelivery.small.location>>
+	<span class="gold">Pays £5.</span>
+	<<if $daily.restaurantDelivery.small.order is "pungent">>
+		<span class="purple">It has a pungent aroma.</span>
+	<</if>>
+	<br>
+	<<icon "delivery-small.png">><<link [[Take the small delivery|Delivery]]>><<wearProp "delivery small">><<set $daily.restaurantDelivery.current to $daily.restaurantDelivery.small>><<set $daily.restaurantDelivery.current.size to "small">><</link>>
+	<br><br>
+	A <span class="lblue">medium</span> delivery waits, bound for <<deliveryDestination $daily.restaurantDelivery.medium.location>>
+	<span class="gold">Pays £10.</span>
+	<<if $daily.restaurantDelivery.medium.order is "pungent">>
+		<span class="purple">It has a pungent aroma.</span>
+	<</if>>
+	<br>
+	<<icon "delivery-medium.png">><<link [[Take the medium delivery|Delivery]]>><<wearProp "delivery medium">><<set $daily.restaurantDelivery.current to $daily.restaurantDelivery.medium>><<set $daily.restaurantDelivery.current.size to "medium">><</link>>
+	<br><br>
+	A <span class="lblue">large</span> delivery waits, bound for <<deliveryDestination $daily.restaurantDelivery.large.location>>
+	<span class="gold">Pays £15.</span>
+	<<if $daily.restaurantDelivery.large.order is "pungent">>
+		<span class="purple">It has a pungent aroma.</span>
+	<</if>>
+	<br>
+	<<icon "delivery-large.png">><<link [[Take the large delivery|Delivery]]>><<wearProp "delivery large">><<set $daily.restaurantDelivery.current to $daily.restaurantDelivery.large>><<set $daily.restaurantDelivery.current.size to "large">><</link>>
+	<br><br>
+
+<</widget>>
+
+<<widget "deliveryDestination">>
+	<<if _args[0] is "starfish">>
+		a nearby hotel. It should only take 5 minutes.
+	<<elseif _args[0] is "barb">>
+		a flat on Barb Street. It should take 15 minutes.
+	<<elseif _args[0] is "domus">>
+		a home on Domus Street. It should take 20 minutes.
+	<<elseif _args[0] is "danube">>
+		a home on Danube Street. It should take 25 minutes.
+	<<elseif _args[0] is "wolf">>
+		the temple on Wolf Street. It should take 20 minutes.
+	<<elseif _args[0] is "nightingale">>
+		the hospital on Nightingale Street. It should take 15 minutes.
+	<</if>>
+<</widget>>
+
+<<widget "deliveryJobComplete">>
+	<span class="teal">You have successfully completed a
+	<<if $daily.restaurantDelivery.current.size is "small">>
+		small
+		<<set $deliverySmallStat += 1>>
+		<<set $daily.restaurantDelivery.small.done to true>>
+	<<elseif $daily.restaurantDelivery.current.size is "medium">>
+		medium
+		<<set $deliveryMediumStat += 1>>
+		<<set $daily.restaurantDelivery.medium.done to true>>
+	<<elseif $daily.restaurantDelivery.current.size is "large">>
+		large
+		<<set $deliveryLargeStat += 1>>
+		<<set $daily.restaurantDelivery.large.done to true>>
+	<</if>>
+	delivery.</span><<gcool>><<restaurantRep 1>>
+	<<deliveryEnd $daily.restaurantDelivery.current.size>>
+<</widget>>
+
+<<widget "deliveryJobFail">>
+	<span class="pink">You have failed the delivery.</span> <<lcool>><<restaurantRep -1>>
+	<<set $restaurantDeliveryFailed to 1>>
+	<<deliveryEnd $daily.restaurantDelivery.current.size>>
+<</widget>>
+
+<<widget "restaurantDisplayInit">><<nobr>>
+	<<set $restaurantDisplayTimer to 6>>
+	<<set $restaurantDisplaySquidUpper to 0>>
+	<<set $restaurantDisplaySquidLower to 0>>
+	<<set $restaurantDisplayInterest to 0>>
+<</nobr>><</widget>>
+
+<<widget "restaurantDisplayEnd">><<nobr>>
+	<<unset $restaurantDisplaySquidUpper>>
+	<<unset $restaurantDisplaySquidLower>>
+	<<unset $restaurantDisplayTimer>>
+	<<unset $restaurantDisplayInterest>>
+<</nobr>><</widget>>
+
+<<widget "restaurantDisplayLinks">><<nobr>>
+	<<if $arousal gte $arousalmax>>
+		Warmth builds, until it's too much to resist. <<orgasm>>
+		<br><br>
+		<<if isBestialityOnForAnyCreature()>>
+			Squid emerge from hidden crevices all around, and swarm into your costume, taking advantage of your vulnerability.
+			<<set $restaurantDisplaySquidLower to 3>>
+			<br><br>
+		<</if>>
+		You hear voices through the glass, but can't make out the words. Some people seem confused, but some wear amused smiles. They know exactly what just happened.<<gginterest>><<restaurantDisplayInterest 2>>
+		<br><br>
+	<</if>>
+	<<if $restaurantDisplayTimer lte 0>>
+		<<link [[Next|Restaurant Display End]]>><<endevent>><<unset $restaurantDisplayTimer>><</link>>
+		<br>
+	<<else>>
+		<<link [[Next|Restaurant Display]]>><<endevent>><<pass 10>><<set $restaurantDisplayTimer -= 1>><</link>>
+		<br>
+	<</if>>
+<</nobr>><</widget>>
+
+<<widget "restaurantDisplayInterest">>
+	<<if _args[0]>>
+		<<set $restaurantDisplayInterest += _args[0]>>
+	<</if>>
+<</widget>>

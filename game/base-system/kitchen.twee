@@ -1,44 +1,47 @@
 :: Widgets Kitchen [widget]
 
 <<widget "kitchenDisplay">>
-	<div id="kitchenDisplay" class="food_ui no-numberify">
-		<div id="body">
-			<div id="mainSection">
-				<div id="search">
-					Search:
-					<<textbox "_foodSearch" "">>
-					<<run $(() => {
-						var foodTimer = null;
-						$('#textbox--foodsearch').on('input change keypress', e => {
-							_foodSearch = e.target.value;
-							clearTimeout(foodTimer);
-							foodTimer = setTimeout(updateUI, 300);
-						});
-						var updateUI = () => {
-							Wikifier.wikifyEval('<<if elementExists(\'#itemList\')>><<replace "#itemList">><<kitchenDisplayRecipes>><</replace>><</if>>');
-						}
-					})>>
-					<<link "Options">>
-						<<replace "#altSection">>
-							<<kitchenDisplayOptions>>
-							<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
-						<</replace>>
-					<</link>>
+	<details class="journal kitchenJournal" open @data-dropdown-id="'journal' + $passage.replace(/\W/g, '')">
+		<summary class="journal link-internal"><span class="numbered-label-text">$passage</span></summary>
+		<div id="kitchenDisplay" class="food_ui no-numberify">
+			<div id="body">
+				<div id="mainSection">
+					<div id="search">
+						Search:
+						<<textbox "_foodSearch" "">>
+						<<run $(() => {
+							var foodTimer = null;
+							$('#textbox--foodsearch').on('input change keypress', e => {
+								_foodSearch = e.target.value;
+								clearTimeout(foodTimer);
+								foodTimer = setTimeout(updateUI, 300);
+							});
+							var updateUI = () => {
+								Wikifier.wikifyEval('<<if elementExists(\'#itemList\')>><<replace "#itemList">><<kitchenDisplayRecipes>><</replace>><</if>>');
+							}
+						})>>
+						<<link "Options">>
+							<<replace "#altSection">>
+								<<kitchenDisplayOptions>>
+								<<removeclass "#altSection, #mobileCloser" "mobileHidden">>
+							<</replace>>
+						<</link>>
+					</div>
+					<div id="itemList">
+						<<kitchenDisplayRecipes>>
+					</div>
 				</div>
-				<div id="itemList">
-					<<kitchenDisplayRecipes>>
+				<div id="altSection" class="mobileHidden">
+					<<if $lastRecipeViewed and setup.foodstuff[$lastRecipeViewed] and _recipeKeys.some((x) => x)>>
+						<<kitchenDisplayRecipeDetail $lastRecipeViewed>>
+					<<else>>
+						<<kitchenDisplayOptions>>
+					<</if>>
 				</div>
+				<div id="mobileCloser" class="mobileOnly mobileHidden" onclick="wikifier('addclass', '#altSection', 'mobileHidden'); wikifier('addclass', '#mobileCloser', 'mobileHidden');"></div>
 			</div>
-			<div id="altSection" class="mobileHidden">
-				<<if $lastRecipeViewed and setup.foodstuff[$lastRecipeViewed] and _recipeKeys.some((x) => x)>>
-					<<kitchenDisplayRecipeDetail $lastRecipeViewed>>
-				<<else>>
-					<<kitchenDisplayOptions>>
-				<</if>>
-			</div>
-			<div id="mobileCloser" class="mobileOnly mobileHidden" onclick="wikifier('addclass', '#altSection', 'mobileHidden'); wikifier('addclass', '#mobileCloser', 'mobileHidden');"></div>
 		</div>
-	</div>
+	</details>
 	<br>
 <</widget>>
 
@@ -285,32 +288,61 @@
 <</widget>>
 
 <<widget "learn_recipe">>
-	/* checks if object exists in $foodstuff */
-	<<if !$foodstuff[_args[0]]>>
-		<<set $foodstuff[_args[0]] to {amount: 0}>>
+	<<set $_recipesToCheck to [_args[0]]>>
+	<<if setup.foodstuff[_args[0]].recipe and setup.foodstuff[_args[0]].recipe.also_teaches>>
+		<<set $_recipesToCheck to $_recipesToCheck.concat(setup.foodstuff[_args[0]].recipe.also_teaches)>>
 	<</if>>
 
-	<<if $foodstuff[_args[0]].knows_recipe isnot true>>
-		<span class="gold">You have learned how to make <<recipe_name _args[0] "article">>!</span>
-		<<foodstufficon _args[0]>>
-	<</if>>
-	<<set $foodstuff[_args[0]].knows_recipe to true>>
-
-	<<set _recipes_known to 0>>
-	<<set _food_keys_recipes to Object.keys(setup.foodstuff)>>
-	<<for _e to 0; _e lt _food_keys_recipes.length; _e++>>
-		<<set _food_recipes to _food_keys_recipes[_e]>>
-		<<if $foodstuff[_food_recipes]?.knows_recipe is true>>
-			<<set _recipes_known++>>
+	<<set $_listOfRecipesToLearn to []>>
+	<<for $_r range $_recipesToCheck>>
+		<<if !$foodstuff[$_r] or $foodstuff[$_r].knows_recipe isnot true>>
+			<<run $_listOfRecipesToLearn.push($_r)>>
 		<</if>>
 	<</for>>
-	<<if _recipes_known gte 5>>
+
+	<<for $_r range $_listOfRecipesToLearn>>
+		<<if !$foodstuff[$_r]>>
+			<<set $foodstuff[$_r] to { amount: 0 }>>
+		<</if>>
+		<<set $foodstuff[$_r].knows_recipe to true>>
+	<</for>>
+
+	<<if $_listOfRecipesToLearn.length is 1>>
+		<span class="gold">You have learned how to make <<recipe_name $_listOfRecipesToLearn[0] "article">>!</span>
+	<<elseif $_listOfRecipesToLearn.length is 2>>
+		<span class="gold">You have learned how to make <<recipe_name $_listOfRecipesToLearn[0] "article">> and <<recipe_name $_listOfRecipesToLearn[1] "article">>!</span>
+	<<elseif $_listOfRecipesToLearn.length gte 3>>
+		<span class="gold">You have learned how to make
+			<<for $_i, $_r range $_listOfRecipesToLearn>>
+				<<if $_i is 0>>
+					<<recipe_name $_r "article">>,
+				<<elseif $_i is $_listOfRecipesToLearn.length - 1>>
+					and <<recipe_name $_r "article">>!
+				<<else>>
+					<<recipe_name $_r "article">>,
+				<</if>>
+			<</for>>
+		</span>
+	<</if>>
+	<<for $_r range $_listOfRecipesToLearn>>
+		<<foodstufficon $_r>>
+	<</for>>
+
+	<<set $_recipes_known to 0>>
+	<<set $_food_keys_recipes to Object.keys(setup.foodstuff)>>
+	<<for $_e to 0; $_e lt $_food_keys_recipes.length; $_e++>>
+		<<set $_food_recipes to $_food_keys_recipes[$_e]>>
+		<<if $foodstuff[$_food_recipes]?.knows_recipe is true>>
+			<<set $_recipes_known++>>
+		<</if>>
+	<</for>>
+	<<if $_recipes_known gte 5>>
 		<<earnFeat "Chef de Tournant">>
 	<</if>>
-	<<if _recipes_known gte 20>>
+	<<if $_recipes_known gte 20>>
 		<<earnFeat "Chef de Partie">>
 	<</if>>
-	<<if _recipes_known gte 50>>
+	<<if $_recipes_known gte 50>>
 		<<earnFeat "Sous Chef">>
 	<</if>>
 <</widget>>
@@ -482,13 +514,13 @@ Should probably be removed once said feature has been implemented
 	<<set $_foodOptions to Object.entries(clone(setup.foodstuff)).filter(([key, item]) => !$foodstuff[key]?.knows_recipe and item.recipe?.ingredients.length)>>
 	<<for $_difficulty to 1; $_difficulty lt 5; $_difficulty++>>
 		<<run $_foodOptions.forEach(([key, item]) => {
-			if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient].recipe?.ingredients.length or $foodstuff[ingredient].knows_recipe)) {
+			if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient]?.recipe?.ingredients.length or $foodstuff[ingredient]?.knows_recipe)) {
 				_possible_recipes.pushUnique(key);
 			}
 		})>>
 		<<if _possible_recipes.length>>
-			<<if Object.keys($foodstuff).filter(key => !$foodstuff[key].knows_recipe and setup.foodstuff[key].recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length
-				is Object.keys($foodstuff).filter(key => setup.foodstuff[key].recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length>>
+			<<if Object.keys($foodstuff).filter(key => !$foodstuff[key].knows_recipe and setup.foodstuff[key]?.recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length
+				is Object.keys($foodstuff).filter(key => setup.foodstuff[key]?.recipe?.ingredients.length and setup.foodstuff[key].recipe.difficulty is $_difficulty).length>>
 				<<set _difficultyNotice to $_difficulty>>
 			<</if>>
 			<<set $chosen_recipe to _possible_recipes.pluck()>>
@@ -535,7 +567,7 @@ Should probably be removed once said feature has been implemented
 	<<unset $chosen_recipe>>
 	<<set _food_keys to Object.keys(setup.foodstuff)>>
 	<<set _possible_recipes to []>>
-	<<set $_foodOptions to Object.entries(clone(setup.foodstuff)).filter(([key, item]) => !$foodstuff[key].knows_recipe and item.recipe?.ingredients.length)>>
+	<<set $_foodOptions to Object.entries(clone(setup.foodstuff)).filter(([key, item]) => !$foodstuff[key]?.knows_recipe and item.recipe?.ingredients.length)>>
 
 	<<if random(0,50) gte 25>>
 		<<set $_difficulty to 2>>
@@ -544,7 +576,7 @@ Should probably be removed once said feature has been implemented
 	<</if>>
 
 	<<run $_foodOptions.forEach(([key, item]) => {
-		if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient].recipe?.ingredients.length or $foodstuff[ingredient].knows_recipe)) {
+		if (item.recipe.difficulty is $_difficulty and item.recipe.ingredients.every(ingredient => !setup.foodstuff[ingredient]?.recipe?.ingredients.length or $foodstuff[ingredient]?.knows_recipe)) {
 			_possible_recipes.pushUnique(key);
 			}
 		})>>
@@ -636,6 +668,8 @@ Should probably be removed once said feature has been implemented
 				"Unlike most pastries, the cherry is not optional. If you used a different berry, it would no longer be a Belgian bun."
 			<<case "bread">>
 				"Homemade bread does not come pre-sliced. Yes, it's inconvenient, but you'll find it tastes far better than store-bought."
+			<<case "bread_sauce">>
+				"Stale bread works better than fresh for soaking up the milk without turning to paste. Don't forget to keep stirring, unless you like burnt bread."
 			<<case "brownie">>
 				"I recommend serving warm with a scoop of vanilla ice cream. That's not on the exam, though."
 			<<case "butter">>
@@ -731,6 +765,8 @@ Should probably be removed once said feature has been implemented
 				<</if>>
 			<<case "peach_panzanella">>
 				"The bread must be cubed, and the peaches must be sliced into wedges. That's not a hard rule for the dish itself, but it's a requirement for this exam. This lesson is primarily about knife control."
+			<<case "pigs_in_blankets">>
+				"Sausages wrapped in bacon. There isn't much more to it than that, but they're always the first thing gone from a Christmas table."
 			<<case "pizza">>
 				"This will still end up slightly greasy, I'm afraid. That's just what happens when you cook cheese."
 			<<case "plum_pudding">>
@@ -775,7 +811,7 @@ Should probably be removed once said feature has been implemented
 				"I'm sure many of you have been waiting for this one. To be quite honest, I've been waiting for it too."
 			<<case "sticky_toffee_pudding">>
 				"As with all cakes, be careful not to overbake it. When in doubt, use the toothpick trick."
-			<<case "stuffed pumpkin">>
+			<<case "stuffed_pumpkin">>
 				"You could stuff it with all sorts of ingredients, but we'll keep it simple. Make sure you rub enough oil into the skin. It'll need the encouragement."
 			<<case "stuffing">>
 				"Thanksgiving isn't a proper holiday here, like it is overseas. That means you can make this any time of year without feeling guilty."
@@ -793,7 +829,7 @@ Should probably be removed once said feature has been implemented
 			<<case "yorkshire_pudding">>
 				"This isn't the type of pudding you would have for dessert. If you're making this alongside roast beef, use the meat drippings for extra flavour."
 			<<case "valentines_chocolate">>
-				"These are chocolates shaped into little hearts, and given a fruity filling. They're known as Valentines chocolates, and many people consider them special at the right time of year."
+				"These are chocolates shaped into little hearts and given a fruity filling. They're known as Valentines chocolates, and many people consider them special at the right time of year."
 			<<default>>
 				"Let's get right into it."
 				<<if $debug or $options.debugdisable is "f">>

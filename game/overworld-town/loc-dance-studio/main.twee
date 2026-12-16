@@ -46,7 +46,7 @@ You are in the dance studio. Here you can pay for lessons to improve your dancin
 		<</if>>
 		<<if $exposed lt 1>>
 			<<if $money gte 1200>>
-				<<if $danceskill gte 800 and $danceStudio.intro and !$danceStudio.jobOffered>>
+				<<if $danceskill gte 800 and Memories.Charlie.has("firstLesson") and !$danceStudio.jobOffered>>
 					<<dancestudioicon>><<link [[Take a dance lesson (£12 1:00)|Dancing Lesson Job Intro]]>><</link>><<gtiredness>><<note "+ + Dancing Skill" "green">>
 					<br>
 				<<else>>
@@ -92,7 +92,7 @@ You are in the dance studio. Here you can pay for lessons to improve your dancin
 		You left clothes in the changing room. Your <span class="lewd"><<lewdness>></span> is fine in here, but would be considered lewd outside.
 		<br><br>
 		<<if hasSexStat("exhibitionism", 2)>>
-			<<getouticon>><<link [[Go outside anyway|Dance Studio Outside Exhibitionism]]>><</link>><<if $daily.ex.studio isnot 1>><<exhibitionist2>><</if>>
+			<<getouticon>><<link [[Go outside anyway|Dance Studio Outside Exhibitionism]]>><</link>><<if $daily.ex.studio isnot 1>><<exhibitionismLabel 2>><</if>>
 			<br>
 		<</if>>
 	<<else>>
@@ -112,7 +112,7 @@ You are in the dance studio's changing room. Benches line the walls, with hooks 
 <<effects>>
 <<flaunting>> you step outside. You're not wearing normal outdoor attire. A few people glance over and look you up and down, examining your contours.
 <<if $daily.ex.studio isnot 1>>
-	<<set $daily.ex.studio to 1>><<exhibitionism3>>
+	<<set $daily.ex.studio to 1>><<exhibitionismMessage 3>>
 <<else>>
 	<br><br>
 <</if>>
@@ -156,7 +156,7 @@ The dance studio is closed. <<openinghours>>
 	<br><br>
 	The instructor responds, "Whoa there, eagerness is all well and good, but too much will get your muscles strained." Despite <<his>> caution, <<he>> seems happy. "Come on over. I'm Charlie by the way. I'll be your teacher. Right then, where was I?" You head over as the lesson commences.
 <<elseif $phase is 3>>
-	<<promiscuity1>>"Nice outfit. Really shows off your assets." You let your eyes probe <<his>> body, letting <<him>> know exactly which assets you mean.
+	<<promiscuityMessage 1>>"Nice outfit. Really shows off your assets." You let your eyes probe <<his>> body, letting <<him>> know exactly which assets you mean.
 	<br><br>
 	<<He>> shifts uncomfortably on the spot, as if suddenly self-conscious. <<He>> looks annoyed, "Would you like to take your place over here? My name's Charlie." <<He>> turns back to the rest of the class as you head over. The lesson soon commences.
 <</if>>
@@ -166,10 +166,10 @@ The dance studio is closed. <<openinghours>>
 
 :: Dancing Lesson
 
-<<if $danceStudio.intro and $phase is 0>><<pass 20>><</if>>
+<<if Memories.Charlie.has("firstLesson") and $phase is 0>><<pass 20>><</if>>
 <<set $outside to 0>><<set $location to "dance_studio">><<effects>>
 
-<<if !$danceStudio.intro>>
+<<if !Memories.Charlie.has("firstLesson")>>
 	<<danceStudioIntro "Dancing Lesson">>
 <<elseif $danceStudio.stage gte 2>>
 	<<tiredness 4>><<danceskill 14>><<danceskilluse>><<wearandtear "dance">><<physique 2>>
@@ -195,69 +195,86 @@ The dance studio is closed. <<openinghours>>
 		<</if>>
 	<</if>>
 	<<tiredness 4>><<set $danceStudio.stage += 1>><<danceskill 14>><<danceskilluse>><<wearandtear "dance">><<physique 2>><<npc Charlie>><<person1>>
-	<<if $rng lte 20>>
-		<<set $danceStudio.lesson to "barre">>
-		You stretch and work your muscles using a barre.
-		<<if currentSkillValue('danceskill') lte 200>>
-			It's hard work to stay balanced. You can see in the mirror that you look a bit silly, especially compared to the more experienced students.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			You're pretty good at staying balanced. You are able to practise more advanced techniques.
+	<<if !$dance.known.includes("sophisticated") and random(1, 100) lte (20 + currentSkillValue('danceskill') / 12.5)>> 
+		/* 20% base chance to trigger, up to 100% at max skill */
+		<<set $danceStudio.lesson to "sophisticated">>
+		Charlie takes a moment to demonstrate a refined set of movements, emphasising posture with a graceful finish.
+		<br><br>
+		"This one is for when you want to leave an elegant impression," <<he>> says.
+		<br><br>
+		<span class="gold">You can now attempt a sophisticated dance.</span>
+		<<set $dance.known.pushUnique("sophisticated")>>
+		<<if $dance.selected.length lt 4>>
+			<<set $dance.selected.pushUnique("sophisticated")>>
 		<<else>>
-			You are able to use it as a surrogate partner, supporting your weight as you practise airborne techniques. Some of the other students look on with envy.
+			<span class="gold"> You can prepare and add it to your dance moves at a mirror.</span>
 		<</if>>
 		<br><br>
-	<<elseif $rng lte 40>>
-		<<set $danceStudio.lesson to "duo">><<generate2>><<person2>>
-		You partner up with a <<person>>.
-		<<if currentSkillValue('danceskill') lte 200>>
-			<<He>> has more experience than you, so you let <<him>> take the lead.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			You practise techniques requiring a partner, taking turns supporting one another.
-		<<elseif currentSkillValue('danceskill') lte 1000>>
-			Being so experienced, you take the lead, careful not to push <<him>> too hard.
-		<</if>>
-		<br><br>
-	<<elseif $rng lte 60>>
-		<<set $danceStudio.lesson to "airbarre">>
-		You stretch and work your muscles using an aerial hammock.
-		<<if currentSkillValue('danceskill') lte 200>>
-			More experienced students use it to develop strength and poise. You just have fun swinging around.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			You work on developing your poise.
-		<<elseif currentSkillValue('danceskill') lte 1000>>
-			Held aloft, you are able to fully demonstrate your grace and skill.
-		<</if>>
-		<br><br>
-		<<if setup.clothes.lower[clothesIndex('lower', $worn.lower)].skirt is 1>>
-			You realise it may have been a mistake to wear a skirt. Performing airborne exercises without displaying your <<undies>> for the whole class to see proves to be virtually impossible.
-			<<set _uncomVar to ($worn.under_lower.type.includes("naked") ? "nude" : "underwear")>>
-			<<if $uncomfortable[_uncomVar] is false>>
-				<span class="lewd">You don't mind people looking.</span>
-				<<garousal>><<arousal 600>>
-				<br><br>
+	<<else>>
+		<<if $rng lte 20>>
+			<<set $danceStudio.lesson to "barre">>
+			You stretch and work your muscles using a barre.
+			<<if currentSkillValue('danceskill') lte 200>>
+				It's hard work to stay balanced. You can see in the mirror that you look a bit silly, especially compared to the more experienced students.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				You're pretty good at staying balanced. You are able to practise more advanced techniques.
 			<<else>>
-				<<garousal>><<gstress>><<gtrauma>><<arousal 600>><<stress 6>><<trauma 6>>
-				<br><br>
+				You are able to use it as a surrogate partner, supporting your weight as you practise airborne techniques. Some of the other students look on with envy.
 			<</if>>
+			<br><br>
+		<<elseif $rng lte 40>>
+			<<set $danceStudio.lesson to "duo">><<generate2>><<person2>>
+			You partner up with a <<person>>.
+			<<if currentSkillValue('danceskill') lte 200>>
+				<<He>> has more experience than you, so you let <<him>> take the lead.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				You practise techniques requiring a partner, taking turns supporting one another.
+			<<elseif currentSkillValue('danceskill') lte 1000>>
+				Being so experienced, you take the lead, careful not to push <<him>> too hard.
+			<</if>>
+			<br><br>
+		<<elseif $rng lte 60>>
+			<<set $danceStudio.lesson to "airbarre">>
+			You stretch and work your muscles using an aerial hammock.
+			<<if currentSkillValue('danceskill') lte 200>>
+				More experienced students use it to develop strength and poise. You just have fun swinging around.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				You work on developing your poise.
+			<<elseif currentSkillValue('danceskill') lte 1000>>
+				Held aloft, you are able to fully demonstrate your grace and skill.
+			<</if>>
+			<br><br>
+			<<if setup.clothes.lower[clothesIndex('lower', $worn.lower)].skirt is 1>>
+				You realise it may have been a mistake to wear a skirt. Performing airborne exercises without displaying your <<undies>> for the whole class to see proves to be virtually impossible.
+				<<set _uncomVar to ($worn.under_lower.type.includes("naked") ? "nude" : "underwear")>>
+				<<if $uncomfortable[_uncomVar] is false>>
+					<span class="lewd">You don't mind people looking.</span>
+					<<garousal>><<arousal 600>>
+					<br><br>
+				<<else>>
+					<<garousal>><<gstress>><<gtrauma>><<arousal 600>><<stress 6>><<trauma 6>>
+					<br><br>
+				<</if>>
+			<</if>>
+		<<elseif $rng lte 80>>
+			<<set $danceStudio.lesson to "instructor">>
+			Charlie gives you some personal attention.
+			<<if currentSkillValue('danceskill') lte 200>>
+				<<He>> helps you with the basics.
+			<<elseif currentSkillValue('danceskill') lte 800>>
+				<<He>> demonstrates some new steps for you to try.
+			<<elseif currentSkillValue('danceskill') lte 1000>>
+				<<He>> helps you iron out some flaws in your posture.
+			<</if>>
+			<br><br>
+		<<elseif $rng lte 100>>
+			<<set $danceStudio.lesson to "noinstructor">>
+			Charlie demonstrates some moves in front of the class, who do their best to emulate <<him>>.
+			<br><br>
 		<</if>>
-	<<elseif $rng lte 80 and !$daily.danceStudioHandVirginPrompt>>
-		<<set $danceStudio.lesson to "instructor">>
-		Charlie gives you some personal attention.
-		<<if currentSkillValue('danceskill') lte 200>>
-			<<He>> helps you with the basics.
-		<<elseif currentSkillValue('danceskill') lte 800>>
-			<<He>> demonstrates some new steps for you to try.
-		<<elseif currentSkillValue('danceskill') lte 1000>>
-			<<He>> helps you iron out some flaws in your posture.
-		<</if>>
-		<br><br>
-	<<elseif $rng lte 100>>
-		<<set $danceStudio.lesson to "noinstructor">>
-		Charlie demonstrates some moves in front of the class, who do their best to emulate <<him>>.
-		<br><br>
 	<</if>>
 
-	<<if dangerEvent() and $eventskip is 0>>
+	<<if dangerEvent() and $eventskip is 0 and $danceStudio.lesson isnot "sophisticated">>
 		<<eventsdance>>
 	<<else>>
 		<<link [[Next|Dancing Lesson]]>><<endevent>><</link>>
@@ -278,7 +295,7 @@ The dance studio is closed. <<openinghours>>
 		<<link [[Push away|Dance Studio Duo]]>><<set $phase to 1>><</link>>
 		<br>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[Reciprocate|Dance Studio Duo]]>><<set $phase to 2>><</link>><<promiscuous2>>
+			<<link [[Reciprocate|Dance Studio Duo]]>><<set $phase to 2>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
 	<<elseif $danceStudio.lesson is "airbarre">>
@@ -316,25 +333,18 @@ The dance studio is closed. <<openinghours>>
 		<br><br>
 		<<link [[Next|Dancing Lesson]]>><<endevent>><</link>>
 	<<elseif $danceStudio.lesson is "instructor">>
-		<<if $player.virginity.handholding is true>>
-			<<set $daily.danceStudioHandVirginPrompt to true>>
-			<<He>> presses <<his>> body against your back and moves <<his>> hands to yours, about to hold them.
-			<br><br>
-			<<link [[Allow|Dance Studio Instructor]]>><<set $phase to 3>><</link>><<handholdingvirginitywarning>>
+		<<He>> presses <<his>> body against your back and holds your hands in <<his>> own so that <<he>> can more directly demonstrate to you.
+		<<holdHands "Charlie" "consensual" null true>>
+		Despite <<him>> making no overtly sexual moves, you can't help but feel a little turned on with <<his>> toned body so intimately close to yours.
+		<<garousal>><<arousal 300>>
+		<br><br>
+		<<link [[Meek compliment|Dance Studio Instructor]]>><<set $phase to 0>><</link>>
+		<br>
+		<<link [[Confident brag|Dance Studio Instructor]]>><<set $phase to 1>><</link>>
+		<br>
+		<<if hasSexStat("promiscuity", 2)>>
+			<<link [[Flirt|Dance Studio Instructor]]>><<set $phase to 2>><</link>><<promiscuityLabel 2>>
 			<br>
-			<<link [[Pull away|Dance Studio Instructor]]>><<set $phase to 4>><</link>>
-		<<else>>
-			<<He>> presses <<his>> body against your back and holds your hands in <<his>> own so that <<he>> can more directly demonstrate to you. Despite <<him>> making no overtly sexual moves, you can't help but feel a little turned on with <<his>> toned body so intimately close to yours.
-			<<garousal>><<arousal 300>>
-			<br><br>
-			<<link [[Meek compliment|Dance Studio Instructor]]>><<set $phase to 0>><</link>>
-			<br>
-			<<link [[Confident brag|Dance Studio Instructor]]>><<set $phase to 1>><</link>>
-			<br>
-			<<if hasSexStat("promiscuity", 2)>>
-				<<link [[Flirt|Dance Studio Instructor]]>><<set $phase to 2>><</link>><<promiscuous2>>
-				<br>
-			<</if>>
 		<</if>>
 	<<else>> /* noinstructor */
 		The receptionist peeks her head through the door and looks at Charlie, who seems to understand her meaning. "I need to take five," <<he>> announces. "Keep practising, I won't be long."
@@ -438,11 +448,11 @@ Charlie immediately recognises that something is wrong. <<He>> pulls you aside a
 	<<arousal 300 "breasts">><<arousal 300 "bottom">>
 	<br><br>
 <<elseif $phase is 1>>
-	You push <<him>> away from you, causing <<him>> to trip over <<his>> feet and falls loudly to the floor. Cursing, <<he>> stands up as Charlie announces that it's time to change partners. The <<person2>><<person>> gives you one last angry look before being matched up with an elderly <<personsimple>>; <span class="pink">the entire class seems irritated with your behaviour.</span>
+	You push <<him>> away from you, causing <<him>> to trip over <<his>> feet and falls loudly to the floor. Cursing, <<he>> stands up as Charlie announces that it's time to change partners. The <<person2>><<person>> gives you one last angry look before being matched up with an elderly <<personSimple>>; <span class="pink">the entire class seems irritated with your behaviour.</span>
 	<<set $danceStudio.anger += 1>>
 	<br><br>
 <<elseif $phase is 2>>
-	<<promiscuity2>>Not wanting to be outdone, you return <<his>> fondling with your own. Hiding the lewd touching under the veneer of dance practice, you grope each other right in the middle of the room, the rest of the class ignorant of the lechery occurring right in front of them. By the time Charlie calls for a stop, both you and the <<person>> are breathing far more heavily than anyone else.
+	<<promiscuityMessage 2>>Not wanting to be outdone, you return <<his>> fondling with your own. Hiding the lewd touching under the veneer of dance practice, you grope each other right in the middle of the room, the rest of the class ignorant of the lechery occurring right in front of them. By the time Charlie calls for a stop, both you and the <<person>> are breathing far more heavily than anyone else.
 	<br><br>
 <</if>>
 <<link [[Next|Dancing Lesson]]>><<endevent>><</link>>
@@ -470,22 +480,7 @@ Charlie immediately recognises that something is wrong. <<He>> pulls you aside a
 	<<He>> moves <<his>> pelvis away from you, blood rushing to <<his>> face. "Y-yes. I mean, no, I mean... you're doing okay, I need to go check on someone else." <<He>> avoids looking in your direction for the rest of the lesson.
 	<<npcincr Charlie love -2>><<llove "Charlie">>
 	<br><br>
-	<<promiscuity2>>
-<<elseif $phase is 3>>
-	You feel <<his>> hands slide up and against your own, palm to palm. The brush of <<his>> fingertips across your skin sends a shiver down your back. <<He>> gently locks <<his>> fingers between yours, then squeezes.
-	<<takeHandholdingVirginity "Charlie" "consensual" null true>>
-	You look back at Charlie, and <<he>> smiles. "Now, pay close attention..."
-	<<npcincr Charlie love 2>><<glove "Charlie">>
-	<br><br>
-<<elseif $phase is 4>>
-	You pull away before Charlie can hold your hands.
-	<<if $danceStudio.handVirginProtected>>
-		"I forgot you were shy about that," <<he>> says. <<He>> looks embarrassed. "That's alright. We can continue working on your form without contact. Now, where were we..."
-	<<else>>
-		"What's wrong?" <<he>> asks. "Are you afraid of being touched? Holding your partner is an important part of dancing." <<He>> gives you a sympathetic look. "I understand if you have your boundaries. Let's keep working on your form, but with less contact this time. Now, where were we..."
-	<</if>>
-	<<set $danceStudio.handVirginProtected to true>>
-	<br><br>
+	<<promiscuityMessage 2>>
 <</if>>
 <<link [[Next|Dancing Lesson]]>><<endevent>><</link>>
 <br>
@@ -562,7 +557,7 @@ Charlie immediately recognises that something is wrong. <<He>> pulls you aside a
 	<<if $worn.under_upper.type.includes("dance")>>
 		<<switch random(1,4)>>
 			<<case 1>>
-				<<if ["lightheaded","dizzy"].includes(_pregnancyDailyEvent)>>
+				<<if ["lightHeaded","dizzy"].includes(_pregnancyDailyEvent)>>
 					Charlie nods at your <<bellyDescription>> and asks how you've been feeling.
 					<br><br>
 					<<if $speech_attitude is "meek">>
@@ -640,7 +635,7 @@ Charlie immediately recognises that something is wrong. <<He>> pulls you aside a
 		<<link [[Stay quiet|Yoga Classes Non-Orgy]]>><<set $molestationstart to 1>><</link>>
 		<br>
 		<<if hasSexStat("promiscuity", 5)>>
-			<<link [[Offer yourself|Yoga Classes Orgy]]>><<set $sexstart to 1>><</link>><<promiscuous5>>
+			<<link [[Offer yourself|Yoga Classes Orgy]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 5>>
 		<</if>>
 	<</if>>
 <</widget>>
@@ -664,11 +659,11 @@ You enter the changing room, and think about how you would like to dress for the
 <br><br>
 <<dancingclothes>>
 <<if _store_check is 1 and $exposed is 0>>
-	<<getinicon>><<link [[Enter|Yoga Classes Enter]]>><</link>>
+	<<getinicon>><<link [[Enter|Yoga Classes Enter]]>><<run delete $danceStudio.nudeYoga>><</link>>
 	<br>
 <</if>>
 <<if hasSexStat("exhibitionism", 5)>>
-	<<getinicon>><<link [[Go naked|Yoga Classes Enter]]>><<strip>><<set $danceStudio.nudeYoga to 1>><</link>><<exhibitionist5>>
+	<<getinicon>><<link [[Go naked|Yoga Classes Enter]]>><<strip>><<set $danceStudio.nudeYoga to true>><</link>><<exhibitionismLabel 5>>
 	<br>
 <<else>>
 	<<insufficientStat "exhibitionism" "to take the class while exposed">><br>
@@ -678,8 +673,8 @@ You enter the changing room, and think about how you would like to dress for the
 
 :: Yoga Classes Enter
 <<effects>>
-<<set $danceStudio.stage to 0>><<unset $danceStudio.nudeYoga>>
-<<if !$danceStudio.intro>>
+<<set $danceStudio.stage to 0>>
+<<if !Memories.Charlie.has("firstLesson")>>
 	<<danceStudioIntro "Yoga Classes Start 2">>
 <<elseif $worn.under_upper.type.includes("dance")>>
 	In your yoga clothes, you enter the classroom. Several mats are scattered on the floor, many of them already taken by the other students. No one pays attention to you, and you choose a mat closer to the back of the class to sit down.
@@ -701,7 +696,7 @@ You enter the changing room, and think about how you would like to dress for the
 <<set _pregnancyDailyEvent to dailyPregnancyEvent()>>
 <<tiredness 4>><<set $danceStudio.stage += 1>><<stress -6>><<wearandtear "dance">><<physique 2>><<pass 20>>
 <<if !$daily.yogaWillpower>><<set $daily.yogaWillpower to 1>><<willpower 4>><</if>>
-<<if ["tired"].includes(_event) and $danceStudio.stage gte 3>>
+<<if ["tired"].includes(_pregnancyDailyEvent) and $danceStudio.stage gte 3>>
 	At the end of the lesson, Charlie tells everyone to recline on their backs. You lie down as instructed, and <<nnpc_he "Charlie">> leads you in guided meditation. "Close your eyes," <<nnpc_he "Charlie">> says, <<nnpc_his "Charlie">> voice barely audible over the soothing music playing in the background. "Allow your body to become soft and heavy. Sink into the floor, and relax..." Whatever else Charlie has to say is lost to you, as you drift off to sleep.
 	<br><br>
 	A gentle hand on your shoulder nudges you back into the realm of consciousness. You groggily look around the room to see students chattering amongst themselves as they roll up their yoga mats and leave the studio.
@@ -813,7 +808,7 @@ You enter the changing room, and think about how you would like to dress for the
 	<br><br>
 
 	That's all the incentive they need. The crowd jumps at you.
-	<<promiscuity5>>
+	<<promiscuityMessage 5>>
 <</if>>
 <<effects>>
 <<effectsman>>
@@ -882,7 +877,7 @@ The receptionist looks you up and down. "We offer high heel classes every Tuesda
 :: Heel Lesson
 <<set $outside to 0>><<set $location to "dance_studio">><<effects>>
 
-<<if !$danceStudio.intro>>
+<<if !Memories.Charlie.has("firstLesson")>>
 	<<danceStudioIntro "Heel Lesson">>
 <<else>>
 	<<if $arousal gte $arousalmax>>

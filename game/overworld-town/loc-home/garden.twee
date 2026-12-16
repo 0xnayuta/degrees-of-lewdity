@@ -103,7 +103,7 @@ You are in the garden behind the orphanage.
 			<</if>>
 		<</if>>
 	<</if>>
-<br><br>
+	<br><br>
 <<elseif $alex_greenhouse is 2>>
 	<<set $alex_greenhouse to 3>>
 	Light gleams off glass. The greenhouse is ready, sheltering the flower patches beneath.
@@ -117,14 +117,14 @@ You are in the garden behind the orphanage.
 	<<exhibitionismgarden>>
 	You can't bear the thought of someone catching you like this. You hasten to your bedroom.
 	<br><br>
-	<<if $rentTime lte 0>>
+	<<if $bailey.rent.daysUntilDue lte 0>>
 		<<set $bus to "home">>
 		<<link [[Next|Bedroom Bailey]]>><</link>>
 	<<else>>
-		<<bedroomEntryEvent "forced">>
+		<<bedroomLink "Next" "forced">><</bedroomLink>>
 	<</if>>
-<<elseif !$weekly.gardenBirdRobin and Weather.precipitation is "none" and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lte 25 and C.npc.Robin.dom lte 60 and $rng gte 81>>
-	<<set $weekly.gardenBirdRobin to true>>
+<<elseif !$weekly.robin.pcSawRobinWithBird and Weather.precipitation is "none" and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lte 25 and C.npc.Robin.dom lte 60 and $rng gte 81>>
+	<<set $weekly.robin.pcSawRobinWithBird to true>>
 
 	<<npc Robin>><<person1>>
 	Stepping into the fenced garden, your eyes land on someone. <span class="gold">It's Robin.</span>
@@ -142,16 +142,16 @@ You are in the garden behind the orphanage.
 		<<link [[Pounce on Robin|Robin Bird Visit]]>><<set $phase to 3>><</link>><<cat>>
 		<br>
 	<</if>>
-<<elseif !$robin.wateringIntro and $robinpaid gte 1 and Weather.precipitation isnot "rain" and (Weather.precipitation isnot "snow" or $alex_greenhouse gte 3) and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lt 20 and orphanagePlotsPlanted() and !orphanagePlotsWatered() and $robin.weeksSinceProtector gte 2 and ($baileypaychain gte 1 or $baileydefeatedchain gte 1)>>
+<<elseif !Memories.Robin.has("offeredToWaterGarden") and $robin.rent.pcPaysForRobin and Weather.precipitation isnot "rain" and (Weather.precipitation isnot "snow" or $alex_greenhouse gte 3) and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lt 20 and orphanagePlotsPlanted() and !orphanagePlotsWatered() and $robin.rent.weeksPcPaidForRobin gte 2 and ($bailey.rent.paymentsInARow gte 1 or $bailey.fights.pcWinsSinceLastPaid gte 1)>>
 	<<npc Robin>><<person1>>
-	<<set $robin.wateringIntro to true>>
+	<<run Memories.Robin.add("offeredToWaterGarden")>>
 	You see someone watering the plants in <<= $alex_greenhouse gte 3 ? "the greenhouse" : "your garden">>. <span class="gold">It's Robin.</span>
 	<br><br>
 
 	<<for _plot range $plots["garden"]>>
 		<<set _plot.water to 1>>
 	<</for>>
-	<<set $daily.robin.watered to "alone">>
+	<<set $daily.robin.whoWateredGarden to "alone">>
 
 	"Oh, <<if Time.hour lte 11>>good morning<<else>>hello<</if>>!" <<he>> says. "I saw that your plot was dry." <<He>> gestures at the plants. "Now that you're paying Bailey for us, I figured that helping you with the garden is the least I could do."
 	<br><br>
@@ -206,6 +206,22 @@ You are in the garden behind the orphanage.
 	<br>
 	<<link [[Refuse|Garden Crop Theft Refuse]]>><</link>>
 
+<<elseif !$monthly.bailey.stoodAtLotusPond and getBaileyLocation() isnot "office" and $mason_pond gte 5 and $plots.garden and $plots.garden.some(p => p.plant === "lotus" && p.stage >= 5) and $rng gte 91>>
+	<<set $monthly.bailey.stoodAtLotusPond to true>>
+
+	<<npc Bailey>><<person1>>
+	Stepping into the garden, you spot a figure by the pond<<if Weather.precipitation is "rain">>, standing in the rain with an umbrella<<elseif Weather.precipitation is "snow">>, standing in the snow<<elseif Weather.fog gte 0.3>>, standing in the fog<<elseif Weather.bloodMoon>>, standing beneath the blood moon<</if>>. <span class="purple">It's Bailey.</span>
+	<br><br>
+
+	You stay quiet and out of sight. <<He>> crouches down at the pond's edge, <<his>> gaze fixed on the lotus flowers rising from the water.
+	<br><br>
+	<<pass 3>>
+	Eventually, <<he>> gets up and goes inside without a word.
+	<br><br>
+
+	<<link [[Next|Garden]]>><<endevent>><</link>>
+	<br>
+
 <<elseif !$weekly.gardenVoyeur and Time.dayState is "night" and $rng gte 81>>
 
 	<<set $weekly.gardenVoyeur to true>>
@@ -218,7 +234,7 @@ You are in the garden behind the orphanage.
 	<<link [[Ignore|Garden Voyeurism Ignore]]>><</link>>
 
 
-<<elseif $loft_wren is 1>>
+<<elseif Memories.Wren.has("pcToldAboutLoft") and !Memories.Wren.has("uncoveredOrphanageWell")>>
 	<<generate1>><<generate2>><<person1>>
 	You see two of Bailey's goons stood behind a row of bushes, in an untended part of the garden. They're looking down at something.
 	<br><br>
@@ -230,7 +246,7 @@ You are in the garden behind the orphanage.
 	You skirt around the edge of the bushes. The two goons are stood over a circle of stones, about as high as their thighs. There's a hole in the middle. It looks like a well.
 	<br><br>
 
-	<<link [[Next|Home Well Intro]]>><<set $loft_wren to 2>><</link>>
+	<<link [[Next|Home Well Intro]]>><<run Memories.Wren.add("uncoveredOrphanageWell")>><</link>>
 	<br>
 
 <<else>>
@@ -254,7 +270,7 @@ You are in the garden behind the orphanage.
 		<br>
 	<</if>>
 
-	<<if $loft_wren gte 2>>
+	<<if Memories.Wren.has("uncoveredOrphanageWell")>>
 		<<sewericon>><<link [[Descend the well|Home Well Descend]]>><</link>>
 		<br>
 	<</if>>
@@ -266,13 +282,13 @@ You are in the garden behind the orphanage.
 			<<if $daily.ex.fence isnot 1>>
 				<<switch _ex>>
 					<<case 2>>
-						<<exhibitionist2>>
+						<<exhibitionismLabel 2>>
 					<<case 3>>
-						<<exhibitionist3>>
+						<<exhibitionismLabel 3>>
 					<<case 4>>
-						<<exhibitionist4>>
+						<<exhibitionismLabel 4>>
 					<<case 5>>
-						<<exhibitionist5>>
+						<<exhibitionismLabel 5>>
 				<</switch>>
 			<</if>>
 		<</if>>
@@ -311,9 +327,9 @@ You watch the couple hump away with reckless abandon. Their panting and stifled 
 <br>
 
 <<if hasSexStat("exhibitionism", 4)>>
-		<<link [[Masturbate|Garden Voyeurism Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionist4>>
-		<br>
-	<</if>>
+	<<link [[Masturbate|Garden Voyeurism Masturbate]]>><<set $masturbationstart to 1>><</link>><<exhibitionismLabel 4>>
+	<br>
+<</if>>
 
 <<link [[Sneak away|Garden Voyeurism Sneak]]>><</link>>
 
@@ -363,7 +379,7 @@ You watch the couple hump away with reckless abandon. Their panting and stifled 
 	<<set $masturbationstat += 1>>
 
 	You want to touch yourself, here in the middle of the yard. They wouldn't notice you.
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 	<<masturbationstart>>
 	<<set $timer to 20>>
 <</if>>
@@ -462,15 +478,15 @@ You decide not to investigate the source of the noise; you have your own things 
 		<<set $daily.ex.fence to 1>>
 		<<if $exposed gte 2>>
 			<<if Time.dayState is "night">>
-				<<exhibitionism4>>
+				<<exhibitionismMessage 4>>
 			<<else>>
-				<<exhibitionism5>>
+				<<exhibitionismMessage 5>>
 			<</if>>
 		<<else>>
 			<<if Time.dayState is "night">>
-				<<exhibitionism2>>
+				<<exhibitionismMessage 2>>
 			<<else>>
-				<<exhibitionism3>>
+				<<exhibitionismMessage 3>>
 			<</if>>
 		<</if>>
 	<<else>>
@@ -515,9 +531,9 @@ You decide not to investigate the source of the noise; you have your own things 
 	<br><br>
 <</if>>
 
-<<set _robin to statusCheck("Robin")>>
-<<if _robin_location is "garden" and _robin.trauma lt 50 and $daily.robin.tending isnot 1>>
-	<<set $daily.robin.tending to 1>><<set $phase to 2>>
+<<run getRobinLocation()>>
+<<if _robin_location is "garden" and C.npc.Robin.trauma lt 50 and !$daily.robin.joinedPcGardening>>
+	<<set $daily.robin.joinedPcGardening to true>><<set $phase to 2>>
 
 	<<set _time_to_pass to 60 - Time.minute>>
 	<<if _time_to_pass gte 10>>
@@ -528,7 +544,7 @@ You decide not to investigate the source of the noise; you have your own things 
 
 	<<npc Robin>><<person1>>
 	Robin is watering your garden. <<He>> spots you and
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		gives a weak smile. <<His>> eyes are red.
 		<br><br>
 
@@ -575,10 +591,10 @@ You decide not to investigate the source of the noise; you have your own things 
 	<</if>>
 	<<addevent "gardenScent" 3>>
 	<<runeventpool>>
-<<elseif $phase2 is "watered" and $rng lte (C.npc.Robin.love - 50) and _robin_location is "orphanage" and _robin.trauma lt 80 and Weather.precipitation isnot "rain" and (Weather.precipitation isnot "snow" or $alex_greenhouse gte 3) and $daily.robin.tending isnot 1>>
-	<<set $daily.robin.tending to 1>><<set $phase to 1>><<set $phase2 to 0>>
+<<elseif $phase2 is "watered" and $rng lte (C.npc.Robin.love - 50) and _robin_location is "orphanage" and C.npc.Robin.trauma lt 80 and Weather.precipitation isnot "rain" and (Weather.precipitation isnot "snow" or $alex_greenhouse gte 3) and !$daily.robin.joinedPcGardening>>
+	<<set $daily.robin.joinedPcGardening to true>><<set $phase to 1>><<set $phase2 to 0>>
 	<<npc Robin>><<person1>>
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		You hear a gentle patter of footsteps disturbing the grass. It's Robin.
 		<br><br>
 
@@ -763,7 +779,7 @@ You grab hold of a low branch and begin climbing the tree. You feel more exposed
 
 :: Bask Climb Exhibitionism
 <<set $outside to 1>><<set $location to "home">><<effects>>
-<<fameexhibitionism 10 "pic">>
+<<fameexhibitionism 10>>
 
 You cling to the branch holding your clothes with your hands and knees and crawl across. The <<person>> returns and points <<his>> camera straight at you. Now you're clear of the main bulk of leaves, they get a clear shot of your <<bottom>>. "Damn <<girl>>, what I'd do to you if I had you in here."
 <br><br>
@@ -835,7 +851,7 @@ You shuffle out from beneath the bush and take cover behind a plant pot. You sta
 	<br><br>
 <</if>>
 
-<<bedroomEntryEvent "forced">>
+<<bedroomLink "Next" "forced">><</bedroomLink>>
 <br>
 
 :: Bask Sneak Wait
@@ -844,7 +860,7 @@ You shuffle out from beneath the bush and take cover behind a plant pot. You sta
 You wait, <<lewdness>> displayed but hidden beneath the bush, for the orphans to grow bored and leave. Once vacant, you run across the garden and through your bedroom window to safety.
 <br><br>
 
-<<bedroomEntryEvent "forced">>
+<<bedroomLink "Next" "forced">><</bedroomLink>>
 <br>
 
 :: Garden Shove
@@ -873,7 +889,7 @@ You wait, <<lewdness>> displayed but hidden beneath the bush, for the orphans to
 	<<maninit>>
 	<<set $enemytrust += 60>>
 	<<enable_rescue>>
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <<elseif $molestationstart is 1>>
 	<<set $molestationstart to 0>>
 	<<controlloss>>
@@ -930,7 +946,7 @@ You wait, <<lewdness>> displayed but hidden beneath the bush, for the orphans to
 <<set $outside to 1>><<set $location to "home">><<effects>>
 
 You squeeze <<his>> hips between your thighs for a moment and lean closer. "You're it," you whisper into <<his>> ear. "And right where I want you." <<His>> face has turned red by the time you're back on your feet.
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<link [[Next|Garden]]>><<endevent>><</link>>
 <br>
@@ -938,20 +954,20 @@ You squeeze <<his>> hips between your thighs for a moment and lean closer. "You'
 
 :: Garden Robin Help
 <<effects>>
-<<set _robin to statusCheck("Robin")>><<wearProp "watering can">>
+<<wearProp "watering can">>
 
+<<set $daily.robin.whoWateredGarden to "together">>
 <<if $phase is 1>>
 	<<for _plot range $plots["garden"]>>
 		<<set _plot.water to 1>>
 	<</for>>
 	You hand Robin your watering can, and <<he>> gets to work while you find another.
 <<else>>
-	<<set $daily.robin.watered to "together">>
 	You grab a spare watering can and get to work helping Robin.
 <</if>>
 
 Together, you water the flowers around the garden.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	Robin is quiet, but <<he>> seems happier as <<he>> works.
 <<else>>
 	Robin hums as <<he>> works.
@@ -969,18 +985,17 @@ Job well done, Robin sits on the grass and watches the flowers sway in the breez
 
 :: Garden Robin Sit
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
-<<if $robinromance is 1 and _robin.dom gte 40>>
+<<if $robin.romance and C.npc.Robin.dom gte 40>>
 	You sit beside Robin. <<He>> rests <<his>> hand on yours and gives it a little squeeze.
 <<else>>
 	You sit beside Robin and together watch as bees float between the glistening petals.
 <</if>>
 <br><br>
 
-<<if !$robinSeen?.includes("favouriteFlower")>>
-	<<set $robinSeen.pushUnique("favouriteFlower")>>
+<<if !Memories.Robin.has("toldFavouriteFlower")>>
+	<<run Memories.Robin.add("toldFavouriteFlower")>>
 	You ask Robin what <<his>> favourite flowers are.
-	<<if $robinromance is 1 and C.npc.Robin.dom gte 40>>
+	<<if $robin.romance and C.npc.Robin.dom gte 40>>
 		<<wearProp "daisy">>
 		<<if $worn.head.name is "naked">>
 			<<He>> tucks a daisy behind your ear.
@@ -989,7 +1004,7 @@ Job well done, Robin sits on the grass and watches the flowers sway in the breez
 		"Daisies and you." <<Hes>> a bit bashful after saying that and even more so when you return the gesture. With a daisy tucked in your hair, you two can't help but giggle. "What are yours?" <<he>> asks. You tell <<him>>, and <<he>> smiles.
 	<<elseif C.npc.Robin.trauma gte 70>>
 		Unfeelingly, <<he>> points at the cheery flowers.
-		<<if $robinromance is 1>>
+		<<if $robin.romance>>
 			You tuck a daisy behind <<his>> ear. <<He>> gives you a smile. It doesn't reach <<his>> eyes. "What are yours?" <<he>> asks.
 		<<else>>
 			"What are yours?"
@@ -997,7 +1012,7 @@ Job well done, Robin sits on the grass and watches the flowers sway in the breez
 		You tell <<him>>, and <<he>> nods.
 	<<elseif C.npc.Robin.trauma gte 40>>
 		"Daisies are nice," <<he>> mumbles.
-		<<if $robinromance is 1>>
+		<<if $robin.romance>>
 			You tuck a daisy behind <<his>> ear. <<He>> lowers <<his>> face, smiling softly the gesture. "What are yours?" <<he>> asks.
 		<<else>>
 			"What are yours?"
@@ -1005,7 +1020,7 @@ Job well done, Robin sits on the grass and watches the flowers sway in the breez
 		You tell <<him>>, and <<he>> nods.
 	<<else>>
 		With a smile as cheery as the flowers, <<he>> points at them.
-		<<if $robinromance is 1>>
+		<<if $robin.romance>>
 			"Daisies are my favourite." You tuck a daisy behind <<his>> ear, which turns red as <<he>> blushes and mumbles a soft "Th-thanks." You tell <<him>> yours, and <<he>> smiles.
 		<<else>>
 			"Daisies are my favourite. What are yours?" You tell <<him>>, and <<he>> smiles.
@@ -1032,14 +1047,14 @@ A few minutes pass, until an argument breaks out inside the orphanage. Robin loo
 	<<toggleHood>>
 <</if>>
 
-<<set $robinSeen.pushUnique("flowerCrown")>>
+<<run Memories.Robin.add("madeFlowerCrowns")>>
 You sit on the grass beside Robin and rummage among the wild flowers for suitable specimens. Robin watches a moment, then gasps in excitement. <<He>> joins in. "I'm making one for you too."
 <br><br>
 
-<<if !$robinSeen?.includes("favouriteFlower")>>
-	<<set $robinSeen.pushUnique("favouriteFlower")>>
+<<if !Memories.Robin.has("toldFavouriteFlower")>>
+	<<run Memories.Robin.add("toldFavouriteFlower")>>
 	You ask Robin what <<his>> favourite flowers are.
-	<<if $robinromance is 1 and C.npc.Robin.dom gte 40>>
+	<<if $robin.romance and C.npc.Robin.dom gte 40>>
 		<<wearProp "daisy">>
 		<<if $worn.head.name is "naked">>
 			<<He>> tucks a daisy behind your ear.
@@ -1048,7 +1063,7 @@ You sit on the grass beside Robin and rummage among the wild flowers for suitabl
 		"Daisies and you." <<Hes>> a bit bashful after saying that and even more so when you return the gesture. With a daisy tucked in your hair, you two can't help but giggle. "What are yours?" <<he>> asks. You tell <<him>>, and <<he>> smiles.
 	<<elseif C.npc.Robin.trauma gte 70>>
 		Unfeelingly, <<he>> points at the cheery flowers.
-		<<if $robinromance is 1>>
+		<<if $robin.romance>>
 			You tuck a daisy behind <<his>> ear. <<He>> gives you a smile. It doesn't reach <<his>> eyes. "What are yours?" <<he>> asks.
 		<<else>>
 			"What are yours?"
@@ -1056,7 +1071,7 @@ You sit on the grass beside Robin and rummage among the wild flowers for suitabl
 		You tell <<him>>, and <<he>> nods.
 	<<elseif C.npc.Robin.trauma gte 40>>
 		"Daisies are nice," <<he>> mumbles.
-		<<if $robinromance is 1>>
+		<<if $robin.romance>>
 			You tuck a daisy behind <<his>> ear. <<He>> lowers <<his>> face, smiling softly the gesture. "What are yours?" <<he>> asks.
 		<<else>>
 			"What are yours?"
@@ -1064,7 +1079,7 @@ You sit on the grass beside Robin and rummage among the wild flowers for suitabl
 		You tell <<him>>, and <<he>> nods.
 	<<else>>
 		With a smile as cheery as the flowers, <<he>> points at them.
-		<<if $robinromance is 1>>
+		<<if $robin.romance>>
 			"Daisies are my favourite." You tuck a daisy behind <<his>> ear, which turns red as <<he>> blushes and mumbles a soft "Th-thanks." You tell <<him>> yours, and <<he>> smiles.
 		<<else>>
 			"Daisies are my favourite. What are yours?" You tell <<him>>, and <<he>> smiles.
@@ -1087,7 +1102,7 @@ Soon, you both have flower crowns ready. <<if currentSkillValue('tending') lt 20
 <</if>>
 
 <<if $hairlength gte 1000 and random(1,6) is 6>>
-	A particularly powerful gust of wind passes through. You hold onto your crown with both hands, and end up with a mouthful of hair.
+	A particularly powerful gust of wind passes through. You hold onto your crown with both hands and end up with a mouthful of hair.
 	<br><br>
 	You brush the stray locks away from your face. Robin giggles. "Here, let me help."
 	<br><br>
@@ -1197,7 +1212,7 @@ You wrap your arms around Robin. <<He>> rests <<his>> head on your shoulder and 
 
 <<else>>
 
-	You try to shake it off again, but it tightens its grip. More shoots spring from the earth, wrapping around your arms and legs, and pulling you to the soil.<<gstress>><<stress 6>>
+	You try to shake it off again, but it tightens its grip. More shoots spring from the earth, wrapping around your arms and legs and pulling you to the soil.<<gstress>><<stress 6>>
 	<br><br>
 
 	<<link [[Call for help|Garden Stem Help]]>><</link>>
@@ -1219,7 +1234,7 @@ You wrap your arms around Robin. <<He>> rests <<his>> head on your shoulder and 
 	You crouch down, leaning closer to the plant. The smooth green tip drips a pink, sweet-smelling fluid. You feel an urge to taste it.
 	<br><br>
 
-	<<link [[Lick|Garden Stem Lick]]>><<set $phase to 0>><</link>><<deviant1>>
+	<<link [[Lick|Garden Stem Lick]]>><<set $phase to 0>><</link>><<deviancyLabel 1>>
 	<br>
 
 
@@ -1227,26 +1242,26 @@ You wrap your arms around Robin. <<He>> rests <<his>> head on your shoulder and 
 	You crouch down, leaning closer to the plant. The thin green tip drips a purple, sweet-smelling fluid. You feel an urge to taste it.
 	<br><br>
 
-	<<link [[Lick|Garden Stem Lick]]>><<set $phase to 1>><</link>><<deviant1>>
+	<<link [[Lick|Garden Stem Lick]]>><<set $phase to 1>><</link>><<deviancyLabel 1>>
 	<br>
 
 <<else>>
 	You crouch down, leaning closer to the plant. The bulbous green tip drips a red, sweet-smelling fluid. You feel an urge to taste it.
 	<br><br>
 
-	<<link [[Lick|Garden Stem Lick]]>><<set $phase to 2>><</link>><<deviant1>>
+	<<link [[Lick|Garden Stem Lick]]>><<set $phase to 2>><</link>><<deviancyLabel 1>>
 	<br>
 
 
 <</if>>
-	<<link [[Shake it off|Garden Stem Shake]]>><</link>>
-	<br>
+<<link [[Shake it off|Garden Stem Shake]]>><</link>>
+<br>
 
 :: Garden Stem Lick
 <<effects>>
 
 <<if $phase is 0>>
-	You stick out your tongue and lick the tip. The pink fluid is sticky and so, so sweet.<<deviancy1>>
+	You stick out your tongue and lick the tip. The pink fluid is sticky and so, so sweet.<<deviancyMessage 1>>
 
 	An unnatural warmth spreads from your mouth, journeying to the base of your tongue, down your neck and throughout your body.
 	<<gggarousal>><<arousal 2000 "mouth">><<drugs 180>>
@@ -1255,7 +1270,7 @@ You wrap your arms around Robin. <<He>> rests <<his>> head on your shoulder and 
 	<<link [[Next|Garden Flowers]]>><<endevent>><</link>>
 	<br>
 <<elseif $phase is 1>>
-	You stick out your tongue and lick the tip. The purple fluid is sticky and so, so sweet.<<deviancy1>>
+	You stick out your tongue and lick the tip. The purple fluid is sticky and so, so sweet.<<deviancyMessage 1>>
 
 	The colours of the garden shift and blend together, creating an ever-changing patchwork. You shake your head, breaking free of the effect, but are left with the nagging feeling that the world is not as it seems.
 	<<hallucinogen 180>>
@@ -1264,7 +1279,7 @@ You wrap your arms around Robin. <<He>> rests <<his>> head on your shoulder and 
 	<<link [[Next|Garden Flowers]]>><<endevent>><</link>>
 	<br>
 <<else>>
-	You stick out your tongue and lick the tip. The red fluid is sticky and so, so sweet.<<deviancy1>>
+	You stick out your tongue and lick the tip. The red fluid is sticky and so, so sweet.<<deviancyMessage 1>>
 
 	The world spins, and you stagger to the ground. You laugh, suddenly giddy, as you rise again to your feet.
 	<<drunk 180>>
@@ -1285,14 +1300,14 @@ You call for help as the shoots tighten around you.
 	There's no response at first, except the night wind blowing through the branches overhead. But then you hear the garden fence creak, followed by a thump.
 	<br><br>
 
-	"Well now," says a <<personssimple>> voice. "One of the orphans got <<pherself>> all tangled." A <<person>> crouches in front of you, regarding you with leering eyes. "Not allowed in the orphanage they says, but you're not in the orphanage, are you?" <<He>> tears the restraining shoots away, but only to give better access as <<he>> climbs on top of you.
+	"Well now," says a <<personsSimple>> voice. "One of the orphans got <<pherself>> all tangled." A <<person>> crouches in front of you, regarding you with leering eyes. "Not allowed in the orphanage they says, but you're not in the orphanage, are you?" <<He>> tears the restraining shoots away, but only to give better access as <<he>> climbs on top of you.
 	<br><br>
 
 	<<link [[Next|Garden Stem Rape]]>><<set $molestationstart to 1>><</link>>
 	<br>
 <<else>>
-	<<run statusCheck("Robin")>>
-	<<if $rng gte 51 and _robin_location is "orphanage" and C.npc.Robin.trauma lt 80 and $daily.robin.tending isnot 1>>
+	<<run getRobinLocation()>>
+	<<if $rng gte 51 and _robin_location is "orphanage" and C.npc.Robin.trauma lt 80 and !$daily.robin.joinedPcGardening>>
 		<<npc Robin>><<person1>>
 		"I'm coming!" shouts a voice in response. It's Robin. <<He>> emerges from the orphanage and gasps when <<he>> sees you. "You're all tangled. Here." <<He>> drops to <<his>> knees and loosens the entangling shoots. <<Hes>> careful not to damage any.
 		<br><br>
@@ -1337,9 +1352,9 @@ You call for help as the shoots tighten around you.
 <<actionsman>>
 
 <<if _combatend>>
-<span id="next"><<link [[Next|Garden Stem Rape Finish]]>><</link>></span><<nexttext>>
+	<span id="next"><<link [[Next|Garden Stem Rape Finish]]>><</link>></span><<nexttext>>
 <<else>>
-<span id="next"><<link [[Next|Garden Stem Rape]]>><</link>></span><<nexttext>>
+	<span id="next"><<link [[Next|Garden Stem Rape]]>><</link>></span><<nexttext>>
 <</if>>
 
 :: Garden Stem Rape Finish
@@ -1459,13 +1474,13 @@ The shoots fall inert. <<tearful>> you tear them away from your body.
 "Nah. Too much work. Just put up a sign. Any idiots falling in deserve it."
 <br><br>
 
-The pair walk away, paying you no mind. You walk to the edge of the well, and peer down. There's a ladder, but you can't see the bottom. The sound of rushing water reverberates from below.
+The pair walk away, paying you no mind. You walk to the edge of the well and peer down. There's a ladder, but you can't see the bottom. The sound of rushing water reverberates from below.
 <br><br>
 
 You spot an unexpected dash of red behind one of the stones. You reach in. It's a jack of hearts.
 <br><br>
 
-<<set $loft_wren to 2>>
+<<run Memories.Wren.add("uncoveredOrphanageWell")>>
 <<link [[Next|Garden]]>><<endevent>><</link>>
 <br>
 
@@ -1489,7 +1504,7 @@ You climb the ladder, down into the dark. The water grows louder, until your fee
 <</if>>
 <br><br>
 
-The <<person1>><<person>>'s lip trembles at your words. <<He>> bends down and gathers an armful of <<print $cropTheft.crop.plural>> in one arm before scurrying up to you and giving you an awkward hug with the other.<<clear_plot garden $cropTheft.index>>
+The <<person1>><<persons>> lip trembles at your words. <<He>> bends down and gathers an armful of <<print $cropTheft.crop.plural>> in one arm before scurrying up to you and giving you an awkward hug with the other.<<clear_plot garden $cropTheft.index>>
 <br><br>
 
 "Thank you so much," <<he>> says. "I won't forget this."<<hope 1>><<ghope>><<stress -6>><<lstress>>
@@ -1519,7 +1534,7 @@ The <<person1>><<person>>'s lip trembles at your words. <<He>> bends down and ga
 <br><br>
 
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[Take <<him>> up on it|Garden Crop Theft Sex]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+	<<link [[Take <<him>> up on it|Garden Crop Theft Sex]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 <<else>>
 	<<insufficientStat "promiscuity" "to take <<him>> up on it">>
 <</if>>
@@ -1534,7 +1549,7 @@ The <<person1>><<person>>'s lip trembles at your words. <<He>> bends down and ga
 	<<consensual>><<set $consensual to 1>>
 	<<neutral 1>><<maninit>><<set $enemytrust += 100>>
 	<<He>> gulps visibly before pulling you into an embrace. <<His>> hands are all over you.
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <</if>>
 <<effects>><<effectsman>><<man>><<stateman>>
 <br><br>
@@ -1580,7 +1595,7 @@ The <<person1>><<person>>'s lip trembles at your words. <<He>> bends down and ga
 <</if>>
 <br><br>
 
-The <<person1>><<person>>'s face falls. <<He>> wipes <<his>> eyes with the back of a muddy hand, then turns and trudges into the orphanage empty-handed.<<hope -1>><<lhope>><<stress 6>><<gstress>>
+The <<person1>><<persons>> face falls. <<He>> wipes <<his>> eyes with the back of a muddy hand, then turns and trudges into the orphanage empty-handed.<<hope -1>><<lhope>><<stress 6>><<gstress>>
 <br><br>
 
 <<unset $cropTheft>>
@@ -1597,7 +1612,7 @@ The <<person1>><<person>>'s face falls. <<He>> wipes <<his>> eyes with the back 
 <</if>>
 <br><br>
 
-The <<person1>><<person>>'s face lights up, relieved. <<He>> bends down and gathers an armful of <<print $cropTheft.crop.plural>> in one arm before scurrying up to you and giving you an awkward hug with the other.<<clear_plot garden $cropTheft.index>>
+The <<person1>><<persons>> face lights up, relieved. <<He>> bends down and gathers an armful of <<print $cropTheft.crop.plural>> in one arm before scurrying up to you and giving you an awkward hug with the other.<<clear_plot garden $cropTheft.index>>
 <br><br>
 
 "Thank you for reconsidering," <<he>> says. "It means the world."<<hope 1>><<ghope>><<stress -6>><<lstress>>

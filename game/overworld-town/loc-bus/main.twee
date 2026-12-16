@@ -2,69 +2,73 @@
 <<set $outside to 0>><<effects>>
 
 You climb aboard the bus. Tickets cost £1.
-<br><br>
+
+<<set _busLocations to [
+		{
+			zone: "Residential",
+			stops: [
+				{icon: "domusicon", label: "Buy a ticket to Domus Street (Home)", destination: "domus"},
+				{icon: "barbicon", label: "Buy a ticket to Barb Street (Studio)", destination: "barb"},
+				{icon: "danubeicon", label: "Buy a ticket to Danube Street (Mansions)", destination: "danube"},
+				{icon: "wolficon", label: "Buy a ticket to Wolf Street (Temple)", destination: "wolf"}
+			]
+		},
+		{
+			zone: "Commercial",
+			stops: [
+				{icon: "highicon", label: "Buy a ticket to High Street (Shopping centre)", destination: "high"},
+				{icon: "connudatusicon", label: "Buy a ticket to Connudatus Street (Clubs)", destination: "connudatus"},
+				{icon: "clifficon", label: "Buy a ticket to Cliff Street (Cafe)", destination: "cliff"},
+				{icon: "starfishicon", label: "Buy a ticket to Starfish Street (Beach)", destination: "starfish"},
+				{icon: "nightingaleicon", label: "Buy a ticket to Nightingale Street (Hospital)", destination: "nightingale"},
+				{icon: "oxfordicon", label: "Buy a ticket to Oxford Street (School)", destination: "oxford"}
+			]
+		},
+		{
+			zone: "Industrial",
+			stops: [
+				{icon: "elkicon", label: "Buy a ticket to Elk Street", destination: "elk"},
+				{icon: "mericon", label: "Buy a ticket to Mer Street (Docks)", destination: "mer"},
+				{icon: "harvesticon", label: "Buy a ticket to Harvest Street (Pub)", destination: "harvest"}
+			]
+		},
+		{
+			zone: "Forest",
+			requirement: () => V.town_projects.road >= 4,
+			stops: [
+				{icon: "lakeicon", label: "Buy a ticket to the lake", destination: "lakebus"}
+			]
+		}
+	]>>
+
 <<if $money gte 100>>
-
-	Residential
-	<br>
-
-	<<domusicon>><<link [[Buy a ticket to Domus Street (Home)|Bus seat]]>><<set $bus to "domus">><<money -100 "bus">><</link>>
-	<br>
-
-	<<barbicon>><<link [[Buy a ticket to Barb Street (Studio)|Bus seat]]>><<set $bus to "barb">><<money -100 "bus">><</link>>
-	<br>
-
-	<<danubeicon>><<link [[Buy a ticket to Danube Street (Mansions)|Bus seat]]>><<set $bus to "danube">><<money -100 "bus">><</link>>
-	<br>
-
-	<<wolficon>><<link [[Buy a ticket to Wolf Street (Temple)|Bus seat]]>><<set $bus to "wolf">><<money -100 "bus">><</link>>
+	<<for _destination range _busLocations>>
+		<<if _destination.requirement is undefined or _destination.requirement()>>
+			<<set _availableStops to _destination.stops.filter(stop => stop.destination !== $bus)>>
+			<<if _availableStops.length gt 0>>
+				<br><br>
+				<<print _destination.zone>>
+				<<for _stop range _availableStops>>
+					<br>
+					<<print "<<" + _stop.icon + ">>">>
+					<<capture _stop _destination>>
+						<<link [[_stop.label|Bus seat]]>>
+							<<set $bus to _stop.destination>>
+							<<money -100 "bus">>
+							<<if _stop.destination is "lakebus">>
+								<<set $forest to 0>>
+							<</if>>
+						<</link>>
+					<</capture>>
+				<</for>>
+			<</if>>
+		<</if>>
+	<</for>>
 	<br><br>
-
-	Commercial
-	<br>
-
-	<<highicon>><<link [[Buy a ticket to High Street (Shopping centre)|Bus seat]]>><<set $bus to "high">><<money -100 "bus">><</link>>
-	<br>
-
-	<<connudatusicon>><<link [[Buy a ticket to Connudatus Street (Clubs)|Bus seat]]>><<set $bus to "connudatus">><<money -100 "bus">><</link>>
-	<br>
-
-	<<clifficon>><<link [[Buy a ticket to Cliff Street (Cafe)|Bus seat]]>><<set $bus to "cliff">><<money -100 "bus">><</link>>
-	<br>
-
-	<<nightingaleicon>><<link [[Buy a ticket to Nightingale Street (Hospital)|Bus seat]]>><<set $bus to "nightingale">><<money -100 "bus">><</link>>
-	<br>
-
-	<<starfishicon>><<link [[Buy a ticket to Starfish Street (Beach)|Bus seat]]>><<set $bus to "starfish">><<money -100 "bus">><</link>>
-	<br>
-
-	<<oxfordicon>><<link [[Buy a ticket to Oxford Street (School)|Bus seat]]>><<set $bus to "oxford">><<money -100 "bus">><</link>>
-	<br><br>
-
-	Industrial
-	<br>
-
-	<<elkicon>><<link [[Buy a ticket to Elk Street|Bus seat]]>><<set $bus to "elk">><<money -100 "bus">><</link>>
-	<br>
-
-	<<mericon>><<link [[Buy a ticket to Mer Street (Docks)|Bus seat]]>><<set $bus to "mer">><<money -100 "bus">><</link>>
-	<br>
-
-	<<harvesticon>><<link [[Buy a ticket to Harvest Street (Pub)|Bus seat]]>><<set $bus to "harvest">><<money -100 "bus">><</link>>
-	<br><br>
-
-	<<if $town_projects.road gte 4>>
-		Forest
-		<br>
-		<<lakeicon>><<link [[Buy a ticket to the lake|Bus seat]]>><<set $forest to 0>><<set $bus to "lakebus">><<money -100 "bus">><</link>>
-		<br><br>
-	<</if>>
-
 <<else>>
-
-	You cannot afford the fare.
 	<br><br>
-
+	<span class="blue">You cannot afford the fare.</span>
+	<br><br>
 <</if>>
 
 <<destination>>
@@ -90,8 +94,8 @@ You climb aboard the bus. Tickets cost £1.
 <br><br>
 <<if $stress gte $stressmax>>
 	<<passoutbus>>
-<<elseif $rentThug and isBaileyLookingForPlayer() and $rentThug.anger gt 0 and $rng gte 100 - ($rentThug.anger * 10)>>
-	<<if $rentThug.anger lte 3>>
+<<elseif $bailey.thugs and isBaileyLookingForPlayer() and $bailey.thugs.anger gt 0 and $rng gte 100 - ($bailey.thugs.anger * 10)>>
+	<<if $bailey.thugs.anger lte 3>>
 		<<generate1>><<generate2>>
 		You notice two shady people entering the bus, a <<person1>><<person>> and a <<person2>><<person>>. They pass over a few empty seats and methodically scan over the other occupants.
 		<br><br>
@@ -115,7 +119,7 @@ You climb aboard the bus. Tickets cost £1.
 			<br><br>
 			"Ladies and gentlemen! We're sorry for this interruption, but we need to do a quick sweep of the bus. Please remain still until we have concluded our business," <<he>> says.
 			<br><br>
-			With that said, they begin looking over all the occupants. When someone tries to protest, they are quickly shut down by the threatening gaze of the third person, a <<person2>><<person>>. They are slowly getting closer and closer to you. 
+			With that said, they begin looking over all the occupants. When someone tries to protest, they are quickly shut down by the threatening gaze of the third person, a <<person2>><<person>>. They are slowly getting closer and closer to you.
 			<br><br>
 			<<link [[Stay still|Bus Thug Extreme 2]]>><<set $phase to 0>><</link>>
 			<br>
@@ -123,7 +127,7 @@ You climb aboard the bus. Tickets cost £1.
 			<br>
 		<<else>>
 			<<generate1>><<generate2>>
-			You notice two shady people entering the bus, a <<person1>><<person>> and a <<person2>><<person>>. The bus is crowded, but rather than looking for a place to sit, they are scanning over the other occupants. 
+			You notice two shady people entering the bus, a <<person1>><<person>> and a <<person2>><<person>>. The bus is crowded, but rather than looking for a place to sit, they are scanning over the other occupants.
 			<br><br>
 			They each pick a side and start to look over all the passengers. Their method is practised, coordinated. Remembering how long you've been avoiding Bailey and <<nnpc_his "Bailey">> thugs, a wave of paranoia washes over you.<<stress 6>><<gstress>>
 			<br><br>
@@ -148,7 +152,7 @@ You climb aboard the bus. Tickets cost £1.
 		<<addevent "busSitPregnancy" 10>>
 	<</if>>
 	<<if dangerEvent()>>
-		<<if $wraith.hunt and Time.isBloodMoon()>>
+		<<if $ivoryWraith.hunt.progress and Time.isBloodMoon()>>
 			<<addevent "busSitWraith" 15>>
 		<<else>>
 			<<addevent "busSitGrope" 15>>
@@ -235,11 +239,11 @@ You cautiously look around the bus. No one seems to have noticed your predicamen
 <<wearProp "chocolate">>
 <<generate1>><<person1>>
 <<effects>><<pass 1 hour>><<set $hunger -= 500>><<set $thirst -= 500>><<set $stress -= 500>>
-You feel someone shaking your shoulder. You look around and see an old <<personsimple>> smiling at you.
+You feel someone shaking your shoulder. You look around and see an old <<personSimple>> smiling at you.
 <br><br>
 <<He>> pours you a cup of tea from a flask and gives you a chocolate bar, letting you know that it's important to not let your blood-sugar levels drop too low. <<if $phase is 1>><<He>> also gently reminds you to not overwork yourself.<</if>> You thank <<him>> and <<if $phase is 1>>exit the bus at the next stop<<else>>shortly after the bus arrives at your destination<</if>>.
 <br><br>
-The old <<personsimple>> waves from the window as the bus continues on.
+The old <<personSimple>> waves from the window as the bus continues on.
 <br><br>
 <<endevent>>
 <<if $phase is 1>>
@@ -317,7 +321,7 @@ You remain seated. The <<persons>> hand moves to your inner thigh. <<He>> creeps
 :: Bus Comply
 
 <<set $outside to 0>><<effects>>
-You feel their hungry eyes as you <<pullup>> your _top.name, revealing your <<undertop>>.
+You feel their hungry eyes as you <<pullUp>> your _top.name, revealing your <<undertop>>.
 <<if $player.gender_appearance is "m">>
 	"Don't be shy," says the <<person1>><<person>> as <<he>> reaches out and pinches your right nipple.
 <<elseif $player.perceived_breastsize is 0>>
@@ -585,7 +589,7 @@ There's not much to do but cover up and leave the bus.
 	<<link [[Jump|Bus Seat Rape Jump]]>><</link>>
 	<br>
 	<<if displayDefiantOption(500)>>
-		<<link [[Punch the driver|Bus Seat Rape Punch]]>><<crimeUp 100 "assault">><<crimeUp 100 "destruction">><<def 3>><<wolfDefiant 500>><</link>><<defianttext 500>><<crimes "assault" "destruction">>
+		<<link [[Punch the driver|Bus Seat Rape Punch]]>><<crimeUp 100 "assault">><<crimeUp 100 "destruction">><<def 3>><<wolfDefiant 500>><</link>><<defiantText 500>><<crimes "assault" "destruction">>
 		<br>
 	<</if>>
 <<elseif $enemyarousal gte $enemyarousalmax>>
@@ -741,7 +745,7 @@ They recoil in pain as you arrive at your destination. <<tearful>> you seize the
 :: Bus endure Alarm
 
 <<effects>>
-<<He>> notices several heads turning in response to your cry, and relents in <<his>> assault. <<He>> leaves at the next stop, and you soon arrive at your own. <<tearful>> you leave the bus.
+<<He>> notices several heads turning in response to your cry and relents in <<his>> assault. <<He>> leaves at the next stop, and you soon arrive at your own. <<tearful>> you leave the bus.
 <br><br>
 <<clotheson>>
 <<endcombat>>
@@ -769,7 +773,7 @@ They recoil in pain as you arrive at your destination. <<tearful>> you seize the
 :: Bus move Alarm
 
 <<effects>>
-<<He>> notices several heads turning in response to your cry, and relents in <<his>> assault. <<He>> leaves at the next stop, and you soon arrive at your own. <<tearful>> you leave the bus.
+<<He>> notices several heads turning in response to your cry and relents in <<his>> assault. <<He>> leaves at the next stop, and you soon arrive at your own. <<tearful>> you leave the bus.
 <br><br>
 <<clotheson>>
 <<endcombat>>
@@ -779,7 +783,7 @@ They recoil in pain as you arrive at your destination. <<tearful>> you seize the
 
 <<effects>>
 <<ejaculation>>
-Your attacker recovers just in time for <<his>> stop, and leaves abruptly. You soon arrive at your own stop. <<tearful>> you leave the bus.
+Your attacker recovers just in time for <<his>> stop and leaves abruptly. You soon arrive at your own stop. <<tearful>> you leave the bus.
 <br><br>
 <<clotheson>>
 <<endcombat>>
@@ -803,7 +807,7 @@ The bus slows to round a corner. You take the opportunity to slip out unnoticed.
 :: Molestation bus Alarm
 
 <<effects>>
-<<He>> notices several heads turning in response to your cry, and relents in <<his>> assault. <<He>> hurriedly leaves at the next stop.
+<<He>> notices several heads turning in response to your cry and relents in <<his>> assault. <<He>> hurriedly leaves at the next stop.
 <<if $phase isnot 1>>
 	You arrive at your own soon after. <<tearful>> you leave the bus.
 <</if>>
@@ -934,8 +938,9 @@ You give the <<person>> a patient smile and pat your baby bump.
 	<<trauma -3>><<ltrauma>>
 	<br><br>
 	You spend some time engaging in small talk.
-	<<if (($Pronoun is "m" and maleChance($Pronoun) is 100) or ($Pronoun is "f" and maleChance($Pronoun) is 0)) isnot 100 and $settings.npcPregnancyEnabled and $rng gte 66>>
-		"My <<if $NPCList[0].pronoun is "f">>husband<<else>>wife<</if>> and I are trying for a baby, too. You've given me a little hope today."
+	<<set _spouse to ($NPCList[0].pronoun is "f" or ($settings.npcAnalPregnancyEnabled and random(1, 100) lte maleChance())) ? "husband" : "wife">>
+	<<if (_spouse is "husband" ? maleChance() isnot 0 : maleChance() isnot 100) and $settings.npcPregnancyEnabled and $rng gte 66>>
+		"My _spouse and I are trying for a baby, too. You've given me a little hope today."
 	<<else>>
 		<<switch random(1,5)>>
 			<<case 1>>"I'm sure you'll be a great mother."
@@ -967,7 +972,7 @@ You decide to wait.
 	<br><br>
 
 	<<if hasSexStat("promiscuity", 3)>>
-		<<link [[Rub leg|Bus Engine Breakdown Enticement]]>><</link>><<promiscuous3>>
+		<<link [[Rub leg|Bus Engine Breakdown Enticement]]>><</link>><<promiscuityLabel 3>>
 		<br>
 	<</if>>
 	<<link [[Try to leave the bus|Bus Engine Breakdown Gangbang]]>><<set $phase to 0>><</link>><<physiquedifficulty 1 $physiquemax>>
@@ -993,13 +998,13 @@ You rub the <<persons>> leg sensually.
 <<else>>
 	"I could think of a few ways to entertain myself," you say.
 <</if>>
-<<promiscuity3>>
+<<promiscuityMessage 3>>
 
 The other passengers grow more excited. The <<person>> swallows and starts groping your body unabashedly.
 <br><br>
 
 <<if hasSexStat("exhibitionism", 4)>>
-	<<link [[Give them a show|Bus Engine Breakdown Strip Show]]>><</link>><<exhibitionist4>><<dancedifficulty 200 1000>>
+	<<link [[Give them a show|Bus Engine Breakdown Strip Show]]>><</link>><<exhibitionismLabel 4>><<dancedifficulty 200 1000>>
 	<br>
 <</if>>
 <<link [[Tease|Bus Engine Breakdown Sex]]>><<set $sexstart to 1>><</link>>
@@ -1027,7 +1032,7 @@ The other passengers grow more excited. The <<person>> swallows and starts gropi
 		<</if>>
 		can hear some of the passengers panting heavily and whistling. <<arousal 600>><<garousal>>
 		<br><br>
-		<<if $worn.under_lower.name isnot "naked" and !$worn.under_lower.type.contains("naked")>>
+		<<if $worn.under_lower.name isnot "naked" and !$worn.under_lower.type.includes("naked")>>
 			With deft motions you pull down your <<undies>>.
 			<br><br>
 		<</if>>
@@ -1036,7 +1041,7 @@ The other passengers grow more excited. The <<person>> swallows and starts gropi
 	<br><br>
 	"Fuck, that was hot!" The <<person>> says while panting heavily.
 	<br><br>
-	You take a confident bow before your audience, covered in slime and juices. You casually dress yourself despite your sticky body. <<exhibitionism4>>
+	You take a confident bow before your audience, covered in slime and juices. You casually dress yourself despite your sticky body. <<exhibitionismMessage 4>>
 
 	/* Randomly generate liquid */
 	<<generate2>><<generate3>><<generate4>>
@@ -1075,7 +1080,7 @@ The other passengers grow more excited. The <<person>> swallows and starts gropi
 	<br>
 <<else>> /* Ignore or strip show failed */
 	<<generate2>><<generate3>><<generate4>>
-	<<controlloss>> The passengers have you surrounded, and push you down on the cushioned seat. Their eyes are filled with lust, and countless hands start to grope your body all over.<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
+	<<controlloss>> The passengers have you surrounded and push you down on the cushioned seat. Their eyes are filled with lust, and countless hands start to grope your body all over.<<stress 6>><<trauma 6>><<gstress>><<gtrauma>>
 	<br><br>
 	<<if $phase is 2>> /* Strip show failed */
 		"Let everyone out there enjoy the show too!" the <<person1>><<person>> says. <<He>> presses you against the bus window, exposing you to the passers-by outside.<<trauma 6>><<gtrauma>>

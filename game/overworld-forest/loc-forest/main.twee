@@ -14,7 +14,7 @@
 			`<span class="red">You are being hunted. You see wolf prints on the ground.</span>`,
 			`<span class="red">You are being hunted. You hear a growl in the distance.</span>`
 		)>>
-	<<elseif $forestHunter is "Gwylan" and (hasSharpSenses() or $foresthunt gte 7 or $gwylan?.lureSong)>>
+	<<elseif $forestHunter is "Gwylan" and (hasSharpSenses() or $foresthunt gte 7 or $gwylan?.lureSongVerse)>>
 		<<if isGwylanAbsent() is "nobody">>
 			<<set $eventskip to 1>>
 			<<print either(
@@ -24,9 +24,9 @@
 				`<span class="red">Nobody is hunting you.</span>`
 			)>>
 		<<else>>
-			<<if $gwylan?.lureSong>>
-				<span class="red">You are being hunted. <<if $gwylan.lureSong is 1>>You hear singing in the distance.<</if>></span>
-				<<if $gwylan.lureSong is 1 and $islander_language gte 100>>
+			<<if $gwylan?.lureSongVerse>>
+				<span class="red">You are being hunted. <<if $gwylan.lureSongVerse is 1>>You hear singing in the distance.<</if>></span>
+				<<if $gwylan.lureSongVerse is 1 and $islander_language gte 100>>
 					You recognise the language. <span class="blue">It's the islander tongue.</span>
 					<br><br>
 				<<elseif $islander_language gte 100>>
@@ -41,7 +41,7 @@
 				)>>
 			<</if>>
 		<</if>>
-	<<elseif $wraith.hunt and $forestHunter is "Wraith">>
+	<<elseif $ivoryWraith.hunt.progress and $forestHunter is "Ivory Wraith">>
 		<<if $moonstate is "morning" and Time.hour gte 6 and Time.hour lte 20>>
 			With the rising of the sun, you feel a sense of relief. The dread passes. <span class="blue"><i>You're safe until the next blood moon.</i></span>
 			<<clearWraith>>
@@ -110,12 +110,12 @@
 		You are in the forest outskirts. You can make out the town between the trees.
 		<br><br>
 
-		<<if $exposed lte 1 or $gwylanSeen?.includes("lights")>>
-			<<if $forest_shop_intro is 1>>
-				<<if $hypnosis_traits.devotion gte 5 and ($gwylanSeen?.includes("romance") or $gwylan?.timer?.petBed)>>
+		<<if $exposed lte 1 or Memories.Gwylan.has("gardenDoor")>>
+			<<if Memories.Gwylan.has("forestShopIntro")>>
+				<<if $hypnosis_traits.devotion gte 5 and (Memories.Gwylan.has("romance") or $gwylan?.timer?.petBed)>>
 					<<set _forestShopText to "Your home is here, cradled in the treeline.">>
 					<<set _forestShopLinkText to "Home">>
-				<<elseif $gwylanSeen?.includes("yearning") and isGwylanAbsent() isnot "nobody">>
+				<<elseif Memories.Gwylan.has("yearning") and isGwylanAbsent() isnot "nobody">>
 					<<set _forestShopText to "Gwylan's shop is here, cradled in the treeline.">>
 					<<set _forestShopLinkText to "Gwylan's shop">>
 				<<else>>
@@ -123,7 +123,7 @@
 					<<set _forestShopLinkText to "Forest shop">>
 				<</if>>
 				<<= _forestShopText>><br>
-				<<if $daily.gwylan.locked or Time.isBloodMoon() or C.npc.Gwylan.state is "scorned">>
+				<<if $daily.gwylan.shopLocked or Time.isBloodMoon() or C.npc.Gwylan.state is "scorned">>
 					<<shopicon "forest">><<link [[_forestShopLinkText|Forest Shop Locked]]>><<endevent>><</link>>
 				<<else>>
 					<<shopicon "forest">><<link [[_forestShopLinkText|Forest Shop Entrance]]>><<endevent>><<set $enteringForestShop to true>><</link>>
@@ -139,12 +139,10 @@
 			<br><br>
 		<</if>>
 
-		<<forestShortcuts "in">>
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
 		<br><br>
 
@@ -155,11 +153,11 @@
 		<<wolficon>><<link [[Wolf Street (0:10)|Wolf Street]]>><<pass 10>><<set $foresthunt to 0>><</link>>
 		<br>
 		<<nightingaleicon>><<link [[Nightingale Street (0:10)|Nightingale Street]]>><<pass 10>><<set $foresthunt to 0>><</link>>
-		<br>
 		<<if $temple_rank isnot undefined and $temple_rank isnot "prospective">>
-			<<templeicon "garden">><<link [[Temple garden (0:10)|Temple Garden]]>><<pass 10>><<set $foresthunt to 0>><</link>>
 			<br>
+			<<templeicon "garden">><<link [[Temple garden (0:10)|Temple Garden]]>><<pass 10>><<set $foresthunt to 0>><</link>>
 		<</if>>
+		<<forestShortcuts "in">>
 	<</if>>
 
 <<elseif $forest lte 20>>
@@ -192,16 +190,14 @@
 			<br><br>
 		<</if>>
 
-		<<forestShortcuts>>
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
+		<<forestShortcuts>>
 	<</if>>
 
 <<elseif $forest lte 50>>
@@ -236,16 +232,14 @@
 		<</if>>
 		<br><br>
 
-		<<forestShortcuts "out">>
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
+		<<forestShortcuts "out">>
 	<</if>>
 
 <<elseif $forest lte 99>>
@@ -272,7 +266,7 @@
 			<</if>>
 			<br>
 		<</if>>
-		<<if $syndromewolves gte 1>>
+		<<if $wolfPack.standing.stockholm>>
 			<<if $caveHumanPregnancyDiscovered isnot 1 or !playerIsPregnant()>>
 				<<wolfcaveicon "entrance">><<link [[Wolf cave (0:10)|Wolf Cave Clearing]]>><<pass 10>><</link>>
 				<br>
@@ -281,12 +275,12 @@
 				<br>
 			<</if>>
 		<</if>>
-		<<if $pubtask is "forest" and $pubtask2 isnot 1>>
+		<<if $landry.blackBox.location is "forest" and !$landry.blackBox.pcHasBox>>
 			<<rng>>
 			<!-- Modified for Monster People -->
-			<<if $pubtasksetting is "bear">>
+			<<if $landry.blackBox.guardedBy is "bear">>
 				<<crimeicon "black box">><<link [[Search for Landry's black box|Forest Bear Box]]>><</link>>
-			<<elseif $pubtasksetting is "pair">>
+			<<elseif $landry.blackBox.guardedBy is "humanPair">>
 				<<crimeicon "black box">><<link [[Search for Landry's black box|Forest Box]]>><</link>>
 			<<elseif $rng gte 51>>
 				<<crimeicon "black box">><<link [[Search for Landry's black box|Forest Bear Box]]>><</link>>
@@ -308,11 +302,9 @@
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestdeeper>>
-		<br><br>
-
+		<br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
 	<</if>>
 
@@ -333,8 +325,7 @@
 		<<travelSpeedOptions>>
 		<br><br>
 		<<forestsearch>>
-		<br><br>
-
+		<br>
 		<<forestlessdeep>>
 	<</if>>
 <</if>>
@@ -346,10 +337,10 @@
 <<location "forest">><<effects>>
 <<beastNEWinit 1 bear>>
 
-<<if $pubtasksetting is "bear">>
+<<if $landry.blackBox.guardedBy is "bear">>
 	You return to the cave, where Landry's black box can be found. You hear something large breathing within.
 <<else>>
-	<<set $pubtasksetting to "bear">>
+	<<set $landry.blackBox.guardedBy to "bear">>
 
 	You come to a cave, the location Landry said the black box would be found. It must be inside.
 	<br><br>
@@ -370,12 +361,12 @@
 :: Forest Box
 <<location "forest">><<effects>>
 
-<<if $pubtasksetting is "pair">>
+<<if $landry.blackBox.guardedBy is "humanPair">>
 	<<generate1>><<generate2>>
 	You return to the clearing with the dilapidated cabin. The <<fullGroup>> are still there.
 	"Changed your mind?" says the <<person1>><<person>>. "Let us have our way with you and we'll give you the black box."
 <<else>>
-	<<set $pubtasksetting to "pair">>
+	<<set $landry.blackBox.guardedBy to "humanPair">>
 
 	<<generate1>><<generate2>>
 	You come to the clearing where the black box supposedly resides. There's a dilapidated wood cabin in the middle.
@@ -390,11 +381,11 @@
 <br><br>
 
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[Accept|Forest Box Molestation]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+	<<link [[Accept|Forest Box Molestation]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 	<br>
 <</if>>
 <<if displayDefiantOption(500)>>
-	<<link [[Attack them|Forest Box Molestation]]>><<set $molestationstart to 1>><<set $phase to 2>><<wolfDefiant 500>><</link>><<defianttext 500>>
+	<<link [[Attack them|Forest Box Molestation]]>><<set $molestationstart to 1>><<set $phase to 2>><<wolfDefiant 500>><</link>><<defiantText 500>>
 	<br>
 <</if>>
 <<link [[Refuse|Forest Box Refuse]]>><</link>>
@@ -411,7 +402,7 @@
 	<<beastCombatInit>><<set $enemytrust -= 40>><<set $enemyanger += 40>><<set $enemyhealthmax to 400>><<set $enemyhealth to 400>>
 	You creep into the cave. After some fumbling through the dark you see the light catch on something. It's the black box.
 	The box in hand, you turn to leave the cave, but something emerges from the darkness. As you turn back around, <<bhe>> descends down onto you.
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	<br><br>
 <</if>>
 
@@ -435,7 +426,7 @@
 
 <<if $phase is 1>> /* Autoresolve when bestiality disabled */
 	<<unset $phase>>
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	You creep into the cave. After some fumbling through the dark you see the light catch on something. It's the black box. The box in hand, you turn to leave the cave, but something emerges from the darkness. You turn around to see a mighty bear swiping its claw at you!<<gstress>>
 	<br><br>
 
@@ -443,6 +434,7 @@
 	<br><br>
 
 	<<tearful>> you lean against a tree to catch your breath.<<silently>><<beastescape>><<beastescape>><</silently>>
+	<<endcombat>>
 	<br><br>
 <<else>>
 	<<if $enemyarousal gte $enemyarousalmax>>
@@ -496,7 +488,7 @@
 	<<neutral 1>>
 	<<maninit>>
 	<<set $enemytrust += 40>>
-	<<promiscuity2>>
+	<<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -536,7 +528,7 @@
 	<<ejaculation>>
 
 	"Here you go," says the <<person1>><<person>>, dropping the box in front of you. "Give Landry our regards." <<tearful>> you collect the box and leave the clearing.
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	<br><br>
 
 	<<clotheson>>
@@ -547,7 +539,7 @@
 
 <<elseif $enemyhealth lte 0>>
 	The pair recoil in pain and drop the box on the grass. <<tearful>> you seize it and flee the clearing, chased by their angry shouts.
-	<<set $pubtask2 to 1>>
+	<<set $landry.blackBox.pcHasBox to true>>
 	<br><br>
 
 	<<clotheson>>

@@ -16,9 +16,10 @@ You are in the brothel. Several stages dot the crowded room. The staff look flus
 <br><br>
 
 <<if $stress gte $stressmax>>
+	<<set $dance.time to 0>>
 	<<passoutshop "brothel">>
-<<elseif $briarPunishment gte 1>>
-	<<set $briarPunishReason to "default">>
+<<elseif $briar.punishment.customersOwed gte 1>>
+	<<set $briar.punishment.reason to "pcHackedLaptop">>
 	<<npc Briar>><<generate2>><<generate3>><<person1>>
 	Briar storms towards you as two of <<his>> thugs block the entrance. "I'm surprised you had the nerve to come back," <<he>> says. "Don't think I'm letting you off for what you did." <<He>> nods at <<his>> thugs and advances. If you want to escape, now's your only chance. There are three of them however.<<person1>>
 	<br><br>
@@ -28,13 +29,12 @@ You are in the brothel. Several stages dot the crowded room. The staff look flus
 	<br>
 
 <<elseif $brothelshowdata.missed>>
-	<<set _fee to 100000>>
-	<<formatmoney _fee>>
+	<<formatmoney 100000>>
 	<<set $brothelshowdata.missed to false>><<npcincr Briar love -1>>
 	<<npc Briar>><<generate2>><<generate3>><<person1>>Briar storms towards you as two of <<his>> thugs block the entrance. "Where were you?" <<he>> asks. "The crowd were expecting a show. It cost me, but you'll pay for it." <<He>> holds out <<his>> hand. "_printmoney. Now."
 	<br><br>
-	<<if $money gte _fee>>
-		<<link [[Pay (_printmoney)|Brothel Pay]]>><<npcincr Briar dom 1>><<money _fee "brothelShow">><<sub 1>><</link>>
+	<<if $money gte 100000>>
+		<<link [[Pay (_printmoney)|Brothel Pay]]>><<npcincr Briar dom 1>><<money -100000 "brothelShow">><<sub 1>><</link>>
 		<br>
 	<</if>>
 	<<link [["Say you can't afford it"|Brothel Pay Refuse]]>><</link>>
@@ -56,7 +56,7 @@ You are in the brothel. Several stages dot the crowded room. The staff look flus
 	<<link [[Refuse|Brothel Pay Refuse]]>><<npcincr Briar dom -1>><<def 1>><</link>>
 	<br>
 
-<<elseif C.npc.Leighton.init is 1 and $leightonbrothel is undefined and $brotheljob is 1 and Time.weekDay gte 6 and $pillory.tenant.special.name isnot "Leighton" and (!Time.schoolDay or Time.hour gte 17)>><<set $leightonbrothel to 1>>
+<<elseif C.npc.Leighton.init is 1 and !Memories.Leighton.has("metPcAtBrothel") and $brotheljob is 1 and Time.weekDay gte 6 and $pillory.tenant.special.name isnot "Leighton" and (!Time.schoolDay or Time.hour gte 17)>><<run Memories.Leighton.add("metPcAtBrothel")>>
 	<<npc Leighton>><<person1>>
 	"You look like one of my students," says an amused voice from your right. <span class="red">It's Leighton.</span>
 	<<if playerBellyVisible()>>
@@ -68,7 +68,7 @@ You are in the brothel. Several stages dot the crowded room. The staff look flus
 	"I knew you were the type. Your boss is a friend of mine," <<he>> says. <<He>> pulls a wad of cash from <<his>> pocket and pats the seat beside <<him>>. "Best keep me happy."
 	<br><br>
 
-	<<link [[Sit (0:05)|Brothel Leighton Sit]]>><<npcincr Leighton love 1>><<npcincr Leighton dom 1>><<pass 5>><</link>>
+	<<link [[Sit (0:05)|Brothel Leighton Sit]]>><<npcincr Leighton love 1>><<npcincr Leighton dom 1>><<set $dance.time -= 5>><<pass 5>><</link>>
 	<br>
 	<<link [[Get angry|Brothel Leighton Angry]]>><<npcincr Leighton love -1>><<npcincr Leighton dom -1>><<def 1>><<stress -6>><</link>><<lstress>>
 	<br>
@@ -77,64 +77,72 @@ You are in the brothel. Several stages dot the crowded room. The staff look flus
 
 <<else>>
 
-<<if $exposed gte 1>>
-	You feel exposed, despite not being the only one attired so lewdly.
-	<br><br>
-<</if>>
+	<<if $exposed gte 1>>
+		You feel exposed, despite not being the only one attired so lewdly.
+		<br><br>
+	<</if>>
 
-<<if $arousal gte $arousalmax>>
-	<<orgasmLocation "brothel">>
-<</if>>
+	<<if $dance.time gt 0>>
+		<<pass `$dance.time`>>
+		You take a moment to catch your breath, drink some water, and stretch out your limbs. Sweat cools on your skin as you steady yourself.
+		<<set $dance.time to 0>>
+		<br><br>
 
-<<if $brotheljob is 1 and $fame.prostitution gte 30 and not $brothelshowdata.intro>>
-	<<generate1>><<person1>>The <<person>> guarding the door rests a hand on your shoulder. <span class="gold">"Boss wants to see you."</span><<endevent>>
-	<br><br>
+	<</if>>
 
-<<elseif $brotheljob is 1 and $fame.prostitution gte 200 and $brothelshowdata.intro is 1>>
-	<<generate1>><<person1>>The <<person>> guarding the door rests a hand on your shoulder. <span class="gold">"Boss wants to see you again."</span><<endevent>>
-	<br><br>
-<</if>>
+	<<if $arousal gte $arousalmax>>
+		<<orgasmLocation "brothel">>
+	<</if>>
 
-<<if $brotheljob is 1>>
+	<<if $brotheljob is 1 and $fame.prostitution gte 30 and not $brothelshowdata.intro>>
+		<<generate1>><<person1>>The <<person>> guarding the door rests a hand on your shoulder. <span class="gold">"Boss wants to see you."</span><<endevent>>
+		<br><br>
 
-<<stripclubicon>><<link [[Work as a dancer|Brothel Dance]]>>
-	<<timeTrackingStart "brothel">><<timeTrackingStart "brothelDanceTips">>
-	<<set $dancestart to 1>><<stress -4>><<tiredness 4>>
-<</link>><<lstress>><<gtiredness>>
-<br>
-	<<if $brothelshowdata.intro>>
-		<<brothelicon "stage">><<link [[Go behind the stage|Brothel Stage]]>><</link>>
+	<<elseif $brotheljob is 1 and $fame.prostitution gte 200 and $brothelshowdata.intro is 1>>
+		<<generate1>><<person1>>The <<person>> guarding the door rests a hand on your shoulder. <span class="gold">"Boss wants to see you again."</span><<endevent>>
+		<br><br>
+	<</if>>
+
+	<<if $brotheljob is 1>>
+
+		<<stripclubicon>><<link [[Work as a dancer|Brothel Dance]]>>
+			<<timeTrackingStart "brothel">>
+			<<set $dancestart to 1>><<stress -4>><<tiredness 4>>
+		<</link>><<lstress>><<gtiredness>>
+		<br>
+		<<if $brothelshowdata.intro>>
+			<<brothelicon "stage">><<link [[Go behind the stage|Brothel Stage]]>><</link>>
+			<br>
+		<</if>>
+		<<if $weekly.leighton.waitingInBrothelDressingRoom and Memories.Leighton.has("pcBlackmailedWithDarrylPhotos") and $pillory.tenant.special.name isnot "Leighton">>
+			<<icon "adult-clothing.png">><<link [[Dressing room (0:01)|Leighton Club Ignore]]>><<pass 1>><<set $weekly.leighton.waitingInBrothelDressingRoom to false>><</link>>
+			<br>
+		<<else>>
+			<<icon "adult-clothing.png">><<link [[Dressing room (0:01)|Brothel Dressing Room]]>><<pass 1>><</link>>
+			<br>
+		<</if>>
+		<<stairsicon "down">><<link [[Basement (0:01)|Brothel Basement]]>><<pass 1>><</link>>
+		<br>
+		<<bathroomicon "shower">><<link [[Bathroom and showers (0:01)|Brothel Bathroom]]>><<pass 1>><</link>>
 		<br>
 	<</if>>
-	<<if $weekly.leightonDanceRefused and $headblackmailed is 1 and $pillory.tenant.special.name isnot "Leighton">>
-		<<icon "adult-clothing.png">><<link [[Dressing room (0:01)|Leighton Club Ignore]]>><<pass 1>><<set $weekly.leightonDanceRefused to false>><</link>>
-		<br>
-	<<else>>
-		<<icon "adult-clothing.png">><<link [[Dressing room (0:01)|Brothel Dressing Room]]>><<pass 1>><</link>>
-		<br>
-	<</if>>
-	<<stairsicon "down">><<link [[Basement (0:01)|Brothel Basement]]>><<pass 1>><</link>>
-	<br>
-	<<bathroomicon "shower">><<link [[Bathroom and showers (0:01)|Brothel Bathroom]]>><<pass 1>><</link>>
-	<br>
-<</if>>
 
-<<officeicon>><<link [[Briar's office (0:03)|Briar's Office]]>><<set $phase to 0>><<pass 3>><</link>>
-<br><br>
+	<<officeicon>><<link [[Briar's office (0:03)|Briar's Office]]>><<set $phase to 0>><<pass 3>><</link>>
+	<br><br>
 	<<if $exposed lte 0>>
 		<<harvesticon>><<link [[Leave (0:01)|Harvest Street]]>><<pass 1>><</link>>
 		<br>
 	<<elseif $exposed gte 2 and hasSexStat("exhibitionism", 5) and Time.dayState isnot "night">>
-		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Naked Day]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionist5>><</if>>
+		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Naked Day]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionismLabel 5>><</if>>
 		<br>
 	<<elseif $exposed gte 2 and hasSexStat("exhibitionism", 4) and Time.dayState is "night">>
-		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Naked]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionist4>><</if>>
+		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Naked]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionismLabel 4>><</if>>
 		<br>
 	<<elseif $exposed is 1 and hasSexStat("exhibitionism", 3) and Time.dayState isnot "night">>
-		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Undies Day]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionist3>><</if>>
+		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Undies Day]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionismLabel 3>><</if>>
 		<br>
 	<<elseif $exposed is 1 and hasSexStat("exhibitionism", 2) and Time.dayState is "night">>
-		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Undies]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionist2>><</if>>
+		<<harvesticon>><<link [[Leave (0:01)|Brothel Leave Undies]]>><<pass 1>><</link>><<if $daily.ex.brothel isnot 1>><<exhibitionismLabel 2>><</if>>
 		<br>
 	<<else>>
 		<<harvesticon>><span class="red">There's no way you can leave in this state!</span>
@@ -153,6 +161,13 @@ You are in the brothel. Several stages dot the crowded room. The staff look flus
 
 You are in the brothel's dressing room. There are a few mirrors, currently occupied by staff fixing their hair and makeup.
 <br><br>
+<<if $dance.time gt 0>>
+	<<pass `$dance.time`>>
+	You take a moment to catch your breath, drink some water, and stretch out your limbs. Sweat cools on your skin as you steady yourself.
+	<<set $dance.time to 0>>
+	<br><br>
+
+<</if>>
 
 <<if $unbind is 1>>
 	<<unset $unbind>>
@@ -278,7 +293,7 @@ You are in the brothel's dressing room. There are a few mirrors, currently occup
 :: Brothel Mirror
 <<effects>>
 
-<<icon "adult-clothing.png">><<link [[Step away|Brothel Dressing Room]]>><<unset $mirrorMenu>><<unset $bodywritingSet>><<postMirror>><</link>>
+<<icon "adult-clothing.png">><<link [[Step away|Brothel Dressing Room]]>><<onMirrorExit>><</link>>
 <br>
 
 <<mirror>>
@@ -293,7 +308,7 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 
 <<if $daily.ex.brothel isnot 1>>
 	<<set $daily.ex.brothel to 1>>
-	<<exhibitionism5>>
+	<<exhibitionismMessage 5>>
 <<else>>
 	<br><br>
 <</if>>
@@ -308,7 +323,7 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 
 <<if $daily.ex.brothel isnot 1>>
 	<<set $daily.ex.brothel to 1>>
-	<<exhibitionism3>>
+	<<exhibitionismMessage 3>>
 <<else>>
 	<br><br>
 <</if>>
@@ -323,7 +338,7 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 
 <<if $daily.ex.brothel isnot 1>>
 	<<set $daily.ex.brothel to 1>>
-	<<exhibitionism4>>
+	<<exhibitionismMessage 4>>
 <<else>>
 	<br><br>
 <</if>>
@@ -338,7 +353,7 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 
 <<if $daily.ex.brothel isnot 1>>
 	<<set $daily.ex.brothel to 1>>
-	<<exhibitionism2>>
+	<<exhibitionismMessage 2>>
 <<else>>
 	<br><br>
 <</if>>
@@ -440,67 +455,67 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 
 <<if $dancestart is 1>>
 	<<unset $dancestart>>
+	<<set $dancelocation to "brothel">>
 	<<danceinit>>
 	<<robinbrothelappear>>
 	<<set $dancing to 1>>
 	<<set $venuemod to 3>>
-	<<set $dancelocation to "brothel">>
 <</if>>
 
 <<danceeffects>>
 <<danceaudience>>
 <<danceactions>>
 
-<<if $corruptionDancing gt 0 and $danceevent is 0 and ((!hasSexStat("exhibitionism", 5) and $exposed gte 2) or (!hasSexStat("exhibitionism", 3) and $exposed gte 1))>>
+<<if $corruptionDancing gt 0 and $dance.event is 0 and ((!hasSexStat("exhibitionism", 5) and $exposed gte 2) or (!hasSexStat("exhibitionism", 3) and $exposed gte 1))>>
 	There's no way you could normally continue dancing while so exposed.
-<<elseif $danceevent is 0 and !hasSexStat("exhibitionism", 5) and $exposed gte 2>>
+<<elseif $dance.event is 0 and !hasSexStat("exhibitionism", 5) and $exposed gte 2>>
 	There's no way you can continue dancing while so exposed! Face reddening, you flee the scene.
 	<br><br>
-<<elseif $danceevent is 0 and !hasSexStat("exhibitionism", 3) and $exposed gte 1 and !$worn.under_lower.type.includes("dance")>>
+<<elseif $dance.event is 0 and !hasSexStat("exhibitionism", 3) and $exposed gte 1 and !$worn.under_lower.type.includes("dance")>>
 	There's no way you can continue dancing while so exposed! Face reddening, you flee the scene.
 	<br><br>
 <</if>>
 
-<<if $danceevent is "finish">>
+<<if $dance.event is "finish">>
 	<<unset $corruptionDancing>>
-	<<link [[Next|Brothel]]>><<clotheson>><<endevent>><</link>>
-<<elseif $danceevent is "private">>
+	<<link [[`Next (${getTimeString($dance.time)})`|Brothel]]>><<clotheson>><<endevent>><</link>>
+<<elseif $dance.event is "private">>
 	<<if $corruptionDancing is 2>>
 		The slime wants you to have fun with more than an individual.
 	<<elseif hasSexStat("promiscuity", 3)>>
-		<<link [[Private room|Brothel Private]]>><<dance_private_init>><</link>><<promiscuous3>>
+		<<link [[Private room|Brothel Private]]>><<dance_private_init>><</link>><<promiscuityLabel 3>>
 	<<elseif $uncomfortable.prostituting is false>>
 		<<set _desperateaction to 1>>
-		<<link [[Private room|Brothel Private]]>><<dance_private_init>><<set $desperateaction to _desperateaction>><</link>><<promiscuous3>>
+		<<link [[Private room|Brothel Private]]>><<dance_private_init>><<set $desperateaction to _desperateaction>><</link>><<promiscuityLabel 3>>
 		<br>
 	<</if>>
-<<elseif $danceevent is "rape">>
-	<<link [[Next|Brothel Dance Rape]]>><<set $molestationstart to 1>><<unset $corruptionDancing>><</link>>
-<<elseif $danceevent is "leighton">>
+<<elseif $dance.event is "rape">>
+	<<link [[Next|Brothel Dance Rape]]>><<limitNPC 4>><<set $molestationstart to 1>><<unset $corruptionDancing>><</link>>
+<<elseif $dance.event is "leighton">>
 	<<if $corruptionDancing is 2>>
 		The slime wants you to have fun with more than an individual.
 	<<elseif hasSexStat("promiscuity", 3)>>
-		<<link [[Private room|Leighton Private]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>><<promiscuous3>>
+		<<link [[Private room|Leighton Private]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>><<promiscuityLabel 3>>
 		<br>
 	<</if>>
-<<elseif $danceevent is "robin">>
+<<elseif $dance.event is "robin">>
 	<<if $corruptionDancing is 2>>
 		The slime wants you to have fun with more than an individual.
 	<<else>>
 		<<link [[Private room|Robin Brothel]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
 	<</if>>
-<<elseif $danceevent is "briarseduce">>
+<<elseif $dance.event is "briarseduce">>
 	<<link [[Next|Briar Sex]]>><<endcombat>><<unset $corruptionDancing>><<npc Briar>><<person1>><<set $sexstart to 1>><</link>>
 	<br>
-<<elseif $danceevent is 0>>
+<<elseif $dance.event is 0>>
 	<<if $corruptionDancing isnot undefined>>
 		The slime in your ear is forcing you.
 	<<elseif $exposed gte 2 and !hasSexStat("exhibitionism", 5)>>
-		<<link [[Flee|Brothel Dressing Room]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
+		<<link [[`Flee and catch your breath (${getTimeString($dance.time)})`|Brothel Dressing Room]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
 	<<elseif $exposed gte 1 and !hasSexStat("exhibitionism", 3)>>
-		<<link [[Flee|Brothel Dressing Room]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
+		<<link [[`Flee and catch your breath (${getTimeString($dance.time)})`|Brothel Dressing Room]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
 	<<else>>
-		<<link [[Stop|Brothel]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
+		<<link [[`Stop and catch your breath (${getTimeString($dance.time)})`|Brothel]]>><<clotheson>><<endevent>><<unset $corruptionDancing>><</link>>
 	<</if>>
 <</if>>
 
@@ -543,7 +558,7 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 
 		<<specialClothesUnlock "set" "brothel">>
 
-		<<link [[Sit|Brothel Escort Job Intro]]>><<set $phase to 1>><<set $brothelshowdata.intro to 2>><</link>><<glove>><<npcincr Briar love 1>>
+		<<link [[Sit|Brothel Escort Job Intro]]>><<set $phase to 1>><<set $brothelshowdata.intro to 2>><<npcincr Briar love 1>><</link>><<glove>>
 		<br>
 		<<link [[Stand|Brothel Escort Job Intro]]>><<set $phase to 2>><<set $brothelshowdata.intro to 2>><</link>>
 		<br>
@@ -561,7 +576,7 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 	<<He>> taps on the sofa, inviting you to sit next to <<him>>.
 	<br><br>
 
-	<<link [[Sit|Brothel Escort Job Intro]]>><<set $phase to 1>><<set $brothelshowdata.intro to 2>><</link>><<glove>><<npcincr Briar love 1>>
+	<<link [[Sit|Brothel Escort Job Intro]]>><<set $phase to 1>><<set $brothelshowdata.intro to 2>><<npcincr Briar love 1>><</link>><<glove>>
 	<br>
 	<<link [[Stand|Brothel Escort Job Intro]]>><<set $phase to 2>><<set $brothelshowdata.intro to 2>><</link>>
 	<br>
@@ -628,14 +643,9 @@ Briar's goon keeps a close eye on you as you peek out the front exit. The street
 		<br>
 	<</if>>
 	<<if $brothelshowdata.intro is 2>>
-		<<if $brothel_escortjob is undefined>>
+		<<if $brothel_escortjob?.accept isnot true and $weekly.escortjob isnot 1>>
 			<<danubeicon>><<link [[Work for wealthy client|Brothel Escort Job Accept]]>><</link>>
 			<br>
-
-		<<elseif $brothel_escortjob.accept isnot true and $weekly.escortjob isnot 1>>
-			<<danubeicon>><<link [[Work for wealthy client|Brothel Escort Job Accept]]>><</link>>
-			<br>
-
 		<</if>>
 	<</if>>
 	<<if $id is 0>>
@@ -786,7 +796,7 @@ You've made <<moneyGain 2000>>.
 
 	<<set $tipmod to 3>><<tipset>>
 
-	<<promiscuity3>>
+	<<promiscuityMessage 3>>
 	You lead the <<person>> into one of the back rooms. It's well-lit compared to the main room, it takes a moment for your eyes to adjust. There's a small stage with a pole in one corner. There's also a sofa, contoured to allow an extensive range of positions.
 	<br><br>
 
@@ -811,18 +821,19 @@ You've made <<moneyGain 2000>>.
 			"I know it's not much," <<he>> exclaims, "but it's all I can afford and still eat tomorrow." <<He>> looks down at <<his>> feet.
 			<br><br>
 
+			<<set _prostitutionTime to Math.max(30, $dance.time)>>
 			<<if $rng gte 51>>
 				"Also, if it's okay, I don't want any touching. Well, maybe some, but mainly I'd just like to talk."
 				<br><br>
 
-				<<link [[Accept (0:30)|Brothel Private]]>><<set $phase to 3>><<pass 30>><</link>>
+				<<link [[`Accept (${getTimeString(_prostitutionTime)})`|Brothel Private]]>><<set $phase to 3>><<pass `_prostitutionTime`>><<set $dance.time to 0>><</link>>
 				<br>
-				<<link [[Refuse|Brothel Private]]>><<set $phase to 4>><</link>>
+				<<link [[`Refuse (${getTimeString($dance.time)})`|Brothel Private]]>><<set $phase to 4>><</link>>
 				<br>
 			<<else>>
-				<<link [[Accept (0:30)|Brothel Private Sex]]>><<set $consensual to 1>><<pass 30>><<set $sexstart to 1>><</link>>
+				<<link [[`Accept (${getTimeString(_prostitutionTime)})`|Brothel Private Sex]]>><<set $consensual to 1>><<pass `_prostitutionTime`>><<set $dance.time to 0>><<set $sexstart to 1>><</link>>
 				<br>
-				<<link [[Refuse|Brothel Private]]>><<set $phase to 4>><</link>>
+				<<link [[`Refuse (${getTimeString($dance.time)})`|Brothel Private]]>><<set $phase to 4>><</link>>
 				<br>
 			<</if>>
 
@@ -830,18 +841,19 @@ You've made <<moneyGain 2000>>.
 			You take <<him>> by the hands and sit on the sofa. You negotiate a price of <<printmoney $tip>>, which seems reasonable.
 			<br><br>
 
+			<<set _prostitutionTime to Math.max(30, $dance.time)>>
 			<<if $rng gte 51>>
 				<<He>> speaks softly, "If it's okay, I don't want any touching. Well, maybe some, but mainly I'd just like to talk."
 				<br><br>
 
-				<<link [[Accept (0:30)|Brothel Private]]>><<set $phase to 3>><<pass 30>><</link>>
+				<<link [[`Accept (${getTimeString(_prostitutionTime)})`|Brothel Private]]>><<set $phase to 3>><<pass `_prostitutionTime`>><<set $dance.time to 0>><</link>>
 				<br>
-				<<link [[Refuse|Brothel Private]]>><<set $phase to 4>><</link>>
+				<<link [[`Refuse (${getTimeString($dance.time)})`|Brothel Private]]>><<set $phase to 4>><</link>>
 				<br>
 			<<else>>
-				<<link [[Accept (0:30)|Brothel Private Sex]]>><<pass 30>><<set $consensual to 1>><<set $sexstart to 1>><</link>>
+				<<link [[`Accept (${getTimeString(_prostitutionTime)})`|Brothel Private Sex]]>><<set $consensual to 1>><<pass `_prostitutionTime`>><<set $dance.time to 0>><<set $sexstart to 1>><</link>>
 				<br>
-				<<link [[Refuse|Brothel Private]]>><<set $phase to 4>><</link>>
+				<<link [[`Refuse (${getTimeString($dance.time)})`|Brothel Private]]>><<set $phase to 4>><</link>>
 				<br>
 			<</if>>
 		<</if>>
@@ -860,21 +872,17 @@ You've made <<moneyGain 2000>>.
 			"You think you're worth more?" <<He>> laughs, "I can pick up sluts like you for free you know. This is charity, this is."
 			<br><br>
 
-			<<link [[Accept (0:30)|Brothel Private Sex]]>><<pass 30>><<set $consensual to 1>><<set $sexstart to 1>><</link>>
-			<br>
-			<<link [[Refuse|Brothel Private]]>><<set $phase to 5>><</link>>
-			<br>
-
 		<<elseif $tipreaction is "mid">>
 			You negotiate a price of <<printmoney $tip>>, which seems reasonable.
 			<br><br>
 
-			<<link [[Accept (0:30)|Brothel Private Sex]]>><<pass 30>><<set $consensual to 1>><<set $sexstart to 1>><</link>>
-			<br>
-			<<link [[Refuse|Brothel Private]]>><<set $phase to 5>><</link>>
-			<br>
-
 		<</if>>
+		<<set _prostitutionTime to Math.max(30, $dance.time)>>
+		<<link [[`Accept (${getTimeString(_prostitutionTime)})`|Brothel Private Sex]]>><<set $consensual to 1>><<pass `_prostitutionTime`>><<set $dance.time to 0>><<set $sexstart to 1>><</link>>
+		<br>
+		<<link [[`Refuse (${getTimeString($dance.time)})`|Brothel Private]]>><<set $phase to 5>><</link>>
+		<br>
+
 
 	<<else>>
 		You try to pull away from <<his>> intruding hands, but <<he>> grapples your arms with one hand and clamps down on your mouth with the other.
@@ -895,16 +903,17 @@ You've made <<moneyGain 2000>>.
 		<br><br>
 	<</if>>
 
-	<<link [[Accept (0:30)|Brothel Private Sex]]>><<set $consensual to 1>><<pass 30>><<set $sexstart to 1>><</link>>
+	<<set _prostitutionTime to Math.max(30, $dance.time)>>
+	<<link [[`Accept (${getTimeString(_prostitutionTime)})`|Brothel Private Sex]]>><<set $consensual to 1>><<pass `_prostitutionTime`>><<set $dance.time to 0>><<set $sexstart to 1>><</link>>
 	<br>
-	<<link [[Refuse|Brothel Private]]>><<set $phase to 5>><</link>>
+	<<link [[`Refuse (${getTimeString($dance.time)})`|Brothel Private]]>><<set $phase to 5>><</link>>
 	<br>
 
 <<elseif $phase is 3>>
 	<<He>> rests <<his>> head on your lap and you gently stroke <<his>> hair. <<He>> talks about mundane topics while you lend a sympathetic ear. Despite the banality of the conversation <<he>> becomes tearful at one point, while mentioning how <<he>> doesn't feel able to open up to <<his>> spouse.
 	<br><br>
 
-	After <<his>> thirty minutes are up, <<he>> pays you the agreed fee and thanks you for you time. <<He>> seems genuinely grateful.
+	After <<his>> thirty minutes are up, <<he>> pays you the agreed fee and thank you for your time. <<He>> seems genuinely grateful.
 	<br><br>
 	<<fameprostitution 1>>
 
@@ -990,7 +999,7 @@ You've made <<moneyGain 2000>>.
 <<if _chance is 13 and crimeSumCurrent() gte 500 and Time.days gte 42 and ((Time.days - $brothel_raid_day) gte 21)>>
 	<span id="next"><<link [[Next|Brothel Raid]]>><</link>></span><<nexttext>>
 <<elseif $enemyarousal lt $enemyarousalmax and $enemyhealth gt 0 and $finish is 0>>
-	<span id="next"><<link [[Next|Brothel Private Sex]]>><</link>></span><<nexttext>>
+	<span id="next"><<link [[Next|Brothel Private Sex]]>><<set $dance.time to 0>><</link>></span><<nexttext>>
 <<else>>
 	<span id="next"><<link [[Next|Brothel Private Sex Finish]]>><</link>></span><<nexttext>>
 <</if>>
@@ -1047,7 +1056,7 @@ You've made <<moneyGain 2000>>.
 <<endcombat>>
 <<rng>>
 <<if crimeSumCurrent() gte 4500 and $brothel_raid gte 1 and $brothel_thief gte $rng>>
-/*If you're (a) very wanted and (b) Briar has been raided before, then the (c) chance of Briar selling you out increases the more you steal from their customers.*/
+	/*If you're (a) very wanted and (b) Briar has been raided before, then the (c) chance of Briar selling you out increases the more you steal from their customers.*/
 	<<link [[Next|Brothel Arrest]]>><</link>>
 <<else>>
 	<<link [[Next|Brothel]]>><</link>>
@@ -1132,8 +1141,8 @@ You've made <<moneyGain 2000>>.
 :: Brothel Punishment
 
 <<set $outside to 1>><<set $location to "brothel">><<effects>>
-<<set $briarPunishReason to "whore">>
-You're sat down on a bench, and hear the engine start. The hood is pulled off you.<<npc Briar>><<generate2>><<generate3>>
+<<set $briar.punishment.reason to "pcSoldSexOutsideBrothel">>
+You're sat down on a bench and hear the engine start. The hood is pulled off you.<<npc Briar>><<generate2>><<generate3>>
 <<if $brothelintro is 1>>
 	On the seat opposite sits Briar, owner of the brothel. <<person1>><<Hes>> flanked by a <<person2>><<person>> and <<person3>><<person>>.<<person1>>
 	<br><br>
@@ -1161,22 +1170,21 @@ The van halts and the <<person2>><<person>> and <<person3>><<person>> haul you o
 :: Brothel Punishment 2
 
 <<set $outside to 0>><<set $location to "brothel">><<effects>>
-<<if $briarPunishment>>
-	<<set $punishmenthole to $briarPunishment>>
-	<<unset $briarPunishment>>
+<<if $briar.punishment.customersOwed>>
+	<<set $briar.punishment.customersLeft to $briar.punishment.customersOwed>>
+	<<run delete $briar.punishment.customersOwed>>
 <<else>>
-	<<set $punishmenthole to 5>>
+	<<set $briar.punishment.customersLeft to 5>>
 <</if>>
 You are led down a dim corridor. You can hear music playing somewhere above. The <<person2>><<person>> shoves you through a door into a tiny cell with a hole in the wall, then <<he>> and the <<person3>><<person>> start coiling rope around you. Once your arms and legs are held behind you in a hogtie, they hoist you into the air and tie you to the ceiling, leaving you suspended.
 <br><br>
-"There," says Briar. "Now you're ready to service our customers. Because I'm kind, you'll only need to help <<number $punishmenthole>> of them." <<person1>><<He>> ties your neck to a peg beneath the hole, leaving your mouth pressed against it. "Have fun!" <<he>> says as <<he>> shuts the door, leaving you in darkness.
+"There," says Briar. "Now you're ready to service our customers. Because I'm kind, you'll only need to help <<number $briar.punishment.customersLeft>> of them." <<person1>><<He>> ties your neck to a peg beneath the hole, leaving your mouth pressed against it. "Have fun!" <<he>> says as <<he>> shuts the door, leaving you in darkness.
 <br><br>
 <<set $leftarm to "bound">>
 <<set $rightarm to "bound">>
 <<set $head to "bound">>
 <<set $feetuse to "bound">>
 <<set $punishmentposition to "gloryhole">>
-<<set $punishmenthole to 5>>
 <<endevent>>
 <<link [[Next|Brothel Punishment Gloryhole]]>><</link>>
 <br>
@@ -1211,7 +1219,7 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 
 <<set $outside to 0>><<set $location to "brothel">><<effects>>
 <<if $enemyarousal gte $enemyarousalmax>>
-	<<unset $briarPunishment>>
+	<<run delete $briar.punishment.customersOwed>>
 	<<ejaculation "short">>
 	"Don't let the <<girl>> escape!" shouts Briar to <<person1>><<his>> goons once <<he>> stops shuddering, but you're already gone. <<tearful>> you flee down the road.
 	<br><br>
@@ -1219,7 +1227,7 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 	<<endcombat>>
 	<<harvestQuick>>
 <<elseif $enemyhealth lte 0>>
-	<<unset $briarPunishment>>
+	<<run delete $briar.punishment.customersOwed>>
 	You knock the <<person2>><<person>> aside, giving you the chance you need. <<tearful>> you run through the gap created and flee down the road. You hear Briar shout at <<person1>><<his>> subordinates.
 	<<ltrauma>><<lstress>><<trauma -6>><<stress -12>>
 	<br><br>
@@ -1237,15 +1245,15 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 
 <<set $outside to 0>><<set $location to "brothel">><<effects>>
 
-<<if $punishmenthole lte 0>>
+<<if $briar.punishment.customersLeft lte 0>>
 
 	<<endevent>><<npc Briar>><<person1>>The cell door opens and Briar steps in, holding a knife. <<He>> severs the rope holding you to the ceiling and you fall to the ground. "Now we're even," <<he>> says as <<he>> cuts more rope.
-	<<if $briarPunishReason is "whore">>
+	<<if $briar.punishment.reason is "pcSoldSexOutsideBrothel">>
 		"If you want to sell that body of yours in the future, you do so under my roof."
 	<<else>>
 		"Maybe now you'll think twice before crossing me."
 	<</if>>
-	<<unset $briarPunishReason>>
+	<<run delete $briar.punishment.reason>>
 	<<He>> finishes cutting and steps back. "Is that understood? Good." <<He>> steps aside and a <<generate2>><<person2>><<person>> enters the cell. <<He>> drags you out the way you came in and slams the door behind you. They left your arms bound.
 	<br><br>
 
@@ -1265,7 +1273,7 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 <<elseif $punishmentposition is "wall">><!-- Wall outcome with $position = "wall" -->
 	You're suspended by rope in a cell, your legs, ass and <<genitals>> poking through a hole in the wall. Strain as you might, you can't move your body an inch.
 	<br><br>
-	<<set $punishmenthole -= 1>>
+	<<set $briar.punishment.customersLeft -= 1>>
 
 	<<generate1>><<person1>>
 
@@ -1286,16 +1294,16 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 <<else>><!-- Gloryhole outcome with $punishmentposition = "gloryhole" -->
 	You're suspended by rope in a cell, your mouth held against a hole in the wall. Strain as you might, you can't move your body an inch.
 	<br><br>
-	<<set $punishmenthole -= 1>>
+	<<set $briar.punishment.customersLeft -= 1>>
 
 	<<generate1>><<person1>>
 
 	<<if $NPCList[0].vagina is "clothed">>
-	Someone presses their pussy against the hole, and your lips.
-	<br><br>
+		Someone presses their pussy against the hole, and your lips.
+		<br><br>
 	<<else>>
-	Someone sticks their $NPCList[0].penisdesc through the hole, and against your lips.
-	<br><br>
+		Someone sticks their $NPCList[0].penisdesc through the hole, and against your lips.
+		<br><br>
 	<</if>>
 
 	<<link [[Next|Brothel Punishment Molestation]]>><<set $molestationstart to 1>><</link>>
@@ -1313,7 +1321,7 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 	<<if $punishmentposition is "wall">>
 		<<set $position to "wall">>
 		<<set $enemyhealthmax to 1000>><<set $enemyhealth to 1000>>
-		<<else>><!-- Gloryhole outcome with $punishmentposition = "gloryhole" -->
+	<<else>><!-- Gloryhole outcome with $punishmentposition = "gloryhole" -->
 		<<npcoral>>
 		<<set $enemyhealthmax to 10>><<set $enemyhealth to 10>>
 		<<set $enemyarousal to $enemyarousalmax - 100>>
@@ -1353,7 +1361,7 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 	The <<person>> recoils from the hole. You hear <<him>> shout at someone, then silence. <<endevent>><<npc Briar>><<person1>>A minute later Briar opens your cell. "I was so trying to be nice," <<he>> says. "But if you're going to behave so poorly, there's only one option." <<He>> unclips your neck, then pulls a lever at the base of the wall. The hole expands several times in size. <<He>> shoves you through the hole, leaving your legs and bottom exposed, before clipping you in place once more. "There. Now our customers get to enjoy a less violent part of you." <<He>> slams the door shut this time.
 	<br><br>
 	<<endcombat>>
-	<<set $punishmenthole += 1>><<pass 1>><<set $punishmentposition to "wall">>
+	<<set $briar.punishment.customersLeft += 1>><<pass 1>><<set $punishmentposition to "wall">>
 
 	<<link [[Next|Brothel Punishment Gloryhole]]>><</link>>
 	<br>
@@ -1370,7 +1378,7 @@ You are led down a dim corridor. You can hear music playing somewhere above. The
 <</if>>
 <<brothelshowintro>>
 
-<<if $brothelVirginityIntro is undefined and ($player.virginity.penile is true and $player.virginity.vaginal is true) and !unableTakeVirginity() and fameSum('sex', 'prostitution', 'rape') gte 100>>
+<<if $brothelVirginityIntro is undefined and ($player.virginity.penile is true and $player.virginity.vaginal is true) and !unableTakeVirginity() and Fame.sum('sex', 'prostitution', 'rape') gte 100>>
 	"I have also heard some rumours about you. If true, I have a <span class="gold">special</span> show in mind for you."
 	<<set _askSpecial to 1>>
 <</if>>
@@ -1422,7 +1430,7 @@ Briar sips <<his>> wine. "So, what takes your fancy?"
 		<br><br>
 		"I do," you say.
 	<</if>>
-		Briar claps <<his>> hands. "Excellent. You supply your co-performer.
+	Briar claps <<his>> hands. "Excellent. You supply your co-performer.
 <<elseif $brothelshowdata.type is "bukkake">>
 	You suggest a game of sorts, allowing the audience to participate with their cum.
 	<<if $brothelBukkake isnot 1>>
@@ -1479,7 +1487,7 @@ Briar continues, "But, if you pass a virginity test, I am willing to pay for you
 <br><br>
 
 <<if hasSexStat("promiscuity", 2)>>
-	<<link [[Agree to sell your virginity|Briar's Office Virginity Show]]>><<set $phase to 0>><<acceptbrothelshow "virginity">><</link>><<promiscuous2>>
+	<<link [[Agree to sell your virginity|Briar's Office Virginity Show]]>><<set $phase to 0>><<acceptbrothelshow "virginity">><</link>><<promiscuityLabel 2>>
 <<else>>
 	<<insufficientStat "promiscuity" "to take up such an offer">>
 <</if>>
@@ -1542,8 +1550,6 @@ Briar continues, "But, if you pass a virginity test, I am willing to pay for you
 			the time you lost your anal virginity.
 		<<elseif $player.virginity.oral isnot true>>
 			the time you lost your oral virginity.
-		<<elseif $player.virginity.handholding isnot true>>
-			the first time you held someone's hand.
 		<<else>>
 			all the assaults you've endured.
 		<</if>>
@@ -1582,9 +1588,9 @@ You are behind the largest stage in the brothel. This is where the more involved
 	<br><br>
 
 	<<if $brothelshowdata.type is "horse">>
-		<<if $farm.steed>>
+		<<if $per_npc.saddled_steed>>
 			<<if beastSexEnabledForType("horse", $per_npc.saddled_steed.monster is "monster")>>
-				Your $farm.steed steed awaits you.
+				Your $per_npc.saddled_steed.hair steed awaits you.
 				<br><br>
 				<img class="icon" src="img/ui/star-gold.png"><<link [[Star in show|Brothel Show]]>><</link>>
 				<br>
@@ -1629,22 +1635,22 @@ You examine the sex machine. A large phallus protrudes from the main body, besid
 <<effects>>
 
 <<if currentSkillValue('science') gte random(400, 1000)>>
-	You open a hatch on the side of the machine, and peer inside. There's an empty glass tank behind a tangle of wires.
+	You open a hatch on the side of the machine and peer inside. There's an empty glass tank behind a tangle of wires.
 	<br><br>
 
-	You look under the machine, and realise there are no sockets on the exterior. No way to connect to the mains. <span class="green">It must be powered some other way.</span>
+	You look under the machine and realise there are no sockets on the exterior. No way to connect to the mains. <span class="green">It must be powered some other way.</span>
 	<br><br>
 	<<set $brothel_machine_science to 1>>
-	You close the hatch, and step away.
+	You close the hatch and step away.
 	<br><br>
 <<else>>
-	You open a hatch on the side of the machine, and peer inside. There's an empty glass tank behind a tangle of wires.
+	You open a hatch on the side of the machine and peer inside. There's an empty glass tank behind a tangle of wires.
 	<br><br>
 
 	You look under the machine, <span class="red">but see nothing abnormal.</span>
 	<br><br>
 
-	You close the hatch, and step away.
+	You close the hatch and step away.
 	<br><br>
 <</if>>
 
@@ -1696,9 +1702,9 @@ You examine the sex machine. A large phallus protrudes from the main body, besid
 
 <</if>>
 
-<<set $punishmenthole -= 1>>
+<<set $briar.punishment.customersLeft -= 1>>
 
-<<if $punishmenthole lte 0>>
+<<if $briar.punishment.customersLeft lte 0>>
 
 	<<npc Briar>><<person1>>
 	The door swings open. Briar walks in. "I hope you've had fun," <<he>> says. <<He>> pulls the lever and the grip around your waist lessens. You wiggle into the room and drop to the floor.
@@ -1713,7 +1719,7 @@ You examine the sex machine. A large phallus protrudes from the main body, besid
 	<<link [[Next|Harvest Street]]>><<set $eventskip to 1>><</link>>
 	<br>
 
-<<elseif $punishmenthole is 5>>
+<<elseif $briar.punishment.customersLeft is 5>>
 	<<npc Briar>><<person1>>
 	The door swings open. Briar walks in and kneels in front of you, holding a card. It's a picture of your face, with your age and "£10" marked on it. "I thought you'd want to see how they see you," <<he>> says, nodding at the wall your <<bottom>> is stuck in. "If you don't want to be sold so cheap, stop being such a greedy <<girl>>." <<He>> rises to <<his>> feet. "Break's over." <<He>> slams the door shut on <<his>> way out.
 	<br><br>
@@ -1868,7 +1874,7 @@ You are in the bathroom at the brothel. There are communal showers for the dance
 <br><br>
 
 <<if $stress gte $stressmax>>
-<<passoutshop "brothel">>
+	<<passoutshop "brothel">>
 <<else>>
 	<<pregnancyTest "Brothel Bathroom">>
 	<<if hasSexStat("exhibitionism", 3)>>
@@ -1889,11 +1895,11 @@ You are in the bathroom at the brothel. There are communal showers for the dance
 <<effects>><<set $location to "brothel">><<set $outside to 0>>
 
 <<if Time.dayState isnot "day" and Time.dayState isnot "dawn" and $rng % 3>>The brothel has been busy and so have the showers. The shower head blasts you with ice cold water that takes your breath away. You figure a cold shower is better than no shower, and make do.
-<<larousal>>
-<br><br>
+	<<larousal>>
+	<br><br>
 <<elseif Time.dayState isnot "night" and $rng % 2>>The shower head blasts you with ice cold water that takes your breath away. Seems like someone's used all the hot water. You figure a cold shower is better than no shower, and make do.
-<<larousal>>
-<br><br>
+	<<larousal>>
+	<br><br>
 <<else>>You're relieved to find there is still hot water.<</if>>
 
 You wash until you're squeaky clean.<<wash>><<wearProp "soap">>
@@ -2062,11 +2068,11 @@ Two police officers lead you towards the main part of the brothel. They stop nea
 		<</if>>
 	<</if>>
 	<<if hasSexStat("promiscuity", 3)>>
-		<<link [[Offer your body|Brothel Raid Arrest Sex]]>><<set $sexstart to 1>><<generatePolice 1>><<generatePolice 2>><</link>><<promiscuous3>>
+		<<link [[Offer your body|Brothel Raid Arrest Sex]]>><<set $sexstart to 1>><<generatePolice 1>><<generatePolice 2>><</link>><<promiscuityLabel 3>>
 		<br>
 	<<elseif $uncomfortable.prostituting is false>>
 		<<set _desperateaction to 2>>
-		<<link [[Reluctantly offer your body|Brothel Raid Arrest Sex]]>><<set $sexstart to 1>><<generatePolice 1>><<generatePolice 2>><<set $desperateaction to _desperateaction>><</link>><<promiscuous3>>
+		<<link [[Reluctantly offer your body|Brothel Raid Arrest Sex]]>><<set $sexstart to 1>><<generatePolice 1>><<generatePolice 2>><<set $desperateaction to _desperateaction>><</link>><<promiscuityLabel 3>>
 		<br>
 	<</if>>
 	<<link [[Get arrested|Brothel Raid Arrest 2]]>><</link>>
@@ -2093,7 +2099,7 @@ Due to the high police presence, you have to wait for things to calm down before
 
 	<<maninit>>
 	<<set $enemytrust += 100>>
-	<<promiscuity3>>
+	<<promiscuityMessage 3>>
 	You smile at them seductively.
 	<br><br>
 	"If you're nice to me and let me go," you say, "I can be very nice to you."
@@ -2229,11 +2235,11 @@ You enter the brothel, passing Briar's goon, who leers at you but says nothing.
 	<<link [[Get angry|Brothel Exposed Angry]]>><<def 1>><<pain 6>><<trauma -6>><</link>><<ltrauma>><<gpain>>
 	<br>
 	<<if displayDefiantOption(500)>>
-		<<link [[Intimidate|Brothel Exposed Intimidate]]>><<trauma -6>><<stress -6>><<wolfDefiant 500>><</link>><<defianttext 500>><<ltrauma>><<lstress>>
+		<<link [[Intimidate|Brothel Exposed Intimidate]]>><<trauma -6>><<stress -6>><<wolfDefiant 500>><</link>><<defiantText 500>><<ltrauma>><<lstress>>
 		<br>
 	<</if>>
-	<<if $submissive gte 1500>>
-		<<link [[Plead|Brothel Exposed Plead]]>><<trauma -6>><<stress -6>><</link>><<submissivetext>><<ltrauma>><<lstress>>
+	<<if displaySubmissiveOption(1500)>>
+		<<link [[Plead|Brothel Exposed Plead]]>><<trauma -6>><<stress -6>><<wolfSubmissive 1500>><<sub 1>><</link>><<submissiveText 1500>><<ltrauma>><<lstress>>
 		<br>
 	<</if>>
 <<else>>
@@ -2339,7 +2345,7 @@ The <<person1>><<person>> withdraws <<his>> probing hands. "Easy <<girl>>," <<he
 	<<clotheson>>
 	<<endcombat>>
 <<else>>
-	Briar climbs from the stage, and walks towards another, bobbing with the music.
+	Briar climbs from the stage and walks towards another, bobbing with the music.
 	<br><br>
 	<<tearful>> you drop to the floor yourself.
 	<br><br>
@@ -2347,7 +2353,7 @@ The <<person1>><<person>> withdraws <<his>> probing hands. "Easy <<girl>>," <<he
 	<<endcombat>>
 <</if>>
 
-<<link [[Next|Brothel]]>><</link>>
+<<link [[`Next (${getTimeString($dance.time)})`|Brothel]]>><</link>>
 <br>
 
 :: Brothel Distraction
@@ -2365,7 +2371,7 @@ The <<person1>><<person>> withdraws <<his>> probing hands. "Easy <<girl>>," <<he
 	<<set $pubfame.briar.distract to 1>>
 	<<generateRole 0 0 "dancer">><<saveNPC 0 "pubfame_distract">><<person1>>
 
-	You approach the <<personsimple "normal">>, a <<person>>. <<He>> frowns as you approach <<him>>. "Don't try changing my mind. I'm done with this stupid place and I'm done with this lifestyle. Leave me alone."
+	You approach the <<personSimple "normal">>, a <<person>>. <<He>> frowns as you approach <<him>>. "Don't try changing my mind. I'm done with this stupid place and I'm done with this lifestyle. Leave me alone."
 	<br><br>
 
 	<<He>> turns back to <<his>> suitcase. "I'm skipping town. Somewhere Briar won't ever find me. I'd love to pay <<nnpc_him "Briar">> back for everything I endured here, but I can't think of anything I could do... not to someone like <<nnpc_him "Briar">>."
@@ -2410,7 +2416,7 @@ You ask the <<person>> to help distract Briar.
 <</if>>
 <br><br>
 
-Briar chuckles, and lifts <<himself>> up off the sofa. "Don't you worry your little head.
+Briar chuckles and lifts <<himself>> up off the sofa. "Don't you worry your little head.
 <<if $pubfame.briar.distract is 2>>
 	<<loadNPC 1 "pubfame_distract">><<clearNPC "pubfame_distract">>
 	I'll take—"
@@ -2460,7 +2466,7 @@ You wait until you're sure Briar is gone, then rush to the laptop. You plug the 
 
 		<<link [[Next|Harvest Street]]>><<endevent>><</link>>
 	<<else>>
-		<<set $briarPunishment to 3>>
+		<<set $briar.punishment.customersOwed to 3>>
 		You walk down the staircase, emerging in the main room of the brothel. The dancers are slowly returning to the stage, and the customers are chattering at the bar. You notice one of the windows being replaced.
 		<br><br>
 
@@ -2484,7 +2490,7 @@ You wait until you're sure Briar is gone, then rush to the laptop. You plug the 
 	<br><br>
 
 	<<if $pubfame.briar.escape is 2>>
-		<<set $briarPunishment to 5>>
+		<<set $briar.punishment.customersOwed to 5>>
 		The guards advance on you, and you run to the window. "That's a two storey drop," <<he>> laughs. "Go ahead, though. It might still be better than what I've in mind."
 		<br><br>
 
@@ -2495,7 +2501,7 @@ You wait until you're sure Briar is gone, then rush to the laptop. You plug the 
 
 		<<link [[Next|Harvest Street]]>><<endevent>><</link>>
 	<<elseif $cat gte 6>>
-		<<set $briarPunishment to 5>><<set $pubfame.detail to "briarWindow">>
+		<<set $briar.punishment.customersOwed to 5>><<set $pubfame.detail to "briarWindow">>
 		The guards advance on you, and you run to the window. "That's a two storey drop," <<he>> laughs. "Go ahead, though. It might still be better than what I've in mind."
 		<br><br>
 
@@ -2748,7 +2754,7 @@ You notice ropes and chains lying on the floor, giving you an anxious feeling.
 	<br><br>
 
 	<<if hasSexStat("exhibitionism", 5)>>
-		<<link [[Undress|Brothel Escort Job Undress]]>><<set $phase to 1>><</link>><<exhibitionist5>>
+		<<link [[Undress|Brothel Escort Job Undress]]>><<set $phase to 1>><</link>><<exhibitionismLabel 5>>
 	<<else>>
 		<<link [[Undress reluctantly|Brothel Escort Job Undress]]>><<stress 12>><<trauma 4>><<set $phase to 0>><</link>><<ggstress>><<gtrauma>>
 	<</if>>
@@ -2810,17 +2816,17 @@ You are bound and suspended, unable to move or see. Laughter and lively chatter 
 <<link [[Endure|Brothel Escort Job 2]]>><<set $phase to 1>><<endevent "phaseless">><<stress 6>><<trauma 1>><</link>><<gstress>><<gtrauma>>
 <br>
 
-<<if $submissive gte 1150>>
-	<<link [[Be obedient|Brothel Escort Job 2]]>><<set $phase to 2>><<set $brothel_escortjob.sub += 1>><<endevent "phaseless">><</link>><<submissivetext>>
+<<if displaySubmissiveOption(1150)>>
+	<<link [[Be obedient|Brothel Escort Job 2]]>><<set $phase to 2>><<set $brothel_escortjob.sub += 1>><<endevent "phaseless">><<wolfSubmissive 1150>><<sub 1>><</link>><<submissiveText 1150>>
 	<br>
 <</if>>
 <<if displayDefiantOption(850)>>
-	<<link [[Be defiant|Brothel Escort Job 2]]>><<set $phase to 3>><<endevent "phaseless">><<wolfDefiant 850>><</link>><<defianttext 850>>
+	<<link [[Be defiant|Brothel Escort Job 2]]>><<set $phase to 3>><<endevent "phaseless">><<wolfDefiant 850>><<def 1>><</link>><<defiantText 850>>
 	<br>
 <</if>>
 
 <<if hasSexStat("promiscuity", 4)>>
-	<<link [[Be eager|Brothel Escort Job 2]]>><<set $phase to 4>><<endevent "phaseless">><</link>><<promiscuous4>>
+	<<link [[Be eager|Brothel Escort Job 2]]>><<set $phase to 4>><<endevent "phaseless">><</link>><<promiscuityLabel 4>>
 <</if>>
 
 :: Brothel Escort Job 2
@@ -2957,12 +2963,12 @@ Some leave the room and the crowd slowly disperses.
 The <<person1>><<person>> grabs you by the chin and lifts your head to get a good look at your face.
 <br><br>
 
-<<if $submissive gte 1150>>
-	<<link [[Be submissive|Brothel Escort Job End 2]]>><<set $phase to 1>><<set $brothel_escortjob.sub += 1>><</link>><<submissivetext>>
+<<if displaySubmissiveOption(1150)>>
+	<<link [[Be submissive|Brothel Escort Job End 2]]>><<set $phase to 1>><<set $brothel_escortjob.sub += 1>><<wolfSubmissive 1150>><<sub 1>><</link>><<submissiveText 1150>>
 	<br>
 <</if>>
 <<if displayDefiantOption(850)>>
-	<<link [[Look into <<his>> eyes|Brothel Escort Job End 2]]>><<set $phase to 2>><<wolfDefiant 850>><</link>><<defianttext 850>>
+	<<link [[Look into <<his>> eyes|Brothel Escort Job End 2]]>><<set $phase to 2>><<wolfDefiant 850>><<def 1>><</link>><<defiantText 850>>
 	<br>
 <</if>>
 

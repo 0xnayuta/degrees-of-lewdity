@@ -1,10 +1,10 @@
 :: Widgets Pub [widget]
 
 <<widget "landryoptions">>
-	<<if $loft_gh is 1 and $landry_loft_known isnot 1>>
+	<<if $loft_gh is 1 and !Memories.Landry.has("pcAskedForLoftWorkers")>>
 		<<socialiseicon "ask">><<link [[Ask for help hiring workers|Pub Window Loft Ask]]>><</link>>
 		<br>
-	<<elseif $landry_loft_known is 1 and $loft_gh is 1 and $money gte 500000>>
+	<<elseif Memories.Landry.has("pcAskedForLoftWorkers") and $loft_gh is 1 and $money gte 500000>>
 		<<highicon>><<link [[Hand Landry the money to hire workers|Pub Window Loft Purchase]]>><<money -500000 "orphanageUpgrades">><<endevent>><</link>>
 		<br>
 	<</if>>
@@ -16,7 +16,7 @@
 		<<peppersprayicon>><<link [[Buy pepper spray charge (<<printmoney 250000>>)|Pub Spray]]>><<spray 1>><<money -250000 "pubPepperSpray">><</link>>
 		<br>
 	<</if>>
-	<<if crimeSumCurrent() gte 500 and !$pubtask>>
+	<<if crimeSumCurrent() gte 500 and !$landry.blackBox.location>>
 		<<socialiseicon "ask">><<link [[Ask for help covering your tracks|Pub Task]]>><</link>>
 		<br>
 	<</if>>
@@ -34,7 +34,7 @@
 		<</if>>
 		<br>
 	<</if>>
-	<<if $pubtask2 is 1>>
+	<<if $landry.blackBox.pcHasBox>>
 		<<crimeicon "black box">><<link [[Hand over the black box|Pub Box]]>><<set $pub_task_stat++>><</link>>
 		<br>
 	<</if>>
@@ -84,7 +84,7 @@
 			<<icon "clothes/fox-mask.png">>
 			<<if isGwylanAbsent()>>
 				<<link [[Ask for the brown fox|Pub Brown Fox Unavailable]]>><</link>>
-			<<elseif $daily.brownFox or gwylanSchedule() is "pub">>
+			<<elseif $daily.gwylan.askedForBrownFox or gwylanSchedule() is "pub">>
 				<<link [[Ask for the brown fox (0:01)|Pub Brown Fox]]>><<pass 1>><</link>>
 			<<elseif $brownFoxWoundedTimer>>
 				<<link [[Ask for the brown fox (0:20)|Pub Brown Fox]]>><<pass 20>><</link>>
@@ -111,7 +111,7 @@
 <</widget>>
 
 <<widget "brownFoxOptions">>
-	<<if $brownFoxRevealed>>
+	<<if Memories.Gwylan.has("brownFoxRevealed")>>
 		<<if ["pub", "sulking"].includes(gwylanSchedule())>>
 			<span class="purple"><<His>> emotions are hard to get a read on right now.</span>
 		<<elseif $avery_mansion.fox.progress gte 15>>
@@ -171,7 +171,7 @@
 			"<span class="blue">I think it's time for us to make our move.</span> I'm healed up, and we have the information we need. The next time Avery's not in the way, I'll sneak in, and we'll get the bones at last."
 			<br><br>
 
-			<<He>> cups <<his>> hands to <<his>> mouth, and whistles
+			<<He>> cups <<his>> hands to <<his>> mouth and whistles
 			<<if $seabird_lullaby gte 2>>
 				the first six notes of <span class="teal">Seabird's Lullaby</span>.
 			<<else>>
@@ -208,11 +208,11 @@
 		<<icon "bones.png">><<link [[Tell <<him>> that you found the stones yourself|Pub Brown Fox Stones]]>><<set $avery_mansion.fox.stones to true>><<set $avery_mansion.fox.progress += 3>><</link>>
 		<br>
 	<</if>>
-	<<if !$brownFoxRevealed and ($brownFoxWoundedHint or $gwylanSeen?.includes("yearning"))>>
-		<<ind>><<link [[Tell <<him>> you know who <<he>> is|Pub Brown Fox Revealed]]>><<set $brownFoxRevealed to true>><</link>>
+	<<if !Memories.Gwylan.has("brownFoxRevealed") and (Memories.Gwylan.has("brownFoxWoundedHint") or Memories.Gwylan.has("yearning"))>>
+		<<ind>><<link [[Tell <<him>> you know who <<he>> is|Pub Brown Fox Revealed]]>><<run Memories.Gwylan.add("brownFoxRevealed")>><</link>>
 		<br>
 	<</if>>
-	<<if $brownFoxRevealed and ["pub", "sulking"].includes(gwylanSchedule()) and !$gwylanSeen?.includes("pub_yearning") and !$avery_mansion.fox.yearning>>
+	<<if Memories.Gwylan.has("brownFoxRevealed") and ["pub", "sulking"].includes(gwylanSchedule()) and !Memories.Gwylan.has("pubSulk") and !$avery_mansion.fox.yearning>>
 		<<ind>><<link [[Apologise|Pub Brown Fox Apologise]]>><<set $avery_mansion.fox.yearning to true>><</link>>
 		<br>
 	<</if>>
@@ -234,49 +234,51 @@
 		Complex Location Weight: 1
 	 -->
 	<<cleareventpool>>
-		<!-- Waking up in an alley. -->
-		<<addinlineevent "alley" 3>>
-			<<passoutalley>>
+
+	<!-- Waking up in an alley. -->
+	<<addinlineevent "alley" 3>>
+		<<passoutalley>>
+	<</addinlineevent>>
+
+	<!-- Waking up on the street. -->
+	<<addinlineevent "street" 3>>
+		<<passoutstreet>>
+	<</addinlineevent>>
+
+	<!-- Waking up at the park. -->
+	<<addinlineevent "park" 2>>
+		<<passoutpark>>
+	<</addinlineevent>>
+
+	<!-- Waking up on the beach. -->
+	<<addinlineevent "beach" 2>>
+		<<passoutbeach>>
+	<</addinlineevent>>
+
+	<!-- Waking up on bus. -->
+	<<addinlineevent "bus" 1>>
+		<<set $phase to 1>>
+		<<set $phase2 to 0>>
+		<<passoutbus>>
+	<</addinlineevent>>
+
+	<!-- Waking up in the arcade. -->
+	<<if Time.dayState is "day" or Time.dayState is "dusk">>
+		<<addinlineevent "arcade" 1>>
+			<<passoutarcade>>
 		<</addinlineevent>>
+	<</if>>
 
-		<!-- Waking up on the street. -->
-		<<addinlineevent "street" 3>>
-			<<passoutstreet>>
+	<!-- Waking up in the adult shop. -->
+	<<if $adultshopunlocked isnot undefined
+		and (Time.hour gte 21 or Time.weekDay is 1 or (Time.weekDay is 7 ? Time.hour lt 9 : Time.hour lt 16))
+		and not (Time.hour is $closinghour and Time.weekDay isnot 1)
+		and $adultshopstate is not "closed">>
+		<<addinlineevent "adult_shop" 1>>
+			<<passoutadultshop>>
 		<</addinlineevent>>
+	<</if>>
 
-		<!-- Waking up at the park. -->
-		<<addinlineevent "park" 2>>
-			<<passoutpark>>
-		<</addinlineevent>>
-
-		<!-- Waking up on the beach. -->
-		<<addinlineevent "beach" 2>>
-			<<passoutbeach>>
-		<</addinlineevent>>
-
-		<!-- Waking up on bus. -->
-		<<addinlineevent "bus" 1>>
-			<<set $phase to 1>>
-			<<set $phase2 to 0>>
-			<<passoutbus>>
-		<</addinlineevent>>
-
-		<!-- Waking up in the arcade. -->
-		<<if Time.dayState is "day" or Time.dayState is "dusk">>
-			<<addinlineevent "arcade" 1>>
-				<<passoutarcade>>
-			<</addinlineevent>>
-		<</if>>
-
-		<!-- Waking up in the adult shop. -->
-		<<if $adultshopunlocked isnot undefined
-			and (Time.hour gte 21 or Time.weekDay is 1 or (Time.weekDay is 7 ? Time.hour lt 9 : Time.hour lt 16))
-			and not (Time.hour is $closinghour and Time.weekDay isnot 1)
-			and $adultshopstate is not "closed">>
-			<<addinlineevent "adult_shop" 1>>
-				<<passoutadultshop>>
-			<</addinlineevent>>
-		<</if>>
 	<<runeventpool>>
 <<elseif $exposed gte 1>>
 	You are hiding in a trolley to conceal your <<lewdness>>. Everyone's too busy or intoxicated to notice you.
@@ -333,8 +335,8 @@
 		<<His>> grip tightens. "I reckon it's time I got my slice of the pie. <<if $fame.prostitution gte 400>>Hope you don't mind that I'm not paying for it.<<elseif $fame.rape gte 400>>You like it rough, right? That's what I've heard.<</if>> Come 'ere, sweetheart."
 		<br><br>
 		<<link [[Next|Pub Fame Intro]]>><</link>>
-	<<elseif $pubwhore gte 10 and $pubattack isnot 1>>
-		<<set $pubattack to 1>>
+	<<elseif $pubwhore gte 10 and !Memories.Briar.has("abductedPcFromPub")>>
+		<<run Memories.Briar.add("abductedPcFromPub")>>
 		<span class="red">A black sack is thrown over your head</span> and two pairs of arms grab you from behind. They drag you out of the pub and into a waiting van.
 		<br><br>
 		<<link [[Next|Brothel Punishment]]>><</link>>
@@ -367,8 +369,8 @@
 				<br>
 			<</if>>
 		<</if>>
-		<<if $farm>>
-			<<if $farm.tower gte 1 and !$farm.tower_guard and !$farm.build_finished.includes("tower 1")>>
+		<<if $alexFarm.stage gte 2>>
+			<<if $alexFarm.upgrades.tower gte 1 and !$alexFarm.towerGuard.name and !$alexFarm.upgrades.finishedUnseen.includes("tower 1")>>
 				<<investigateicon>><<link [[Look for a guard for your farm (0:30)|Pub Guard]]>><<endevent>><<pass 30>><</link>>
 				<br>
 			<</if>>
@@ -384,10 +386,19 @@
 		<</if>>
 		<<generate1>><<person1>>You see a <<person>> sitting alone.
 		<br>
-		<<brothelicon>><<link [[Flirt (0:05)|Pub Flirt]]>><<if !($weekly.theft.pub || $weekly.pubMusic)>><<clearsinglenpc 1>><</if>><<pass 5>><<set $pubdrink to 0>><</link>><<promiscuous1>>
+		<<brothelicon>><<link [[Flirt (0:05)|Pub Flirt]]>><<if !($weekly.theft.pub || $weekly.pubMusic)>><<clearsinglenpc 1>><</if>><<pass 5>><<set $pubdrink to 0>><</link>><<promiscuityLabel 1>>
 		<br>
 		<<investigateicon>><<link [[Look for someone else (0:01)|Pub]]>><<endevent>><<pass 1>><</link>>
 		<br>
+
+		<<if $daily.alexFarm.alexIsPubSulk>>
+			<br>
+			You see Alex sat in a quiet booth, cradling a drink.
+			<br>
+			<<if !$daily.alex.pcScornedAtPub>>
+				<<socialiseicon>><<link [[Approach|Alex Pub Approach]]>><</link>><br>
+			<</if>>
+		<</if>>
 
 		<<if C.npc.Gwylan.state is "scorned">>
 			<<if gwylanSchedule() is "pub">>
@@ -446,7 +457,7 @@ Deciding there's no chance of danger in public like this, you agree. <<He>> lead
 "I'll be frank," <<he>> says. "I know you need money. Don't ask me how I know, word gets around. I think I can help you. If you come across any jewellery or other items you don't know what to do with, I can take them off your hands. I'll pay well."
 <br><br>
 <<He>> looks over your shoulder, as if making sure you're still alone. "As well as can be expected, anyway. We might also be able to help each other out from time to time. That's all I have to say." <<He>> stands up and puts out <<his>> hand. "Keep me in mind at least. Ask one of the staff when you want to speak with me, they'll know where to find me. My name's Landry."
-<<set $pubintro to 1>>
+<<run Memories.Landry.add("metPcAtPub")>>
 <br><br>
 <<link [[Leave|Pub]]>><<endevent>><</link>>
 <br>
@@ -472,7 +483,7 @@ Deciding there's no chance of danger in public like this, you agree. <<He>> lead
 	<br><br>
 	They suddenly stop.
 	<<if $avery_mansion?.fox?.known>>
-		<<set $daily.brownFox to true>>
+		<<set $daily.gwylan.askedForBrownFox to true>>
 		Their head tilts in your direction. It's the brown fox. "Wonderful timing. I'll leave you two to discuss business." Landry tilts <<his>> head questioningly as the brown fox stands and strides past you, briefly placing a hand on your shoulder before leaving the pub.
 		<br><br>
 		Landry clears <<his>> throat. "Good to see you're already acquainted."
@@ -486,9 +497,9 @@ Deciding there's no chance of danger in public like this, you agree. <<He>> lead
 	<br><br>
 	<<link [[Next|Pub Avery Note]]>><</link>>
 	<br>
-<<elseif ($wren_intro isnot undefined or $wrenSeen?.includesAny("cards", "prison")) and ($prison?.wren_names is 2 or crimeSumCurrent() gte 5000 or $fame.social gte 600) and $wrenHeist is undefined and Time.hour lte 17>>
+<<elseif (Memories.Wren.has("toldPcName") or Memories.Wren.has("metPcAtEstate") or Memories.Wren.has("metPcInPrison")) and (Memories.Wren.has("pcGavePrisonNames") or crimeSumCurrent() gte 5000 or $fame.social gte 600) and $wren.heist.daysUntilNextOffer is undefined and Time.hour lte 17>>
 	<<npc Landry>><<person1>>You ask the bartender for Landry, who nods and beckons you over to your usual table. You've barely sat down when
-	<<set $wrenHeist to false>><<set $wrenHeistMonthly to 30>>
+	<<set $wren.heist.daysUntilNextOffer to 30>>
 
 	<<npc Wren 2>><<person2>>there's a small disturbance at the front of the pub. Landry sighs and leaves to investigate. You're about to follow when someone sits across from you. <span class="gold">It's Wren.</span>
 	<br><br>
@@ -500,7 +511,7 @@ Deciding there's no chance of danger in public like this, you agree. <<He>> lead
 		"Let me guess," you say with a smirk.
 	<</if>>
 
-	<<if $wrenSeenLast is "cards">>
+	<<if $wren.lastMetAt is "metPcAtEstate">>
 		<<if $speech_attitude is "meek">>
 			"Sorry, but I-I can't play cards right now..."
 		<<elseif $speech_attitude is "bratty">>
@@ -554,8 +565,8 @@ Deciding there's no chance of danger in public like this, you agree. <<He>> lead
 You put the money on the table. Landry swaps it with a small canister.
 <<gspray>>
 <br><br>
-<<if $pubspray isnot 1>>
-	<<set $pubspray to 1>>
+<<if !Memories.Landry.has("firstPepperSpraySale")>>
+	<<run Memories.Landry.add("firstPepperSpraySale")>>
 	"Sorry about the cost," <<he>> says. "Ingredients are hard to find."
 	<br><br>
 <</if>>
@@ -586,18 +597,18 @@ You make <span class="gold">£<<print $blackmoney>></span>.
 :: Pub Task
 <<set $outside to 0>><<set $location to "pub">><<effects>><<set $bus to "harvest">>
 
-<<if $pubstage is undefined>>
-	<<set $pubstage to 1>><<set $pubtask to "forest">>
+<<if $landry.blackBox.nextLocation is "forest">>
+	<<set $landry.blackBox.nextLocation to "moor">><<set $landry.blackBox.location to "forest">>
 	"I can help you," Landry says, reclining. "But I need you to do something for me. And no, it's not about money. I was expecting a package that never arrived, I need you to find it for me. Good thing I know exactly where to find it, it had a GPS tracker. <span class="gold">It's deep in the forest beside the town.</span>"
 	<br><br>
 	"Get it for me and I'll prevent any of your past misdemeanours being pinned on you. It's a small black box. You shouldn't get it confused with any rocks or twigs. Oh, and do be careful. People disappear in there all the time."
-<<elseif $pubstage is 1>>
-	<<set $pubstage to 2>><<set $pubtask to "moor">>
+<<elseif $landry.blackBox.nextLocation is "moor">>
+	<<set $landry.blackBox.nextLocation to "sewers">><<set $landry.blackBox.location to "moor">>
 	"I can help again," Landry says, reclining. "But I have another job for you. Another package failed to arrive. <span class="gold">This one was lost on the moor,</span> some distance from town. You'll need to leave on the Harvest road to reach it."
 	<br><br>
 	"Get it for me and I'll prevent any of your past misdemeanours being pinned on you. It's another small black box. Oh, and do be careful. I don't believe the tales of monsters, but there's a sensible reason behind some superstitions."
-<<elseif $pubstage is 2>>
-	<<unset $pubstage>><<set $pubtask to "sewers">>
+<<elseif $landry.blackBox.nextLocation is "sewers">>
+	<<set $landry.blackBox.nextLocation to "forest">><<set $landry.blackBox.location to "sewers">>
 	"I can help you, yes," Landry says, reclining. "But I need you to do something for me. Of course, it's not about money. I was expecting yet another package that didn't arrive. I need you to fetch it for me. Fortunately, I know exactly where to find it, thanks to the GPS tracker on it. <span class="gold">It's deep in the old sewers below town.</span>"
 	<br><br>
 	"Get it for me and I'll prevent any of your past misdemeanours being pinned on you. You probably guessed it; it's a small black box. You shouldn't get it confused with any puddles or grime. Oh, and do be careful. People get swept downstream all the time."
@@ -612,9 +623,9 @@ You make <span class="gold">£<<print $blackmoney>></span>.
 <<set $outside to 0>><<set $location to "pub">><<effects>><<set $bus to "harvest">>
 "That's it! You're a lifesaver." <<He>> examines the box more closely. "I hope it wasn't too much trouble. Don't worry, I'll fulfil my side of things. You'll be clean as can be." <<He>> stands. "Now if you'll excuse me, I've some favours to call in."
 <br><br>
-<<unset $pubtask>>
-<<unset $pubtask2>>
-<<unset $pubtasksetting>>
+<<unset $landry.blackBox.location>>
+<<unset $landry.blackBox.pcHasBox>>
+<<unset $landry.blackBox.guardedBy>>
 <<crimeDown 10000>>
 <<link [[Leave|Pub]]>><<endevent>><</link>>
 <br>
@@ -866,7 +877,7 @@ You ask the landlord if <<he>> knows anyone in need of work. <<He>> nods at a <<
 	"Here's to a long business relationship," the <<person>> says, knocking back <<his>> drink. "The name's <span class="gold"><<print $NPCList[0].name>></span>. Just point me in the right direction."
 	<br><br>
 
-	You give directions to the farm. "Alright. I'll arrive at dusk, and hold the post until dawn. Easy enough."
+	You give directions to the farm. "Alright. I'll arrive at dusk and hold the post until dawn. Easy enough."
 	<br><br>
 
 	<<He>> stumbles a little on the way out of the pub.
@@ -879,7 +890,7 @@ You ask the landlord if <<he>> knows anyone in need of work. <<He>> nods at a <<
 	You give directions. "Got it. I'll be there late afternoon. Wonder when I'll get to scare away my first fox."
 	<br><br>
 
-	<<He>> rises, and returns to <<his>> friends.
+	<<He>> rises and returns to <<his>> friends.
 	<br><br>
 
 <<elseif $NPCList[0].traits.includes("brooding")>>
@@ -899,9 +910,9 @@ You ask the landlord if <<he>> knows anyone in need of work. <<He>> nods at a <<
 <</if>>
 
 <<saveNPC 0 "farm_tower_guard">>
-<<set $farm.tower_guard to clone($NPCList[0].name)>>
-<<set $farm.tower_guard_unpaid to 1>>
-<<set $farm.tower_guard_skill to clone($NPCList[0].skills.security)>>
+<<set $alexFarm.towerGuard.name to clone($NPCList[0].name)>>
+<<set $alexFarm.towerGuard.weeksUnpaid to 1>>
+<<set $alexFarm.towerGuard.skill to clone($NPCList[0].skills.security)>>
 <<earnFeat "To Watch the Fields">>
 
 <<link [[Next|Pub]]>><<endevent>><</link>>
@@ -1245,7 +1256,7 @@ You withdraw your hand and give <<him>> a scandalised look.
 You push the USB from the farm manor across the table. Landry leans back, like it was a live snake. "You got this from the farmlands?" <<he>> asks. "Do they know you have it?"
 <br><br>
 
-You shake your head. Landry nods with satisfaction, and takes the USB. "Something for your trouble." <<He>> pushes a wad of notes across the table. You've made <<moneyGain 500>>.
+You shake your head. Landry nods with satisfaction and takes the USB. "Something for your trouble." <<He>> pushes a wad of notes across the table. You've made <<moneyGain 500>>.
 <br><br>
 
 "Anything else?"
@@ -1302,7 +1313,7 @@ Landry produces a white bundle, and unravels it. <span class="pink">A white so p
 <<effects>>
 "They're called wishing stones," Landry says. "Or clutching bones. Not sure if they're actually bones. Regardless, they're important to Avery."
 <br><br>
-"More importantly, these are fake. Here's my proposition. <span class="gold">I want you to infiltrate Avery's mansion, open <<nnpc_his "Avery">> vault, and replace the real stones with this forgery."</span> <<He>> folds the clothes over the fake stones, and pushes them towards you. "I know of only one other who's become close enough with Avery to reach <<nnpc_his "Avery">> inner sanctum. <<pShe>> did it by moving in with <<nnpc_him "Avery">>, and playing <<nnpc_his "Avery">> game."
+"More importantly, these are fake. Here's my proposition. <span class="gold">I want you to infiltrate Avery's mansion, open <<nnpc_his "Avery">> vault, and replace the real stones with this forgery."</span> <<He>> folds the clothes over the fake stones and pushes them towards you. "I know of only one other who's become close enough with Avery to reach <<nnpc_his "Avery">> inner sanctum. <<pShe>> did it by moving in with <<nnpc_him "Avery">>, and playing <<nnpc_his "Avery">> game."
 <br><br>
 <<person1>>
 <<if C.npc.Avery.state is "dismissed">>
@@ -1427,10 +1438,10 @@ Landry smiles. "Excellent. Avery runs in esoteric circles. They've trusted <<nnp
 <br>
 
 :: Pub Brown Fox
-<<effects>><<summon_brown_fox 2>><<person1>><<run statusCheck("Gwylan")>>
+<<effects>><<summon_brown_fox 2>><<person1>>
 Landry pulls out a flip phone, manually dials a number, lets it ring three times, and hangs up. <<He>> points to a different table.
 <<person2>>
-<<if $daily.brownFox>>
+<<if $daily.gwylan.askedForBrownFox>>
 	Right on cue, <<say_brown_fox>> saunters back into the pub, beating you to the other table.
 <<elseif gwylanSchedule() is "pub">>
 	<br><br>
@@ -1439,8 +1450,8 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 	<br><br>
 
 	<<He>> saunters over to your table and flops down into the seat.
-	<<if !$brownFoxRevealed>>
-		<<set $brownFoxRevealed to true>>
+	<<if !Memories.Gwylan.has("brownFoxRevealed")>>
+		<<run Memories.Gwylan.add("brownFoxRevealed")>>
 		<<He>> doesn't seem to care that <<he>> just revealed <<his>> identity to you.
 	<</if>>
 <<elseif $brownFoxWoundedTimer>>
@@ -1448,7 +1459,7 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 	<br><br>
 
 	You lounge around for twenty minutes at the other table. You never hear <<him>> enter, but <<say_brown_fox>> approaches your table and
-	<<if $avery_mansion.fox.friend or $brownFoxRevealed and _gwylanLovePercent gte 65>>
+	<<if $avery_mansion.fox.friend or Memories.Gwylan.has("brownFoxRevealed") and _gwylanLovePercent gte 65>>
 		sits next to you,
 	<<else>>
 		sits opposite you,
@@ -1459,14 +1470,14 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 	<br><br>
 
 	You lounge around for ten minutes at the other table. You never hear <<him>> enter, but <<say_brown_fox>> approaches your table and
-	<<if $avery_mansion.fox.friend or $brownFoxRevealed and _gwylanLovePercent gte 65>>
+	<<if $avery_mansion.fox.friend or Memories.Gwylan.has("brownFoxRevealed") and _gwylanLovePercent gte 65>>
 		sits next to you,
 	<<else>>
 		sits opposite you,
 	<</if>>
 	already disguised.
 <</if>>
-<<set $daily.brownFox to true>>
+<<set $daily.gwylan.askedForBrownFox to true>>
 <br><br>
 
 <<if !_gwylanStatus.includes("wounded") and $brownFoxWoundedTimer>>
@@ -1474,7 +1485,7 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 	<span class="green"><<His>> stride is much more smooth, no longer strained.</span> <<He>> smiles at you. "I'm ready to get back into the thick of it, at last."
 <<elseif $brownFoxWoundedTimer and !$avery_mansion.fox.wounded_talk>>
 	<<set $avery_mansion.fox.wounded_talk to true>>
-	<<if $brownFoxCoverBlown>>
+	<<if Memories.Gwylan.has("brownFoxCoverBlown")>>
 		<<He>> doesn't look very happy to see you.
 	<<else>>
 		"Sorry for the delay. It's not as easy to move around since the High Elk stuck me."
@@ -1490,7 +1501,7 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Task
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is "success">>
 	<<set $avery_mansion.fox.progress++>>
 	<<switch $avery_mansion.fox.task>>
@@ -1572,18 +1583,16 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 			<</if>>
 			<br><br>
 
-			<<He>> lets out a long breath. "I hope their revenge was as sweet as the wolfbrew. Thank you for doing this for me. It won't help our end goal, but it will help me sleep at night." <<if $brownFoxRevealed>><<gyearning>><<else>><<note "+ ???" "forest-green">><</if>>
+			<<He>> lets out a long breath. "I hope their revenge was as sweet as the wolfbrew. Thank you for doing this for me. It won't help our end goal, but it will help me sleep at night." <<if Memories.Gwylan.has("brownFoxRevealed")>><<gyearning>><<else>><<note "+ ???" "forest-green">><</if>>
 			<<set $avery_mansion.fox.progress++>>
-			<<if $gwylanSeen>>
-				<<npcincr Gwylan dom 1>>
-				<<set $gwylanSeen.pushUnique("bf_harper")>>
-			<</if>>
+			<<npcincr Gwylan dom 1>>
+			<<run Memories.Gwylan.add("brownFoxHarperMixtureSwap")>>
 	<</switch>>
 	<br><br>
 	<<set $avery_mansion.fox.task to false>>
 	<<set $avery_mansion.fox.task_complete to false>>
 	<<set $avery_mansion.fox.task_detail to false>>
-	<<if $brownFoxRevealed and _gwylanStatus.includesAny("aroused", "lust", "dom")>>
+	<<if Memories.Gwylan.has("brownFoxRevealed") and _gwylanStatus.includesAny("aroused", "lust", "dom")>>
 		<<He>> reaches over and pats you on the head. "<<pcPetname "Gwylan" "good">>." You feel warm. <<trauma -1>><<ltrauma>>
 		<br><br>
 	<</if>>
@@ -1706,7 +1715,7 @@ Landry pulls out a flip phone, manually dials a number, lets it ring three times
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Dungeon
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $speech_attitude is "meek">>
 	"I found the vault. It's in a... dungeon. The entrance is hidden somewhere in Avery's study.
 <<elseif $speech_attitude is "bratty">>
@@ -1731,12 +1740,12 @@ It's locked by a keypad with a four-digit combination."
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Stones
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 "Take a look." You hold out the stones.
 <br><br>
 
 <<He>> stares down at them. After a moment, <<he>> grows a wide smile. "You've done a very good thing. The plan is set, and their ritual will backfire.
-With the right subterfuge, we can <span class="green">speed up the construction of the tower</span>, and get this whole ordeal over with sooner."
+With the right subterfuge, we can <span class="green">speed up the construction of the tower</span> and get this whole ordeal over with sooner."
 <br><br>
 
 <<He>> looks down. "I've heard stories. I can't imagine it's been easy living with Avery. You'll have your pound of flesh soon." <<He>> covers <<his>> mouth. "I'm sorry, that was a terrible choice of words."
@@ -1745,7 +1754,7 @@ With the right subterfuge, we can <span class="green">speed up the construction 
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Revealed
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $speech_attitude is "meek">>
 	"Is that you, Gwylan?"
 <<elseif $speech_attitude is "bratty">>
@@ -1758,12 +1767,12 @@ With the right subterfuge, we can <span class="green">speed up the construction 
 <<He>> stares at you for a moment, then giggles. "I thought you'd never catch on. What gave it away?"
 <br><br>
 
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	"I could practically feel it," you say. "I know your smell, too."
 	<br><br>
 
-	<<He>> blushes, and tries to suppress looking giddy with limited success. "Aww, aren't you a sweetheart."
-<<elseif $brownFoxWoundedHint>>
+	<<He>> blushes and tries to suppress looking giddy with limited success. "Aww, aren't you a sweetheart."
+<<elseif Memories.Gwylan.has("brownFoxWoundedHint")>>
 	"I saw the <<if _gwylanStatus.includes("wounded")>>bandages<<else>>scar<</if>> on your leg," you say. "It's a bit too much of a coincidence."
 	<br><br>
 
@@ -1777,12 +1786,12 @@ With the right subterfuge, we can <span class="green">speed up the construction 
 <<He>> leans back in <<his>> seat. "Regardless, that's not who I am right now. Keep it secret for me, would you, <<pcpetname "Gwylan">>?"
 <br><br>
 
-<<if $brownFoxCoverBlown>>
+<<if Memories.Gwylan.has("brownFoxCoverBlown")>>
 	You open your mouth to speak, but <<he>> interrupts you.
 	<<if _gwylanStatus.includes("cautious")>>
 		"Surely you don't want to blow my cover again. You'll owe me for that, dear. My leg still aches where the High Elk stabbed me."
 	<<else>>
-		"Surely you don't want to blow my cover again. My leg still aches where the High Elk stabbed me." <<He>> looks serious for only a moment, and starts smiling again. "It's alright. You've already more than made up for it."
+		"Surely you don't want to blow my cover again. My leg still aches where the High Elk stabbed me." <<He>> looks serious for only a moment, then starts smiling again. "It's alright. You've already more than made up for it."
 	<</if>>
 	<br><br>
 <</if>>
@@ -1790,7 +1799,7 @@ With the right subterfuge, we can <span class="green">speed up the construction 
 <<brownFoxOptions>>
 
 :: Pub Brown Fox Apologise
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 "Look, I'm sorry about—"
 <br><br>
 
@@ -1955,7 +1964,7 @@ You reach for the fake stones. Landry's smile falters as you touch them. "Be gen
 Landry smiles as <<he>> pulls out a flip phone and dials something into it. "Very nice work. Now we just need to wait for Avery to finish that building of <<nnpc_hers Avery>> on Elk Street. <<nnpc_He Avery>>'ll need the stones for the opening ceremony. When <<nnpc_he Avery>> can't produce them, <<nnpc_his Avery>> plans will blow up in <<nnpc_his Avery>> face."
 <br><br>
 
-<<He>> looks you over for a moment. "Would you mind showing the real ones to me?" You look around, and hold them out to Landry.
+<<He>> looks you over for a moment. "Would you mind showing the real ones to me?" You look around, then hold them out to Landry.
 <br><br>
 
 Landry just looks at the stones for a moment, transfixed as if in wonder. "To be honest," <<he>> says. "I didn't think you'd find them. I'll put in a good word for you." <<He>> smiles. "You've done a very good thing."
@@ -1983,7 +1992,7 @@ Landry hands the stones back to you. "The brown fox insisted that you should hol
 		"Your bomb went off," you say. "Like you wanted."
 	<</if>>
 	<br><br>
-	"So I hear," Landry says. "Avery and those friends of <<nnpc_his Avery>> will think twice before stirring up more trouble. I'm under no illusions, though. The war is far from over, but this is the first significant blow we've struck. I'm sorry about the unforeseen complications. You weren't meant to be that close when they went off."
+	"So I hear," Landry says. "Avery and those friends of <<nnpc_hers Avery>> will think twice before stirring up more trouble. I'm under no illusions, though. The war is far from over, but this is the first significant blow we've struck. I'm sorry about the unforeseen complications. You weren't meant to be that close when they went off."
 	<br><br>
 
 	<<He>> smiles. "You're a good kid. I don't think anyone else would have put their life on the line for someone like Avery. Not willingly, at least."
@@ -1997,7 +2006,7 @@ Landry hands the stones back to you. "The brown fox insisted that you should hol
 	<</if>>
 	<br><br>
 
-	"So I heard. You've done a good thing," Landry says. "Sorry, I left out some details. The less you knew, the safer you were. Those friends of <<nnpc_his Avery>> will be cowed, but I'm under no illusions. This war is far from over, but this is the first significant blow we've struck."
+	"So I heard. You've done a good thing," Landry says. "Sorry, I left out some details. The less you knew, the safer you were. Those friends of <<nnpc_hers Avery>> will be cowed, but I'm under no illusions. This war is far from over, but this is the first significant blow we've struck."
 	<br><br>
 
 	<<He>> pauses, but continues. "I'm sorry about the unforeseen complications. You weren't meant to be that close when they went off."
@@ -2137,9 +2146,9 @@ Landry leans forward. "You're already involved, and you're dangerously close to 
 
 :: Pub Avery Stones Fox End
 <<effects>><<summon_brown_fox 2>><<person2>>
-<<if $avery_mansion.fox.saved and !$avery_mansion.fox.end and !$brownFoxRevealed>>
+<<if $avery_mansion.fox.saved and !$avery_mansion.fox.end and !Memories.Gwylan.has("brownFoxRevealed")>>
 	<<if $speech_attitude is "meek">>
-		"What happened to our friend, the <<personsimple>> in the fox mask? I never saw <<him>> escape the fire."
+		"What happened to our friend, the <<personSimple>> in the fox mask? I never saw <<him>> escape the fire."
 	<<elseif $speech_attitude is "bratty">>
 		"Where's your masked accomplice? I had something I wanted to say to <<him>>, but I never saw <<him>> escape."
 	<<else>>
@@ -2147,7 +2156,7 @@ Landry leans forward. "You're already involved, and you're dangerously close to 
 	<</if>>
 <<else>>
 	<<if $speech_attitude is "meek">>
-		"What happened to your friend, the <<personsimple>> in the fox mask?"
+		"What happened to your friend, the <<personSimple>> in the fox mask?"
 	<<elseif $speech_attitude is "bratty">>
 		"Where's your masked accomplice?"
 	<<else>>
@@ -2205,7 +2214,7 @@ Landry leans forward. "You're already involved, and you're dangerously close to 
 <br>
 
 :: Pub Window Loft Ask
-<<effects>><<set $landry_loft_known to 1>>
+<<effects>><<run Memories.Landry.add("pcAskedForLoftWorkers")>>
 You tell Landry about the loft at the orphanage, and your plan to build a bay window there.
 <br><br>
 "A good place for secrets," Landry muses. "Alright." <<He>> nods, and picks up <<his>> phone.

@@ -1,6 +1,6 @@
 :: Forest Shop Entrance
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
-<<specialClothesRefresh>><<run statusCheck("Gwylan")>>
+<<specialClothesRefresh>>
 <<if $enteringForestShop>>
 	<<set _justEntered to true>>
 	<<unset $enteringForestShop>>
@@ -9,34 +9,34 @@
 	<<set _enteredTogether to true>>
 	<<unset $enteringForestShopTogether>>
 <</if>>
-<<set _shopEvent to (!$robin_in_forest_shop and !$daily.gwylan.eventShop and !Time.isBloodMoon() and ["garden", "shop"].includes(gwylanSchedule()) and C.npc.Gwylan.state is "active")>>
+<<set _shopEvent to (!$robin.outings.inForestShop and !$daily.gwylan.eventShop and !Time.isBloodMoon() and ["garden", "shop"].includes(gwylanSchedule()) and C.npc.Gwylan.state is "active")>>
 
-<<if $forest_shop_intro isnot 1>>
+<<if !Memories.Gwylan.has("forestShopIntro")>>
 	<<set $daily.gwylan.eventShop to true>>
 	<<include "Forest Shop Intro">>
 <<elseif _justEntered and _shopEvent and _gwylanStatus.includes("reunion")>>
-	<<set $daily.gwylan.eventShop to true>><<unset $gwylanSteal>>
+	<<set $daily.gwylan.eventShop to true>><<unset $gwylan.steal>>
 	<<include "Forest Shop Reunion">>
-<<elseif _justEntered and !$robin_in_forest_shop and _gwylanStatus.includes("aurigaScarConfront")>>
+<<elseif _justEntered and !$robin.outings.inForestShop and _gwylanStatus.includes("aurigaScarConfront")>>
 	<<set $daily.gwylan.eventShop to true>>
 	<<include "Forest Shop Nowhere">>
 	/* ToDo: Gwylan bad end - walking into the shop after escaping  */
-<<elseif _justEntered and _shopEvent and $dissociation gte 1 and !$weekly.gwylanTrauma>>
-	<<set $daily.gwylan.eventShop to true>><<set $weekly.gwylanTrauma to true>>
+<<elseif _justEntered and _shopEvent and $dissociation gte 1 and !$weekly.gwylan.trauma>>
+	<<set $daily.gwylan.eventShop to true>><<set $weekly.gwylan.trauma to true>>
 	<<include "Forest Shop Trauma">>
-<<elseif _justEntered and !$robin_in_forest_shop and $gwylanSteal and !Time.isBloodMoon()>>
-	<<set $daily.gwylan.eventShop to true>><<unset $gwylanSteal>>
+<<elseif _justEntered and !$robin.outings.inForestShop and $gwylan.steal and !Time.isBloodMoon()>>
+	<<set $daily.gwylan.eventShop to true>><<unset $gwylan.steal>>
 	<<include "Forest Shop Thief">>
-<<elseif _justEntered and _shopEvent and _gwylanLovePercent gte 10 and !$gwylanSeen.includes("intruder")>>
+<<elseif _justEntered and _shopEvent and _gwylanLovePercent gte 10 and !Memories.Gwylan.has("intruder")>>
 	<<set $daily.gwylan.eventShop to true>>
 	<<include "Forest Shop Intruder">>
-<<elseif _justEntered and _shopEvent and _gwylanLovePercent gte 75 and C.npc.Gwylan.dom gte 120 and $hypnosis_traits.devotion gte 3 and $gwylanSeen.includesAll("partners", "hypnosis_deepest", "petplay") and !$gwylanSeen.includes("familiar_collar")>>
+<<elseif _justEntered and _shopEvent and _gwylanLovePercent gte 75 and C.npc.Gwylan.dom gte 120 and $hypnosis_traits.devotion gte 3 and Memories.Gwylan.hasAll("loveInterest", "hypnosisDeepest", "petplay") and !Memories.Gwylan.has("familiarCollar")>>
 	<<set $daily.gwylan.eventShop to true>>
 	<<include "Forest Shop Familiar Collar">>
 <<elseif _justEntered and $whitney_familiar_seen is 1 and !["dungeon", "pillory"].includes(C.npc.Whitney.state) and C.npc.Whitney.init is 1 and $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1>>
 	<<set $daily.gwylan.eventShop to true>>
 	<<include "Forest Shop Familiar Whitney">>
-<<elseif _justEntered and !$gwylan.timer.randomOrgasm and $hypnosis_traits.devotion and ($arousal gte 10000 or $gwylanSeen.includes("ritual_beast") and random(1, 40) is 1)>>
+<<elseif _justEntered and !$gwylan.timer.randomOrgasm and $hypnosis_traits.devotion and ($arousal gte 10000 or Memories.Gwylan.has("ritualBeast") and random(1, 40) is 1)>>
 	<<set $gwylan.timer.randomOrgasm to new DateTime(Time.date).addDays(14).timeStamp>>
 	<<include "Forest Shop Mystery Orgasm">>
 <<else>>
@@ -54,13 +54,13 @@
 		<<pregnancyPassout "forestShop">>
 	<<else>>
 
-		<<if _gwylanLovePercent gte 40 and !$gwylan.punishment and !$gwylan.taken and !$gwylan.timer.wrap and (pcAreArmsBound("any") or $feetuse is "bound")>>
+		<<if _gwylanLovePercent gte 40 and !$gwylan.annoyed and !$gwylan.taken and !$gwylan.timer.wrap and (pcAreArmsBound("any") or $feetuse is "bound")>>
 			Your bindings catch on <<print either("a loose shelf", "a clothes hanger", "a low-hanging branch", "some unpleasantly sticky vines")>>. You try to pull away, and <span class="green">your bindings fall to tatters at your feet.</span>
 			<<unbind>>
 			<br><br>
 		<</if>>
 
-		<<if !$robin_in_forest_shop and (gwylanSchedule() isnot "shop" or $daily.gwylan.noTalk)>>
+		<<if !$robin.outings.inForestShop and (gwylanSchedule() isnot "shop" or $daily.gwylan.noTalk)>>
 			<<if Weather.precipitation === "rain">>
 				The shop is silent, save for the gentle rhythm of the rain.
 			<<else>>
@@ -73,7 +73,7 @@
 					Gwylan doesn't seem to be here.
 				<</if>>
 			<<else>>
-				<<if $gwylanSeen.includes("fox_plushie_gwylan")>>
+				<<if Memories.Gwylan.has("foxPlushieGwylan")>>
 					A small sign hangs from the neck of a large fox plushie sitting on a counter.<br>
 					It reads
 				<<else>>
@@ -88,23 +88,23 @@
 				<</if>>
 			<</if>>
 		<<else>>
-			<<if $robin_in_forest_shop>>
+			<<if $robin.outings.inForestShop>>
 				Robin is busy admiring the costumes.
 				<br>
-				<<if !$halloween_robin_costume or $halloween_robin_costume is "ghost">>
+				<<if !$robin.halloween.costumeWorn or $robin.halloween.costumeWorn is "ghost">>
 					<<socialiseicon>><<link [[Talk to Robin|Robin Forest Costume Intro]]>><</link>>
 				<</if>>
-			<<elseif _snoopEvent and _gwylanLovePercent gte 20 and $gwylanSeen.includesAll("intruder", "clothes_intro") and !$gwylanSeen.includes("hat_found")>>
+			<<elseif _snoopEvent and _gwylanLovePercent gte 20 and Memories.Gwylan.hasAll("intruder", "clothesTalkIntro") and !Memories.Gwylan.has("hatFound")>>
 				<<set $gwylan.timer.eventShopEnd to new DateTime(Time.date).addHours(3).timeStamp>>
 				The shop is silent, and you see no sign of Gwylan anywhere. <span class="purple">It's a little darker than usual, too.</span>
 				<br>
 				<<investigateicon>><<link [[Try to find Gwylan|Forest Shop Hat]]>><</link>>
-			<<elseif _snoopEvent and _gwylanLovePercent gte 30 and $gwylanSeen.includes("hat_found") and !$gwylanSeen.includes("lights") and $gwylan.progress gte 3 and $gwylan.requestCount gte 2>>
+			<<elseif _snoopEvent and _gwylanLovePercent gte 30 and Memories.Gwylan.has("hatFound") and !Memories.Gwylan.has("gardenDoor") and $gwylan.progress gte 3 and $gwylan.requestCount gte 2>>
 				<<set $gwylan.timer.eventShopEnd to new DateTime(Time.date).addHours(2).timeStamp>>
 				The shop is silent, and you see no sign of Gwylan. <span class="purple">It's darker than usual.</span>
 				<br>
 				<<investigateicon>><<link [[Try to find Gwylan again|Forest Shop Lights]]>><</link>>
-			<<elseif _snoopEvent and _gwylanLovePercent gte 40 and $gwylanSeen.includes("lights") and !$gwylanSeen.includesAny("caught", "caught_no_lewd") and $gwylanTalked.length gte 10 and $gwylan.progress gte 6 and !(["clothing"].includes($gwylan.request.event) && gwylanRequestMet())>>
+			<<elseif _snoopEvent and _gwylanLovePercent gte 40 and Memories.Gwylan.has("gardenDoor") and !Memories.Gwylan.hasAny("ritualCaught", "ritualCaughtNoLewd") and $gwylan.clothesTalkedAbout.length gte 10 and $gwylan.progress gte 6 and !(["clothing"].includes($gwylan.request.event) && gwylanRequestMet())>>
 				<<set $gwylan.timer.eventShopEnd to new DateTime(Time.date).addHours(2).timeStamp>>
 				The shop is silent, and you see no sign of Gwylan. <span class="purple">It's darker than usual.</span>
 				<br>
@@ -118,6 +118,19 @@
 				<</if>>
 				<br>
 				<<socialiseicon>><<link [[Look for Gwylan|Gwylan Talk Shop]]>><</link>>
+				<<if gwylanSchedule() is "shop" and !$daily.gwylan.noTalk and !Time.isBloodMoon()
+				and $avery_fate and !$saved_orphanage_picture and !Memories.Gwylan.has("orphanagePhoto")
+				and !(["ascended", "saved"].includes($avery_fate) and $avery_mansion.folder gte 1)
+				and ($avery_mansion_robin is 2 or ["fallen", "kicked"].includes($avery_fate))>>
+					<br>
+					<<if $saved_orphanage_picture is 0>>
+						<span class="blue">A photo is pinned high on a shelf.</span> It looks familiar.
+					<<else>>
+						<span class="blue">A photo is pinned high on a shelf.</span> You think you can make out the orphanage in it.
+					<</if>>
+					<br>
+					<<orphanagePhotoIcon>><<link [[Examine it|Forest Shop Photo]]>><</link>>
+				<</if>>
 			<</if>>
 		<</if>>
 		<br>
@@ -125,8 +138,8 @@
 		<<icon "clothing-shop.png">><<link [[Browse clothes|Forest Shop]]>><</link>>
 		<br>
 
-		<<if $gwylanSeen.includes("lights")>>
-			<<if !$gwylanSeen.includes("sample")>>
+		<<if Memories.Gwylan.has("gardenDoor")>>
+			<<if !Memories.Gwylan.has("sample")>>
 				Some strips of decorated cloth hang from a line of rope.
 				<br>
 				<<investigateicon>><<link [[Examine them|Forest Shop Charms]]>><</link>>
@@ -143,7 +156,7 @@
 			<</if>>
 		<</if>>
 
-		<<if !$robin_in_forest_shop and $gwylanSeen.includes("doggy_bed")>>
+		<<if !$robin.outings.inForestShop and Memories.Gwylan.has("petBedIntro")>>
 			<<if !$gwylan.timer.petBed>>
 				<<bedicon "gwylanpet">><span class="purple">You can't find <<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1>>your pet bed<<else>>the bed Gwylan left out for you<</if>>.</span>
 			<<else>>
@@ -153,7 +166,7 @@
 			<br>
 		<</if>>
 
-		<<if $christmas_gift_robin is undefined and $christmas is 1 and C.npc.Robin.init is 1>>
+		<<if $robin.christmas.giftFromPc is undefined and $christmas is 1 and C.npc.Robin.init is 1>>
 			<<if isLoveInterest("Robin")>><<gifticon "love">><<else>><<gifticon "christmas">><</if>><<link [[Find a gift for Robin (0:10)|Forest Christmas Robin]]>><<pass 10>><</link>>
 			<br>
 		<</if>>
@@ -167,7 +180,7 @@
 		<</if>>
 
 		<br>
-		<<if $robin_in_forest_shop>>
+		<<if $robin.outings.inForestShop>>
 			<<getouticon>><<link [[Leave with Robin (0:10)|Robin Forest Shop Home]]>><<pass 10>><<endevent>><</link>>
 		<<else>>
 			<<getouticon>><<link [[Leave the shop|Forest]]>><<endevent>><<set $eventskip to 1>><<set $forest to 0>><</link>>
@@ -189,7 +202,7 @@
 :: Forest Shop Locked
 <<set $location to "forest_shop">><<effects>>
 
-<<if $yearningLetter is 2 and C.npc.Gwylan.state is "scorned" and !isGwylanAbsent()>>
+<<if $gwylan.yearningLetter is "seen" and C.npc.Gwylan.state is "scorned" and !isGwylanAbsent()>>
 	You raise your hand to the door. It creaks open. You didn't hear it unlock.
 	<br><br>
 
@@ -212,7 +225,7 @@
 
 :: Forest Shop Knock
 <<effects>>
-<<if $daily.gwylan.locked or $forest_shop_intro isnot 1 or C.npc.Gwylan.state is "scorned" or isGwylanAbsent()>>
+<<if $daily.gwylan.shopLocked or !Memories.Gwylan.has("forestShopIntro") or C.npc.Gwylan.state is "scorned" or isGwylanAbsent()>>
 	You knock on the door. There's no answer.
 	<br><br>
 
@@ -222,11 +235,11 @@
 	<</if>>
 	<<link [[Leave|Forest]]>><<endevent>><<set $eventskip to 1>><</link>>
 	<br>
-<<elseif Time.isBloodMoon() and C.npc.Gwylan.love gte 10 and !$gwylanSteal>>
+<<elseif Time.isBloodMoon() and C.npc.Gwylan.love gte 10 and !$gwylan.steal>>
 	You knock on the door.
-	<<if $wraith?.hunt>>
+	<<if $ivoryWraith.hunt.progress>>
 		<<set $gwylan.timer.bloodKnock to new DateTime(Time.date).addDays(1).timeStamp>>
-		Something in the building shudders, and you hear multiple additional locks clicking into place. <span class="red">You feel whatever's hunting you draw closer.</span> <<set $wraith.hunt++>><<set $foresthunt++>>
+		Something in the building shudders, and you hear multiple additional locks clicking into place. <span class="red">You feel whatever's hunting you draw closer.</span> <<set $ivoryWraith.hunt.progress++>><<set $foresthunt++>>
 		You hope Gwylan heard you, <span class="blue"><<nnpc_he "Gwylan">> might at least come looking for you if you get caught</span>.
 		<br><br>
 
@@ -236,7 +249,7 @@
 		After a moment of silence, you hear Gwylan's voice. "Enter." <span class="blue"><<nnpc_He "Gwylan">> sounds strangely monotone.</span> You hear multiple locks click, and the door's handle twists to let you in.
 		<br><br>
 
-		<<if $gwylanSeen.includes("bloodmoon")>>
+		<<if Memories.Gwylan.has("bloodMoon")>>
 			<<link [[Next|Forest Shop Entrance]]>><<endevent>><<set $enteringForestShop to true>><</link>>
 		<<else>>
 			<<link [[Next|Forest Shop Blood]]>><</link>>
@@ -285,7 +298,7 @@ There's still no response.
 
 :: Forest Shop Blood
 <<set $outside to 0>><<set $location to "forest_shop">><<effects>>
-<<set $gwylanSeen.pushUnique("bloodmoon")>><<set $gwylan.timer.bloodVisit to new DateTime(Time.date).addDays(1).timeStamp>>
+<<run Memories.Gwylan.add("bloodMoon")>><<set $gwylan.timer.bloodVisit to new DateTime(Time.date).addDays(1).timeStamp>>
 <<npc Gwylan 1>><<person1>>
 
 You enter, and the door slowly closes itself behind you. <span class="red">You can't see Gwylan anywhere.</span>
@@ -306,14 +319,14 @@ You hear rapid footsteps from the rear of the shop. Gwylan runs into view, holdi
 <!-- Events that can happen on shop entrance -->
 :: Forest Shop Intro
 /* included, no effects */
-<<npc Gwylan>><<person1>><<run statusCheck("Gwylan")>>
+<<npc Gwylan>><<person1>>
 You enter the strange building. The interior is dark and crowded by tall shelves, holding all manner of items.
 <br><br>
 
 <<if _enteredTogether>>
 	Gwylan lets go of your hand and gestures around <<him>>.
 <<else>>
-	The quiet is broken by a scraping, then a thud. A mousy <<personsimple>> holding a stepladder appears at the end of the closest aisle.
+	The quiet is broken by a scraping, then a thud. A mousy <<personSimple>> holding a stepladder appears at the end of the closest aisle.
 	<<if _gwylanStatus.includes("met")>>
 		It's Gwylan.
 		<br><br>
@@ -334,7 +347,7 @@ You enter the strange building. The interior is dark and crowded by tall shelves
 <</if>>
 <br><br>
 
-<<if $gwylan_rescue is 1 and $gwylanRescue.failed>>
+<<if Memories.Gwylan.has("forestRescue") and $gwylan.rescue.failed>>
 	<<gwylanRescueApology "shop" "intro">>
 	<br><br>
 
@@ -360,14 +373,14 @@ You enter the strange building. The interior is dark and crowded by tall shelves
 	<<He>> seems to remember something. "I'm actually just about to leave, but don't worry, the shop can take care of itself. Just leave exact change on the second counter on the left." With that, <<he>> grabs an oversized hat from a spindly stand, hangs up <<his>> apron in the same spot, and darts out the door behind you.
 	<br><br>
 <</if>>
-<<set $forest_shop_intro to 1>>
+<<run Memories.Gwylan.add("forestShopIntro")>>
 
 <<link [[Next|Forest Shop Entrance]]>><<endevent>><</link>>
 <br>
 
 :: Forest Shop Thief
 /* included, no effects */
-<<npc Gwylan>><<person1>><<run statusCheck("Gwylan")>>
+<<npc Gwylan>><<person1>>
 <<outfitChecks>>
 <<if _shirtless and _bottomless>>
 	<<set _startedNaked to true>>
@@ -380,7 +393,7 @@ You enter the strange building. The interior is dark and crowded by tall shelves
 		<<top>> <<is _top>>
 	<</if>>
 	caught on the doorhook.
-	<<if $gwylanSeen.includes("steal_again")>>
+	<<if Memories.Gwylan.has("stealAgain")>>
 		Knowing what's about to happen, you try to grab onto something to steady yourself, but your balance is further thrown off as you trip over a ?gwylanItem.
 	<</if>>
 <</if>>
@@ -621,12 +634,12 @@ You stumble.
 <</if>>
 <<outfitChecks>>
 
-<<if $gwylanSeen.includes("steal_first") and _fullyNaked and !$gwylan.timer.wrap or _startedNaked>>
+<<if Memories.Gwylan.has("stealFirst") and _fullyNaked and !$gwylan.timer.wrap or _startedNaked>>
 	Another wardrobe yawns open, and you fall in.
 	<<if gwylanSchedule() is "shop">>
 		<<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
 		You look up to see Gwylan at the end of an aisle, looking right at you.
-		<<if $gwylanSeen.includes("partners")>>
+		<<if Memories.Gwylan.has("loveInterest")>>
 			<<He>> blows a kiss and waves as the doors of the wardrobe slam shut.
 		<<else>>
 			<<He>> smiles and waves as the doors of the wardrobe slam shut.
@@ -645,15 +658,15 @@ You stumble.
 	The wooden floor creaks as if mocking you with each tortured, clumsy step you take.
 	<<if gwylanSchedule() is "shop">>
 		<<set $gwylan.timer.lastSeen to Time.date.timeStamp>>
-		<<if !$gwylanSeen.includes("steal_first")>>
-			<<set $gwylanSeen.pushUnique("steal_first")>>
+		<<if !Memories.Gwylan.has("stealFirst")>>
+			<<run Memories.Gwylan.add("stealFirst")>>
 			Gwylan claps as you <<if _strippedAmount gte 4>>finally <</if>>end up right in front of <<him>> at the counter, <<if _fullyNaked>>now stark-naked<<else>>sore and humiliated<</if>>.
 			"What a dance! I've never seen someone lose a fight with a building so gracefully." <<He>> gives you a sweet smile, which slowly turns into a serious glare. <<He>> points behind you, at the entrance. There's a ladder at the door. You must have walked right under it.
 			<br><br>
 
 			"Bad luck, I suppose. Thieves with bad luck won't be thieves for long." <<He>> puts a finger under your chin. "Might as well buy some new clothes while you're here!" <<He>> returns to a sweet smile as <<he>> claps once more.
 		<<else>>
-			<<set $gwylanSeen.pushUnique("steal_again")>>
+			<<run Memories.Gwylan.add("stealAgain")>>
 			Gwylan claps as you finally end up right in front of <<him>> at the counter, <<if _fullyNaked>>now stark-naked<<else>>sore and humiliated<</if>> once again.
 			"You make bad luck look so beautiful."
 			<<if Time.monthDay is 13 and Time.weekDay is 6>>
@@ -683,7 +696,7 @@ You stumble.
 :: Forest Shop Trauma
 /* included, no effects */
 <<npc Gwylan>><<person1>>
-<<if $gwylanRescue?.failed>>
+<<if $gwylan.rescue?.failed>>
 	<<gwylanRescueApology "shop">>
 	<<He>> walks up to you, and <<his>> normally bright smile sullens after getting a closer look at you.
 <<else>>
@@ -714,11 +727,11 @@ This place is no better than outside. You back yourself against the door. Your e
 <br>
 
 :: Forest Shop Trauma 2
-<<effects>><<run statusCheck("Gwylan")>><<set $gwylanSeen.pushUnique("trauma")>>
+<<effects>><<run Memories.Gwylan.add("trauma")>>
 <<if $phase is 0>>
 	<<canvas-model-override "mouth" "chew">>
-	<<if !$gwylanSeen.includes("trauma_eat")>>
-		<<set $gwylanSeen.pushUnique("trauma_eat")>>
+	<<if !Memories.Gwylan.has("traumaEat")>>
+		<<run Memories.Gwylan.add("traumaEat")>>
 		You walk with slow steps over to the plate. You haven't seen these types of fruits before. Carefully, you pick one up and take a small bite. You feel a pleasant warmth and your muscles relax. They seem safe to eat. <<stress -6>><<trauma -12>><<lstress>><<lltrauma>>
 	<<else>>
 		You walk with slow steps over to the plate. Carefully, you pick one up and take a small bite. You feel a pleasant warmth and your muscles relax. <<stress -6>><<trauma -12>><<lstress>><<lltrauma>>
@@ -799,14 +812,14 @@ Your head is in <<his>> lap.
 <br>
 <<link [[Go back to sleep|Forest Shop Trauma 5]]>><<npcincr Gwylan lust 2>><<set $phase to 1>><</link>><<glust>><<gwylanHypnoNote>>
 <br>
-<<if !$gwylanSeen.includes("trauma_love")>>
+<<if !Memories.Gwylan.has("traumaLove")>>
 	<<link [[Get angry|Forest Shop Trauma 5]]>><<npcincr Gwylan lust -2>><<set $phase to 2>><</link>><<llust>>
 	<br>
 <</if>>
 
 :: Forest Shop Trauma 5
-<<effects>><<run statusCheck("Gwylan")>>
-<<set $gwylanSeen.pushUnique("trauma_love")>>
+<<effects>>
+<<run Memories.Gwylan.add("traumaLove")>>
 <<if $phase is 0>>
 	You nod your head wordlessly. You really do feel better. You can't remember why you were so upset.
 	<br><br>
@@ -814,7 +827,7 @@ Your head is in <<his>> lap.
 	Gwylan lets you up. "Sorry, I can't give you more, those fruits don't grow on tr—" <<He>> pauses. "They're not easy to grow."
 	<br><br>
 
-	<<if $gwylanSeen.includes("romance")>>
+	<<if Memories.Gwylan.has("romance")>>
 		<<He>> sadly smiles. "To love someone is not to rescue them, but to stand ready when they dare to rescue themselves."
 		<<He>> leans in and kisses you. <<gwylanKiss 0>>
 		<br><br>
@@ -843,6 +856,9 @@ Your head is in <<his>> lap.
 	<</if>>
 	After about five minutes, you get up. <<stress -6>><<lstress>>
 	<br><br>
+	<<silently>>
+		<<gwylanHypnosis "devotion" 2>>
+	<</silently>>
 
 	<<if $hypnosis_traits.devotion and (!$hypnosis_traits.slumber or $hypnosisTimers.slumber?.time lt Math.floor($hypnosisTimers.slumber.max / 2))>>
 		<span class="witchbloom">You immediately yearn to return to <<his>> lap and sink back into the blissful slumber.</span>
@@ -853,7 +869,7 @@ Your head is in <<his>> lap.
 	"Sorry, I can't give you more, those fruits don't grow on tr—" <<He>> pauses. "They're not easy to grow."
 	<br><br>
 
-	<<if $gwylanSeen.includes("romance")>>
+	<<if Memories.Gwylan.has("romance")>>
 		<<He>> sadly smiles. "To love someone is not to rescue them, but to stand ready when they dare to rescue themselves."
 		<<He>> leans in and kisses you. <<gwylanKiss 0>>
 		<br><br>
@@ -896,7 +912,7 @@ Your head is in <<his>> lap.
 
 :: Forest Shop Intruder
 /* included, no effects */
-<<set $gwylanSeen.pushUnique("intruder")>>
+<<run Memories.Gwylan.add("intruder")>>
 <<npc Gwylan>><<beastPARTNERinit 1 wolf 0>>
 As you move to open the forest shop's door, it's flung open from the inside. A dark, fuzzy shape barrels into you as it flees the shop, knocking you to the ground. <<gpain>><<pain 3>>
 <br><br>
@@ -921,7 +937,7 @@ I need to remember to leave some wolfshrooms out." <<He>> collects <<himself>>, 
 
 :: Forest Shop Hat
 <<effects>>
-<<set $daily.gwylan.eventShop to true>><<set $gwylanSeen.pushUnique("hat_found")>>
+<<set $daily.gwylan.eventShop to true>><<run Memories.Gwylan.add("hatFound")>>
 <<npc Gwylan>><<person1>>
 
 As you walk around, it becomes apparent that the shop isn't the same as the last time you were here. None of the shelves are in the same place. You quickly notice that there doesn't seem to be any clothing in this section, despite the abundance of wooden mannequins.
@@ -936,7 +952,7 @@ You spend more time wandering, until you start to feel lost. You call out to the
 <br>
 
 :: Forest Shop Hat 2
-<<effects>><<run statusCheck("Gwylan")>><<set _tf to checkTFparts()>>
+<<effects>><<set _tf to checkTFparts()>>
 <<if $phase is 1>>
 	You continue looking. You're unable to recognise what's on most of the shelves, but your eyes eventually fix on something unusual.
 <<else>>
@@ -977,7 +993,7 @@ Gwylan leads you around, showing you how to get back to the main section of the 
 :: Forest Shop Lights
 <<effects>>
 
-<<set $daily.gwylan.eventShop to true>><<set $gwylanSeen.pushUnique("lights")>>
+<<set $daily.gwylan.eventShop to true>><<run Memories.Gwylan.add("gardenDoor")>>
 You wander around the shop again, looking for Gwylan or anything of interest. Everything on the shelves seems completely mundane to you, and you pass them by without thinking about it. You can't remember a single thing you see for more than a few seconds.
 <br><br>
 
@@ -1119,7 +1135,7 @@ You're close enough to hear Gwylan whispering, and a faint hum bounces off the w
 This must lead back outside.
 <br><br>
 
-You slowly approach the frame, and peek around the corner.
+You slowly approach the frame and peek around the corner.
 <br><br>
 
 <<if $world_corruption_soft gte 25 and beastSexEnabledForType("wolf")>>
@@ -1130,10 +1146,10 @@ You slowly approach the frame, and peek around the corner.
 <br>
 
 :: Forest Shop Caught No Lewd
-<<set $location to "forest_shop_garden">><<effects>><<run statusCheck("Gwylan")>><<set _tf to checkTFparts()>>
-<<set $gwylanSeen.pushUnique("caught_no_lewd")>><<set $gwylanSeen.pushUnique("garden_seen")>>
+<<set $location to "forest_shop_garden">><<effects>><<set _tf to checkTFparts()>>
+<<run Memories.Gwylan.add("ritualCaughtNoLewd")>><<run Memories.Gwylan.add("gardenFound")>>
 
-<<if $gwylanSeen.includes("garden")>>
+<<if Memories.Gwylan.has("gardenSeen")>>
 	You're in Gwylan's garden. You weren't allowed to see the way here before.
 	<br><br>
 
@@ -1145,7 +1161,7 @@ You slowly approach the frame, and peek around the corner.
 
 	Nearby, there's a wooden bath filled with steaming water. You also
 <<else>>
-	<<set $gwylanSeen.pushUnique("garden")>>
+	<<run Memories.Gwylan.add("gardenSeen")>>
 	A large expanse of square stone tiles stretch along the ground, connecting patches of grass and raised sections filled with dirt, flowers and herbs.
 	Surrounding it all is an impressive weaving of crossed wooden stakes at least eight feet high, with gaps just large enough to allow vines to grab and climb through, shielding the whole area from prying outside eyes.
 	It's an enclosed garden.
@@ -1161,8 +1177,8 @@ You slowly approach the frame, and peek around the corner.
 	Nearby, there's a wooden bath filled with steaming water. More interestingly, however, you
 <</if>>
 see Gwylan standing in front of it with <<his>> back to you. <<Hes>> wearing a silk robe and <<his>> large witch hat.
-<<if !$gwylanSeen.includes("hat_colour") and $awarelevel gte 1 and !_gwylanTF.known>>
-	<<set $gwylanSeen.pushUnique("hat_colour")>>
+<<if !Memories.Gwylan.has("hatEarColour") and $awarelevel gte 1 and !_gwylanTF.known>>
+	<<run Memories.Gwylan.add("hatEarColour")>>
 	In this light, you notice just how well the fake ears on the hat match <<his>> hair colour.
 <</if>>
 <br><br>
@@ -1175,7 +1191,7 @@ see Gwylan standing in front of it with <<his>> back to you. <<Hes>> wearing a s
 		Your hair stands on end instinctively.
 	<</if>>
 	<<if _gwylanTF.tail is "visible">>
-		<<set $gwylanSeen.pushUnique("gwylan_tail")>>
+		<<run Memories.Gwylan.add("gwylanTailSeen")>>
 		As you look closer, you realise it's a fake one. However, just as the thought crosses your mind, <span class="pink">it moves from side to side on its own</span>.
 	<<else>>
 		However, as you look closer, it quickly becomes apparent that it's fake.
@@ -1218,7 +1234,7 @@ You wait there for a moment, frozen. You await the sound of footsteps, or for <<
 You notice that the front of <<his>> robe is loose and open near the bottom, exposing <<his>> stomach. There's something on it. A tattoo, or perhaps several. The central design is a triangle composed of three interwoven loops. Around it are various esoteric symbols continuing off of each other, bound by jagged roots and vines.
 <br><br>
 
-<<He>> squeezes out a soapy sponge over the <<beasttype 1>>'s head, and starts to scrub down <<bhis 1>> fur.
+<<He>> squeezes out a soapy sponge over the <<beasttype 1>>'s head and starts to scrub down <<bhis 1>> fur.
 <br><br>
 
 <<link [[Reveal yourself and ask Gwylan what <<hes>> doing|Forest Shop Caught No Lewd 3]]>><<set $phase to 1>><</link>>
@@ -1227,7 +1243,7 @@ You notice that the front of <<his>> robe is loose and open near the bottom, exp
 <br>
 
 :: Forest Shop Caught No Lewd 3
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $phase is 1>>
 	You step out from your hiding place. "Hey, wh—"
@@ -1255,7 +1271,7 @@ The <<beasttype 1>> stands and growls at you as the green glow around <<bhis 1>>
 <br>
 
 :: Forest Shop Caught No Lewd 4
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $phase is 1>>
 	You approach the tub and slowly put your hands on the <<beasttype 1>>.
@@ -1265,7 +1281,7 @@ The <<beasttype 1>> stands and growls at you as the green glow around <<bhis 1>>
 		<<if _gwylanStatus.includes("cautious")>>
 			Gwylan looks hesitant, but sighs and hands you a sponge, seeming impressed at your gentleness.
 		<<else>>
-			Gwylan looks impressed, and hands you a sponge.
+			Gwylan looks impressed and hands you a sponge.
 		<</if>>
 		The two of you scrub the <<beasttype 1>> down together. <<npcincr Gwylan dom 1>><<npcincr Gwylan lust 2>><<glust>><<gyearning>>
 	<<else>>
@@ -1313,7 +1329,7 @@ It makes beasts more aggressive, seeking out human prey when they otherwise woul
 <br>
 
 :: Forest Shop Caught No Lewd 5
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if _gwylanStatus.includes("cautious")>>
 	<<if $auriga_scar gte 1>>
@@ -1323,7 +1339,7 @@ It makes beasts more aggressive, seeking out human prey when they otherwise woul
 	<</if>>
 	I hope you can forgive my caution around you."
 	<br><br>
-<<elseif $gwylanTalked.includes("temple_confessor")>>
+<<elseif $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 	<<He>> smiles. "This might all look familiar to you, <i>confessor</i>. Cleansing the forest often requires... <span class="lewd">release</span>. I hope you don't find me too heretical for using your methods."
 	<br><br>
 <</if>>
@@ -1413,9 +1429,9 @@ Despite appearing close to your age, Gwylan's tone makes you feel like a child b
 <br>
 
 :: Forest Shop Caught 2
-<<set $location to "forest_shop_garden">><<effects>><<set _tf to checkTFparts()>><<run statusCheck("Gwylan")>>
+<<set $location to "forest_shop_garden">><<effects>><<set _tf to checkTFparts()>>
 
-<<if $gwylanSeen.includes("garden")>>
+<<if Memories.Gwylan.has("gardenSeen")>>
 	You're in Gwylan's garden. You weren't allowed to see the way here before.
 	<br><br>
 
@@ -1427,7 +1443,7 @@ Despite appearing close to your age, Gwylan's tone makes you feel like a child b
 
 	You
 <<else>>
-	<<set $gwylanSeen.pushUnique("garden")>>
+	<<run Memories.Gwylan.add("gardenSeen")>>
 	A large expanse of square stone tiles stretch along the ground, connecting patches of grass and raised sections filled with dirt, flowers and herbs.
 	Surrounding it all is an impressive weaving of crossed wooden stakes at least eight feet high, with gaps just large enough to allow vines to grab and climb through, shielding the whole area from prying outside eyes.
 	It's an enclosed garden.
@@ -1443,8 +1459,8 @@ Despite appearing close to your age, Gwylan's tone makes you feel like a child b
 	More interestingly, however, you
 <</if>>
 see Gwylan standing in front of it with <<his>> back to you, <span class="pink">entirely naked</span> save for <<his>> large witch hat.
-<<if !$gwylanSeen.includes("hat_colour") and $awarelevel gte 1 and !_gwylanTF.known>>
-	<<set $gwylanSeen.pushUnique("hat_colour")>>
+<<if !Memories.Gwylan.has("hatEarColour") and $awarelevel gte 1 and !_gwylanTF.known>>
+	<<run Memories.Gwylan.add("hatEarColour")>>
 	In this light, you notice just how well the fake ears on the hat match <<his>> hair colour.
 <</if>>
 <<if _gwylanTF.tail isnot "revealed">>
@@ -1457,7 +1473,7 @@ see Gwylan standing in front of it with <<his>> back to you, <span class="pink">
 		Your hair stands on end instinctively.
 	<</if>>
 	<<if _gwylanTF.tail is "visible" and C.npc.Gwylan.penis is "none" and $settings.analEnabled>>
-		<<set $gwylanSeen.pushUnique("gwylan_tail")>>
+		<<run Memories.Gwylan.add("gwylanTailSeen")>>
 		As you look closer, you realise it's a fake one. <span class="lewd">It must be attached to a buttplug</span>.
 		However, just as the thought crosses your mind, <span class="lewd">it moves from side to side on its own</span>.
 	<<elseif $awarelevel gte 1 and C.npc.Gwylan.penis is "none" and $settings.analEnabled>>
@@ -1467,7 +1483,7 @@ see Gwylan standing in front of it with <<his>> back to you, <span class="pink">
 	<</if>>
 <<else>>
 	<<if _gwylanTF.tail is "visible" and C.npc.Gwylan.penis is "none" and $settings.analEnabled>>
-		<<set $gwylanSeen.pushUnique("gwylan_tail")>>
+		<<run Memories.Gwylan.add("gwylanTailSeen")>>
 		<<Hes>> wearing <<his>> fake tail, too. <span class="lewd">It must be attached to a buttplug</span>.
 		However, just as the thought crosses your mind, <span class="lewd">it moves from side to side on its own</span>.
 	<<elseif $awarelevel gte 1 and C.npc.Gwylan.penis is "none" and $settings.analEnabled>>
@@ -1534,7 +1550,7 @@ After a moment of staring,
 <</if>>
 <br><br>
 
-<<link [[Continue watching (0:05)|Forest Shop Caught 4]]>><<pass 5>><</link>><<deviant1>>
+<<link [[Continue watching (0:05)|Forest Shop Caught 4]]>><<pass 5>><</link>><<deviancyLabel 1>>
 <br>
 <<link [[Leave and pretend you didn't see this|Forest Shop Caught Abort]]>><<pass 1>><<trauma 12>><</link>><<ggtrauma>>
 <br>
@@ -1552,13 +1568,13 @@ You do your best to forget that this ever happened.
 <br>
 
 :: Forest Shop Caught 4
-<<effects>><<set $gwylanSeen.pushUnique("garden_seen")>>
+<<effects>><<run Memories.Gwylan.add("gardenFound")>>
 <<set _gwylan to C.npc.Gwylan>>
 <<set _partner to $NPCList[1]>>
 
 /* ToDo: Gwylan - redo so the player can be caught before sex as Gwylan feels their intrusion. Seeing whole thing requires discretion or skill check. */
 
-You're far too curious to not see this through. You keep watching. <<deviancy1>>
+You're far too curious to not see this through. You keep watching. <<deviancyMessage 1>>
 
 Gwylan takes a step forward, and motions with <<his>> right hand towards the quilted section. The <<beasttype 1>> keeps <<bhis 1>> eyes on <<him>>, completely entranced. "Lay down," <<he>> says.
 The <<beasttype 1>>
@@ -1595,7 +1611,7 @@ You get an unobstructed view of <<his>> <<npcGenitals 0>>, but there's something
 	Gwylan takes it in <<if _partner.penissize gte 5>>both hands<<else>>one hand<</if>> and begins working the shaft, lubricating it with the plentiful precum that continues to gently leak from the tip.
 
 	<<if _partner.monster is "monster">>
-		The <<beasttype 1>> grips the quilt harder, and starts breathing heavily.
+		The <<beasttype 1>> grips the quilt harder and starts breathing heavily.
 	<<else>>
 		The <<beasttype 1>> continues panting, <<bhis 1>> tongue lolling out of <<bhis 1>> mouth.
 	<</if>>
@@ -1605,7 +1621,7 @@ You get an unobstructed view of <<his>> <<npcGenitals 0>>, but there's something
 		<<if $settings.analEnabled>>
 			<<set $phase to 1>>
 			/* Anal */
-			Gwylan lifts <<himself>>, and slowly guides the <<beasttype 1>>'s penis into <<his>> bottom. <span class="lewd"><<His>> tattoos begin to softly glow with the familiar green light.</span> <<He>> leans back, placing both hands on the ground to steady <<himself>>, and begins riding the <<beasttype 1>>.
+			Gwylan lifts <<himself>> and slowly guides the <<beasttype 1>>'s penis into <<his>> bottom. <span class="lewd"><<His>> tattoos begin to softly glow with the familiar green light.</span> <<He>> leans back, placing both hands on the ground to steady <<himself>>, and begins riding the <<beasttype 1>>.
 		<<else>>
 			<<set $phase to 2>>
 			/* Handjob */
@@ -1614,7 +1630,7 @@ You get an unobstructed view of <<his>> <<npcGenitals 0>>, but there's something
 	<<else>>
 		<<set $phase to 1>>
 		/* Vaginal */
-		Gwylan lifts <<himself>>, and slowly guides the <<beasttype 1>>'s penis into <<his>> pussy. <span class="lewd"><<His>> tattoos begin to softly glow with the familiar green light.</span> <<He>> leans forward, placing both hands on the ground to steady <<himself>>, and begins riding the <<beasttype 1>>.
+		Gwylan lifts <<himself>> and slowly guides the <<beasttype 1>>'s penis into <<his>> pussy. <span class="lewd"><<His>> tattoos begin to softly glow with the familiar green light.</span> <<He>> leans forward, placing both hands on the ground to steady <<himself>>, and begins riding the <<beasttype 1>>.
 	<</if>>
 <<else>>
 	/* Wolf/person does not have a penis */
@@ -1634,11 +1650,11 @@ You get an unobstructed view of <<his>> <<npcGenitals 0>>, but there's something
 	<<if _gwylan.penis is "none">>
 		<<set $phase to 3>>
 		/* Fingering */
-		<<He>> gently fingers <<bhim 1>>, slowly working <<his>> way up to pushing a second finger in. After a few moments <<he>> withdraws <<his>> fingers, and begins to rub the entrance. <<if _partner.monster is "monster">><<He>> gives the clit the most attention.<</if>> <<He>> alternates between rubbing and fingering, and you begin to notice a pattern. <<Hes>> precisely counting the time between each switch under <<his>> breath.
+		<<He>> gently fingers <<bhim 1>>, slowly working <<his>> way up to pushing a second finger in. After a few moments <<he>> withdraws <<his>> fingers and begins to rub the entrance. <<if _partner.monster is "monster">><<He>> gives the clit the most attention.<</if>> <<He>> alternates between rubbing and fingering, and you begin to notice a pattern. <<Hes>> precisely counting the time between each switch under <<his>> breath.
 	<<else>>
 		<<set $phase to 4>>
 		/* Vaginal */
-		<<He>> takes <<his>> _gwylan.penisdesc in <<his>> other hand, and guides it towards the <<beasttype 1>>'s pussy. <<He>> teases the entrance with it for a moment, before slowly pushing it in. <span class="lewd"><<His>> tattoos begin to softly glow with the familiar green light.</span>
+		<<He>> takes <<his>> _gwylan.penisdesc in <<his>> other hand and guides it towards the <<beasttype 1>>'s pussy. <<He>> teases the entrance with it for a moment, before slowly pushing it in. <span class="lewd"><<His>> tattoos begin to softly glow with the familiar green light.</span>
 		<<if _partner.monster is "monster">>
 			The <<beasttype 1>> writhes and moans, before relaxing into Gwylan's rhythm.
 		<<else>>
@@ -1658,25 +1674,25 @@ You get an unobstructed view of <<his>> <<npcGenitals 0>>, but there's something
 <br><br>
 
 <<if hasSexStat("deviancy", 3)>>
-	<<link [[Masturbate while watching (0:10)|Forest Shop Caught 6]]>><<set $phase2 to 1>><<pass 10>><<arousal 3000>><</link>><<deviant3>><<ggarousal>>
+	<<link [[Masturbate while watching (0:10)|Forest Shop Caught 6]]>><<set $phase2 to 1>><<pass 10>><<arousal 3000>><</link>><<deviancyLabel 3>><<ggarousal>>
 <<else>>
 	<<insufficientStat "deviancy" "to masturbate while watching">>
 <</if>>
 <br>
-<<link [[Keep watching (0:10)|Forest Shop Caught 6]]>><<pass 10>><</link>><<deviant1>>
+<<link [[Keep watching (0:10)|Forest Shop Caught 6]]>><<pass 10>><</link>><<deviancyLabel 1>>
 <br>
 
 :: Forest Shop Caught 6
 <<effects>>
 <<set _gwylan to C.npc.Gwylan>>
 <<set _partner to $NPCList[1]>>
-<<set $gwylanSeen.pushUnique("caught")>>
+<<run Memories.Gwylan.add("ritualCaught")>>
 
 <<if $phase2 is 1>>
 	<<outfitChecks>>
 	You make yourself comfortable against the side of the building.
 	You <<if !_bottomless>>displace your _bottom.name and<</if>> start to pleasure yourself, switching between watching the mating display and closing your eyes to listen to it.
-	<<deviancy3>>
+	<<deviancyMessage 3>>
 <</if>>
 
 Gwylan's breathing gets a little heavier.
@@ -1729,7 +1745,7 @@ Your head begins to spin as the <<beasttype 1>> approaches climax.
 
 <<if $phase2 is 1 or ($arousal gte $arousalmax and ($wolfgirl gte 6 or $fox gte 6))>>
 	<<if $phase2 is 1>>
-		<<set $gwylanSeen.pushUnique("caught_masturbate")>>
+		<<run Memories.Gwylan.add("ritualCaughtMasturbate")>>
 		You manage to time your own orgasm well.
 	<<else>>
 		The heat within you boils over. You're hit with a rush of pleasure and cover your mouth.
@@ -1783,7 +1799,7 @@ Your head begins to spin as the <<beasttype 1>> approaches climax.
 		<<He>> lets out another grunt of pained pleasure as <<his>> hair is pulled back.
 		<br><br>
 
-		"Okay, no, that's... enough!" <<He>> struggles to say. <<He>> seems to remember you're there, and looks to you again. "Hey, over there! The jar of blue sand! Please!" <<He>> points over to the broken incense burner and sure enough, there's a jar of blue sand on a side table right next to it.
+		"Okay, no, that's... enough!" <<He>> struggles to say. <<He>> seems to remember you're there and looks to you again. "Hey, over there! The jar of blue sand! Please!" <<He>> points over to the broken incense burner and sure enough, there's a jar of blue sand on a side table right next to it.
 	<<case 2 3>>
 		<<if _partner.monster is "monster">>
 			The <<beasttype 1>> shoves Gwylan off of <<bhim 1>>. "Witch," <<bhe 1>> barks. "We do this my way." <<bHe 1>> pushes Gwylan onto <<his>> back, mounting <<him>> and easily pinning <<him>> in place with <<bhis 1>> weight.
@@ -1799,7 +1815,7 @@ Your head begins to spin as the <<beasttype 1>> approaches climax.
 			pussy covering <<his>> mouth.
 		<</if>>
 		<<bHe 1>> keeps <<him>> pinned despite Gwylan's attempts to push <<bhim 1>> off. <<He>> taps on the <<beasttype 1>>'s side multiple times, but <<bhe 1>> shows no signs of stopping.
-		After a moment, Gwylan starts pointing at something. You follow <<his>> hand, and see a jar of blue sand on a side table next to the now-broken incense burner.
+		After a moment, Gwylan starts pointing at something. You follow <<his>> hand and see a jar of blue sand on a side table next to the now-broken incense burner.
 	<<default>>
 		<<if _partner.monster is "monster">>
 			The <<beasttype 1>> locks <<bhis 1>> legs around Gwylan again. "Witch," <<bhe 1>> barks. "We do this my way." <<bHe 1>> twists <<bhis 1>> body, forcing Gwylan onto <<his>> back while straddling <<him>>.
@@ -1819,17 +1835,17 @@ Your head begins to spin as the <<beasttype 1>> approaches climax.
 		<<else>>
 			<<Hes>> cut off once again, this time by the <<beasttype 1>> laying both of its front legs right on <<his>> face.
 		<</if>>
-		<<bHe 1>> inserts Gwylan's _gwylan.penisdesc into <<bhimself 1>> again, and starts to ride <<him>>.
+		<<bHe 1>> inserts Gwylan's _gwylan.penisdesc into <<bhimself 1>> again and starts to ride <<him>>.
 		<br><br>
 
-		You hear <<him>> say something muffled along the lines of 'This is the thanks I get for treating you so well?', before <<he>> manages to turn <<his>> head to the side. "Okay, no, that's... enough!" <<He>> struggles to say. <<He>> seems to remember you're there, and looks to you again. "B-be a dear and grab that jar for me, would you?" <<He>> points over to the broken incense burner and sure enough, there's a jar of blue sand on a side table right next to it.
+		You hear <<him>> say something muffled along the lines of 'This is the thanks I get for treating you so well?', before <<he>> manages to turn <<his>> head to the side. "Okay, no, that's... enough!" <<He>> struggles to say. <<He>> seems to remember you're there and looks to you again. "B-be a dear and grab that jar for me, would you?" <<He>> points over to the broken incense burner and sure enough, there's a jar of blue sand on a side table right next to it.
 <</switch>>
 <br><br>
 
 <<link [[Help Gwylan|Forest Shop Caught Help]]>><</link>>
 <br>
 <<if hasSexStat("deviancy", 3)>>
-	<<link [["Distract" the <<beasttype 1>>|Forest Shop Caught Distract]]>><<npcincr Gwylan lust 4>><</link>><<deviant3>><<if $phase is 2>><<oralvirginitywarning>><</if>><<gglust>>
+	<<link [["Distract" the <<beasttype 1>>|Forest Shop Caught Distract]]>><<npcincr Gwylan lust 4>><</link>><<deviancyLabel 3>><<if $phase is 2>><<oralvirginitywarning>><</if>><<gglust>>
 <<else>>
 	<<insufficientStat "deviancy" "to 'distract' the <<beasttype 1>>">>
 <</if>>
@@ -1841,7 +1857,7 @@ Your head begins to spin as the <<beasttype 1>> approaches climax.
 <<effects>>
 <<set _gwylan to C.npc.Gwylan>>
 <<set _partner to $NPCList[1]>>
-<<set $gwylanSeen.pushUnique("caught_action_help")>>
+<<run Memories.Gwylan.add("ritualCaughtHelp")>>
 
 You rush over to the side table, opening the small jar. It smells of the ocean and cools the heat within you. <<arousal -1000>><<larousal>>
 <br><br>
@@ -1871,7 +1887,7 @@ Gwylan stops in front of a small hatch. <<He>> opens it, revealing a mossy hole 
 <<link [[Tease Gwylan|Forest Shop Caught 9]]>><<npcincr Gwylan lust 2>><<set $phase2 to 2>><</link>><<glust>>
 <br>
 <<if hasSexStat("deviancy", 2)>>
-	<<link [[Tell Gwylan you like doing things with wolves too|Forest Shop Caught 9]]>><<npcincr Gwylan lust 4>><<set $phase2 to 3>><</link>><<deviant2>><<gglust>>
+	<<link [[Tell Gwylan you like doing things with wolves too|Forest Shop Caught 9]]>><<npcincr Gwylan lust 4>><<set $phase2 to 3>><</link>><<deviancyLabel 2>><<gglust>>
 	<br>
 <</if>>
 
@@ -1879,13 +1895,13 @@ Gwylan stops in front of a small hatch. <<He>> opens it, revealing a mossy hole 
 <<effects>>
 <<set _gwylan to C.npc.Gwylan>>
 <<set _partner to $NPCList[1]>>
-<<set $gwylanSeen.pushUnique("caught_action_distract")>>
+<<run Memories.Gwylan.add("ritualCaughtDistract")>>
 You rush to Gwylan's side.
 
 <<switch $phase>>
 	<<case 1>>
-		Knowing exactly what to do, you wrap your hands around the <<beasttype 1>>, and force your hands in between <<bhis 1>> _partner.penisdesc and Gwylan. It takes a few tries, but you manage to grab it. <<bHe 1>> continues thrusting into your hands, not even aware of your subterfuge.
-		<<deviancy3>>
+		Knowing exactly what to do, you wrap your hands around the <<beasttype 1>> and force your hands in between <<bhis 1>> _partner.penisdesc and Gwylan. It takes a few tries, but you manage to grab it. <<bHe 1>> continues thrusting into your hands, not even aware of your subterfuge.
+		<<deviancyMessage 3>>
 
 		Gwylan slides out from under <<bhim 1>> right away. The <<beasttype 1>> is thrown off balance, but a tight squeeze on <<bhis 1>> penis makes <<bhim 1>> think twice about resisting. Gwylan reaches towards the side table, uncapping the jar and grabbing a small handful of the blue sand, <span class="lewd">just in time for the <<beasttype 1>> to ejaculate in your hands.</span> Gwylan blows the sand in <<bhis 1>> face.
 		<<bodyliquid "leftarm" "semen">><<bodyliquid "rightarm" "semen">>
@@ -1896,19 +1912,19 @@ You rush to Gwylan's side.
 			<<takeVirginity _partner.fullDescription "oral">>
 		<</if>>
 		You service <<bhim 1>> as best you can at this awkward angle.
-		<<deviancy3>>
+		<<deviancyMessage 3>>
 
 		The <<beasttype 1>> doesn't seem to mind the switch, giving Gwylan the chance to break free. <<He>> reaches towards the side table, uncapping the jar and grabbing a small handful of the blue sand, <span class="lewd">just in time for the <<beasttype 1>> to ejaculate in your mouth.</span> Gwylan blows the sand in <<bhis 1>> face.
 		<<bodyliquid "mouth" "semen">>
 	<<case 3>>
-		Knowing exactly what to do, you wrap your hands around the <<beasttype 1>>, and force your hands in between <<bhis 1>> pussy and Gwylan. You slip your fingers inside, giving it much more direct stimulation. <<bHe 1>> continues thrusting against your hands, seeming to prefer this arrangement.
-		<<deviancy3>>
+		Knowing exactly what to do, you wrap your hands around the <<beasttype 1>> and force your hands in between <<bhis 1>> pussy and Gwylan. You slip your fingers inside, giving it much more direct stimulation. <<bHe 1>> continues thrusting against your hands, seeming to prefer this arrangement.
+		<<deviancyMessage 3>>
 
 		Gwylan slides out from under <<bhim 1>> right away. The <<beasttype 1>> is thrown off balance, but some extra stimulation from your hands seems to placate <<bhim 1>> for a moment. Gwylan reaches towards the side table, uncapping the jar and grabbing a small handful of the blue sand, <span class="lewd">just in time for the <<beasttype 1>> to shudder in climax.</span> Gwylan blows the sand in <<bhis 1>> face.
 		<<bodyliquid "leftarm" "goo">><<bodyliquid "rightarm" "goo">>
 	<<default>>
-		Knowing exactly what to do, you wrap your hands around the <<beasttype 1>>, and force your hands in between <<bhis 1>> pussy and Gwylan's _gwylan.penisdesc. It takes a few tries, one of which led to an awkward almost-handjob for Gwylan, but you manage to slip your fingers inside the <<beasttype 1>>'s pussy. <<bHe 1>> continues thrusting against your hands, not even aware of your subterfuge.
-		<<deviancy3>>
+		Knowing exactly what to do, you wrap your hands around the <<beasttype 1>> and force your hands in between <<bhis 1>> pussy and Gwylan's _gwylan.penisdesc. It takes a few tries, one of which led to an awkward almost-handjob for Gwylan, but you manage to slip your fingers inside the <<beasttype 1>>'s pussy. <<bHe 1>> continues thrusting against your hands, not even aware of your subterfuge.
+		<<deviancyMessage 3>>
 
 		Gwylan slides out from under <<bhim 1>> right away. The <<beasttype 1>> is thrown off balance, but some extra stimulation from your hands seems to placate <<bhim 1>> for a moment. Gwylan reaches towards the side table, uncapping the jar and grabbing a small handful of the blue sand, <span class="lewd">just in time for the <<beasttype 1>> to shudder in climax.</span> Gwylan blows the sand in <<bhis 1>> face.
 		<<bodyliquid "leftarm" "goo">><<bodyliquid "rightarm" "goo">>
@@ -1930,7 +1946,7 @@ Gwylan stops in front of a small hatch. <<He>> opens it, revealing a mossy hole 
 <<link [[Tease Gwylan|Forest Shop Caught 9]]>><<npcincr Gwylan lust 2>><<set $phase2 to 2>><</link>><<glust>>
 <br>
 <<if hasSexStat("deviancy", 2)>>
-	<<link [[Tell Gwylan you like doing things with wolves too|Forest Shop Caught 9]]>><<npcincr Gwylan lust 4>><<set $phase2 to 3>><</link>><<deviant2>><<gglust>>
+	<<link [[Tell Gwylan you like doing things with wolves too|Forest Shop Caught 9]]>><<npcincr Gwylan lust 4>><<set $phase2 to 3>><</link>><<deviancyLabel 2>><<gglust>>
 	<br>
 <</if>>
 
@@ -1938,7 +1954,7 @@ Gwylan stops in front of a small hatch. <<He>> opens it, revealing a mossy hole 
 <<effects>>
 <<set _gwylan to C.npc.Gwylan>>
 <<set _partner to $NPCList[1]>>
-<<set $gwylanSeen.pushUnique("caught_action_watch")>>
+<<run Memories.Gwylan.add("ritualCaughtWatch")>>
 
 You stay rooted to the spot, not wanting to risk the <<beasttype 1>>'s ire.
 <br><br>
@@ -1979,7 +1995,7 @@ Gwylan just lays there for a few minutes, breathing heavily and covering <<his>>
 <<if $phase is 2>>
 	Some of the <<beasttype 0>>'s semen lingers on the corner of <<his>> mouth.
 <</if>>
-"Rude," <<he>> says flatly, grabbing your cheeks. "You interrupted my ritual, <<if $gwylanSeen.includes("caught_masturbate")>>pleasured yourself watching me, <</if>>stood there gawking while I lost control, and wouldn't even clean up your mess." <<His>> face is still beetroot-red in embarrassment. "I don't think I even owe you an explanation now." <<He>> huffs and turns away.
+"Rude," <<he>> says flatly, grabbing your cheeks. "You interrupted my ritual, <<if Memories.Gwylan.has("ritualCaughtMasturbate")>>pleasured yourself watching me, <</if>>stood there gawking while I lost control, and wouldn't even clean up your mess." <<His>> face is still beetroot-red in embarrassment. "I don't think I even owe you an explanation now." <<He>> huffs and turns away.
 <br><br>
 
 <<link [[Reassure Gwylan|Forest Shop Caught 9]]>><<set $phase2 to 1>><</link>>
@@ -1989,7 +2005,7 @@ Gwylan just lays there for a few minutes, breathing heavily and covering <<his>>
 <<link [[Remain silent|Forest Shop Caught 9]]>><<set $phase2 to 4>><</link>>
 <br>
 <<if hasSexStat("deviancy", 2)>>
-	<<link [[Tell Gwylan you like doing things with wolves too|Forest Shop Caught 9]]>><<npcincr Gwylan lust 4>><<set $phase2 to 3>><</link>><<deviant2>><<gglust>>
+	<<link [[Tell Gwylan you like doing things with wolves too|Forest Shop Caught 9]]>><<npcincr Gwylan lust 4>><<set $phase2 to 3>><</link>><<deviancyLabel 2>><<gglust>>
 	<br>
 <</if>>
 
@@ -2017,7 +2033,7 @@ Gwylan just lays there for a few minutes, breathing heavily and covering <<his>>
 	<br><br>
 
 	"So rude!" <<he>> says, punching you on the shoulder.
-	<<if $gwylanSeen.includes("wolves_known")>>
+	<<if Memories.Gwylan.has("wolvesKnown")>>
 		"I didn't poke fun when you told me about your escapades with the wolf pack. You could at least give me the same courtesy," <<he>> pouts.
 	<</if>>
 	Despite that, <<he>> composes <<himself>>.
@@ -2035,40 +2051,40 @@ Gwylan just lays there for a few minutes, breathing heavily and covering <<his>>
 	<<if $wolfgirl gte 6 and $transformationParts.wolf.ears isnot "hidden">>
 		You give your wolf ears a tug for emphasis.
 	<</if>>
-	<<deviancy2>>
+	<<deviancyMessage 2>>
 
-	<<if $gwylanSeen.includes("caught_action_distract")>>
+	<<if Memories.Gwylan.has("ritualCaughtDistract")>>
 		Gwylan nods. "I guessed as much, with the way you helped pull <<bhim 1>> off of me.
-		<<if $gwylanSeen.includes("caught_masturbate")>>
+		<<if Memories.Gwylan.has("ritualCaughtMasturbate")>>
 			Not to mention you pleasuring yourself just around the corner.
-			<<if $gwylanSeen.includes("wolves_known")>>
+			<<if Memories.Gwylan.has("wolvesKnown")>>
 				Or what you told me about your time with the wolf pack.
 			<</if>>
-		<<elseif $gwylanSeen.includes("wolves_known")>>
+		<<elseif Memories.Gwylan.has("wolvesKnown")>>
 			Not to mention what you told me about your time with the wolf pack.
 		<</if>>
 		You seemed to enjoy it." <<He>> smiles at you.
-	<<elseif $gwylanSeen.includes("caught_action_watch")>>
+	<<elseif Memories.Gwylan.has("ritualCaughtWatch")>>
 		Gwylan stares at you for a moment. "I suppose that explains why you were just standing there enjoying the show.
-		<<if $gwylanSeen.includes("caught_masturbate")>> Maybe a little too much.<</if>>
-		<<if $gwylanSeen.includes("wolves_known")>>
+		<<if Memories.Gwylan.has("ritualCaughtMasturbate")>> Maybe a little too much.<</if>>
+		<<if Memories.Gwylan.has("wolvesKnown")>>
 			Not to mention what you told me about your time with the wolf pack.
 		<</if>>
 		I hope it was gratifying." <<He>> loosens up and smiles at you.
-	<<elseif $gwylanSeen.includes("wolves_known")>>
-		<<if $gwylanSeen.includes("caught_masturbate")>>
+	<<elseif Memories.Gwylan.has("wolvesKnown")>>
+		<<if Memories.Gwylan.has("ritualCaughtMasturbate")>>
 			Gwylan nods. "I guessed as much, you certainly seemed to enjoy watching. Not to mention what you told me about your time with the wolf pack." <<He>> loosens up.
 		<<else>>
 			Gwylan looks at you with surprise. "So, you meant what you said about your time with the wolf pack." <<He>> smiles at you.
 		<</if>>
 	<<else>>
-		<<if $gwylanSeen.includes("caught_masturbate")>>
+		<<if Memories.Gwylan.has("ritualCaughtMasturbate")>>
 			Gwylan nods. "I guessed as much, you certainly seemed to enjoy watching." <<He>> loosens up.
 		<<else>>
 			Gwylan looks at you with surprise. "You... really? You're full of surprises." <<He>> smiles at you.
 		<</if>>
 	<</if>>
-	<<set $gwylanSeen.pushUnique("likes_wolves")>>
+	<<run Memories.Gwylan.add("likesWolves")>>
 <</if>>
 <br><br>
 
@@ -2081,14 +2097,14 @@ It makes beasts more aggressive, seeking out human prey when they otherwise woul
 "It's an old concord. An agreement of sorts. Making sure it never reaches the point of no return has been my..." <<He>> pauses. "My family's responsibility for generations."
 <br><br>
 
-Gwylan seems to remember that <<hes>> naked, and starts to search around for something. <<He>> picks up a silk robe from the ground, and pulls it over <<himself>>.
+Gwylan seems to remember that <<hes>> naked and starts to search around for something. <<He>> picks up a silk robe from the ground and pulls it over <<himself>>.
 <br><br>
 
 <<link [[Next|Forest Shop Caught 10]]>><</link>>
 <br>
 
 :: Forest Shop Caught 10
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 "It's always in flux. Some years, it's mild, and my simple remedies are enough. In others, it requires more severe measures to match, like what you just saw. It spreads most quickly when mating, which also means it's the best way to... extract the poison.
 Here, I can make sure it doesn't spread further, and neutralise it." <<He>> points to <<his>> tummy. "In my body."
@@ -2102,7 +2118,7 @@ Here, I can make sure it doesn't spread further, and neutralise it." <<He>> poin
 	<</if>>
 	I hope you can forgive my caution around you."
 	<br><br>
-<<elseif $gwylanTalked.includes("temple_confessor")>>
+<<elseif $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 	<<He>> smiles. "That might all sound familiar to you, <i>confessor</i>. I hope you don't find me too heretical for using your methods."
 	<br><br>
 <</if>>
@@ -2186,7 +2202,7 @@ Despite appearing close to your age, Gwylan's tone makes you feel like a child b
 <br><br>
 
 <<He>> leads you back into the shop. The floorboards creak with each step <<he>> takes, as if mocking <<him>>.
-<<if $gwylanSeen.includes("caught_masturbate")>>
+<<if Memories.Gwylan.has("ritualCaughtMasturbate")>>
 	<<npcincr Gwylan lust 8>><<ggglust>>
 <<else>>
 	<<npcincr Gwylan lust 4>><<gglust>>
@@ -2199,7 +2215,8 @@ Despite appearing close to your age, Gwylan's tone makes you feel like a child b
 :: Forest Shop Familiar Collar
 /* no effects, included */
 <<npc Gwylan>><<person1>>
-<<set $gwylanSeen.pushUnique("familiar_collar")>>
+<<run Memories.Gwylan.add("familiarCollar")>>
+
 Gwylan excitedly skips up to you as you enter the shop. "<<pcPetname "Gwylan">>! I have a surprise for you," <<he>> says in a sing-song voice.
 <br><br>
 
@@ -2217,7 +2234,7 @@ The most striking feature is the golden heart on the front.
 "If you let me do so, <span class="blue">no one but me will be able to remove it.</span> It'll protect your neck, and no one will even be able to attach a leash to it. Except me, of course."
 <br><br>
 
-<<He>> walks around you, and wraps <<his>> arms around you. "<span class="green">It might just let me know if you're in danger nearby, too.</span> There's just one catch."
+<<He>> walks around you and wraps <<his>> arms around you. "<span class="green">It might just let me know if you're in danger nearby, too.</span> There's just one catch."
 <br><br>
 
 <<He>> plants a kiss on your neck. <<if $hypnosis_traits.devotion gte 3>><<hypnosisText "The tension leaves your body.">><</if>>
@@ -2233,7 +2250,7 @@ The most striking feature is the golden heart on the front.
 <br>
 
 :: Forest Shop Familiar Collar Wear
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is "resist">>
 	<<if $willpowerSuccess>>
 		<<set _resisted to true>>
@@ -2246,14 +2263,14 @@ The most striking feature is the golden heart on the front.
 		<<if $hypnosis_traits.devotion gte 5>>
 			You tremble in anticipation. "Please, put it on," you say. "I want to be yours."
 		<<else>>
-			You nod, and lift your head to give <<him>> easier access.
+			You nod, then lift your head to give <<him>> easier access.
 		<</if>>
 	<</if>>
 <<else>>
 	<<if $hypnosis_traits.devotion gte 5>>
 		<<hypnosisText "You tremble in anticipation.">> "Please, put it on," you say. "I want to be yours."
 	<<else>>
-		You nod, and lift your head to give <<him>> easier access.
+		You nod, then lift your head to give <<him>> easier access.
 	<</if>>
 <</if>>
 <br><br>
@@ -2280,10 +2297,10 @@ The most striking feature is the golden heart on the front.
 	<<set $worn.neck.cursed to 1>>
 	<br><br>
 
-	<<He>> pulls away, but still cradles your head. "And with that, you're mine." <<He>> giggles, and gives you one last peck on the lips. "If you want me to release you, come talk to me. I might make you work for it, though."
+	<<He>> pulls away, but still cradles your head. "And with that, you're mine." <<He>> giggles and gives you one last peck on the lips. "If you want me to release you, come talk to me. I might make you work for it, though."
 	<br><br>
 
-	<<He>> keeps holding you. You have no desire for <<him>> to let go, and feel a little empty when <<he>> finally does. You feel a pulse around your neck, from the golden heart, banishing the feeling and comforting you.
+	<<He>> keeps holding you. You have no desire for <<him>> to let go, and you feel a little empty when <<he>> finally does. You feel a pulse around your neck, from the golden heart, banishing the feeling and comforting you.
 	As if Gwylan were still with you. Still embracing you.
 	<br><br>
 <</if>>
@@ -2320,7 +2337,13 @@ You look down. There's no sign of what just happened to you. You look around. Th
 /* no effects, included */
 <<npc Gwylan>><<person1>>
 You enter the forest shop.
-<<if $gwylanSeen.includes("partners")>>
+
+<<if false and !Memories.Gwylan.has("reunionMissed") and Memories.Gwylan.has("loveInterest")>>
+	You hear a voice behind you, "<<pcPetname "Gwylan">>." It's Gwylan.
+	<<include "Gwylan Reunion Missed">>
+	<<exit>>
+<</if>>
+<<if Memories.Gwylan.has("loveInterest")>>
 	Before you can get your bearings, you're wrapped up in a warm embrace. Gwylan clings to you. <<if _gwylanTF.known>><<His>> tail curls around you. It's very soft.<</if>>
 	<br><br>
 
@@ -2365,9 +2388,9 @@ You enter the forest shop.
 	<</if>>
 <<else>>
 	<<if _badEndFollowup>>
-		<<He>> holds you for just a moment longer, before letting go. "The shop must have something new to show you after going through that. Be sure to take a look around. I'd like to hear more." <<He>> bows, and steps back into the gloom.
+		<<He>> holds you for just a moment longer, before letting go. "The shop must have something new to show you after going through that. Be sure to take a look around. I'd like to hear more." <<He>> bows, then steps back into the gloom.
 	<<else>>
-		<<He>> holds you for just a moment longer, before letting go. "I'm glad you're back. If you have any new stories for me, you know where to look." <<He>> bows, and steps back into the gloom.
+		<<He>> holds you for just a moment longer, before letting go. "I'm glad you're back. If you have any new stories for me, you know where to look." <<He>> bows, then steps back into the gloom.
 	<</if>>
 	<br><br>
 
@@ -2377,7 +2400,7 @@ You enter the forest shop.
 
 :: Forest Shop Taken Start
 <<set $location to "forest_shop">><<set $outside to 0>><<effects>>
-<<npc Gwylan>><<person1>><<run statusCheck("Gwylan")>>
+<<npc Gwylan>><<person1>>
 <<pain 1>><<wash>><<dry_full>>
 <<if $passoutReason is "hyperthermia">>
 	<<set Weather.Temperature.override.increase.inside(-5, "A small fan keeps you cool.")>>
@@ -2431,7 +2454,7 @@ You're stuck to the floor like a squashed insect, although you feel more like on
 <br>
 
 :: Forest Shop Taken Start 2
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $passoutReason is "hyperthermia">>
 	<<set Weather.Temperature.override.increase.inside(-5, "A small fan keeps you cool.")>>
 <<elseif $passoutReason is "hypothermia">>
@@ -2491,7 +2514,7 @@ You're stuck to the floor like a squashed insect, although you feel more like on
 		<br><br>
 
 		<<His>> face looks different now. It doesn't look warm and comforting. It looks scolding.
-		"You deny your promise to me, dear? Such insolence, to toy with a <<personssimple>> heart like this." <<His>> smile returns, twisted and dark. Almost playful.
+		"You deny your promise to me, dear? Such insolence, to toy with a <<personsSimple>> heart like this." <<His>> smile returns, twisted and dark. Almost playful.
 		<<npcincr Gwylan dom -5>><<stress 24>><<lyearning>><<gggstress>>
 		<br><br>
 
@@ -2529,7 +2552,7 @@ You're stuck to the floor like a squashed insect, although you feel more like on
 <br>
 
 :: Forest Shop Taken Start 3
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $worn.neck.cursed to 1>>
 <<if !$worn.neck.type.includes("leash")>>
 	<<set $worn.neck.type.push("leash")>>
@@ -2593,13 +2616,13 @@ Not just of its keeper. It's <i>entirely</i> empty. No shelves, no clothes, no s
 No walls. No ceiling.
 <br><br>
 
-You take a step forward, and realise far too late that there's <span class="red">no air, either</span>. Your vision goes hazy in an instant, stars creeping into the edges of your vision as your muscles seize.
+You take a step forward and realise far too late that there's <span class="red">no air, either</span>. Your vision goes hazy in an instant, stars creeping into the edges of your vision as your muscles seize.
 <br><br>
 
 No hope. No safety. No life.
 <br><br>
 
-A pain overtakes your chest, spreading out from your heart. You look down, and see a <span class="tentacle">crackling scar</span> erupting from your skin in the same spot. <<pain 4>><<trauma 50>>
+A pain overtakes your chest, spreading out from your heart. You look down and see a <span class="tentacle">crackling scar</span> erupting from your skin in the same spot. <<pain 4>><<trauma 50>>
 <br><br>
 
 No glory. No pleasure. Damnation.
@@ -2616,8 +2639,8 @@ Nowhere.
 
 :: Forest Shop Nowhere Passout
 <<set $location to "forest_shop">><<set $outside to 0>><<effects>>
-<<npc Gwylan>><<person1>><<run statusCheck("Gwylan")>>
-<<set $gwylanSeen.pushUnique("auriga_scar")>><<drugs 120>><<hallucinogen 120>>
+<<npc Gwylan>><<person1>>
+<<run Memories.Gwylan.add("aurigaScar")>><<drugs 120>><<hallucinogen 120>>
 <<pain 1>>
 <<set $gwylan.wary += 2>>
 <<if $worn.under_upper.name isnot "naked">>
@@ -2640,7 +2663,7 @@ Nowhere.
 <</if>>
 
 You awaken harshly, feeling as though you just hit the ground back-first. You gasp and thrash.
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	You try to, at least. <span class="red">Your limbs feel impossibly heavy.</span> You try to move your neck, but even that comes with great effort.
 	<br><br>
 
@@ -2663,8 +2686,8 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 
 	"Why? You know all that's at stake. You know what <i>they</i> do to people like us. Why did you play right into their schemes? Why did you let them do this to you?"
 	<<He>> winces as a single black tear rolls down <<his>> cheek.
-	<<if $avery_mansion and $brownFoxCoverBlown>>
-		<<set $avery_mansion.fox.known to true>><<set $brownFoxRevealed to true>>
+	<<if $avery_mansion and Memories.Gwylan.has("brownFoxCoverBlown")>>
+		<<set $avery_mansion.fox.known to true>><<run Memories.Gwylan.add("brownFoxRevealed")>>
 		"<span class="red">Why did you scream for them when you saw me?</span> Have they swayed you?"
 	<<else>>
 		"Have they swayed you?"
@@ -2677,7 +2700,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 	Something holds you still, though. "Shhhhh. It's alright. You're safe." Your arms and legs feel heavy, and you have trouble moving.
 	<br><br>
 
-	You look up. Your head is in Gwylan's lap. <<if $gwylanSeen.includes("yearning")>><<His>> expression is blank.<<else>><<He>> gently smiles.<</if>> You're in the forest shop. Everything around you looks normal.
+	You look up. Your head is in Gwylan's lap. <<if Memories.Gwylan.has("yearning")>><<His>> expression is blank.<<else>><<He>> gently smiles.<</if>> You're in the forest shop. Everything around you looks normal.
 	<<if _upperStrippedHere or _underUpperStrippedHere>>
 		You spot your clothes neatly folded next to you.
 	<</if>>
@@ -2689,9 +2712,9 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 	<span class="purple">Your vision blurs. Behind Gwylan's head, stuck to <<his>> shadow on the wall, is a pair of antlers.</span> <<He>> removes <<his>> hand, and your vision clears. It's just some branches behind <<him>>. <<stress 12>><<ggstress>>
 	<br><br>
 
-	<<if $gwylanSeen.includes("yearning")>>
+	<<if Memories.Gwylan.has("yearning")>>
 		"Have you thrown your lot in with those who seek to poison my forest?
-		<<if $gwylanSeen.includes("partners")>>
+		<<if Memories.Gwylan.has("loveInterest")>>
 			<<set $gwylan.wary += 3>>
 			I thought I could trust you, after I opened my home and my body to you. You know well what's at stake. You've seen what I..."
 			<br><br>
@@ -2748,7 +2771,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 <br>
 <<link [[Say you wanted to defy Bailey|Forest Shop Nowhere Talk]]>><<set $gwylan.trouble to "Bailey">><</link>>
 <br>
-<<if $brownFoxRevealed>>
+<<if Memories.Gwylan.has("brownFoxRevealed")>>
 	<<link [[Say you didn't trust Landry|Forest Shop Nowhere Talk]]>><<set $gwylan.trouble to "Landry">><</link>>
 	<br>
 <</if>>
@@ -2756,25 +2779,25 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 	<<link [[Say you wanted to get close to Harper|Forest Shop Nowhere Talk]]>><<set $gwylan.trouble to "Harper">><</link>>
 	<br>
 <</if>>
-<<if $gwylanSeen.includesAll("romance", "nobody") and $gwylan.triumph is "Gwylan">>
+<<if Memories.Gwylan.hasAll("romance", "nobody") and $gwylan.triumph is "Gwylan">>
 	<<link [[Say you wanted to become like <<him>>|Forest Shop Nowhere Talk Forever]]>><<set $gwylan.trouble to "Gwylan">><</link>>
 	<br>
 <</if>>
 
 :: Forest Shop Nowhere Talk
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $passoutReason is "hyperthermia">>
 	<<set Weather.Temperature.override.increase.inside(-5, "A small fan keeps you cool.")>>
 <<elseif $passoutReason is "hypothermia">>
 	<<set Weather.Temperature.override.increase.inside(5, "A thick blanket keeps you warm.")>>
 <</if>>
 <<unset $passoutReason>>
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	<<set $gwylan.trouble to "silenced">>
 	You open your mouth to speak as <<his>> finger trails up your neck. A faint blue mist exits and swirls in between Gwylan's fingers. <span class="red">You have been silenced.</span>
 	<br><br>
 
-	<<if $avery_mansion and $brownFoxCoverBlown>>
+	<<if $avery_mansion and Memories.Gwylan.has("brownFoxCoverBlown")>>
 		"Shhh... no more screaming, my dear child. I can't bear to hear you sing for the elks again.
 	<<else>>
 		"Shhh... you needn't say anything, my dear child.
@@ -2815,7 +2838,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 				<<if $gwylan.wary gt 1>><<set $gwylan.wary-->><</if>>
 				Gwylan scowls briefly, but seems to remember something. "You poor, naive child. You truly believe you're helpless, don't you?" <<He>> shakes <<his>> head. "Someone has taught you that helplessness. It is not who you are."
 				<<He>> continues petting your hair, now looking almost protective of you. "We must break you out of this, or this world will chew you up."
-			<<elseif $gwylanSeen.includes("yearning") or ["spite", "survival", "revenge", "divine"].includes($gwylan.triumph)>>
+			<<elseif Memories.Gwylan.has("yearning") or ["spite", "survival", "revenge", "divine"].includes($gwylan.triumph)>>
 				<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
 				Gwylan frowns, <span class="red">looking disappointed</span>. "Nonsense. You've merely forgotten how strong you are." <<He>> leans in. "I haven't. I still remember everything you've told me. You are far from helpless.
 				Why do you lie to yourself? What has made your heart waver like this?" <<He>> shakes <<his>> head, lifting yours out of <<his>> lap and laying you down on the floor. <<npcincr Gwylan dom -25>><<llyearning>>
@@ -2852,7 +2875,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 					<<He>> shakes <<his>> head, lifting yours out of <<his>> lap and laying you down on the floor. <<npcincr Gwylan dom -25>><<llyearning>>
 				<<case "survival">>
 					<<if $gwylan.wary gt 1>><<set $gwylan.wary-->><</if>>
-					<<if $gwylanSeen.includes("yearning")>><<His>> expression falters.<<else>><<He>> smiles sadly.<</if>> "You told me that survival comes before all else. You were just following your instincts, then."
+					<<if Memories.Gwylan.has("yearning")>><<His>> expression falters.<<else>><<He>> smiles sadly.<</if>> "You told me that survival comes before all else. You were just following your instincts, then."
 					<<He>> looks down at <<his>> arms. "Anything it takes to survive. Even if one has to submit and take the beatings." <<npcincr Gwylan dom 5>><<gyearning>>
 				<<case "child" "children" "orphans" "kind" "Gwylan">>
 					<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
@@ -2861,7 +2884,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 				<<case "special">>
 					<<if isLoveInterest("Avery")>>
 						<<if $gwylan.wary gt 1>><<set $gwylan.wary-->><</if>>
-						<<if $gwylanSeen.includes("yearning")>><<His>> expression falters.<<else>><<He>> smiles sadly.<</if>> "I understand. It can be so, so very difficult to refuse the hand that feeds you, even when the same hand strikes you.
+						<<if Memories.Gwylan.has("yearning")>><<His>> expression falters.<<else>><<He>> smiles sadly.<</if>> "I understand. It can be so, so very difficult to refuse the hand that feeds you, even when the same hand strikes you.
 						Even when your body flinches by instinct." <<He>> looks down at <<his>> arms. "Anything it takes to survive." <<npcincr Gwylan dom 5>><<gyearning>>
 					<<else>>
 						<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
@@ -2873,7 +2896,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 					Gwylan frowns, <span class="red">looking disappointed</span>. "So your curiosity is only as deep as a puddle, unable to break through something as weak as fear. How troublesome."
 					<<He>> shakes <<his>> head, lifting yours out of <<his>> lap and laying you down on the floor. <<npcincr Gwylan dom -25>><<llyearning>>
 				<<default>>
-					<<if $gwylanSeen.includes("yearning")>>
+					<<if Memories.Gwylan.has("yearning")>>
 						<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
 						Gwylan frowns, <span class="red">looking disappointed</span>. "After all you've told me, something as weak as fear is enough to make you heel? What of the fear I felt, worrying whether the fool Elk-puppets swayed you?"
 						<<He>> shakes <<his>> head, lifting yours out of <<his>> lap and laying you down on the floor. <<npcincr Gwylan dom -25>><<llyearning>>
@@ -2884,14 +2907,14 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 					<</if>>
 			<</switch>>
 		<<case "pride">>
-			<<if !$gwylanSeen.includes("yearning")>>
+			<<if !Memories.Gwylan.has("yearning")>>
 				<<if ["spite", "revenge"].includes($gwylan.triumph)>>
 					A smile breaks through Gwylan's stern expression. "You told me you were spiteful, but I didn't expect it to go this deep.
 				<<else>>
 					<<He>> sighs, but continues to pet your head. "I hope you know how foolish that was.
 				<</if>>
 				It won't be worth it. Avery will drag us all down to Hell with <<nnpc_him "Avery">>, now.
-				<<if $brownFoxRevealed>>
+				<<if Memories.Gwylan.has("brownFoxRevealed")>>
 					This is exactly what Landry and I were trying to prevent. Spite isn't worth condemning the world, and the chance to spur the fall has long since passed."
 				<<else>>
 					It's exactly what La—" <<He>> catches <<himself>>. "Spite isn't worth condemning the world."
@@ -2899,7 +2922,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 			<<else>>
 				<<set $gwylan.wary += 2>><<set _gwylanDisappointed to 1>>
 				Gwylan scoffs. <span class="red"><<He>> looks disappointed.</span> "It's too late for that. When Avery falls, <<nnpc_He "Avery">>'ll be dragging us all down to Hell with <<nnpc_him "Avery">>.
-				<<if $brownFoxRevealed>>
+				<<if Memories.Gwylan.has("brownFoxRevealed")>>
 					It's exactly what Landry and I were trying to prevent, and you've fed right into it. Spite isn't worth condemning the world, and the chance to spur the fall has long since passed."
 				<<else>>
 					It's exactly what La—" <<He>> catches <<himself>>. "Spite isn't worth condemning the world."
@@ -2953,7 +2976,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 					<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
 					Gwylan frowns, <span class="red">looking disappointed</span>. "All for what, your desire for lust? I remember, dear. You fear they'll punish the hedonism that keeps you afloat in this sea of torment."
 					<<He>> lifts your head and lays you flat on the ground. <<npcincr Gwylan dom -25>><<llyearning>>
-				<<elseif $gwylanSeen.includes("yearning")>>
+				<<elseif Memories.Gwylan.has("yearning")>>
 					<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
 					Gwylan frowns, <span class="red">looking disappointed</span>. "A fool's errand. You know by now that the best way to oppose the Cloister would be to remove the reason they take such extreme measures."
 					<<He>> lifts your head and lays you flat on the ground. <<npcincr Gwylan dom -25>><<llyearning>>
@@ -2966,12 +2989,12 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 			Gwylan stares down at you. <<He>> blinks, saying nothing, waiting for you to continue. You have nothing more to say.
 			<br><br>
 
-			<<if $gwylan.triumph is $gwylan.trouble and $gwylanSeen.includes("yearning")>>
+			<<if $gwylan.triumph is $gwylan.trouble and Memories.Gwylan.has("yearning")>>
 				"So, what you told me that day holds true, but it's been twisted. Darkened." <<He>> holds <<his>> hand over your heart. "What happened to you? I want <<pcpetname "Gwylan" "my">> back."
-			<<elseif $gwylanSeen.includes("partners")>>
+			<<elseif Memories.Gwylan.has("loveInterest")>>
 				<<He>> looks wounded. "You have given me your heart, dear, and I know this is not its true rhythm."
 				<<He>> then slaps you across the face. "You're being incredibly stupid. Give me back <<pcpetname "Gwylan" "my">>." <<He>> slaps you again. You can't even move to block it. <<pain 8>><<ggpain>>
-			<<elseif $gwylanSeen.includes("yearning")>>
+			<<elseif Memories.Gwylan.has("yearning")>>
 				<<He>> then slaps you across the face. "You're being incredibly stupid. Give me back <<pcpetname "Gwylan" "my">>." <<He>> slaps you again. You can't even move to block it. <<pain 8>><<ggpain>>
 			<<else>>
 				"That's it?" <<He>> giggles. "That reason is so utterly mundane that I can't tell if you're serious. Is that all it would take for you to throw the world away?" <<He>> smiles. It makes you uncomfortable.
@@ -3008,7 +3031,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 			<br><br>
 
 			<<He>> lifts your head, and props you up against the side of a wardrobe. "Tell me. Do you think me naive? Idealistic? Do you think my concern for you to be disingenuous? Do you think I've used you?"
-			<<He>> opens the wardrobe, and starts fishing through it. "Is the world not worth helping for just one friend who understands? For one rose in the muck?" <<He>> pulls something out harshly.
+			<<He>> opens the wardrobe and starts fishing through it. "Is the world not worth helping for just one friend who understands? For one rose in the muck?" <<He>> pulls something out harshly.
 			"Or do you simply want to pluck it? Do you think that's mercy?"
 			<br><br>
 
@@ -3037,7 +3060,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 			<<elseif ["child", "children"].includes($gwylan.triumph)>>
 				<<He>> sighs. "I understand. You can't stand having your <<= $gwylan.triumph is "child" ? "child" : "children">> stuck under <<nnpc_his "Bailey">> care. Still, these are far worse people than Bailey you're getting mixed up with, dear.
 				I can't say I don't understand, though." <<He>> continues petting your head. "It's a rotten thing, to be forced to put a personal struggle aside for the sake of the world. I understand. I understand more than you know."
-			<<elseif $gwylanSeen.includes("yearning")>>
+			<<elseif Memories.Gwylan.has("yearning")>>
 				<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
 				Gwylan frowns, <span class="red">looking disappointed</span>. "You know by now that there are bigger threats than Bailey."
 				<<He>> lifts your head and lays you flat on the ground. <<npcincr Gwylan dom -25>><<llyearning>>
@@ -3057,12 +3080,12 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 
 			<<if $gwylan.triumph is "kind">>
 				<<He>> frowns. "Landry hides much. Someone as kind-hearted as you couldn't understand the darkness bubbling up under the surface of this conflict. It's a terrible choice to have to make."
-			<<elseif $gwylanSeen.includes("yearning")>>
+			<<elseif Memories.Gwylan.has("yearning")>>
 				<<set $gwylan.wary++>><<set _gwylanDisappointed to 1>>
 				Gwylan frowns, <span class="red">looking disappointed</span>. "You know the stakes. You know that the world can't become clean without us getting dirty."
 				<<He>> lifts your head and lays you flat on the ground. <<npcincr Gwylan dom -25>><<llyearning>>
 			<<else>>
-				<<He>> sighs, and allows <<himself>> a small giggle. "<<nnpc_He "Landry">> hasn't been fully honest with me, either. I can imagine how shady <<nnpc_his "Landry">> proposal sounded."
+				<<He>> sighs and allows <<himself>> a small giggle. "<<nnpc_He "Landry">> hasn't been fully honest with me, either. I can imagine how shady <<nnpc_his "Landry">> proposal sounded."
 			<</if>>
 		<<case "Harper">>
 			You forget your words as soon as they leave your mouth.
@@ -3080,13 +3103,13 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 	<</if>>
 	"Forgive me, but I've already taken precautions while you were unconscious. Your wound shouldn't flare up from my mere presence anymore."
 	<<if _gwylanDisappointed is 2>>
-		<<set $daily.gwylan.locked to true>>
+		<<set $daily.gwylan.shopLocked to true>>
 		<<His>> hands open and close at <<his>> sides. "This is not your truest heart. You wouldn't dare enter my forest again if that was how you really felt."
 		<<He>> produces a red phial, opens it, and holds it under your nose. <span class="green">The weight lifts from your limbs.</span>
 		<br><br>
 
 		<<He>> helps you stand, and hugs you. "I'd like to be alone for today.
-		<<if $gwylanSeen.includes("partners")>>
+		<<if Memories.Gwylan.has("loveInterest")>>
 			Look at me. Hey. Look at me." <<He>> turns your head to look into <<his>> eyes. "I won't abandon you, no matter how much you lash out at the world." <<He>> gives you a peck on the lips.
 		<<else>>
 			I hope you return soon, though. There's much work to be done. I've made terrible mistakes of my own. Some worse than this."
@@ -3107,7 +3130,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 		A single mistake does not mean you deserve a spiral of damnation. I've made terrible mistakes of my own. Some worse than this."
 		<br><br>
 
-		<<He>> pulls away, and steps behind <<his>> usual counter.
+		<<He>> pulls away, then steps behind <<his>> usual counter.
 		<br><br>
 
 		<<link [[Next|Forest Shop Entrance]]>><<clotheson>><<endevent>><</link>>
@@ -3116,7 +3139,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 		<<He>> pulls you into a hug. "There's much work to be done. Even if you've made a terrible mistake, I'd rather have you by my side. I've made terrible mistakes of my own in the past. Some worse than this."
 		<br><br>
 
-		<<He>> helps you stand, and steps behind <<his>> usual counter.
+		<<He>> helps you stand, then steps behind <<his>> usual counter.
 		<br><br>
 
 		<<link [[Next|Forest Shop Entrance]]>><<clotheson>><<endevent>><</link>>
@@ -3125,7 +3148,7 @@ You awaken harshly, feeling as though you just hit the ground back-first. You ga
 <</if>>
 
 :: Forest Shop Nowhere Talk Forever
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <span class="red"><<He>> freezes, looking down at you in horror.</span>
 <br><br>
 
@@ -3178,7 +3201,7 @@ An identity in shreds. Nameless. Hopeless. Erased. And the antlers. Forever spli
 <br>
 
 :: Forest Shop Taken Alt Start
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $worn.neck.cursed to 1>>
 <<if !$worn.neck.type.includes("leash")>>
 	<<set $worn.neck.type.push("leash")>>
@@ -3239,14 +3262,14 @@ You feel something leave you, alongside <<his>> tongue. Gwylan has taken somethi
 
 <!-- Events that happen when leaving the shop -->
 :: Forest Shop Stolen
-<<effects>><<set $gwylanSteal to true>>
+<<effects>><<set $gwylan.steal to true>>
 
-<<if !$gwylanSeen.includes("steal_first")>>
+<<if !Memories.Gwylan.has("stealFirst")>>
 	Your eyes dart around, looking for Gwylan. The way out seems clear. You hastily make for the exit with your stolen clothes.
 	<br><br>
 
 	Just before you make it out, the entire store seems to <span class="red">creak</span>. You look down at your feet, searching for loose floorboards, but find nothing. You quickly exit the shop.
-<<elseif !$gwylanSeen.includes("steal_again")>>
+<<elseif !Memories.Gwylan.has("stealAgain")>>
 	Your eyes dart around, looking for Gwylan. The way out seems clear. You hastily make for the exit with your stolen clothes.
 	<br><br>
 
@@ -3265,7 +3288,7 @@ You feel something leave you, alongside <<his>> tongue. Gwylan has taken somethi
 	<br><br>
 
 	You finally stumble out the front door. It slams shut behind you, and you hear a click shortly after.
-	<<set $daily.gwylan.locked to true>>
+	<<set $daily.gwylan.shopLocked to true>>
 <</if>>
 <br><br>
 
@@ -3273,9 +3296,9 @@ You feel something leave you, alongside <<his>> tongue. Gwylan has taken somethi
 <br>
 
 :: Forest Shop Stolen Wrap
-<<effects>><<set $gwylanSeen.pushUnique("steal_wrap")>>
+<<effects>><<run Memories.Gwylan.add("stealWrap")>>
 
-<<underupperwear "gift wrappings">><<upperwear "gift wrap top">><<lowerwear "gift wrap bottom">><<bind>><<set $gwylan.timer.wrap to new DateTime(Time.date).addDays(14).timeStamp>><<set $daily.gwylan.locked to true>>
+<<underupperwear "gift wrappings">><<upperwear "gift wrap top">><<lowerwear "gift wrap bottom">><<bind>><<set $gwylan.timer.wrap to new DateTime(Time.date).addDays(14).timeStamp>><<set $daily.gwylan.shopLocked to true>>
 You're blinded as the doors open, revealing the forest. You're harshly spit out on the grass in front of the shop. You hear a door slam shut behind you, <span class="red">and a lock click into place</span>.
 <br><br>
 
@@ -3296,14 +3319,14 @@ You search through an assortment of strange clothes, before finding a Christmas-
 <br><br>
 
 <<if $money gte 8000>>
-	<<gifticon "christmas hat">><<link [[Buy it|Forest Christmas Robin Buy]]>><<money -8000>><<set $christmas_gift_robin to "christmas_unwrapped">><</link>>
+	<<gifticon "christmas hat">><<link [[Buy it|Forest Christmas Robin Buy]]>><<money -8000>><<set $robin.christmas.giftFromPc to "christmasOutfit">><</link>>
 	<br>
 <</if>>
 <<getouticon>><<link [[Leave|Forest Shop Entrance]]>><<endevent>><</link>>
 <br>
 
 :: Forest Christmas Robin Buy
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if ["shop", "garden"].includes(gwylanSchedule())>>
 	You hand Gwylan the cash.
@@ -3317,7 +3340,7 @@ You search through an assortment of strange clothes, before finding a Christmas-
 <br>
 
 :: Forest Snowglobe
-<<effects>><<npc Gwylan>><<run statusCheck("Gwylan")>>
+<<effects>><<npc Gwylan>>
 
 You prowl around the shop, looking under cloaks, on top of shelves and behind dressing racks. There's a vague sense of organisation, but things are scattered around anyway, so it could be anywhere. You find a few snow globes, but none with anything written on the bottom.
 <br><br>
@@ -3378,8 +3401,8 @@ You prowl around the shop, looking under cloaks, on top of shelves and behind dr
 
 You hand over the money to Gwylan, and <<he>> hands you the snow globe.
 
-<<if $pubfame.tasksDone.includes("gwylan") and !$gwylanSeen.includes("mickey_snowglobe") and $gwylan.stage gte 3>>
-	<<set $gwylanSeen.pushUnique("mickey_snowglobe")>><<set $pubfame.gwylan.niceDay to true>>
+<<if $pubfame.tasksDone.includes("gwylan") and !Memories.Gwylan.has("mickeySnowglobe") and $gwylan.loveMilestone gte 3>>
+	<<run Memories.Gwylan.add("mickeySnowglobe")>><<set $pubfame.gwylan.niceDay to true>>
 	"It's not the first time you asked for a snow globe with a weird code. Is there any chance you're getting that for..."
 	<br><br>
 
@@ -3395,8 +3418,8 @@ You hand over the money to Gwylan, and <<he>> hands you the snow globe.
 <!-- End other NPC and quest events -->
 
 :: Forest Shop Charms
-<<effects>><<run statusCheck("Gwylan")>>
-<<if !$gwylanSeen.includes("sample")>>
+<<effects>>
+<<if !Memories.Gwylan.has("sample")>>
 	You examine the strips of cloth. They're decorated with strange branching patterns. Most are the same size, but one is significantly larger than the rest, around the size of a small rug.
 	<br><br>
 
@@ -3408,8 +3431,8 @@ You hand over the money to Gwylan, and <<he>> hands you the snow globe.
 		You don't notice anything unusual about them, though. <span class="green">This fills you with a strange comfort.</span>
 	<</if>>
 
-	<<if ["shop", "garden"].includes(gwylanSchedule()) and !$gwylanSeen.includes("charms") and !$gwylan.timer.eventShopEnd>>
-		<<set $gwylanSeen.pushUnique("charms")>>
+	<<if ["shop", "garden"].includes(gwylanSchedule()) and !Memories.Gwylan.has("charms") and !$gwylan.timer.eventShopEnd>>
+		<<run Memories.Gwylan.add("charms")>>
 		<<npc Gwylan>><<person1>>
 		<br><br>
 
@@ -3519,7 +3542,7 @@ You hand over the money to Gwylan, and <<he>> hands you the snow globe.
 
 :: Forest Shop Sex Toys Intro
 <<effects>><<npc Gwylan>>
-<<set $gwylanSeen.pushUnique("sexToys")>>
+<<run Memories.Gwylan.add("sexToys")>>
 
 You approach the unfamiliar cabinet and peek inside it. <span class="lewd">It's filled with unusual devices.</span> Some look like <<= $awareness lte 200 ? "silicone sculptures" : "dildos">> fashioned after fantastical creatures. <<= $awareness lte 200 ? "Some of them have" : "A few of them appear to be buttplugs with">> tails attached. Others are clearly antique: a leather saddle with a phallus affixed to it; a hand-cranked mechanism with an oscillating end; a percussion massager with a thick cord that appears to screw into a lightbulb socket. A fragile sheet of paper tacked to the back of the cabinet claims that its "vibratory massage" cures insomnia, intestinal and digestive disorders, rheumatism, and gout.
 <br><br>
@@ -3534,7 +3557,7 @@ You jump. "Sorry, I didn't mean to pry," you say, unable to mask your guilt. "I'
 <br><br>
 
 <<He>> wipes some dust off one of the dildos and examines it.
-<<if $gwylanSeen.includes("strapOnGifted")>>
+<<if Memories.Gwylan.has("strapOnGifted")>>
 	"I suppose it's reminding me that I have a place to store that gift you gave me. Thank you, again."
 <<else>>
 	"This is a collection of vintage or novelty items I've picked up over the years. I'll admit, I don't tend to use them on my own. There's plenty of other ways to alleviate any masturbatory urges. But sharing a toy with a fluid-bonded partner... well. It's rather intimate." <<He>> gives you a fond smile. "I suppose it's telling me that it might be time to break them out again. The non-antique ones, anyway. I doubt either of us could get off using some of the more archaic devices here."
@@ -3545,7 +3568,7 @@ You jump. "Sorry, I didn't mean to pry," you say, unable to mask your guilt. "I'
 <br>
 
 :: Forest Shop Sex Toys Intro 2
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<He>> puts the dildo back on the cabinet shelf and begins moving them around. "These definitely aren't for sale," <<he>> says, shifting some to the side. <<He>> thinks for a moment before continuing to sort.
 "These, however... I'd be willing to part with these. They're unsullied, don't worry."
@@ -3559,11 +3582,11 @@ You jump. "Sorry, I didn't mean to pry," you say, unable to mask your guilt. "I'
 	<br><br>
 
 	Gwylan shakes <<his>> head. "No. It's perfectly sanitary, if that's what you're worried about." Before you can elaborate, <<his>> eyes go wide.
-	"Oh! You meant... well, can't a <<personsimple>> have more than one buttplug?" <<He>> looks away and busies <<himself>> with tidying the shelves.
+	"Oh! You meant... well, can't a <<personSimple>> have more than one buttplug?" <<He>> looks away and busies <<himself>> with tidying the shelves.
 	<br><br>
 
 	<<if _gwylanTF.known>>
-		"I don't know, does a certain <<personsimple>> like to pretend to have more than one tail?" You motion to the assorted buttplugs on the shelves, and <<he>> giggles.
+		"I don't know, does a certain <<personSimple>> like to pretend to have more than one tail?" You motion to the assorted buttplugs on the shelves, and <<he>> giggles.
 		<br><br>
 
 		"I'll leave that up to you to figure out."
@@ -3577,15 +3600,14 @@ You jump. "Sorry, I didn't mean to pry," you say, unable to mask your guilt. "I'
 	<</if>>
 <</if>>
 
-"You're welcome to purchase them, if you like," <<he>> says. "The shop showed them to you for a reason, after all.<<if $adultshopunlocked>> Sirris runs a good business, but it's a wide world of adult merchandise, and I'm sure there's holes in <<nnpc_his "Sirris">> collection that I could fill."
-<<He>> pauses as <<his>> words catch up to <<him>>. "No pun intended.<</if>>" <<His>> cheeks are bright red. "And who knows? Maybe it would be nice to put some to good use. Now that I have a partner to use them with, that is." <<He>> smiles at you. "I'll leave the cabinet open. Feel free to check them out."
+"You're welcome to purchase them, if you like," <<he>> says. "The shop showed them to you for a reason, after all.<<if $adultshopunlocked>> Sirris runs a good business, but it's a wide world of adult merchandise, and I'm sure there's holes in <<nnpc_his "Sirris">> collection that I could fill." <<He>> pauses as <<his>> words catch up to <<him>>. "No pun intended.<</if>>" <<His>> cheeks are bright red. "And who knows? Maybe it would be nice to put some to good use. Now that I have a partner to use them with, that is." <<He>> smiles at you. "I'll leave the cabinet open. Feel free to check them out."
 <br><br>
 
 <<link [[Next|Forest Shop]]>><<endevent>><</link>>
 <br>
 
 :: Forest Shop Wraith Talk
-<<set $location to "forest_shop">><<set $outside to 0>><<effects>><<run statusCheck("Gwylan")>>
+<<set $location to "forest_shop">><<set $outside to 0>><<effects>>
 <<npc Gwylan>><<person1>>
 
 You feel in control of your body again.
@@ -3595,7 +3617,7 @@ Gwylan sits you down at the table again. "That little gambit won't work again. I
 <br><br>
 
 <<He>> sits down across from you, and lets out a sigh of relief.
-<<if $wraith.state is "haunt">>
+<<if $ivoryWraith.state is "haunt">>
 	"You've really gone and done it now, <<pcpetname "Gwylan" "name">>. To have the lake spirit's ire?"
 <<else>>
 	"What in the world did you do to attract the lake spirit's attention?"
@@ -3605,10 +3627,10 @@ Gwylan sits you down at the table again. "That little gambit won't work again. I
 You sip the tea. It soothes your pain. <<pain -6>><<arousal -1000>><<lpain>><<larousal>>
 <br><br>
 
-<<if $necklaceThief is "player">>
+<<if $ivoryWraith.necklace.takenBy is "pc">>
 	<<link [[Tell Gwylan you took its necklace|Forest Shop Wraith Talk 2]]>><<set $phase to "thief">><</link>>
 	<br>
-<<elseif $necklaceThief is "diver">>
+<<elseif $ivoryWraith.necklace.takenBy is "diver">>
 	<<link [[Tell Gwylan you drew attention to the lake|Forest Shop Wraith Talk 2]]>><<set $phase to "diver">><</link>>
 	<br>
 <</if>>
@@ -3618,8 +3640,8 @@ You sip the tea. It soothes your pain. <<pain -6>><<arousal -1000>><<lpain>><<la
 <br>
 
 :: Forest Shop Wraith Talk 2
-<<effects>><<run statusCheck("Gwylan")>>
-<<set $gwylanSeen.pushUnique("bloodmoon")>>
+<<effects>>
+<<run Memories.Gwylan.add("bloodMoon")>>
 <<if $phase is "thief">>
 	<<switch $speech_attitude>>
 		<<case "meek">>"I stole something I shouldn't have, and now it won't leave me alone," you say.
@@ -3658,7 +3680,7 @@ It shows up in tales dating back to the middle ages, if not earlier. There's ano
 <br><br>
 
 "It doesn't neatly fit into any category of spirit or apparition. It wails like a banshee, but its gender is always inconsistent or indiscernible, and banshees are typically said to be related to the earth, not water.
-<<if $wraith.state is "haunt">>It's vengeful like a revenant, and has the red eyes to match.<</if>> It shares some aspects with tales of guardian spirits, and even reminds me of some water spirits from cultures across the sea.
+<<if $ivoryWraith.state is "haunt">>It's vengeful like a revenant, and has the red eyes to match.<</if>> It shares some aspects with tales of guardian spirits, and even reminds me of some water spirits from cultures across the sea.
 I think it's something wholly unique." <<He>> almost sounds excited. "I'd give it a new name myself, but that would make it stronger."
 <br><br>
 
@@ -3690,7 +3712,7 @@ I always stay awake during the blood moon, so you're welcome to stay here a whil
 <</if>>
 
 :: Forest Shop Wraith Talk Repeat
-<<set $location to "forest_shop">><<set $outside to 0>><<effects>><<run statusCheck("Gwylan")>>
+<<set $location to "forest_shop">><<set $outside to 0>><<effects>>
 <<npc Gwylan>><<person1>>
 Gwylan sits you down at a table, before disappearing through a dark doorway.
 <<He>> quickly returns with some towels, drying you off. <<dry_full>>
@@ -3699,13 +3721,13 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 <<He>> brushes off your face with a napkin. <<pain -10>><<llpain>>
 <br><br>
 
-"Sit tight, dear." <<He>> leaves again, and returns with a tray that holds a tea kettle and a cup.
+"Sit tight, dear." <<He>> leaves again and returns with a tray that holds a tea kettle and a cup.
 <br><br>
 
 <<He>> pours you some tea, and sits down opposite you. It soothes your pain. <<pain -6>><<arousal -1000>><<lpain>><<larousal>>
 <br><br>
 
-"You're lucky that you're so interesting. I wouldn't stick my neck out like that for anyone else, you know." <<He>> reaches forward and pinches your cheek. <<if $gwylanSeen.includes("partners")>>"I can't have the Wraith stealing my little treasure."<</if>>
+"You're lucky that you're so interesting. I wouldn't stick my neck out like that for anyone else, you know." <<He>> reaches forward and pinches your cheek. <<if Memories.Gwylan.has("loveInterest")>>"I can't have the Wraith stealing my little treasure."<</if>>
 <br><br>
 
 <<if _gwylanStatus.includes("badEndReady")>>
@@ -3787,7 +3809,6 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 
 :: Forest Shop Dog Bed Sleep
 <<set _autosavehere to true>>
-<<run statusCheck("Gwylan")>>
 <<sleep>>
 
 <<effects>>
@@ -3796,12 +3817,12 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 <<if isPregnancyEnding()>>
 	<<pregnancyPassout "forestShop">>
 <<elseif _gwylanCafeWake>>
-	<<if !$gwylanbed>> /* Don't generate Gwylan again if they're already generated in _gwylanWake */
+	<<if !$gwylan.inBed>> /* Don't generate Gwylan again if they're already generated in _gwylanWake */
 		<<npc Gwylan>><<person1>>
 	<</if>>
 	You wake up to Gwylan gently petting your head. "<<pcPetname "Gwylan" "simple">>, it's breakfast time. Come on, let's go for a walk!" <<He>> kisses you on the cheek.
 	<br><br>
-	<<unset $gwylanbed>>
+	<<unset $gwylan.inBed>>
 
 	<<hypnosisText "The word 'walk' fills you with vigor and excitement.">> You stand and stretch, and your head ends up finding Gwylan's hand again. <<tiredness -2>><<ltiredness>>
 	<br><br>
@@ -3809,7 +3830,7 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 	<<link [[Walk with Gwylan to the cafe (0:15)|Gwylan Walk Cafe Solo]]>><<pass 15>><</link>>
 	<br>
 <<elseif _gwylanWake>>
-	<<set $bedGuest to "Gwylan">><<set $gwylanbed to true>>
+	<<set $bedGuest to "Gwylan">><<set $gwylan.inBed to true>>
 	<<npc Gwylan>><<person1>>You feel your blanket briefly get lifted, and someone crawls into the pet bed with you. Gwylan spoons you. "Shh... go back to sleep, <<pcpetname "Gwylan" "simple">>."
 	<br><br>
 
@@ -3827,13 +3848,13 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 		<<if ["dryheaving","nausea"].includes(_wakingEffect)>>
 			<br>
 			You slept soundly, but now feel a little rough.
-			<<if $gwylanbed>>
+			<<if $gwylan.inBed>>
 				Gwylan rubs your back for comfort.
 			<</if>>
 			<br><br>
 		<<elseif ($specialClothesEffects.bimbo.total gte random(100,1000) || $specialClothesEffects.pimp.total gte random(100,1000)) or $arousal gte ($arousalmax / 10) * 9>>
 			<<wetDream>>
-			<<if $gwylanbed>>
+			<<if $gwylan.inBed>>
 				Gwylan giggles. "Oh my, someone was pent up." <<npcincr Gwylan lust 3>><<gglust>>
 				<br><br>
 
@@ -3842,7 +3863,7 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 			<br><br>
 		<<elseif !_wakingEffect>>
 			You sleep soundly, and wake up refreshed.
-			<<if $gwylanbed>>
+			<<if $gwylan.inBed>>
 				Gwylan kisses you on the cheek, and leaves you alone in the bed.
 			<</if>>
 			<br><br>
@@ -3852,13 +3873,13 @@ Gwylan sits you down at a table, before disappearing through a dark doorway.
 	<</if>>
 	<<getouticon>><<link [[Get out of bed|Forest Shop Entrance]]>><<endevent>><</link>>
 	<br>
-	<<unset $gwylanbed>>
+	<<unset $gwylan.inBed>>
 <</if>>
 
 :: Forest Shop Familiar Whitney
 <<effects>>
 
-<<set $gwylanSeen.pushUnique("familiar_whitney")>>
+<<run Memories.Gwylan.add("whitneyVisitedShop")>>
 <<set $whitney_familiar_seen to 2>>
 <<npc Gwylan>><<npc Whitney 2>>
 
@@ -3867,7 +3888,7 @@ You hear footsteps approach as you near the shop door. <<person2>>It's Whitney, 
 "Fancy seeing you here," Whitney says, wrapping an arm around your shoulder and pulling you into the dark interior. <<His>> friends hesitate before following you inside.
 <br><br>
 
-Gwylan waits behind the counter, and dons a polite smile. Whitney doesn't spare a glance at the shop interior, and marches you straight over, but <<his>> friends roam between the shelves. Whitney pushes two fingers beneath the front of your collar, and pulls your chin against the surface.
+Gwylan waits behind the counter, and dons a polite smile. Whitney doesn't spare a glance at the shop interior, and marches you straight over, but <<his>> friends roam between the shelves. Whitney pushes two fingers beneath the front of your collar and pulls your chin against the surface.
 <br><br>
 
 "This collar look familiar to you?" Whitney asks. You hear a thud as one of <<his>> friends knocks over a heavy object, followed by something shattering.
@@ -3948,8 +3969,186 @@ The carpet unfurls, and the farming implements release their grasp. Whitney's fr
 	<br><br>
 <</if>>
 
-Gwylan sets to work righting the objects Whitney's friends knocked down, and returning smaller items to shelves. Despite the state of the room, it only takes a few moments, as if the objects themselves were helping out.
+Gwylan sets to work righting the objects Whitney's friends knocked down, returning smaller items to shelves. Despite the state of the room, it only takes a few moments, as if the objects themselves were helping out.
 <br><br>
 
 <<link [[Next|Forest Shop Entrance]]>><<endevent>><</link>>
 <br>
+
+:: Forest Shop Photo
+<<effects>>
+<<run Memories.Gwylan.add("orphanagePhoto")>>
+<<set _photoLoss to getOrphanagePhotoLoss()>>
+<<if ["avery", "fire"].includes(_photoLoss)>>
+	You approach the shelf<<if $bodysize lte 1>> and stand on your toes<</if>> to get a better look at the small laminated photo. You've seen it before. You, Robin, Bailey, and a fourth person stand in front of the orphanage. Bailey is staring right at the blurred stranger standing behind you and Robin. The stranger rests a hand each on your and Robin's shoulders. Their face is marred beyond recognition, but their smile is clear.
+	<br><br>
+	The last time you saw it, it was tucked between the letters Robin brought you from the orphanage.
+	<<if _photoLoss is "avery">>
+		Avery threw it away.
+	<<else>>
+		You thought it burned with the rest of Avery's mansion.
+	<</if>>
+	You don't know how it got here.
+<<else>>
+	You approach the shelf<<if $bodysize lte 1>> and stand on your toes<</if>> to get a better look at the small laminated photo. The orphanage's front door fills the background. A group of four stand before it. It takes you a moment to recognise the two children standing in the front as you and Robin.
+	<br><br>
+	Bailey stands beside the two of you. <<nnpc_He "Bailey">> faces the camera, but <<nnpc_his "Bailey">> eyes are on the person behind you. They rest a hand each on your and Robin's shoulders. Their face is blurred beyond recognition, but their smile is clear.
+	<br><br>
+	The smile is so warm and comforting. You don't remember this picture being taken, yet a lump forms in your throat all the same. <<trauma -3>><<ltrauma>><<tearup>>
+<</if>>
+<br><br>
+
+<<link [[Next|Forest Shop Photo 2]]>><</link>>
+<br>
+
+:: Forest Shop Photo 2
+<<effects>>
+<<npc Gwylan>><<person1>>
+<<set _photoLoss to getOrphanagePhotoLoss()>>
+A hand drops on to your shoulder and another reaches past it to lift the photo from its pin. It's Gwylan. <<He>> holds the photo close to <<his>> face, wearing a small smile. "What a lovely photo," <<he>> says. "You and <<if $gwylan.robinInterest gte 10>>Robin<<else>>your friend<</if>> look so cute, <<pcpetname "Gwylan" "name">>."
+<br><br>
+
+<<if $chef_speech is "bailey">>
+	Upon meeting eyes with Bailey in the photo, Gwylan frowns. "Bailey's a hypocrite. <<nnpc_Hes "Bailey">> become the very thing <<nnpc_he "Bailey">>..." <<He>> pauses. "A serpent will have to shed its skin eventually."
+<<else>>
+	Upon meeting eyes with Bailey in the photo, Gwylan's smile softens. "Even serpents hatch soft. The scales come in later."
+<</if>>
+<br><br>
+
+<<He>> stares at the photo for a long moment. Then <<he>> looks at you. "Do you know how it got here?"
+<br><br>
+
+<<if _photoLoss is "avery">>
+	<<link [[Say Avery threw it away|Forest Shop Photo 3]]>><<set $phase to "avery">><</link>>
+	<br>
+<<elseif _photoLoss is "fire">>
+	<<link [[Say it burned with Avery's mansion|Forest Shop Photo 3]]>><<set $phase to "fire">><</link>>
+	<br>
+<</if>>
+<<link [[Say you've never seen it before|Forest Shop Photo 3]]>><<set $phase to "neverSeen">><</link>>
+<br>
+
+:: Forest Shop Photo 3
+<<effects>>
+<<person1>>
+<<set _photoLoss to getOrphanagePhotoLoss()>>
+<<switch $phase>>
+	<<case "avery">>
+		<<switch $speech_attitude>>
+			<<case "meek">>
+				"I-I left it in a folder of letters from the orphanage," you say. "Avery threw the folder out."
+			<<case "bratty">>
+				"Avery threw it out," you say. "Along with all the letters Robin gave me from the orphanage."
+			<<default>>
+				"I left it in a folder of letters from the orphanage," you say. "Avery threw it out."
+		<</switch>>
+	<<case "fire">>
+		<<switch $speech_attitude>>
+			<<case "meek">>
+				"I l-left it in a folder at Avery's mansion," you say. "I thought it burned with it."
+			<<case "bratty">>
+				"It was in a folder at Avery's mansion," you say. "Then Bailey set the whole place on fire."
+			<<default>>
+				"I left it in a folder at Avery's mansion," you say. "I thought it burned with everything else."
+		<</switch>>
+	<<default>>
+		<<switch $speech_attitude>>
+			<<case "meek">>
+				"N-no," you say. "I've never seen it before."
+			<<case "bratty">>
+				"No idea," you say. "I've never seen it before today."
+			<<default>>
+				"I've never seen it before," you say.
+		<</switch>>
+<</switch>>
+<br><br>
+
+<<if $phase is "neverSeen" and ["avery", "fire"].includes(_photoLoss)>>
+	Gwylan frowns slightly at your words.
+<<else>>
+	Gwylan holds onto the photo for a while longer.
+<</if>>
+
+<<switch _photoLoss>>
+	<<case "avery">>
+		Then <<he>> reaches down and presses it into your palm, folding your fingers over it. <span class="green">A warmth spreads through your chest.</span>
+		<br><br>
+
+		"You almost lost this. How lucky that this found its way back to you." <<His>> hand lingers on yours.
+	<<case "fire">>
+		Then <<he>> thumbs away a smudge of soot from the photo before pressing it into your palm. <span class="green">A warmth spreads through your chest.</span>
+		<br><br>
+
+		"You almost lost this. How lucky that this found its way to you." <<His>> hand lingers on yours.
+	<<case "burnedUnread">>
+		Then <<he>> thumbs away a smudge of soot from the photo before pressing it into your palm. "You're lucky, you know. This nearly went up in flames before you had a chance to find it."
+		<br><br>
+
+		<<He>> pulls <<his>> hands away, leaving the photo in your hand. <span class="green">A warmth spreads through your chest.</span>
+		<br><br>
+
+		Gwylan smiles at you.
+	<<case "thrown">>
+		Then <<he>> turns the photo over. <<His>> smile stiffens at the faint stain spreading across the back. "Seems like this was thrown into the rubbish."
+		<br><br>
+
+		<<He>> flips the photo back over and holds it out for you. You take the photo from <<him>>. <span class="green">A warmth spreads through your chest.</span>
+		<br><br>
+
+		"A tree that forgets its roots is the first to fall in a storm," <<he>> says.
+	<<default>> /* noFolder: Robin never brought the folder */
+		Then <<he>> holds the photo out to you with a wistful look. You take the photo from <<him>>. <span class="green">A warmth spreads through your chest.</span>
+		<br><br>
+
+		"The people who knew us before are the ones who remember who we were." <<He>> squeezes your shoulder.
+<</switch>>
+"Hold on to this. Where you've been is the only map you have to where you're going. Not everyone gets to keep theirs."
+<br><br>
+
+<<He>> lets go of you and returns to <<his>> counter, humming <<if $seabird_lullaby gte 2>><span class="teal">Seabird's Lullaby</span><<else>>a <span class="teal">faintly familiar melody</span><</if>>.
+<br><br>
+
+<<set $saved_orphanage_picture to 1>>
+<<link [[Next|Forest Shop Entrance]]>><<endevent>><</link>>
+<br>
+
+:: Gwylan Talk Photo
+<<effects>><<set $daily.gwylan.clothesTalk++>>
+<<if $saved_orphanage_picture is 2>>
+	<<set $gwylan.clothesTalkedAbout.pushUnique("orphanagePhotoCut")>>
+<<else>>
+	<<set $gwylan.clothesTalkedAbout.pushUnique("orphanagePhoto")>>
+<</if>>
+You show Gwylan the photo from the folder. <<He>> goes still, then takes it from you, holding it carefully by the edges. <<He>> looks at the photo for a long moment,
+<<if $saved_orphanage_picture is 2>>
+	before holding it up. <<His>> eye lines up with the cut edge, right where Bailey used to stand. "Oh, dear. Snipped clean. Someone has a steady hand."
+	<br><br>
+
+	<<switch $speech_attitude>>
+		<<case "meek">>
+			"I-it wasn't me," you say. "Bailey cut <<nnpc_himself "Bailey">> out of it."
+		<<case "bratty">>
+			"Bailey took scissors to it," you say. "Didn't even ask."
+		<<default>>
+			"Bailey cut <<nnpc_himself "Bailey">> out," you say.
+	<</switch>>
+	<br><br>
+
+	<<He>>
+<<else>>
+	scanning it. Upon meeting eyes with Bailey in the photo, <<he>>
+<</if>>
+<<if $chef_speech is "bailey">>
+	frowns. "Bailey's a hypocrite. <<nnpc_Hes "Bailey">> become the very thing <<nnpc_he "Bailey">>..." <<He>> pauses. "A serpent will have to shed its skin eventually."
+<<else>>
+	smiles softly<<if $saved_orphanage_picture is 2>> at the mention of your caretaker<</if>>. "Even serpents hatch soft. The scales come in later."
+<</if>>
+<br><br>
+
+<<He>> hands the photo back to you. "Hold on to this. Where you've been is the only map you have to where you're going. Not everyone gets to keep theirs."
+<br><br>
+
+<<He>> returns to <<his>> sewing, humming <<if $seabird_lullaby gte 2>><span class="teal">Seabird's Lullaby</span><<else>>a <span class="teal">faintly familiar melody</span><</if>> under <<his>> breath.
+<br><br>
+
+<<gwylanOptions>>

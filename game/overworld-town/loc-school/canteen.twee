@@ -40,15 +40,15 @@ You are in the school canteen.
 		<<if $schoolstate is "early">>
 		<<elseif $schoolstate is "late">>
 		<<elseif $schoolstate is "lunch">>
-			<<run statusCheck("Robin")>>
+			<<run getRobinLocation()>>
 
-			<<if _robin_location is "school" and ($robinReunionScene is "dungeon" or $robinReunionScene is "dungeonRobin") and $exposed lte 0>>
+			<<if _robin_location is "school" and ($robin.reunion.whichToPlay is "dungeon" or $robin.reunion.whichToPlay is "dungeonRobin") and $exposed lte 0>>
 				<<npc Robin>><<person1>>
-				<<if $robinReunionScene is "dungeon">><<set $robinPostMortem to true>><</if>>
+				<<if $robin.reunion.whichToPlay is "dungeon">><<set $robin.reunion.pcCanTellAboutUb to true>><</if>>
 				You hear a gasp from one of the tables. Turning in the direction of the sound, you spot Robin at a packed table, mouth agape.
 				A framed picture of the two of you sits nearby them. <<He>> jumps up and sprints towards you.
 				<br><br>
-				<<if $robinReunionScene is "dungeon">>
+				<<if $robin.reunion.whichToPlay is "dungeon">>
 					"I don't believe it!" <<he>> squeals before burying <<himself>> in your chest. "I-I thought you were gone forever!"
 					<br>
 					Eventually, Robin calms down a bit. <<He>> looks at you with misty eyes.
@@ -60,7 +60,7 @@ You are in the school canteen.
 					"We both made it home," <<he>> says, sniffling. "I'm so happy to have you back."
 				<</if>>
 				<br><br>
-				<<unset $robinReunionScene>>
+				<<unset $robin.reunion.whichToPlay>>
 				<<if C.npc.Kylar.state is "active">>
 					<<if C.npc.Kylar.rage gte 60>>
 						You open your mouth to respond, but before you get the chance, Kylar squeezes between the two of you.
@@ -103,7 +103,7 @@ You are in the school canteen.
 				<br>
 			<<else>>
 				<<if C.npc.Robin.init is 0>>
-					<<set $robindebt to 0>><<set $robindebtlimit to 5>>
+					<<set $robin.rent.missedPayments to 0>><<set $robin.rent.missedPaymentLimit to 5>>
 					<<npc Robin>><<person1>>You hear a voice shout behind you. "Hey!" It's Robin. <<Hes>> another resident at the orphanage.
 					<<Hes>> always looked up to you, despite being about the same age.
 					<<He>> runs towards you and fails to slow down in time, colliding with you and almost spilling <<his>> food tray.
@@ -117,7 +117,7 @@ You are in the school canteen.
 					<<foodicon "eat">><<link [[Eat with Robin (0:20)|Canteen Lunch Robin]]>><<stress -6>><<trauma -2>><<pass 20>><<set $daily.school.lunchEaten to 1>><<npcincr Robin love 1>><</link>><<glove>><<ltrauma>><<lstress>>
 					<br>
 				<<elseif _robin_location is "school" and C.npc.Robin.init is 1 and $daily.school.lunchEaten isnot 1 and $exposed lte 0>>
-					<<if C.npc.Robin.cdquest is 5 and C.npc.Robin.trauma lte 20>>
+					<<if $robin.crossdressingStory.step is 5 and C.npc.Robin.trauma lte 20>>
 						You see Robin eating lunch, <<npc Robin>><<person1>><<he>> seems to have attracted a bit of attention.<<endevent>>
 						<br>
 						<<foodicon "eat">><<link [[Eat with Robin (0:20)|Canteen Lunch Robin CD 1]]>><<stress -6>><<trauma -2>><<pass 20>><<set $daily.school.lunchEaten to 1>><<npcincr Robin love 1>><</link>><<glove>><<ltrauma>><<lstress>>
@@ -185,8 +185,8 @@ You are in the school canteen.
 <</if>>
 
 :: Canteen Stay
-<<switch $robinexit>>
-	<<case "leave">>
+<<switch $robin.school.canteenGoodbye>>
+	<<case "pcStayingInCanteen">>
 		<<if Time.hour gte 13 and Time.minute gte 5>>
 			"I'm already late to class, so I really need to get going now. Don't forget to come to class soon!"
 		<<else>>
@@ -194,7 +194,7 @@ You are in the school canteen.
 		<</if>>
 		Robin waves goodbye and leaves.
 		<br><br>
-	<<case "library">>
+	<<case "pcGoingToLibrary">>
 		<<if Time.hour gte 13 and Time.minute gte 5>>
 			"I'm already late to class, so I really need to get going now. Don't forget to come to class after you're done!"
 		<<else>>
@@ -202,29 +202,37 @@ You are in the school canteen.
 		<</if>>
 		Robin waves goodbye and leaves.
 		<br><br>
-	<<case "whitney leave">>
+	<<case "goingToClassTogether">>
+		<<if Time.hour gte 13 and Time.minute gte 5>>
+			"We're already late to class, so we really need to get going now."
+			<br><br>
+		<<elseif Time.hour gte 13>>
+			"We should get going if we want good seats."
+			<br><br>
+		<</if>>
+	<<case "warnedAboutWhitney">>
 		"I'll see you later, then. Try not to run into Whitney again, okay?" Robin waves goodbye and leaves.
 		<br><br>
-	<<case "whitney concern">>
+	<<case "worriedAboutWhitney">>
 		"If you say so..." Robin still looks concerned, but <<nnpc_he "Robin">> waves goodbye as <<nnpc_he "Robin">> leaves the canteen.
 		<br><br>
 	<<default>>
 <</switch>>
 
 <<if C.npc.Kylar.state is "active">>
-	<<switch $kylarexit>>
-		<<case "jealous robin" "jealous both">>
-			<<if $robinromance is 1 and C.npc.Robin.dom gte 50 and C.npc.Kylar.love gte 60>>
-				Once Robin's gone, Kylar marches to your table, grabs your face and roughly kisses you in the same spot. "You don't need <<if $kylarexit is "jealous robin">><<nnpc_him "Robin">><<else>>them<</if>>," <<nnpc_he "Kylar">> hisses. "<<if $kylarexit is "jealous both">>Neither of them. <</if>>You only need me." <<nnpc_He "Kylar">> kisses your other cheek just as roughly before walking away.
+	<<switch $kylar.school.canteenGoodbye>>
+		<<case "jealousOfRobin" "jealousOfRobinAndSydney">>
+			<<if $robin.romance and C.npc.Robin.dom gte 50 and C.npc.Kylar.love gte 60>>
+				Once Robin's gone, Kylar marches to your table, grabs your face and roughly kisses you in the same spot. "You don't need <<if $kylar.school.canteenGoodbye is "jealousOfRobin">><<nnpc_him "Robin">><<else>>them<</if>>," <<nnpc_he "Kylar">> hisses. "<<if $kylar.school.canteenGoodbye is "jealousOfRobinAndSydney">>Neither of them. <</if>>You only need me." <<nnpc_He "Kylar">> kisses your other cheek just as roughly before walking away.
 			<<else>>
 				Kylar glares after <<nnpc_him "Robin">>, but Robin gives no sign of noticing.
 			<</if>>
 			<br><br>
-		<<case "rage">>
+		<<case "druggedPc">>
 			<<npc Kylar>><<person1>>
 			<span class="red">You stagger as you rise to your feet.</span> You feel light-headed. "Are you okay?" you hear Kylar say through thickening fog. "You need the nurse." <<He>> puts an arm around your shoulder and steers you towards the door. You black out.
 			<br><br>
-		<<case "rage robin">>
+		<<case "druggedPcInFrontOfRobin">>
 			<<npc Kylar>><<person1>><<npc Robin 2>>
 			<span class="red">You stagger as you rise to your feet.</span> You feel light-headed. "Are you okay?" you hear Robin say through thickening fog. <<person2>><<His>> concerned face swims before you as your vision grows fuzzy.
 			<br><br>
@@ -234,8 +242,8 @@ You are in the school canteen.
 	<</switch>>
 <</if>>
 
-<<unset $kylarexit>>
-<<unset $robinexit>>
+<<unset $kylar.school.canteenGoodbye>>
+<<unset $robin.school.canteenGoodbye>>
 
 <<switch $phase2>>
 	<<case "library">>
@@ -521,7 +529,7 @@ You are in the school canteen.
 	You approach the students. A <<person1>><<person>> looks up at you suspiciously. "What do you want?"
 	<br><br>
 
-	<<link [[Flirt|Canteen Students Flirt]]>><</link>><<promiscuous1>>
+	<<link [[Flirt|Canteen Students Flirt]]>><</link>><<promiscuityLabel 1>>
 	<br>
 
 	<<link [[Leave|Canteen]]>><<endevent>><</link>>
@@ -620,14 +628,14 @@ You are in the school canteen.
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
 You lean seductively against the table and address the <<person>>. "You look tense, anything I can do to help?"
-<<promiscuity1>>
+<<promiscuityMessage 1>>
 
 <<if $cool gte 160>>
 	<<He>> checks you out, and blushes. "Would you... like to go somewhere private?" <<He>> clearly has lewd intentions.
 	<br><br>
 
 	<<if hasSexStat("promiscuity", 2)>>
-		<<link [[Accept|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+		<<link [[Accept|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 		<br>
 	<</if>>
 	<<link [[Refuse|Canteen]]>><<endevent>><</link>>
@@ -645,7 +653,7 @@ You lean seductively against the table and address the <<person>>. "You look ten
 		<br><br>
 
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[Accept|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuous2>>
+			<<link [[Accept|Canteen Student Encounter]]>><<set $sexstart to 1>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
 		<<link [[Refuse|Canteen]]>><<endevent>><</link>>
@@ -667,7 +675,7 @@ You lean seductively against the table and address the <<person>>. "You look ten
 	<<maninit>>
 	<<set $enemytrust += 100>>
 	You and the <<person>> find a storeroom for some privacy.
-	<<set $daily.school.canteenApproach to 1>> <<promiscuity2>>
+	<<set $daily.school.canteenApproach to 1>> <<promiscuityMessage 2>>
 <</if>>
 
 <<effects>>
@@ -712,7 +720,7 @@ You lean seductively against the table and address the <<person>>. "You look ten
 :: Canteen Tray
 <<set $outside to 0>><<set $location to "school">><<schooleffects>><<effects>>
 
-You reach above the counter and take a tray. Holding it in front of you, you take a deep breath, and stand.
+You reach above the counter and take a tray. Holding it in front of you, you take a deep breath and stand.
 You walk around the edge of the room, trying to act as if nothing is amiss. Fortunately, no one pays you any attention, and you arrive at the door.
 <br><br>
 
@@ -787,7 +795,7 @@ You drink the milkshake you bought from the cafe. It's deliciously creamy, and e
 			<br><br>
 
 			<<if hasSexStat("promiscuity", 4) or $ejactrait is 1>>
-				<<link [[Finish it|Canteen Lunch Sandwich Finish]]>><<set $phase to 1>><</link>><<if $ejactrait is 1>><<ejacTrait>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuous4>><</if>>
+				<<link [[Finish it|Canteen Lunch Sandwich Finish]]>><<set $phase to 1>><</link>><<if $ejactrait is 1>><<ejacTrait>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuityLabel 4>><</if>>
 			<<else>>
 				<<insufficientStat "promiscuity" "to continue eating, now that you know what's in it">>
 			<</if>>
@@ -803,8 +811,8 @@ You drink the milkshake you bought from the cafe. It's deliciously creamy, and e
 			You hear giggling from a nearby table. The <<person>>, along with a <<person2>><<person>>, watch and whisper.
 			<br><br>
 
-			<<if hasSexStat("promiscuity", 4) or $submissive gte 1500>>
-				<<link [[Finish it|Canteen Lunch Sandwich Finish]]>><<set $phase to 0>><</link>><<if $submissive gte 1500>><<submissivetext>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuous4>><</if>>
+			<<if hasSexStat("promiscuity", 4) or displaySubmissiveOption(1500)>>
+				<<link [[Finish it|Canteen Lunch Sandwich Finish]]>><<set $phase to 0>><<if !hasSexStat("promiscuity", 4) and $wolfgirl gte 6 and $submissive lt 1500>><<wolfSubmissive 1500>><<sub 1>><</if>><</link>><<if $submissive gte 1500>><<submissiveText 1500>><</if>><<if hasSexStat("promiscuity", 4)>><<promiscuityLabel 4>><</if>>
 			<<else>>
 				<<insufficientStat "custom" "to continue eating, now that you know what's in it" "blue" "promiscuous or defiant">>
 			<</if>>
@@ -835,7 +843,7 @@ You make a show of eating the sandwich, taking the time to make eye contact with
 	You cast your gaze down in feigned humiliation.
 <</if>>
 <<if hasSexStat("promiscuity", 4)>>
-	<<promiscuity4>>
+	<<promiscuityMessage 4>>
 <<else>>
 	<<arousal 600>><<garousal>>
 	<br><br>
@@ -1044,7 +1052,7 @@ Whitney's friends turn to look at you.
 <<elseif $phase is 1>>
 	You get up to leave, surreptitiously holding your empty lunch tray against your crotch.
 	<br><br>
-	Whitney looks at <<his>> friends, and nods towards you. Two stand up to grab you by the arms, forcing you to reveal the damp spot on your <<bottoms>>.
+	Whitney looks at <<his>> friends, then nods towards you. Two stand up to grab you by the arms, forcing you to reveal the damp spot on your <<bottoms>>.
 <</if>>
 <br><br>
 Whitney's eyes lock onto your wet crotch as <<he>> lets out a laugh. "Holy shit, did you piss yourself?!" <<he>> shouts, and the room grows quiet, heads swivelling in your direction.
@@ -1108,7 +1116,7 @@ Once the cup is full, a <<generatey2>><<person2>><<person>> puts it on the table
 <<link [[Wait|Canteen Lunch Whitney Milking 3]]>><<set $phase to 0>><</link>>
 <br>
 <<if hasSexStat("promiscuity", 3)>>
-	<<link [[Drink the milk|Canteen Lunch Whitney Milking 3]]>><<set $phase to 1>><</link>><<promiscuous3>>
+	<<link [[Drink the milk|Canteen Lunch Whitney Milking 3]]>><<set $phase to 1>><</link>><<promiscuityLabel 3>>
 	<br>
 <</if>>
 
@@ -1118,7 +1126,7 @@ Once the cup is full, a <<generatey2>><<person2>><<person>> puts it on the table
 <<if $phase is 0>> /* Wait */
 	Whitney grabs the cup and brings it to <<his>> lips, drinking it with noisy gulps. <<He>> slams the cup back down on the table and wipes the corner of <<his>> mouth clean. "Just what I needed. Thanks, slut," <<he>> says, turning to leave the canteen.<<npcincr Whitney lust 5>><<glust>>
 <<elseif $phase is 1>> /* Drink the milk */
-	You grab the cup and bring it to your lips to drink. Whitney's eyes lock on your lips.<<promiscuity3>>
+	You grab the cup and bring it to your lips to drink. Whitney's eyes lock on your lips.<<promiscuityMessage 3>>
 
 	<<He>> takes the cup as you finish it, licking the rim where your lips just were. "Thanks for putting on such a good show, slut," <<he>> praises, turning to leave the canteen.<<npcincr Whitney lust 5>><<glust>>
 <</if>>

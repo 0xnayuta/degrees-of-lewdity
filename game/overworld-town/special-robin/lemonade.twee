@@ -1,40 +1,39 @@
 :: Robin's Lemonade
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<npc Robin>><<person1>>
-<<set _scandalous to ($robinromance is 1 and $worn.under_upper.type.includesAny("swim", "naked") and $worn.under_lower.type.includesAny("swim", "naked") and $worn.upper.type.includes("naked") and $worn.lower.type.includes("naked") and $worn.under_upper.reveal gte 800 and $worn.under_lower.reveal gte 800)>>
+<<set _scandalous to ($robin.romance and $worn.under_upper.type.includesAny("swim", "naked") and $worn.under_lower.type.includesAny("swim", "naked") and $worn.upper.type.includes("naked") and $worn.lower.type.includes("naked") and $worn.under_upper.reveal gte 800 and $worn.under_lower.reveal gte 800)>>
 
-<<if $daily.robin.passout gte 1 and !$daily.robin.passoutTalk>>
+<<if $daily.robin.foundPcPassedOut and !$daily.robin.askedAboutPcPassout>>
 	"Hey," <<he>> says as you draw close. "Are you feeling better? You had me worried, you know."
-	<<set $daily.robin.passoutTalk to 1>>
-<<elseif $robin.timer.hurt gte 1>>
+	<<set $daily.robin.askedAboutPcPassout to true>>
+<<elseif $robin.hurt.daysLeft gte 1>>
 	"Hey," <<he>> says as you draw close. <<He>> sounds distant, and doesn't greet you further. The silence is made more awkward by the lack of customers.
-<<elseif $robinlemonadeintro isnot 1>><<set $robinlemonadeintro to 1>><<set $daily.robin.freeDrink to 1>>
+<<elseif !Memories.Robin.has("firstLemonadeStandVisit")>><<run Memories.Robin.add("firstLemonadeStandVisit")>><<set $daily.robin.gavePcFreeDrink to true>>
 	<<wearProp "lemonade">>
-	"Hey," <<he>> says as you draw close. <<He>> <<= $robin.stayup is 2 ? "gives you a tired smile, stifling a yawn" : "beams">>. "It's nice to see you. I want you to try my lemonade." <<He>> mixes together water, lemon juice, and sugar and hands you the glass. "On the house." It's very sweet.
-<<elseif $robin.stayup is 2>>
+	"Hey," <<he>> says as you draw close. <<He>> <<= $robin.stayedUp is "lastNight" ? "gives you a tired smile, stifling a yawn" : "beams">>. "It's nice to see you. I want you to try my lemonade." <<He>> mixes together water, lemon juice, and sugar and hands you the glass. "On the house." It's very sweet.
+<<elseif $robin.stayedUp is "lastNight">>
 	"It's you," <<he>> says with a big yawn. "I should be trying to get more customers, but I'm too tired."
-<<elseif _robin.crossdressing is 2>>
-	<<if _robin.pronoun is "f">>
-		<<if _robin.breastsize gte 9>> /* massive, huge, gigantic, enormous */
-			Robin's normally <<breastsizedesc _robin.breastsize>> breasts look much less obvious under <<his>> chest binding,
+<<elseif C.npc.Robin.crossdressing is 2>>
+	<<if C.npc.Robin.pronoun is "f">>
+		<<if C.npc.Robin.breastsize gte 9>> /* massive, huge, gigantic, enormous */
+			Robin's normally <<breastsizeDesc C.npc.Robin.breastsize>> breasts look much less obvious under <<his>> chest binding,
 			but with <<his>> natural size being so large, they're still quite hard to hide.
-		<<elseif _robin.breastsize gte 6>> /* full, large, ample */
-			Robin's normally <<breastsizedesc _robin.breastsize>> breasts look much less obvious under <<his>> chest binding,
+		<<elseif C.npc.Robin.breastsize gte 6>> /* full, large, ample */
+			Robin's normally <<breastsizeDesc C.npc.Robin.breastsize>> breasts look much less obvious under <<his>> chest binding,
 			but you can see the swell of <<his>> breasts when you look for it.
-		<<elseif _robin.breastsize gte 3>> /* small, pert, modest */
-			Robin's normally <<breastsizedesc _robin.breastsize>> breasts are nearly undetectable under <<his>> chest binding.
-		<<elseif _robin.breastsize gte 1>> /* budding, tiny */
-			Robin's normally <<breastsizedesc _robin.breastsize>> breasts are completely undetectable under <<his>> chest binding.
+		<<elseif C.npc.Robin.breastsize gte 3>> /* small, pert, modest */
+			Robin's normally <<breastsizeDesc C.npc.Robin.breastsize>> breasts are nearly undetectable under <<his>> chest binding.
+		<<elseif C.npc.Robin.breastsize gte 1>> /* budding, tiny */
+			Robin's normally <<breastsizeDesc C.npc.Robin.breastsize>> breasts are completely undetectable under <<his>> chest binding.
 		<</if>>
 		<<He>> looks happy though.
 	<<else>>
-		<<His>> <<npcClothesText _robin "upper">> and big smile makes <<him>> look like a happy girl.
+		<<His>> <<npcClothesText `C.npc.Robin` "upper">> and big smile makes <<him>> look like a happy girl.
 	<</if>>
 <<else>>
-	You see Robin <<if $robin.stayup isnot 2>>stood<<else>>nodding off<</if>> behind <<his>> lemonade stand.
-	<<print $robin.timer.hurt gte 1 ? "<<He>> glances away when <<he>> sees you." : _robin.trauma gte 40 ? "<<He>> flinches whenever somebody passes <<him>>. When <<he>> sees you, <<he>> gives a timid wave." : _scandalous ? "<<He>> stares at you with <<his>> mouth agape, scandalised by your swimwear. <<He>> raises <<his>> hand in a tentative wave." : $robin.stayup is 2 ? "<<He>> startles awake when <<he>> sees you." : "<<He>> waves when <<he>> sees you.">>
+	You see Robin <<if $robin.stayedUp isnot "lastNight">>stood<<else>>nodding off<</if>> behind <<his>> lemonade stand.
+	<<print $robin.hurt.daysLeft gte 1 ? "<<He>> glances away when <<he>> sees you." : C.npc.Robin.trauma gte 40 ? "<<He>> flinches whenever somebody passes <<him>>. When <<he>> sees you, <<he>> gives a timid wave." : _scandalous ? "<<He>> stares at you with <<his>> mouth agape, scandalised by your swimwear. <<He>> raises <<his>> hand in a tentative wave." : $robin.stayedUp is "lastNight" ? "<<He>> startles awake when <<he>> sees you." : "<<He>> waves when <<he>> sees you.">>
 <</if>>
 <br><br>
 <<lemonade_stand_options>>
@@ -46,27 +45,27 @@
 <<money -100 "robin">>
 <<if Weather.bodyTemperature gte 36.5>><<set Weather.bodyTemperature to Math.max(Weather.bodyTemperature - 1.0, 36.5)>><</if>>
 
-"<<print $robin.timer.hurt gte 1 ? "I guess." : "Sure!">> Just give me a minute..." Robin says, pouring the lemonade into a glass.
+"<<print $robin.hurt.daysLeft gte 1 ? "I guess." : "Sure!">> Just give me a minute..." Robin says, pouring the lemonade into a glass.
 <br><br>
 
-<<He>> hands you the glass with a <<print $robin.timer.hurt gte 1 ? "blank expression" : "smile">>, and you slide £1 across the counter.
+<<He>> hands you the glass with a <<print $robin.hurt.daysLeft gte 1 ? "blank expression" : "smile">>, and you slide £1 across the counter.
 <br><br>
 
-<<if $robin.timer.hurt gte 1>>
-	<<set $robinmoney += 1>>
+<<if $robin.hurt.daysLeft gte 1>>
+	<<set $robin.money.savings += 1>>
 	<<balloonRobinAngryPurchase>>
 
-<<elseif $robinpaid is 1 and $daily.robin.freeDrink isnot 1>>
-	<<set $daily.robin.freeDrink to 1>>
+<<elseif $robin.rent.pcPaysForRobin and !$daily.robin.gavePcFreeDrink>>
+	<<set $daily.robin.gavePcFreeDrink to true>>
 	"I-I can't take this from you..." <<he>> says, pushing the money back across to you. "You're already paying Bailey for me. Besides, I'd just end up giving it back to you."
 	<<money 100 "robin">>
 
-<<elseif $robinpaid is 1>>
-	<<set $robinmoney += 1>>
+<<elseif $robin.rent.pcPaysForRobin>>
+	<<set $robin.money.savings += 1>>
 	"I... do have to take it from you this time," <<he>> says, frowning as <<he>> looks down at the money. "I have to pay for the ingredients. I can't keep giving it away, even if I want to."
 
 <<else>>
-	<<set $robinmoney += 1>>
+	<<set $robin.money.savings += 1>>
 	"Thanks for your purchase!" <<he>> says with a smile, putting the money under the counter.
 
 <</if>>
@@ -97,14 +96,13 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 
 <<location "beach">><<effects>>
 <<npc Robin>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if pcAreArmsBound("any")>>
 	<<He>> looks at your arms. "Oh. You can't help like that. Here." <<He>> walks behind you, and undoes your bindings with deft hands.<<unbind>>
 	<br><br>
 <</if>>
 <<if Time.hour gte 17>>
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"Hey, do you think you can walk me home?" Robin says, shivering. "I don't think I can handle any more of this."
 	<<else>>
 		"I'd like help carrying my stuff home," Robin says. "People don't buy much lemonade once it's this late."
@@ -123,13 +121,13 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 	<<endevent>>
 	<<link [[Next|Orphanage]]>><</link>>
 	<br>
-<<elseif $robin.timer.hurt gte 1>>
+<<elseif $robin.hurt.daysLeft gte 1>>
 	<<balloonRobinAngryHelp>>
 	<<lemonade_stand_options>>
 <<else>>
-	<<He>> smiles<<if _robin.trauma gte 40>> weakly<</if>>.
+	<<He>> smiles<<if C.npc.Robin.trauma gte 40>> weakly<</if>>.
 	<<if $rng gte 81 and $cow gte 6 and $livestock.intro isnot undefined>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I think I'm okay right now, but could you please stay with me?" Robin asks you as <<he>> fidgets.
 		<<else>>
 			"I have everything I need. You're welcome to stay though. I would like the company."
@@ -139,10 +137,10 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		<<npcincr Robin love 1>><<glove>><<ltrauma>><<lstress>><<trauma -3>><<stress -6>>
 		<br><br>
 
-		<<if _robin.dom gte 60>>
+		<<if C.npc.Robin.dom gte 60>>
 			<<generate2>><<person2>>
 			A <<person>> approaches the stand.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				"Hi," Robin says, looking down. "O-one pound for lemonade if that's okay."
 			<<else>>
 				"Welcome," Robin says. "One pound for fresh lemonade."
@@ -158,7 +156,7 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		<<else>>
 			<<generate2>><<person2>>
 			A <<person>> approaches the stand.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				"Hi," Robin says, looking down. "O-one pound for lemonade if that's okay."
 			<<else>>
 				"Welcome," Robin says. "One pound for fresh lemonade."
@@ -176,10 +174,10 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 			<<lemonade_stand_options>>
 		<</if>>
 	<<elseif $rng gte 61>>
-		<<if $robinsignintro isnot 1>>
-			<<set $robinsignintro to 1>>
-			<<He>> crouches behind the stand, and emerges holding a sign. It has "Robin's Lemonade" written on it, with directions beneath.
-			<<if _robin.trauma gte 40>>
+		<<if !Memories.Robin.has("firstLemonadeSign")>>
+			<<run Memories.Robin.add("firstLemonadeSign")>>
+			<<He>> crouches behind the stand and emerges holding a sign. It has "Robin's Lemonade" written on it, with directions beneath.
+			<<if C.npc.Robin.trauma gte 40>>
 				"Hey... can you hold this sign and walk around a bit? Just to help get some more customers."
 			<<else>>
 				"Could you walk across the beach carrying this? More customers would help a lot."
@@ -192,29 +190,29 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		You take the sign and walk down the beach.
 		<br><br>
 		You see people read the sign, but don't know if any are convinced by it.
-		<<famebusiness 1>><<set $robinmoney += 5>>
+		<<famebusiness 1>><<set $robin.money.savings += 5>>
 		<br><br>
 		<<link [[Keep trying|Robin's Lemonade Sign]]>><</link>>
 		<br>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[Flirt with potential customers|Robin's Lemonade Flirt]]>><<famebusiness 1>><</link>><<promiscuous2>>
+			<<link [[Flirt with potential customers|Robin's Lemonade Flirt]]>><<famebusiness 1>><</link>><<promiscuityLabel 2>>
 			<br>
 		<</if>>
-	<<elseif $rng gte 41 and Time.hour gte 9 and Time.hour lte 12 and !$weekly.dorenlemonadebuy>>
+	<<elseif $rng gte 41 and Time.weekDay is 1 and Time.hour gte 9 and Time.hour lte 12 and !$weekly.doren.boughtFromLemonadeStand and C.npc.Doren.init is 1>>
 		<<set _dorenlemonade to 10 + Math.floor(Math.random()*21)>>
 
-		<<set $weekly.dorenlemonadebuy to true>>
+		<<set $weekly.doren.boughtFromLemonadeStand to true>>
 		You walk to the other end of the populated part of the beach, and then back to Robin. <<person1>><<Hes>> servicing a familiar face.
 		<br><br>
 		<<npc "Doren" 2>><<person2>>
 		Doren approaches the stall, wearing
 		<<if Time.hour gte 9 and Time.hour lt 10>> /*volunteering*/
-			a hi-vi vest
+			a hi-vis vest
 		<<elseif Time.hour gte 10 and Time.hour lt 11>> /*playing volleyball*/
 			<<if C.npc.Doren.gender isnot "m">>
 				a <<= either ("bikini","swimsuit")>>.
 			<<else>>
-				a <<= either ("board shorts","speedo")>>.
+				<<= either ("board shorts","a speedo")>>.
 			<</if>>
 		<<elseif Time.hour gte 11 and Time.hour lte 12>> /*swimming/surfing*/
 			<<if random(1,2) is 2>>
@@ -224,7 +222,7 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 				<<if C.npc.Doren.gender isnot "m">>
 					a <<= either ("bikini","swimsuit")>>.
 				<<else>>
-					a <<= either ("board shorts","speedo")>>.
+					<<= either ("board shorts","a speedo")>>.
 				<</if>>
 			<</if>>
 		<</if>>
@@ -238,28 +236,28 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 				<<= _dorenocean isnot "surfing" ? "swimming" : "surfing">>."
 			<</if>>
 		<br><br>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"<<print _dorenlemonade>> pounds please, if that's ok."
 		<<else>>
 			"That'll be <<print _dorenlemonade>> pounds please."
 		<</if>>
 		<br><br>
 		"Thanks!" Doren pays Robin before walking off.
-		<<set $robinmoney += _dorenlemonade>>
+		<<set $robin.money.savings += _dorenlemonade>>
 		<br><br>
 		<<lemonade_stand_options>>
 	<<elseif $rng gte 21>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I'm out of water. I don't want to be alone but could you buy some more?" Robin says nervously. "There's some on High Street that's cheap, but there's some nearby and I don't want you to be away very long..."
 			<<He>> places <<his>> hand in yours, giving you £20. <<His>> hand lingers longer than necessary. "Please, hurry back."
 			<<set _extramoney to true>>
-			<<set $robinmoney -= 20>>
+			<<set $robin.money.savings -= 20>>
 		<<else>>
 			"I need more water. I go through it so quickly. I don't like asking because it's heavy, but could you buy some more? You'll need to go to High Street to find it cheap. They charge too much nearby." <<He>> hands you £2. "That's enough for a large bottle."
-			<<set $robinmoney -= 2>>
+			<<set $robin.money.savings -= 2>>
 		<</if>>
 		<br><br>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			As you leave the beach, you see a shop selling large bottles of water. Robin's money is just enough to cover four. You could get some from High Street, but you worry about leaving Robin alone for too long.
 		<<else>>
 			As you leave the beach, you see a shop selling large bottles of water. Robin was right, it's expensive here. It would be much harder to carry the water all the way from High Street though.
@@ -280,14 +278,14 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		<br>
 		<<if hasSexStat("promiscuity", 2)>>
 			<<if _extramoney>>
-				<<link [[Flirt for cheaper water|Robin's Lemonade Seduction]]>><<set $phase to 1>><</link>><<promiscuous2>>
+				<<link [[Flirt for cheaper water|Robin's Lemonade Seduction]]>><<set $phase to 1>><</link>><<promiscuityLabel 2>>
 			<<else>>
-				<<link [[Flirt for cheaper water|Robin's Lemonade Seduction]]>><<set $phase to 0>><</link>><<promiscuous2>>
+				<<link [[Flirt for cheaper water|Robin's Lemonade Seduction]]>><<set $phase to 0>><</link>><<promiscuityLabel 2>>
 			<</if>>
 			<br>
 		<</if>>
 	<<else>>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"I think I'm okay right now, but could you please stay with me?" Robin asks you as <<he>> fidgets.
 		<<else>>
 			"I have everything I need. You're welcome to stay though. I would like the company."
@@ -297,10 +295,10 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		<<npcincr Robin love 1>><<glove>><<ltrauma>><<lstress>><<trauma -3>><<stress -6>>
 		<br><br>
 
-		<<if dangerEvent() and $daily.robin.beachPolice isnot 1>>
-			<<set $daily.robin.beachPolice to 1>>
+		<<if dangerEvent() and !$daily.robin.policeCheckedPermit>>
+			<<set $daily.robin.policeCheckedPermit to true>>
 			<<endevent>><<generatePolice 1>><<generatePolice 2>>A <<fullGroup>>, both dressed in police uniforms, approach the stand.
-			<<if _robin.trauma gte 40>>
+			<<if C.npc.Robin.trauma gte 40>>
 				Robin looks intimidated by them, "O-one pound fo—"
 			<<else>>
 				"Welcome," Robin begins. "One pound for fresh—"
@@ -321,15 +319,15 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 			<<link [[Comfort Robin|Robin's Lemonade Comfort]]>><</link>>
 			<br>
 			<<if $money gte 10000>>
-				<<link [[Pay for Robin|Robin's Lemonade Pay]]>><<money -10000 "robin">><<set $daily.robin.policePay to 1>><<famegood 3>><</link>>
+				<<link [[Pay for Robin|Robin's Lemonade Pay]]>><<money -10000 "robin">><<set $daily.robin.pcPaidPolice to true>><<famegood 3>><</link>>
 				<br>
 			<</if>>
 			<<if hasSexStat("promiscuity", 3)>>
-				<<link [[Offer your body|Robin's Lemonade Offer]]>><<famegood 3>><<set $daily.robin.policeBody to 1>><</link>>
+				<<link [[Offer your body|Robin's Lemonade Offer]]>><<famegood 3>><<set $daily.robin.pcOfferedPoliceBody to true>><</link>>
 				<br>
 			<</if>>
 			<<if displayDefiantOption(500)>>
-				<<link [[Intimidate|Robin's Lemonade Intimidate]]>><<wolfDefiant 500>><<def 1>><</link>><<defianttext 500>>
+				<<link [[Intimidate|Robin's Lemonade Intimidate]]>><<wolfDefiant 500>><<def 1>><</link>><<defiantText 500>>
 				<br>
 			<</if>>
 		<<else>>
@@ -350,23 +348,22 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 :: Robin's Lemonade Sign
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
-<<if random(1,2) is 1 and Time.hour gte 9 and Time.hour lte 12 and !$weekly.dorenlemonadebuy>>
+<<if random(1,2) is 1 and Time.weekDay is 1 and Time.hour gte 9 and Time.hour lte 12 and !$weekly.doren.boughtFromLemonadeStand and C.npc.Doren.init is 1>>
 		<<set _dorenlemonade to 10 + Math.floor(Math.random()*21)>>
 
-		<<set $weekly.dorenlemonadebuy to true>>
+		<<set $weekly.doren.boughtFromLemonadeStand to true>>
 		<<npc "Doren" 2>><<person2>>
 		You walk to the other end of the populated part of the beach, and then back to Robin. <<person1>><<Hes>> servicing a familiar face.
 		<br><br>
 		Doren approaches the stall, wearing
 		<<if Time.hour gte 9 and Time.hour lt 10>> /*volunteering*/
-			a hi-vi vest
+			a hi-vis vest
 		<<elseif Time.hour gte 10 and Time.hour lt 11>> /*playing volleyball*/
 			<<if C.npc.Doren.gender isnot "m">>
 				a <<= either ("bikini","swimsuit")>>.
 			<<else>>
-				a <<= either ("board shorts","speedo")>>.
+				<<= either ("board shorts","a speedo")>>.
 			<</if>>
 		<<elseif Time.hour gte 11 and Time.hour lte 12>> /*swimming/surfing*/
 			<<if random(1,2) is 2>>
@@ -376,7 +373,7 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 				<<if C.npc.Doren.gender isnot "m">>
 					a <<= either ("bikini","swimsuit")>>.
 				<<else>>
-					a <<= either ("board shorts","speedo")>>.
+					<<= either ("board shorts","a speedo")>>.
 				<</if>>
 			<</if>>
 		<</if>>
@@ -390,19 +387,19 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 				<<= _dorenocean isnot "surfing" ? "swimming" : "surfing">>."
 			<</if>>
 		<br><br>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 			"<<print _dorenlemonade>> pounds please, if that's ok."
 		<<else>>
 			"That'll be <<print _dorenlemonade>> pounds please."
 		<</if>>
 		<br><br>
 		"Thanks!" Doren pays Robin before walking off.
-		<<set $robinmoney += _dorenlemonade>>
+		<<set $robin.money.savings += _dorenlemonade>>
 <<else>>
 	<<generate2>><<person2>>
 	You walk to the other end of the populated part of the beach, and then back to Robin. <<person1>><<Hes>> servicing a <<person2>><<person>>.
 	<br><br>
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"One pound please, if that's ok."
 		<br><br>
 
@@ -410,7 +407,7 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		<br><br>
 
 		Robin's eyes go wide. "No! No, I-I'm alright." <<person1>><<He>> takes a deep breath and tries to hand the <<person2>><<person>> <<his>> lemonade, but
-		<<person1>><<his>> shaking hands slip. Lemonade spills all over the table and on the <<person2>><<personssimple>> shoes.
+		<<person1>><<his>> shaking hands slip. Lemonade spills all over the table and on the <<person2>><<personsSimple>> shoes.
 		<br><br>
 
 		"Hey! Watch it, brat!" the <<person2>><<person>> fumes. Robin flinches and holds <<person1>><<his>> hands over <<his>> face.
@@ -444,26 +441,25 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 
 :: Robin's Lemonade Flirt
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 <!-- I feel like this can be turned into a function -->
 <<set $seductiondifficulty to 4000>>
 <<seductioncheck>>
 <<seductionskilluptext>>
 <<seductionskilluse>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $seductionrating gte $seductionrequired>>
 	You decide to be more assertive, flirting with potential customers and disarming them with charm. When you return to Robin there's a queue. <<He>> smiles at you.
 	<br><br>
 	"I don't know how you did it, but thank you." <<He>> kisses you on the cheek.
-	<<glove>><<npcincr Robin love 1>><<ltrauma>><<lstress>><<trauma -3>><<stress -6>><<set $robinmoney += 5>>
+	<<glove>><<npcincr Robin love 1>><<ltrauma>><<lstress>><<trauma -3>><<stress -6>><<set $robin.money.savings += 5>>
 	<br><br>
 	<<lemonade_stand_options>>
 <<else>>
 	<<generate2>><<person2>>
 	You turn on the charm, but still can't get anyone interested. You return to Robin. <<person1>><<Hes>> servicing a <<person2>><<person>>.
 	<br><br>
-		<<if _robin.trauma gte 40>>
+		<<if C.npc.Robin.trauma gte 40>>
 		"One pound please, if that's ok."
 		<br><br>
 
@@ -471,7 +467,7 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 		<br><br>
 
 		Robin's eyes go wide. "No! No, I-I'm alright." <<person1>><<He>> takes a deep breath and tries to hand the <<person2>><<person>> <<his>> lemonade, but
-		<<person1>><<his>> shaking hands slip. Lemonade spills all over the table and on the <<person2>><<personssimple>> shoes.
+		<<person1>><<his>> shaking hands slip. Lemonade spills all over the table and on the <<person2>><<personsSimple>> shoes.
 		<br><br>
 
 		"Hey! Watch it, brat!" the <<person2>><<person>> fumes. Robin flinches and holds <<person1>><<his>> hands over <<his>> face.
@@ -500,11 +496,10 @@ You down the glass almost in one go, listening to the waves as you watch the tid
 :: Robin's Lemonade High
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 <<wearProp "water bottle">>
 
 You walk to High Street and buy a large bottle of water. You return to the beach.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	Robin waves you over. <<Hes>> shaking. "I was so worried that something happened to you!" <<He>> hugs you tightly. <<npcincr Robin trauma 1>><<grtrauma>>
 <<else>>
 	Robin waves at you. "Thank you. I'd need to close the stand if not for you." <<He>> hugs you.
@@ -516,9 +511,9 @@ You walk to High Street and buy a large bottle of water. You return to the beach
 	Robin releases you in surprise, and can't help but be affected.<<npcincr Robin lust 1>>
 	<br><br>
 <</if>>
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	You quietly put Robin's change back on <<his>> table.
-	<<set $robinmoney += 18>>
+	<<set $robin.money.savings += 18>>
 	<br><br>
 <</if>>
 <<lemonade_stand_options>>
@@ -526,17 +521,16 @@ You walk to High Street and buy a large bottle of water. You return to the beach
 :: Robin's Lemonade Buy
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 You buy four large bottles of water and haul them back to Robin. Their weight makes it slow going as you need to take frequent breaks, but it's not too far. Robin rushes over to help when <<he>> sees you.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Thank you so much! I'm glad you weren't gone that long, I was starting to get worried." Robin looks like a load has been taken off <<his>> back.
 	When you get back to <<his>> stand <<he>> hugs you tightly.
 	<<if $phase is 0>>
 		<br><br>
 
 		You quietly leave the £20 <<he>> gave you on the stand.
-		<<set $robinmoney += 20>>
+		<<set $robin.money.savings += 20>>
 	<</if>>
 <<else>>
 	"How did you—" <<He>> pauses. "You can't have carried these all that way."
@@ -546,7 +540,7 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 	<br><br>
 
 	"You're so good with money. Thank you." You quietly leave the £2 <<he>> gave you on the stand.
-	<<set $robinmoney += 2>>
+	<<set $robin.money.savings += 2>>
 <</if>>
 <<npcincr Robin love 1>><<glove>>
 <br><br>
@@ -559,7 +553,6 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 
 <<location "beach">><<effects>>
 <<endevent>><<generate1>><<person1>>
-<<set _robin to statusCheck("Robin")>>
 <<skulduggerycheck>>
 <<wearProp "trolley">>
 
@@ -568,13 +561,13 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 	<br><br>
 	<<endevent>><<npc Robin>><<person1>>
 	You keep pushing it all the way back to Robin. <<His>> eyes widen when <<he>> sees you.
-	<<if _robin.trauma gte 40>>
+	<<if C.npc.Robin.trauma gte 40>>
 		"Thank you so much! I'm glad you weren't gone that long, I was starting to get worried." Robin looks like a load has been taken off <<his>> back.
 		When you get back to <<his>> stand <<he>> hugs you tightly. You quietly leave the £20 <<he>> gave you on the counter.
-		<<set $robinmoney += 20>>
+		<<set $robin.money.savings += 20>>
 	<<else>>
 		"I've never thought of that," <<he>> says. "You're so clever." You quietly leave the £2 <<he>> gave you on the counter.
-		<<set $robinmoney += 2>>
+		<<set $robin.money.savings += 2>>
 	<</if>>
 	<<npcincr Robin love 1>><<glove>>
 	<br><br>
@@ -598,7 +591,7 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 <<seductioncheck>>
 <<seductionskilluptext>>
 <<seductionskilluse>>
-<<promiscuity2>>
+<<promiscuityMessage 2>>
 
 <<if $seductionrating gte $seductionrequired>>
 	You lean on the counter in a nearby shop. A <<person>> stands behind it. You look <<him>> in the eyes and smile playfully. "I'm really thirsty," you say. "I need several large bottles of water, but I have no money." You lower your voice. "Maybe there's some other way I can pay?"
@@ -661,7 +654,6 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 :: Robin's Lemonade Steal Molestation Finish
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if $enemyarousal gte $enemyarousalmax>>
 	<<ejaculation>>
@@ -682,7 +674,7 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 <<endcombat>>
 <<npc Robin>><<person1>>
 <<tearful>> you walk back to Robin, who rushes over to help when <<he>> sees you.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Thank you so much! I'm glad you weren't gone that long, I was starting to get worried." Robin looks like a load has been taken off <<his>> back.
 <<else>>
 	"How did you—" <<He>> pauses. "You can't have carried these all that way."
@@ -694,14 +686,14 @@ You buy four large bottles of water and haul them back to Robin. Their weight ma
 	<<lpain>><<pain -5>>
 	<br><br>
 <</if>>
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	You quietly leave the £20 <<he>> gave you on the stand.
-	<<set $robinmoney += 20>>
+	<<set $robin.money.savings += 20>>
 <<else>>
 	"I found it discounted at a closer shop," you say.
 	<br><br>
 	"You're so good with money. Thank you." You quietly leave the £2 <<he>> gave you on the stand.
-	<<set $robinmoney += 2>>
+	<<set $robin.money.savings += 2>>
 <</if>>
 <<npcincr Robin love 1>><<glove>>
 <br><br>
@@ -731,14 +723,13 @@ Once they're gone, Robin bursts into tears and buries <<his>> head in your shoul
 :: Robin's Lemonade Offer
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 You gently push Robin to the side and lean forward. "Wouldn't you rather have some fun with me?" you whisper.
 They smile. "Sure," the <<person1>><<person>> says. "That'd work."
 <br><br>
 Robin looks confused. "I'm going to work this out with them," you say. "I'll be back later."
 <br><br>
-<<if _robin.dom gte 40>>
+<<if C.npc.Robin.dom gte 40>>
 	Robin hugs you tightly. "Be careful, I don't like the look of those guys."
 <<else>>
 	Robin hugs you. "Okay. See you soon."
@@ -793,7 +784,6 @@ Robin bursts into tears and buries <<his>> head in your shoulder. "I-I," <<he>> 
 
 :: Robin's Lemonade Offer Molestation Finish
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if $enemyarousal gte $enemyarousalmax>>
 	<<ejaculation>>
@@ -811,7 +801,7 @@ Robin bursts into tears and buries <<his>> head in your shoulder. "I-I," <<he>> 
 <br><br>
 <<if $pain gte 40>>
 	<<He>> sees your tears and hugs you.
-	<<if _robin.dom gte 60>>
+	<<if C.npc.Robin.dom gte 60>>
 		"If they hurt you..." <<he>> says.
 	<<else>>
 		"I hope they didn't hurt you," <<he>> says.
@@ -828,14 +818,13 @@ Robin bursts into tears and buries <<his>> head in your shoulder. "I-I," <<he>> 
 :: Robin's Lemonade Set
 
 <<location "beach">><<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 <<if pcAreArmsBound("any")>>
 	<<He>> looks at your arms. "Oh. You can't help like that. Here." <<He>> walks behind you, and undoes your bindings with deft hands.<<unbind>>
 	<br><br>
 <</if>>
 You help Robin carry <<his>> equipment to the beach.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Thank you, I don't know what I'd do if you weren't here." <<He>> starts juicing lemons, flinching when other people draw near.
 <<else>>
 	"Thank you for the help," <<he>> says. "It's hard carrying it all on my own." <<He>> starts juicing lemons.
@@ -845,7 +834,7 @@ You help Robin carry <<his>> equipment to the beach.
 
 :: Robin's Lemonade Set Tutorial
 <<set $outside to 1>><<set $location to "town">><<effects>>
-You and Robin leave for the beach. You are walking a little ahead, carrying some of <<his>> equipment. Just as you leave the orphanage with Robin you bump into a <<endevent>><<generate1>><<person1>><<person>> passing by. The clash causes you to drop what you are holding.
+You and Robin leave for the beach. You are walking a little ahead, carrying some of <<his>> equipment. Just as you leave the orphanage with Robin, you bump into a <<endevent>><<generate1>><<person1>><<person>> passing by. The clash causes you to drop what you are holding.
 <<He>> staggers back and looks at you with anger, but <<his>> rage turns to lechery as <<he>> beholds you. "You're the cutest thing I've seen all week! Come 'ere."
 <br><br>
 <<link [[Next|Tutorial]]>><<set $molestationstart to 1>><<set $tutorialExit to "Robin's Lemonade Set Tutorial 2">><</link>>
@@ -861,10 +850,9 @@ You nod, pick up <<his>> dropped equipment and continue to walk to the beach wit
 
 :: Robin's Lemonade Cow
 <<effects>>
-<<set _robin to statusCheck("Robin")>>
 
 Before your hand meets the <<persons>>, someone pulls your arm back. Robin pushes you behind <<person1>><<him>>.
-<<if _robin.trauma gte 40>>
+<<if C.npc.Robin.trauma gte 40>>
 	"Y-you're not taking <<phim>>!" <<he>> says, handing the <<person2>><<person>> <<his>> cup with a shaky hand.
 	<br><br>
 

@@ -1,6 +1,6 @@
 <!-- 'level 1' ritual to purge world corruption -->
 :: Gwylan Forest Journey Cancel
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $daily.gwylan.eventCancelled and $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
 	You try to turn to leave, <<hypnosisText "but you quickly lose your train of thought. It's replaced by another. What else is there for you to do today? You're not busy. There's work to be done here.">>
 	<br><br>
@@ -22,13 +22,13 @@
 <</if>>
 
 :: Gwylan Forest Journey Prep
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>>
 <<set _hideRitualOptions to true>>
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	You tell Gwylan that you're ready to help.
 	<br><br>
-<<elseif !$gwylanSeen.includes("ritual_sex_intro")>>
+<<elseif !Memories.Gwylan.has("ritualSexIntro")>>
 	You tell Gwylan that you want to help with <<his>> ritual.
 	<br><br>
 <<elseif !$ritualForced>>
@@ -45,7 +45,7 @@
 <<elseif Time.hour lte 8>>
 	<<set _ritualFailSafe to true>><<unset $ritualForced>>
 	<<set $daily.gwylan.ritualRequestBlocked to true>>
-	<<He>> yawns. "Too early. Breakfast first.<<if $gwylan_cafe_intro>> Meet me at the cafe later?<</if>>"
+	<<He>> yawns. "Too early. Breakfast first.<<if Memories.Gwylan.has("cafeSeen")>> Meet me at the cafe later?<</if>>"
 	<br><br>
 
 	<<gwylanOptions>>
@@ -83,9 +83,9 @@
 	<<if _gwylanTF.known>>
 		<<set $beastRitual.difficultyMin += 150>><<set $beastRitual.difficultyMax += 300>>
 	<</if>>
-	<<if !$gwylanSeen.includes("ritual_beast")>>
+	<<if !Memories.Gwylan.has("ritualBeast")>>
 		<<He>> clasps <<his>> hands together. "Wonderful! I'm excited, I can't remember the last time I had help with this. We'll be going deeper into the forest. By the end of the day, your curiosity should be sated."
-	<<elseif $gwylanSeen.includes("struggles") and !$gwylanSeen.includes("ritual_sex_intro") and !_gwylanStatus.includes("cautious")>>
+	<<elseif Memories.Gwylan.has("struggles") and !Memories.Gwylan.has("ritualSexIntro") and !_gwylanStatus.includes("cautious")>>
 		<<He>> nods. "<span class="blue">There's something I want to talk to you about when we're done.</span> It can wait, though. Let me go get ready."
 		<<He>> returns a few minutes later wearing a dark green belted tunic. Several bags, vials, and a sheathed knife adorn it.
 		"Thanks for coming along. Let's go!"
@@ -125,7 +125,7 @@
 	<</if>>
 
 	<<set _petplayChance to 0>>
-	<<if $gwylanSeen.includes("ritual_sex")>>
+	<<if Memories.Gwylan.has("ritualSex")>>
 		<<if $worn.neck.name is "familiar collar" and $worn.neck.cursed is 1>>
 			<<set _petplayChance to 100>>
 		<<elseif _gwylanStatus.includesAny("dom", "lust")>>
@@ -149,7 +149,7 @@
 			<<set _petplayOption to "command">>
 			You feel your collar get tugged as your leash appears. "Does <<pcpetname "Gwylan" "my">> want a walk? <<gwylanCommand "Sit." 1>>"
 			<<attach_leash true>><<set $beastRitual.leash to true>>
-			<<set $gwylanSeen.pushUnique("petplay")>>
+			<<run Memories.Gwylan.add("petplay")>>
 			<<set _linebreak to true>>
 		<<elseif $worn.neck.collared is 1>>
 			<<set _petplayOption to "ask">>
@@ -160,18 +160,18 @@
 				Gwylan stops and slips <<his>> hand along your collar as <<he>> walks by.
 			<</if>>
 			"Aww, you came prepared! Does <<pcpetname "Gwylan" "my">> want a walk?<<if !$worn.neck.type.includes("leash")>> I know I have some leashes lying around. It'll stop us from being separated again.<</if>>"
-			<<if !$gwylanSeen.includes("petplay")>>
+			<<if !Memories.Gwylan.has("petplay")>>
 				You can't tell if <<hes>> joking.
 			<</if>>
 			<<if !$worn.neck.type.includes("leash")>>
-				<<if !$gwylanSeen.includes("petplay")>>
+				<<if !Memories.Gwylan.has("petplay")>>
 					<<He>> begins to rummage around behind a shelf, which immediately tells you that <<he>> isn't.
 				<<else>>
 					<<He>> begins to rummage around behind a shelf.
 				<</if>>
 				A moment later <<he>> walks back up to you, and you hear a small click. <span class="lewd"><<Hes>> attached a leash to your collar.</span>
 				<<attach_leash true>><<set $beastRitual.leash to true>>
-			<<elseif !$gwylanSeen.includes("petplay")>>
+			<<elseif !Memories.Gwylan.has("petplay")>>
 				The look on <<his>> face turns seductive, which tells you that <<he>> isn't.
 			<</if>>
 			<<npcincr Gwylan lust 2>><<glust>>
@@ -182,7 +182,7 @@
 				<<He>> wraps the leash around <<his>> hand, pulling you a little closer.
 				"<<gwylanCommand "Sit." 1>>"
 			<</if>>
-			<<set $gwylanSeen.pushUnique("petplay")>>
+			<<run Memories.Gwylan.add("petplay")>>
 			<<set _linebreak to true>>
 		<<elseif !$worn.neck.cursed>>
 			<<set _petplayOption to "ask">>
@@ -205,7 +205,7 @@
 			<<else>>
 				"I can't have us getting separated again."
 			<</if>>
-			<<set $gwylanSeen.pushUnique("petplay")>>
+			<<run Memories.Gwylan.add("petplay")>>
 			<<set _linebreak to true>>
 		<</if>>
 	<</if>>
@@ -223,17 +223,17 @@
 			<<link [[Roll over and stretch like a cat|Gwylan Forest Journey Pet]]>><<sub 1>><<set $phase to 3>><<npcincr Gwylan lust 2>><<transform cat 1>><</link>><<cat>><<glust>>
 			<br>
 		<<else>>
-			<<link [[Sit and beg like a dog|Gwylan Forest Journey Pet]]>><<sub 1>><<set $phase to 3>><<npcincr Gwylan lust 2>><</link>><<deviant1>><<glust>>
+			<<link [[Sit and beg like a dog|Gwylan Forest Journey Pet]]>><<sub 1>><<set $phase to 3>><<npcincr Gwylan lust 2>><</link>><<deviancyLabel 1>><<glust>>
 			<br>
 		<</if>>
 	<<else>>
-		<<if $gwylanSeen.includes("romance") or C.npc.Gwylan.dom gte random(20, 100) and $gwylanSeen.includes("forest_journey_handheld")>>
+		<<if Memories.Gwylan.has("romance") or C.npc.Gwylan.dom gte random(20, 100) and Memories.Gwylan.has("beastRitualHandheld")>>
 			<<if $beastRitual.binding is "leash">>
 				<<set $beastRitual.binding to "both">>
-				<<He>> holds your leash with one hand, and takes your hand in <<his>> other. <<He>> leads you out of the shop and into the forest. <<takeHandholdingVirginity "Gwylan" "consensual">>
+				<<He>> holds your leash with one hand and takes your hand in <<his>> other. <<He>> leads you out of the shop and into the forest. <<holdHands "Gwylan" "consensual">>
 			<<else>>
 				<<set $beastRitual.binding to "handheld">>
-				<<He>> takes your hand in <<hers>> as <<he>> leads you out of the shop and into the forest. <<takeHandholdingVirginity "Gwylan" "consensual">>
+				<<He>> takes your hand in <<hers>> as <<he>> leads you out of the shop and into the forest. <<holdHands "Gwylan" "consensual">>
 			<</if>>
 		<<elseif $beastRitual.binding is "leash">>
 			<<He>> pinches your cheek. "Stay close, <<pcpetname "Gwylan" "simple">>." You leave the shop, and head out into the forest with <<him>>, led by your leash.
@@ -244,19 +244,19 @@
 
 		<<link [[Walk silently|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 1>><</link>>
 		<br>
-		<<if !$gwylanSeen.includes("ritual_beast")>>
+		<<if !Memories.Gwylan.has("ritualBeast")>>
 			<<link [[Ask <<him>> for details on what you'll be doing|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 2>><</link>>
 		<<else>>
 			<<link [[Chat while walking|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 3>><</link>>
 		<</if>>
 		<br>
 		<<if $beastRitual.binding isnot "handheld">>
-			<<link [[Take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>><<handholdingvirginitywarning>>
+			<<link [[Take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>>
 			<br>
 		<</if>>
 		<<if _petplayOption is "ask">>
 			<<if hasSexStat("deviancy", 2)>>
-				<<link [[Let <<him>> walk you like a dog|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviant2>>
+				<<link [[Let <<him>> walk you like a dog|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviancyLabel 2>>
 				<br>
 			<<else>>
 				<<insufficientStat "deviancy" "to let <<him>> walk you like a dog">>
@@ -266,7 +266,7 @@
 <</if>>
 
 :: Gwylan Forest Journey Pet
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.binding to "leash">>
 <<if $phase is 1 or $phase is 2 and $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
 	/* Sit */
@@ -293,10 +293,10 @@
 	<br>
 	<<link [[Chat while walking|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 3>><</link>>
 	<br>
-	<<link [[Take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>><<handholdingvirginitywarning>>
+	<<link [[Take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>>
 	<br>
 	<<if hasSexStat("deviancy", 2)>>
-		<<link [[Let <<him>> walk you like a dog|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviant2>>
+		<<link [[Let <<him>> walk you like a dog|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviancyLabel 2>>
 		<br>
 	<<else>>
 		<<insufficientStat "deviancy" "to let <<him>> walk you like a dog">>
@@ -321,19 +321,19 @@
 	<br>
 	<<link [[Chat while walking|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 3>><</link>>
 	<br>
-	<<link [[Take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>><<handholdingvirginitywarning>>
+	<<link [[Take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>>
 	<br>
 <<else>>
 	/* Beast tf or deviancy petplay */
 	<<set $beastRitual.petplay += 2>>
 	<<if $wolfgirl gte 6>>
 		You sit like a dog, placing your arms up against your chest as if you're begging.<<if $transformationParts.wolf.tail isnot "hidden">> Your tail wags behind you.<</if>> You stick your tongue out and pant, looking up to <<gwylanHypnoName>> with submission.
-		<<He>> crouches down to your level, and starts to pet you.
+		<<He>> crouches down to your level and starts to pet you.
 	<<elseif $cat gte 6>>
 		You sit, before flopping over and stretching out like a cat. <<gwylanHypnoName "cap">> crouches down and starts to scratch your <<bellyDescription>>.
 	<<else>>
 		You sit like a dog, and let out a mock bark. You place your arms up against your chest as if you're begging, looking up to <<gwylanHypnoName>> with submission.
-		<<deviancy1>>
+		<<deviancyMessage 1>>
 	<</if>>
 	"Aww, who's my <<pcpetname "Gwylan" "good">>?" <<if $hypnosis_traits.devotion gte 1>><<His>> touch fills you with bliss. <<stress -3>><<trauma -3>><<lstress>><<ltrauma>><</if>>
 	<br><br>
@@ -345,10 +345,10 @@
 	<br>
 	<<link [[Stand up and chat while walking|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 3>><</link>>
 	<br>
-	<<link [[Stand up and take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>><<handholdingvirginitywarning>>
+	<<link [[Stand up and take <<his>> hand|Gwylan Forest Journey 2]]>><<pass 20>><<set $phase to 4>><<if C.npc.Gwylan.dom lt 10>><<npcincr Gwylan dom 1>><</if>><</link>><<if C.npc.Gwylan.dom lt 10>><<gyearning>><</if>>
 	<br>
 	<<if hasSexStat("deviancy", 2)>>
-		<<link [[Follow on all fours|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviant2>>
+		<<link [[Follow on all fours|Gwylan Forest Journey 2]]>><<sub 1>><<pass 20>><<set $phase to 5>><<npcincr Gwylan lust 2>><</link>><<glust>><<deviancyLabel 2>>
 		<br>
 	<<else>>
 		<<insufficientStat "deviancy" "to stay on all fours while following <<him>>">>
@@ -356,7 +356,7 @@
 <</if>>
 
 :: Gwylan Forest Journey 2
-<<set $outside to 1>><<set $location to "forest">><<effects>><<run statusCheck("Gwylan")>>
+<<set $outside to 1>><<set $location to "forest">><<effects>>
 <<if $worn.feet.type.includes("rugged") and $phase isnot 5>>
 	<<set $beastRitual.difficultyMin -= 50>><<set $beastRitual.difficultyMax -= 50>>
 <</if>>
@@ -386,11 +386,11 @@
 	Gwylan marches forward, humming a tune.
 	<br><br>
 
-	<<if $gwylanSeen.includes("forest_journey_handheld")>>
-		You walk beside <<him>> and hold your hand out, grabbing one of <<hers>>. <<takeHandholdingVirginity "Gwylan" "consensual">> <span class="teal"><<He>> hesitantly squeezes yours back.</span>
+	<<if Memories.Gwylan.has("beastRitualHandheld")>>
+		You walk beside <<him>> and hold your hand out, grabbing one of <<hers>>. <<holdHands "Gwylan" "consensual">> <span class="teal"><<He>> hesitantly squeezes yours back.</span>
 	<<else>>
-		<<set $gwylanSeen.pushUnique("forest_journey_handheld")>>
-		You walk beside <<him>> and hold your hand out, grabbing one of <<hers>>. <<takeHandholdingVirginity "Gwylan" "consensual">> <<He>> stops humming, but keeps walking. <span class="teal"><<He>> hesitantly squeezes your hand back.</span>
+		<<run Memories.Gwylan.add("beastRitualHandheld")>>
+		You walk beside <<him>> and hold your hand out, grabbing one of <<hers>>. <<holdHands "Gwylan" "consensual">> <<He>> stops humming, but keeps walking. <span class="teal"><<He>> hesitantly squeezes your hand back.</span>
 		<<if $beastRitual.binding isnot "leash">>
 			"Good idea, we're less likely to get separated this way."
 		<</if>>
@@ -408,7 +408,7 @@
 		You get on your hands and knees, and follow Gwylan.
 	<</if>>
 	<<He>> doesn't seem to notice at first, humming a tune as <<he>> marches ahead. <<He>> turns and faces you, immediately coming to a stop.
-	<<deviancy2>>
+	<<deviancyMessage 2>>
 
 	<<He>> stares a moment, before giggling.
 	<<if $beastRitual.petplay is 2>>
@@ -438,9 +438,9 @@
 inspecting something in the dirt. "In fact, we're already here." You look around.
 <<if $tending gte 700>>
 	Thanks to your tending skill, <span class="blue">you know this is contested territory</span>. All sorts of beasts, and even some predatory plants, clash in this section of the forest.
-<<elseif $wolfpackleader gte 1>>
+<<elseif $wolfPack.standing.pcLeadsPack>>
 	<span class="blue">You know well that this is your wolf pack's territory.</span>
-<<elseif $syndromewolves gte 1>>
+<<elseif $wolfPack.standing.stockholm>>
 	<span class="blue">You know well that this is the wolf pack's territory.</span>
 <<elseif $wolfgirl gte 6>>
 	<span class="blue">You know well that this is wolf territory.</span>
@@ -449,8 +449,8 @@ inspecting something in the dirt. "In fact, we're already here." You look around
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
-	Gwylan scoffs. You look back to <<him>>, and see that <<hes>> holding a spent bullet casing. "Another lovely choking hazard, as if the beast it was spent on wasn't disturbance enough." <<He>> deposits it in a small bag on <<his>> belt.
+<<if !Memories.Gwylan.has("ritualBeast")>>
+	Gwylan scoffs. You look back to <<him>> and see that <<hes>> holding a spent bullet casing. "Another lovely choking hazard, as if the beast it was spent on wasn't disturbance enough." <<He>> deposits it in a small bag on <<his>> belt.
 	<br><br>
 
 	<<He>> quickly returns to a cheery demeanour as <<he>>
@@ -563,10 +563,9 @@ pulls <<if $settings.plantsEnabled and $settings.tentaclesEnabled>>three<<else>>
 <</if>>
 but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. If you're not used to that kind of thing, it can be very dangerous."
 
-<<run statusCheck("Gwylan")>>
 <<if _gwylanStatus.includes("wounded")>>
 	<<He>> moves <<his>> right leg out, as if testing it. <<He>> briefly winces.
-	<<if $brownFoxRevealed>>
+	<<if Memories.Gwylan.has("brownFoxRevealed")>>
 		"Unfortunately, there won't be any running today. My leg hasn't healed yet."
 	<<else>>
 		"I'm afraid my leg's sprained at the moment, so we'll have to take it easy."
@@ -581,7 +580,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 
 	<<He>> takes a deep breath. "With such a small dose, we should have time. We can enjoy the scenic route back."
 	<<if C.npc.Gwylan.dom gte 15>>
-		<<He>> takes your hand with a smile. <<takeHandholdingVirginity "Gwylan" "consensual">>
+		<<He>> takes your hand with a smile. <<holdHands "Gwylan" "consensual">>
 	<</if>>
 	The two of you begin the walk back to the forest shop, the long way. It's relaxing. <<stress -6>><<lstress>>
 	<br><br>
@@ -602,7 +601,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 
 	<<He>> takes a deep breath. "With such a small dose, we should have time. We can enjoy the scenic route back."
 	<<if C.npc.Gwylan.dom gte 15>>
-		<<He>> takes your hand with a smile. <<takeHandholdingVirginity "Gwylan" "consensual">>
+		<<He>> takes your hand with a smile. <<holdHands "Gwylan" "consensual">>
 	<</if>>
 	The two of you begin the walk back to the forest shop, the long way. It's relaxing. <<stress -6>><<lstress>>
 	<br><br>
@@ -623,7 +622,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 
 	<<He>> takes a deep breath. "With such a small dose, we should have time. We can enjoy the scenic route back."
 	<<if C.npc.Gwylan.dom gte 15>>
-		<<He>> takes your hand with a smile. <<takeHandholdingVirginity "Gwylan" "consensual">>
+		<<He>> takes your hand with a smile. <<holdHands "Gwylan" "consensual">>
 	<</if>>
 	The two of you begin the walk back to the forest shop, the long way. It's relaxing. <<stress -6>><<lstress>>
 	<br><br>
@@ -631,7 +630,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 	<<link [[Next (0:45)|Gwylan Forest Run End]]>><<pass 45>><<set $phase to "walkWith">><</link>>
 	<br>
 <<else>>
-	<<He>> puts the cork back on, and starts doing some stretches. "Once I apply this, we'll need to run back to my garden. It'll leave a scent trail for them to follow."
+	<<He>> puts the cork back on and starts doing some stretches. "Once I apply this, we'll need to run back to my garden. It'll leave a scent trail for them to follow."
 	<<He>> keeps direct eye contact with you as <<he>> stretches. "I mean it. We'll have to <i>run</i>, and we can't take the shortcut. Limber up."
 	<br><br>
 
@@ -650,7 +649,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <</if>>
 
 :: Gwylan Forest Journey 4
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	<<if currentSkillValue("danceskill") gte 900>>
 		<<set $beastRitual.difficultyMax -= 200>><<set $beastRitual.difficultyMin -= 200>>
@@ -670,7 +669,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 			<span class="red">You feel a brief, sharp pain in your back. You nearly stumble backwards.</span> <<pain 6>><<gpain>>
 			<br><br>
 
-			Gwylan grabs your arm and keeps you steady. "Oops. Too much, too fast," <<he>> says, pulling you forward. <<He>> uses the momentum to step behind you, and puts <<his>> other hand on your back. "Here. Like this."
+			Gwylan grabs your arm and keeps you steady. "Oops. Too much, too fast," <<he>> says, pulling you forward. <<He>> uses the momentum to step behind you and puts <<his>> other hand on your back. "Here. Like this."
 			<<He>> has you stretch again, and this time, <span class="green">you feel a satisfying pop instead.</span> You let out a brief, involuntary moan as the pain fades. <<pain -1>><<npcincr Gwylan lust 1>><<lpain>><<glust>>
 			<br><br>
 
@@ -682,10 +681,10 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 	<br><br>
 
 	One of <<his>> stretches leads <<him>> to lean far forwards, and <<he>> looks up at you as <<he>> does so.
-	<<if $gwylanSeen.includes("romance")>>
+	<<if Memories.Gwylan.has("romance")>>
 		<<He>> steps forward and straightens up, kissing you on the nose. "I like feeling your eyes on me, <<pcpetname "Gwylan" "simple">>."
 	<<else>>
-		<<He>> suddenly springs back up, and lifts your chin with one finger. "Careful, those eyes will get stuck to me if they stare too long," <<he>> giggles.
+		<<He>> suddenly springs back up and lifts your chin with one finger. "Careful, those eyes will get stuck to me if they stare too long," <<he>> giggles.
 	<</if>>
 <<else>>
 	<<if $cat gte 6>>
@@ -725,9 +724,9 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 				<<He>> moves your $worn.under_lower.name aside and starts to caress your <<genitals>>.
 			<</if>>
 		<<elseif $worn.lower.type.includes("naked")>>
-			You feel <<his>> other hand slip lower, and start to rub your <<genitals>>.
+			You feel <<his>> other hand slip lower and start to rub your <<genitals>>.
 		<<else>>
-			You feel <<his>> other hand slip into your $worn.lower.name, and start to caress your <<genitals>>.
+			You feel <<his>> other hand slip into your $worn.lower.name and start to caress your <<genitals>>.
 		<</if>>
 		<<if !playerChastity()>>
 			<<if $player.penisExist>>
@@ -744,7 +743,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <br><br>
 
 <<if $phase is 3>>
-	<<He>> concludes <<his>> pampering, and stands back up.
+	<<He>> concludes <<his>> pampering and stands back up.
 <<else>>
 	The two of you conclude your stretching.
 <</if>>
@@ -757,14 +756,14 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <<link [[Ready|Gwylan Forest Journey 5]]>><<set $phase to 1>><</link>>
 <br>
 <<if hasSexStat("deviancy", 3)>>
-	<<link [[Offer to use the bait on yourself instead|Gwylan Forest Journey 5]]>><<set $phase to 2>><</link>><<deviant3>>
+	<<link [[Offer to use the bait on yourself instead|Gwylan Forest Journey 5]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 <<else>>
 	<<insufficientStat "deviancy" "to offer to use the bait on yourself instead">>
 <</if>>
 <br>
 
 :: Gwylan Forest Journey 5
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	You nod.
 <<else>>
@@ -801,7 +800,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 		"Absolutely not! Not after you just pulled a muscle," <<he>> scolds. "I can't have you falling behind while you smell like mating season. You could get hurt."
 	<<else>>
 		<<set $beastRitual.person to "player">>
-		<<deviancy3>>
+		<<deviancyMessage 3>>
 
 		<<He>> looks down to the vial, and back to you. "If you're sure you can handle it, I'll allow it."
 	<</if>>
@@ -835,7 +834,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 
 	<<if $fox gte 6 and $beastRitual.lure is "fox" and [_gwylanTF.ears, _gwylanTF.tail, _gwylanTF.fangs].includes("visible")>>
 		<<if !_gwylanTF.known>>
-			<<set $gwylanSeen.pushUnique("gwylan_ears", "gwylan_tail", "gwylan_fangs")>>
+			<<run Memories.Gwylan.add("gwylanEarsSeen")>><<run Memories.Gwylan.add("gwylanTailSeen")>><<run Memories.Gwylan.add("gwylanFangsSeen")>>
 			You rub your eyes. <span class="pink">For a moment, it looked like Gwylan had fox-like ears, too. And a matching tail. And sharper teeth.</span> Your heart skips a beat. <<arousal 500>><<garousal>>
 		<<else>>
 			Gwylan's fox-like features look more pronounced than usual. <<arousal 500>><<garousal>>
@@ -891,7 +890,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 		<<if _gwylanTF.known>>
 			<<His>> ears are perked, and <<his>> tail is puffed up.
 		<<elseif $fox gte 6>>
-			<<set $gwylanSeen.pushUnique("gwylan_ears", "gwylan_tail", "gwylan_fangs")>>
+			<<run Memories.Gwylan.add("gwylanEarsSeen")>><<run Memories.Gwylan.add("gwylanTailSeen")>><<run Memories.Gwylan.add("gwylanFangsSeen")>>
 			<br><br>
 
 			You rub your eyes. From this position, Gwylan looks fox-like <<himself>>. Your vision blurs.
@@ -936,7 +935,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <</if>>
 
 :: Gwylan Forest Run Leashed
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<switch $beastRitual.progress>>
 	<<case 0 1>>
 		You are in the forest, racing Gwylan back to the shop. The trees are thick. You're still deep in. <<physique 1>>
@@ -1034,7 +1033,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <</if>>
 
 :: Gwylan Forest Run Leashed Break
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $physiqueSuccess>>
 	<<set $beastRitual.distance++>>
 	You push forward with all your might. Gwylan holds the leash firmly, but is starting to stumble. You turn and grab the leash with both hands, yanking it. <span class="green">It flies out of <<his>> hands.</span>
@@ -1056,7 +1055,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <</if>>
 
 :: Gwylan Forest Run Leashed Stop
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.difficultyMin -= 100>><<set $beastRitual.difficultyMax -= 150>>
 <<if $bodysize is 3>>
 	<<set $beastRitual.distance++>>
@@ -1081,7 +1080,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <</if>>
 
 :: Gwylan Forest Run Leashed Trees
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $beastRitual.distance is 1>>
 	You dodge to the $phase of the trees. Gwylan follows.
 	<br><br>
@@ -1118,7 +1117,7 @@ but <<he>> holds the tincture away from you. "It's also a potent hallucinogen. I
 <<set $phase2 to 0>>
 
 :: Gwylan Forest Run
-<<effects>><<run statusCheck("Gwylan")>><<set $beastRitual.binding to "none">>
+<<effects>><<set $beastRitual.binding to "none">>
 <<switch $beastRitual.progress>>
 	<<case 0 1>>
 		You are in the forest, <<if $phase is "walk">>walking<<else>>racing Gwylan<</if>> back to the forest shop. The trees are thick. You're still deep in.
@@ -1351,7 +1350,7 @@ You can tell they won't attack, <span class="lewd">but they might all follow you
 <<gwylanChaseOptions>>
 
 :: Gwylan Forest Run Fox Chase
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.foxChase to true>>
 <<set $beastRitual.distance to 0>>
 <<set $beastRitual.difficultyMin -= 50>><<set $beastRitual.difficultyMax -= 50>>
@@ -1552,7 +1551,7 @@ You're evenly matched with <<him>> for the moment. You quickly get separated aga
 <</if>>
 
 :: Gwylan Forest Run Clearing
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is "pet" or ($phase is "past" and $hypnosis_traits.devotion gte 1 and $beastRitual.petplay gte 2 and !$willpowerSuccess)>>
 	<<if $phase is "past" and $hypnosis_traits.devotion gte 1 and $beastRitual.petplay gte 2 and !$willpowerSuccess>>
 		You begin to sneak around the edge of the clearing. Gwylan calls your name once more.
@@ -1578,17 +1577,17 @@ You're evenly matched with <<him>> for the moment. You quickly get separated aga
 		<br><br>
 	<</if>>
 
-	<<link [[Get up|Gwylan Forest Run Clearing Up]]>><</link>><<handholdingvirginitywarning>>
+	<<link [[Get up|Gwylan Forest Run Clearing Up]]>><</link>>
 	<br>
 	<<if $fox gte 4>>
 		<<link [[Get up and run ahead!|Gwylan Forest Run Clearing Up Run]]>><<transform fox 1>><</link>><<fox>>
 		<br>
 	<</if>>
 	<<if $beastRitual.lewdOption>>
-		<<link [[Hump <<his>> leg|Gwylan Forest Run Clearing Hump]]>><</link>><<deviant1>>
+		<<link [[Hump <<his>> leg|Gwylan Forest Run Clearing Hump]]>><</link>><<deviancyLabel 1>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[Mount <<him>>|Gwylan Forest Run Clearing Mount]]>><</link>><<deviant3>>
+			<<link [[Mount <<him>>|Gwylan Forest Run Clearing Mount]]>><</link>><<deviancyLabel 3>>
 		<<else>>
 			<<insufficientStat "deviancy" "to mount <<him>>">>
 		<</if>>
@@ -1623,7 +1622,7 @@ You're evenly matched with <<him>> for the moment. You quickly get separated aga
 <</if>>
 
 :: Gwylan Forest Run Ambush
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.ambush to true>>
 <<if $phase is "ambush">>
 	You hide in the foliage, waiting for Gwylan. The smell becomes more intense as <<he>> approaches, and you pounce as <<he>> comes into range.
@@ -1660,17 +1659,17 @@ You're evenly matched with <<him>> for the moment. You quickly get separated aga
 		<br><br>
 	<</if>>
 
-	<<link [[Get up|Gwylan Forest Run Clearing Up]]>><</link>><<handholdingvirginitywarning>>
+	<<link [[Get up|Gwylan Forest Run Clearing Up]]>><</link>>
 	<br>
 	<<if $fox gte 4>>
 		<<link [[Get up and run ahead!|Gwylan Forest Run Clearing Up Run]]>><<transform fox 1>><</link>><<fox>>
 		<br>
 	<</if>>
 	<<if $beastRitual.lewdOption>>
-		<<link [[Hump <<his>> leg|Gwylan Forest Run Clearing Hump]]>><</link>><<deviant1>>
+		<<link [[Hump <<his>> leg|Gwylan Forest Run Clearing Hump]]>><</link>><<deviancyLabel 1>>
 		<br>
 		<<if hasSexStat("deviancy", 3)>>
-			<<link [[Mount <<him>>|Gwylan Forest Run Clearing Mount]]>><</link>><<deviant3>>
+			<<link [[Mount <<him>>|Gwylan Forest Run Clearing Mount]]>><</link>><<deviancyLabel 3>>
 		<<else>>
 			<<insufficientStat "deviancy" "to mount <<him>>">>
 		<</if>>
@@ -1679,14 +1678,14 @@ You're evenly matched with <<him>> for the moment. You quickly get separated aga
 <</if>>
 
 :: Gwylan Forest Run Clearing Hump
-<<effects>><<run statusCheck("Gwylan")>>
-You start to grind your pelvis against Gwylan's leg. The scent on <<him>> is making every touch more intense. <<deviancy1>>
+<<effects>>
+You start to grind your pelvis against Gwylan's leg. The scent on <<him>> is making every touch more intense. <<deviancyMessage 1>>
 
 <<if _gwylanStatus.includes("dom")>>
 	"Aww, is <<pcpetname "Gwylan" "my">> all pent up?"
 	<<if $beastRitual.disobey>>
-		<<He>> places <<his>> hands against your chest, and pushes. "That's just too bad." <span class="purple"><<He>> rolls out from under you and quickly stands.</span>
-		"You were a naughty <<girl>> earlier, you haven't earned a treat yet." <<He>> winks, and starts to run again.
+		<<He>> places <<his>> hands against your chest and pushes. "That's just too bad." <span class="purple"><<He>> rolls out from under you and quickly stands.</span>
+		"You were a naughty <<girl>> earlier, you haven't earned a treat yet." <<He>> winks, then starts to run again.
 		<br><br>
 
 		You feel frustrated.
@@ -1777,8 +1776,8 @@ You start to grind your pelvis against Gwylan's leg. The scent on <<him>> is mak
 <</if>>
 
 :: Gwylan Forest Run Clearing Mount
-<<effects>><<run statusCheck("Gwylan")>>
-You keep <<his>> arms pinned down, and start to grind your body against <<him>>. Your intentions are clear.
+<<effects>>
+You keep <<his>> arms pinned down and start to grind your body against <<him>>. Your intentions are clear.
 <<outfitChecks>>
 <<if _bottom>>
 	You have to partially release <<him>> to displace your _bottom.name.
@@ -1799,7 +1798,7 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 
 	<<link [[Next|Gwylan Forest Run Sex]]>><<set $sexstart to 1>><</link>>
 	<br>
-<<elseif _gwylanStatus.includesAny("dom", "lust") and !$beastRitual.disobey and !$gwylan.punishment and !_gwylanStatus.includes("cautious")>>
+<<elseif _gwylanStatus.includesAny("dom", "lust") and !$beastRitual.disobey and !$gwylan.annoyed and !_gwylanStatus.includes("cautious")>>
 	"Oh my, you've gotten bold," <<he>> says with a hint of concern. "Slow down a little. Let me—"
 	You're not listening. You fumble with <<his>> belt, unclasping it after a brief struggle. You grab <<his>> tunic in your mouth, tugging it down.
 	<br><br>
@@ -1807,7 +1806,7 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 	<<He>> bonks you on the head. "Let me help before you rip it!" You give <<him>> some room. <<He>> lets out a deep breath, and displaces <<his>> tunic to give you access.
 	<br><br>
 
-	<<He>> blushes, and looks around. "This spot is secluded enough. Come on then, <<pcpetname "Gwylan">>."
+	<<He>> blushes and looks around. "This spot is secluded enough. Come on then, <<pcpetname "Gwylan">>."
 	<br><br>
 
 	<<link [[Next|Gwylan Forest Run Sex]]>><<set $sexstart to 1>><</link>>
@@ -1817,7 +1816,7 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 	<br><br>
 
 	You blink, taking a moment to remember how you got here and what you were doing. As you do, Gwylan worms out from under you.
-	<<if $gwylanSeen.includes("ritual_sex") and ($beastRitual.disobey or $gwylan.punishment)>>
+	<<if Memories.Gwylan.has("ritualSex") and ($beastRitual.disobey or $gwylan.annoyed)>>
 		<<if $worn.neck.type.includes("leash")>>
 			You feel a harsh tug on your leash.
 		<<else>>
@@ -1832,11 +1831,11 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 	<<He>> stands and reaches a hand down to you.
 	<br><br>
 
-	<<link [[Take it|Gwylan Forest Run Clearing Up]]>><</link>><<handholdingvirginitywarning>>
+	<<link [[Take it|Gwylan Forest Run Clearing Up]]>><</link>>
 	<br>
-	<<if $gwylanSeen.includes("ritual_sex")>>
+	<<if Memories.Gwylan.has("ritualSex")>>
 		<<if displayDefiantOption(500)>>
-			<<link [[Try mounting <<him>> again|Gwylan Forest Run Clearing Mount Persist]]>><<wolfDefiant 500>><</link>><<defianttext 500>><<gwylanWillpowerDifficulty>>
+			<<link [[Try mounting <<him>> again|Gwylan Forest Run Clearing Mount Persist]]>><<wolfDefiant 500>><</link>><<defiantText 500>><<gwylanWillpowerDifficulty>>
 			<br>
 		<<else>>
 			<<insufficientStat "submissive" "to try mounting <<him>> again">>
@@ -1846,15 +1845,15 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 <</if>>
 
 :: Gwylan Forest Run Clearing Mount Persist
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
-	Your muscles twitch, <<hypnosisText "but you can't bear <<if $beastRitual.disobey or $gwylan.punishment>>further <</if>>disappointing <<gwylanHypnoName>>.">>
+	Your muscles twitch, <<hypnosisText "but you can't bear <<if $beastRitual.disobey or $gwylan.annoyed>>further <</if>>disappointing <<gwylanHypnoName>>.">>
 	<br><br>
 
 	<<He>> gives you a patient smile despite your disobedience.
 	<br><br>
 
-	<<link [[Take <<his>> hand|Gwylan Forest Run Clearing Up]]>><</link>><<handholdingvirginitywarning>>
+	<<link [[Take <<his>> hand|Gwylan Forest Run Clearing Up]]>><</link>>
 	<br>
 <<else>>
 	You spring forward, grabbing the hem of <<his>> tunic in your teeth. <<He>> looks shocked.
@@ -1883,7 +1882,6 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 <</if>>
 
 :: Gwylan Forest Run Sex
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -1917,7 +1915,7 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 <</if>>
 
 :: Gwylan Forest Run Sex Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $orgasmcurrent gte $combat_player_orgasm_target>>
 	<<set $enemyarousal += 200>>
 	<<if $enemyarousal gte $enemyarousalmax>>
@@ -1964,7 +1962,7 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 
 	<<He>> gets up and holds <<his>> hand out to you.
 <<elseif $enemyhealth lte 0>>
-	<<set $gwylan.punishment to true>>
+	<<set $gwylan.annoyed to true>>
 	Gwylan rolls off of you. "That hurt, dear." <<He>> giggles dryly. "Naughty, naughty. I'll remember this." <<npcincr Gwylan dom -2>><<lyearning>>
 	<br><br>
 
@@ -1977,7 +1975,7 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 <<endcombat>>
 <<npc Gwylan>><<person1>>
 
-<<link [[Get up|Gwylan Forest Run Clearing Up]]>><</link>><<handholdingvirginitywarning>>
+<<link [[Get up|Gwylan Forest Run Clearing Up]]>><</link>>
 <br>
 <<if $fox gte 4>>
 	<<link [[Get up and run ahead!|Gwylan Forest Run Clearing Up Run]]>><<transform fox 1>><</link>><<fox>>
@@ -1985,8 +1983,8 @@ You keep <<his>> arms pinned down, and start to grind your body against <<him>>.
 <</if>>
 
 :: Gwylan Forest Run Clearing Up
-<<effects>><<run statusCheck("Gwylan")>>
-Gwylan helps you to your feet. "It's not much further to the shop now. Why don't we just walk the rest of the way?" <<He>> holds your hand. <<takeHandholdingVirginity "Gwylan" "consensual">>
+<<effects>>
+Gwylan helps you to your feet. "It's not much further to the shop now. Why don't we just walk the rest of the way?" <<He>> holds your hand. <<holdHands "Gwylan" "consensual">>
 <br><br>
 
 <<set _distance to $beastRitual.progress || 1>>
@@ -1998,7 +1996,7 @@ Gwylan helps you to your feet. "It's not much further to the shop now. Why don't
 <br>
 
 :: Gwylan Forest Run Clearing Up Run
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 You quickly dart around Gwylan's legs on all fours, getting a lead on <<him>>. <<He>> groans as <<he>> prepares to run after you. "Very clever, <<pcpetname "Gwylan" "simple">>."
 <br><br>
 
@@ -2007,7 +2005,7 @@ You quickly dart around Gwylan's legs on all fours, getting a lead on <<him>>. <
 
 
 :: Gwylan Forest Run End
-<<effects>><<set $location to "forest_shop">><<set $outside to 0>><<run statusCheck("Gwylan")>>
+<<effects>><<set $location to "forest_shop">><<set $outside to 0>>
 
 <<if $phase is "walkWith">>
 	<<set $beastRitual.result to "tie">>
@@ -2100,7 +2098,7 @@ You quickly dart around Gwylan's legs on all fours, getting a lead on <<him>>. <
 <br><br>
 
 <<He>> leads you into the shop.
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	"We're not done yet."
 <</if>>
 <<if $underupperwetstage gte 2 or $upperwetstage gte 2 or $lowerwetstage gte 2 or $underlowerwetstage gte 2>>
@@ -2116,10 +2114,10 @@ The two of you head into the garden.
 <br>
 
 :: Gwylan Ritual Bait
-<<effects>><<set $location to "forest_shop_garden">><<run statusCheck("Gwylan")>><<hallucinogen 10>>
+<<effects>><<set $location to "forest_shop_garden">><<hallucinogen 10>>
 <<npc Gwylan>><<person1>>
-<<if $gwylanSeen.includes("ritual_beast")>>
-	You enter the garden, and walk to the wooden bath. Gwylan enters just after you, holding two glasses of water and handing one of them to you before downing the other. <<stress -1>><<tiredness -1>><<lstress>><<ltiredness>>
+<<if Memories.Gwylan.has("ritualBeast")>>
+	You enter the garden and walk to the wooden bath. Gwylan enters just after you, holding two glasses of water and handing one of them to you before downing the other. <<stress -1>><<tiredness -1>><<lstress>><<ltiredness>>
 	<br><br>
 <<else>>
 	You enter the garden. Gwylan enters just after you, holding two glasses of water and handing one of them to you before downing the other. <<stress -1>><<tiredness -1>><<lstress>><<ltiredness>>
@@ -2146,7 +2144,7 @@ The two of you head into the garden.
 	<<default>>"One of the forest's spirits is bound to have caught _scent scent. They're capricious, so I'll need to appease them before they arrive."
 <</switch>>
 <<He>> drops the head of a hose into the wooden tub.
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	"The mixture wasn't just for scent. It's a primer for sedation and suggestion, too. Sound is most effective for this in particular.
 	<<if $beastRitual.hasScent or $beastRitual.isScent>>
 		<span class="purple">Since you've been exposed to the scent, it may affect you, too.</span> The forest is part of you, after all. You may want to sit down."
@@ -2163,8 +2161,8 @@ The two of you head into the garden.
 <<He>> clears <<his>> throat, and clasps <<his>> hands together.
 <br><br>
 
-<<if $gwylanSeen.includes("ritual_beast")>>
-	<<He>> takes a few slow, deep breaths, and starts to sing
+<<if Memories.Gwylan.has("ritualBeast")>>
+	<<He>> takes a few slow, deep breaths, then starts to sing
 	<<if $seabird_lullaby gte 2>>
 		<span class="teal">Seabird's Lullaby</span>.
 	<<else>>
@@ -2200,9 +2198,9 @@ The two of you head into the garden.
 	<<link [[Use your hands to help <<him>>|Gwylan Ritual Bait Heat]]>><<set $phase to 3>><<npcincr Gwylan lust 5>><</link>><<gglust>>
 	<br>
 <<elseif $islander_language gte 100>>
-	<<if $gwylanSeen.includes("lullaby")>>
+	<<if Memories.Gwylan.has("lullaby")>>
 		After holding the tune for a moment, <<he>> adds the words to the song.
-	<<elseif $gwylanSeen.includes("ritual_beast")>>
+	<<elseif Memories.Gwylan.has("ritualBeast")>>
 		After holding the tune for a moment, <<he>> adds words to the song. <span class="green">You understand them now. It's the islander tongue.</span>
 	<<else>>
 		After holding the tune for a moment, <<he>> adds words to the song. They're in another language, <span class="green">but one you know. It's the islander tongue.</span>
@@ -2244,7 +2242,7 @@ The two of you head into the garden.
 	The dance slows to a stop as <<he>> begins the final verse, returning to the same melody that the song began with. <<He>> finishes it with a flourish.
 	<br><br>
 
-	<<if $gwylanSeen.includes("ritual_beast")>>
+	<<if Memories.Gwylan.has("ritualBeast")>>
 		<<He>> lets out a long breath, before turning to you with a smile.
 	<<else>>
 		<<He>> lets out a long breath, before turning to you with a blush. "I don't think I've ever had an audience before.
@@ -2262,7 +2260,7 @@ The two of you head into the garden.
 <</if>>
 
 :: Gwylan Ritual Bait Song
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <span class="narration">
 <<if $beastRitual.lure is "wolf">>
 	Noble hound, tread with me.<br>
@@ -2320,7 +2318,7 @@ for still, it sings for you.
 <br><br>
 </span>
 
-<<He>> pauses singing, and begins an elegant, twirling dance.
+<<He>> pauses singing and begins an elegant, twirling dance.
 <<if Weather.name is "thunderstorm">>
 	A roll of thunder fills in for <<his>> voice.
 <<elseif Weather.name is "heavyPrecipitation">>
@@ -2373,7 +2371,7 @@ that which the earth will keep.
 <<He>> finishes with a flourish, letting out a long breath.
 <br><br>
 
-<<if $gwylanSeen.includes("ritual_beast")>>
+<<if Memories.Gwylan.has("ritualBeast")>>
 	<<He>> turns to you with a smile.
 <<else>>
 	<<He>> turns to you with a blush. "I don't think I've ever had an audience before.
@@ -2388,13 +2386,13 @@ that which the earth will keep.
 
 <<link [[Wait|Gwylan Ritual Bait Wait]]>><<pass 5>><</link>>
 <br>
-<<if ($seabird_lullaby is 1 or $robin_photo_stage is 2) and !$gwylanSeen.includes("lullaby")>>
+<<if ($seabird_lullaby is 1 or Memories.Robin.has("toldOrphanagePhotoDream")) and !Memories.Gwylan.has("lullaby")>>
 	<<link [[Ask Gwylan about the song|Gwylan Lullaby Ask]]>><</link>>
 	<br>
 <</if>>
 
 :: Gwylan Lullaby Ask
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $avery_fate is "ascended" and $avery_mansion?.fox?.end>>
 	<<switch $speech_attitude>>
@@ -2406,7 +2404,7 @@ that which the earth will keep.
 	<br><br>
 
 	"Are you certain it was a dream?" <<He>> looks to you with a smile. "Dreams are often reflections of memories sprinkled with half-truths. The words are interchangeable. It's the melody that's important."
-<<elseif $avery_fate isnot "ascended" and $avery_mansion?.fox?.end and $brownFoxRevealed>>
+<<elseif $avery_fate isnot "ascended" and $avery_mansion?.fox?.end and Memories.Gwylan.has("brownFoxRevealed")>>
 	<<switch $speech_attitude>>
 		<<case "meek">>"Your voice is so pretty.
 		<<case "bratty">>"Nice singing.
@@ -2416,7 +2414,7 @@ that which the earth will keep.
 	<br><br>
 
 	<<His>> head tilts. "I'm glad you remembered, although I'm impressed you understood the words."
-<<elseif $jordansong>>
+<<elseif Memories.Jordan.has("pcHeardSingingInShower")>>
 	<<switch $speech_attitude>>
 		<<case "meek">>"That song was so pretty, where did you learn it? I've heard it recently, but the words were different."
 		<<case "bratty">>"Where did you learn that song? I've heard it before, but with different words."
@@ -2425,7 +2423,7 @@ that which the earth will keep.
 	<br><br>
 
 	<<His>> head tilts.
-	<<if $gwylanTalked.includes("islander")>>
+	<<if $gwylan.clothesTalkedAbout.includes("islander")>>
 		"I'm not surprised you know it, although I'm impressed that you picked up the tongue. Just how long were you on the island?"
 	<<else>>
 		"I'm not surprised you know it, although I'm surprised you could understand it! What else is rattling around in that head of yours?"
@@ -2439,7 +2437,7 @@ that which the earth will keep.
 	<br><br>
 
 	<<His>> head tilts.
-	<<if $gwylanTalked.includes("islander")>>
+	<<if $gwylan.clothesTalkedAbout.includes("islander")>>
 		"I'm not surprised you know it, although I'm impressed that you picked up the tongue. Just how long were you on the island?"
 	<<else>>
 		"I'm not surprised you know it, although I'm surprised you could understand it! What else is rattling around in that head of yours?"
@@ -2454,7 +2452,7 @@ Until the town deemed <<if C.npc.Winter.pronoun is "f">>him<<else>>her<</if>> un
 <br><br>
 
 <<He>> sighs.
-<<if $gwylanTalked.includes("vintage")>>
+<<if $gwylan.clothesTalkedAbout.includes("vintage")>>
 	"You already know the story. <span class="teal">Winter told you all about it, didn't <<nnpc_he "Winter">>?</span> I'm sure you can put the rest of the pieces together yourself.
 <<else>>
 	"I'm sure someone else could tell the story better.
@@ -2466,14 +2464,14 @@ You feel a vague memory creep towards the front of your mind as you look at Gwyl
 <br><br>
 
 <<set $seabird_lullaby to 2>>
-<<set $gwylanSeen.pushUnique("lullaby")>>
+<<run Memories.Gwylan.add("lullaby")>>
 
 <<link [[Wait|Gwylan Ritual Bait Wait]]>><<pass 5>><</link>>
 <br>
 
 
 :: Gwylan Ritual Bait Heat
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase is 1>>
 	You sit still, letting Gwylan grind against you. It quickly becomes more intense, until it's more like <<hes>> riding you. <<He>> tucks <<his>> head into the crook of your neck.
 	<br><br>
@@ -2507,7 +2505,7 @@ You feel a vague memory creep towards the front of your mind as you look at Gwyl
 	<br><br>
 
 	<<if C.npc.Gwylan.penis isnot "none">>
-		<<He>> tenses up as you get your hand around <<his>> fully erect <<npcPenis>>. You already feel precum on your hands. You use it to lubricate <<him>>, and start to work <<his>> shaft.
+		<<He>> tenses up as you get your hand around <<his>> fully erect <<npcPenis>>. You already feel precum on your hands. You use it to lubricate <<him>> and start to work <<his>> shaft.
 		<<He>> breathes heavily and starts to hump against your hand.
 		<br><br>
 
@@ -2515,7 +2513,7 @@ You feel a vague memory creep towards the front of your mind as you look at Gwyl
 		<<His>> back arches and <<he>> lets out a long, quiet moan. <span class="pink"><<He>> shudders in climax, shooting ropes of hot cum over your hands.</span>
 		<<bodyliquid "leftarm" "semen">><<bodyliquid "rightarm" "semen">>
 	<<else>>
-		<<He>> tenses up as you place your hand against <<his>> soaked <<npcVagina>>. You don't need any extra lubrication, and slip two fingers in easily. <<He>> breathes heavily and starts to hump against your hand.
+		<<He>> tenses up as you place your hand against <<his>> soaked <<npcVagina>>. You don't need any extra lubrication and slip two fingers in easily. <<He>> breathes heavily and starts to hump against your hand.
 		<br><br>
 
 		You move the bottom of <<his>> robe out of the way, giving you easier access, and rub <<his>> clit with your thumb. <<His>> legs clench. You speed up, curling your fingers each time you push them all the way in, and <<he>> doesn't last long.
@@ -2537,7 +2535,7 @@ You feel a vague memory creep towards the front of your mind as you look at Gwyl
 <</if>>
 
 :: Gwylan Ritual Bait Kiss
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<switch $speech_attitude>>
 	<<case "meek">>
 		"H-hey, don't I get a proper thank you?" you ask, tapping your lips.
@@ -2548,7 +2546,7 @@ You feel a vague memory creep towards the front of your mind as you look at Gwyl
 <</switch>>
 <br><br>
 
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	<<He>> sighs. "Greedy <<girl>>." <<He>> grabs the back of your head and pulls you into a kiss. <<gwylanKiss>>
 	<<if _pcKissVirginityTaken>>
 		<br><br>
@@ -2569,10 +2567,10 @@ You feel a vague memory creep towards the front of your mind as you look at Gwyl
 <br>
 
 :: Gwylan Ritual Bait Wait
-<<effects>><<run statusCheck("Gwylan")>><<hallucinogen 10>>
+<<effects>><<hallucinogen 10>>
 
 <<if $beastRitual.hasScent or $beastRitual.isScent>>
-	You find it difficult to move, your head only moving to track Gwylan. <<He>> notices, and pulls out yet another vial, this one filled with red powder. <<He>> opens it and holds it under your nose.
+	You find it difficult to move, your head only moving to track Gwylan. <<He>> notices and pulls out yet another vial, this one filled with red powder. <<He>> opens it and holds it under your nose.
 	<br><br>
 
 	You blink, and the weight on your limbs lifts away. Your mind becomes more clear. "As I said, you're vulnerable to the primer just like the other denizens of the forest."
@@ -2595,8 +2593,8 @@ Flecks of the green light creep into your peripheral vision as the incense fills
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
-	<<if $gwylanSeen.includes("caught_no_lewd")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
+	<<if Memories.Gwylan.has("ritualCaughtNoLewd")>>
 		You wonder if you'll just be scrubbing down whatever arrives, like you saw Gwylan do when you snuck in.
 	<<elseif $awarelevel gte 1>>
 		You wonder if Gwylan intends to have you do what you saw <<him>> doing with the wolf. <<if hasSexStat("deviancy", 3)>><<arousal 500>><<garousal>><</if>>
@@ -2606,7 +2604,7 @@ Flecks of the green light creep into your peripheral vision as the incense fills
 	<br><br>
 <</if>>
 
-<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("dom", "lust")>>
+<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("dom", "lust")>>
 	Gwylan seems to have dozed off on your shoulder.
 <<else>>
 	Gwylan hums and kicks <<his>> feet.
@@ -2617,7 +2615,7 @@ Flecks of the green light creep into your peripheral vision as the incense fills
 <br>
 
 :: Gwylan Ritual Bait Arrival
-<<effects>><<run statusCheck("Gwylan")>><<hallucinogen 100>>
+<<effects>><<hallucinogen 100>>
 The rest of the time passes in silence, but you don't have to wait long.
 <br><br>
 
@@ -2652,7 +2650,7 @@ The rest of the time passes in silence, but you don't have to wait long.
 
 		<<if $monster is 1>>
 			"The howls," one of them repeats.<br>
-			<<if $syndromewolves gte 1>>
+			<<if $wolfPack.standing.stockholm>>
 				"<<pPackbrother>> is here, heard howls," another says.<br>
 			<<else>>
 				"Mate is here, heard howls, can share," another says.<br>
@@ -2783,15 +2781,15 @@ The rest of the time passes in silence, but you don't have to wait long.
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
-	<<if $gwylanSeen.includes("caught_no_lewd")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
+	<<if Memories.Gwylan.has("ritualCaughtNoLewd")>>
 		"Since you interrupted my last ritual," <<nnpc_he "Gwylan">> starts, "now you get to see where the actual treatment comes in. The poison spreads most quickly when mating, which also means it's the best way to... extract it.
 		Here, in my garden, we can make sure it doesn't spread further, and neutralise it." <<nnpc_He "Gwylan">> points to <<nnpc_his "Gwylan">> tummy. <span class="lewd">"In our bodies."</span>
 	<<else>>
 		"Since you interrupted my last ritual," <<nnpc_he "Gwylan">> starts, "you're going to help me finish this one properly. Here, in my garden, is one of the only safe places to conduct cleansings. In most other places, it would just leak back into the forest.
 		We'll be purifying it in our bodies, instead."
 	<</if>>
-	<<if $gwylanTalked.includes("temple_confessor")>>
+	<<if $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 		<br><br>
 		<<nnpc_He "Gwylan">> smiles reassuringly at you. "This shouldn't be too different from what you've done at the temple."
 	<<elseif $temple_confessor_intro>>
@@ -2800,7 +2798,7 @@ The rest of the time passes in silence, but you don't have to wait long.
 	<</if>>
 	<<nnpc_He "Gwylan">> clears <<nnpc_his "Gwylan">> throat. "We'll be washing <<if $beastRitual.lure is "dryad">><<him>><<else>>them<</if>> first, though."
 <</if>>
-<<nnpc_He "Gwylan">> leans down and whispers<<if $beastRitual.lure is "dryad">> into the <<personssimple>> ear<<else>> into the first <<beasttype>>'s ear<</if>>. "Bath time."
+<<nnpc_He "Gwylan">> leans down and whispers<<if $beastRitual.lure is "dryad">> into the <<personsSimple>> ear<<else>> into the first <<beasttype>>'s ear<</if>>. "Bath time."
 <br><br>
 
 <<set _tendingDiffMin to 400>><<set _tendingDiffMax to 800>>
@@ -2813,15 +2811,15 @@ The rest of the time passes in silence, but you don't have to wait long.
 
 On command,
 <<if $beastRitual.lure is "dryad">>
-	the <<personsimple>> slowly lifts <<himself>> from the ground with <<his>> vines and dips into the tub. The vines tremble in delight in the warm water, dangling off the sides at even intervals.
+	the <<personSimple>> slowly lifts <<himself>> from the ground with <<his>> vines and dips into the tub. The vines tremble in delight in the warm water, dangling off the sides at even intervals.
 	<br><br>
 
 	<<link [[Wash|Gwylan Ritual Bait Wash Plant]]>><<tiredness 1>><<set $phase to 1>><</link>><<gtiredness>><<tendingdifficulty _tendingDiffMin _tendingDiffMax>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [[Get a head start on 'cleaning'|Gwylan Ritual Bait Wash Plant]]>><<set $phase to 2>><</link>><<deviant3>>
+		<<link [[Get a head start on 'cleaning'|Gwylan Ritual Bait Wash Plant]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 	<<else>>
-		<<insufficientStat "deviancy" "to get a head start on 'cleaning' the <<personsimple>>">>
+		<<insufficientStat "deviancy" "to get a head start on 'cleaning' the <<personSimple>>">>
 	<</if>>
 	<br>
 	<<if $backgroundTraits.includes("plantlover") and $settings.tentaclesEnabled>>
@@ -2835,13 +2833,13 @@ On command,
 	<<link [[Wash|Gwylan Ritual Bait Wash Pack]]>><<tiredness 5>><<set $phase to 1>><</link>><<ggtiredness>><<tendingdifficulty _tendingDiffMin _tendingDiffMax>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [[Get a head start on 'cleaning' the remaining <<beastsplural>>|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 2>><</link>><<deviant3>>
+		<<link [[Get a head start on 'cleaning' the remaining <<beastsplural>>|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 	<<else>>
 		<<insufficientStat "deviancy" "to get a head start on 'cleaning' the remaining <<beastsplural>>">>
 	<</if>>
 	<br>
 	<<if hasSexStat("deviancy", 5)>>
-		<<link [[Goad the <<beastsplural>>|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 3>><</link>><<deviant5>>
+		<<link [[Goad the <<beastsplural>>|Gwylan Ritual Bait Wash Pack]]>><<set $phase to 3>><</link>><<deviancyLabel 5>>
 	<<else>>
 		<<insufficientStat "deviancy" "to goad the <<beastsplural>>">>
 	<</if>>
@@ -2854,7 +2852,7 @@ On command,
 	<<link [[Wash|Gwylan Ritual Bait Wash Beast]]>><<tiredness 1>><<set $phase to 1>><</link>><<gtiredness>><<tendingdifficulty _tendingDiffMin _tendingDiffMax>>
 	<br>
 	<<if hasSexStat("deviancy", 3)>>
-		<<link [[Get a head start on 'cleaning' the second <<beasttype>>|Gwylan Ritual Bait Wash Beast]]>><<set $phase to 2>><</link>><<deviant3>>
+		<<link [[Get a head start on 'cleaning' the second <<beasttype>>|Gwylan Ritual Bait Wash Beast]]>><<set $phase to 2>><</link>><<deviancyLabel 3>>
 	<<else>>
 		<<insufficientStat "deviancy" "to get a head start on 'cleaning' the second <<beasttype>>">>
 	<</if>>
@@ -2862,7 +2860,7 @@ On command,
 <</if>>
 
 :: Gwylan Ritual Bait Wash Beast
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 Gwylan turns over a bottle of pungent green ooze into the water, which begins to bubble. <<nnpc_He "Gwylan">> tosses you a sponge.
 "We need to make sure they're clean outside first, for both their sake and ours." <<nnpc_He "Gwylan">> quickly looks in each of their ears.
@@ -2905,7 +2903,7 @@ Gwylan turns over a bottle of pungent green ooze into the water, which begins to
 	<</if>>
 <<else>>
 	<<set $beastRitual.arousal to true>>
-	You lean in and start to scratch your <<beasttype>>'s belly, before moving your hand lower towards <<bhis>> <<npcGenitals>>. It keeps <<bhim>> docile for a moment, but the excitement quickly gets to <<bhim>>. <<deviancy3>>
+	You lean in and start to scratch your <<beasttype>>'s belly, before moving your hand lower towards <<bhis>> <<npcGenitals>>. It keeps <<bhim>> docile for a moment, but the excitement quickly gets to <<bhim>>. <<deviancyMessage 3>>
 
 	<<bHis>> eyes start to focus. "Time is short," Gwylan says. "At least yours will be easier to make climax."
 <</if>>
@@ -2924,7 +2922,7 @@ out of the tub, shaking themselves off and spraying water everywhere. <<nnpc_He 
 <br>
 
 :: Gwylan Ritual Bait Cleanse Beast
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 Gwylan raises a single finger. A blurry light dances on the end, like a firefly. It follows <<nnpc_his "Gwylan">> finger, and both of the <<beastsplural>> move their head to track it.
 "Lie down." Gwylan grabs the light in <<nnpc_his "Gwylan">> other palm and snaps <<nnpc_his "Gwylan">> fingers.
 <br><br>
@@ -2985,7 +2983,6 @@ They both obey. <<nnpc_He "Gwylan">> starts to inspect them,
 <</if>>
 
 :: Gwylan Ritual Bait Sex Beast
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -3058,7 +3055,7 @@ They both obey. <<nnpc_He "Gwylan">> starts to inspect them,
 		<<case 4>>Gwylan's humming stops. You see <<nnpc_his "Gwylan">> head bobbing.
 		<<case 5>>The other <<beasttype>> <<if $beastRitual.lure is "fox">>yips<<else>>barks<</if>>.
 		<<case 6>>
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
 				You feel Gwylan's hand grasp your arm briefly. <<nnpc_He "Gwylan">> squeezes it for comfort. You give it a squeeze back. <<stress -1>><<lstress>>
 			<<else>>
 				You feel Gwylan's hand grasp your arm briefly. <<nnpc_Hes "Gwylan">> making sure you're still there and okay. You give it a squeeze back.
@@ -3096,14 +3093,14 @@ They both obey. <<nnpc_He "Gwylan">> starts to inspect them,
 <</if>>
 
 :: Gwylan Ritual Bait Sex Beast Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $enemyarousal gte $enemyarousalmax>>
 	<<set $beastRitual.end to "orgasm">>
 	<<beastejaculation>><<set $beastRitual.purge++>><<set $beastRitual.ejac to true>>
 	<<if $NPCList[0].vagina.toString().includes("mouth") or ["mouth", "vagina", "anus"].includes($NPCList[0].penis.toString())>>
 		<<set $beastRitual.purgeDirect++>>
-		<<if $temple_confessor_intro or $gwylanSeen.includes("ritual_beast")>>
+		<<if $temple_confessor_intro or Memories.Gwylan.has("ritualBeast")>>
 			<span class="lewd">You take the poison into your body directly.</span>
 			<<if $angel gte 6>>
 				<span class="gold">The purity within you clashes with it, snuffing it out.</span><<trauma 6>><<pain 1>><<gtrauma>><<gpain>>
@@ -3132,14 +3129,14 @@ They both obey. <<nnpc_He "Gwylan">> starts to inspect them,
 
 You sit up and look over to Gwylan.
 <<if V.NPCList[0].penis isnot "none" and (C.npc.Gwylan.vagina isnot "none" or V.settings.analEnabled) and _gwylanStatus.includesAny("dom", "lust") and !$beastRitual.combatChase>>
-	<<set $beastRitual.gwylanKnotted to true>><<set $gwylanSeen.pushUnique("knotted")>>
+	<<set $beastRitual.gwylanKnotted to true>><<run Memories.Gwylan.add("knotted")>>
 	<<nnpc_Hes 'Gwylan'>> on <<nnpc_his "Gwylan">> hands and knees right next to you.
 	<<nnpc_His "Gwylan">> head rests in <<nnpc_his "Gwylan">> hand, while the other hand taps its fingers impatiently on the ground.
 	<span class="pink"><<nnpc_Hes "Gwylan">> been knotted by the other <<beasttype>>.</span>
 	<br><br>
 
 	<<nnpc_He "Gwylan">> winks at you, softly exhaling as the knot deflates, freeing <<nnpc_him "Gwylan">>.
-	<<if $gwylanSeen.includes("player_knotted_gwylan")>>"I still prefer yours," <<nnpc_he "Gwylan">> says with a blush. <<npcincr Gwylan lust 1>><<glust>><</if>>
+	<<if Memories.Gwylan.has("playerKnottedGwylan")>>"I still prefer yours," <<nnpc_he "Gwylan">> says with a blush. <<npcincr Gwylan lust 1>><<glust>><</if>>
 <<else>>
 	<<nnpc_Hes "Gwylan">> already finished up with the other <<beasttype>>.
 <</if>>
@@ -3156,7 +3153,7 @@ Gwylan walks over to the hatch, and beckons the <<beastsplural>>. "Go home," <<n
 			"Bad feelings gone. Humans to thank."
 		<</if>>
 	<<else>>
-		<<bHe>> lets out a <<if $beastRitual.lure is "fox">>yip<<else>>low gruff<</if>>, and looks grateful.
+		<<bHe>> lets out a <<if $beastRitual.lure is "fox">>yip<<else>>low gruff<</if>> and looks grateful.
 	<</if>>
 	<<bHe>> bounds up to you and licks your face before following <<bhis>> sibling. <<stress -2>><<lstress>>
 <<else>>
@@ -3177,8 +3174,8 @@ Gwylan walks over to the hatch, and beckons the <<beastsplural>>. "Go home," <<n
 <br>
 
 :: Gwylan Ritual Bait Wash Pack
-<<effects>><<run statusCheck("Gwylan")>>
-Gwylan wastes no time. <<nnpc_He "Gwylan">> empties out an entire bottle of a pungent green ooze into the water, which begins to bubble. <<nnpc_He "Gwylan">> tosses you a sponge, and starts looking frantic.
+<<effects>>
+Gwylan wastes no time. <<nnpc_He "Gwylan">> empties out an entire bottle of a pungent green ooze into the water, which begins to bubble. <<nnpc_He "Gwylan">> tosses you a sponge and starts looking frantic.
 "I didn't prepare for this many. I'll have to split the reagents I have, which means the trance won't last long, and the purging might be difficult."
 <br><br>
 
@@ -3238,7 +3235,7 @@ Gwylan whistles melodically but sharply. It almost sounds like birdsong, and cau
 		<</if>>
 	<</if>>
 <<elseif $phase is 2>>
-	You lean over the tub and beckon the other two <<beastsplural>>. You reach down and start to fondle their genitals, sparing one hand for each so Gwylan can focus on one. <<deviancy3>>
+	You lean over the tub and beckon the other two <<beastsplural>>. You reach down and start to fondle their genitals, sparing one hand for each so Gwylan can focus on one. <<deviancyMessage 3>>
 
 	<<nnpc_He "Gwylan">> nods to you thankfully, but your lewd attention further agitates the ones outside the tub. They all start to paw at you, nearly knocking you over.
 	<<if $beastRitual.tainted>>
@@ -3269,7 +3266,7 @@ Gwylan whistles melodically but sharply. It almost sounds like birdsong, and cau
 <<else>>
 	<<set $beastRitual.goaded to true>>
 	<<set _goaded to true>>
-	You set the sponge aside, and get on your hands and knees. You give your <<bottom>> a provocative wiggle, which pushes all of the <<beastsplural>> over the edge. You're mounted immediately. <<deviancy5>>
+	You set the sponge aside and get on your hands and knees. You give your <<bottom>> a provocative wiggle, which pushes all of the <<beastsplural>> over the edge. You're mounted immediately. <<deviancyMessage 5>>
 
 	Gwylan's eyes widen. "What are you—"
 	<br><br>
@@ -3290,7 +3287,7 @@ Gwylan whistles melodically but sharply. It almost sounds like birdsong, and cau
 <</if>>
 
 :: Gwylan Ritual Bait Cleanse Pack
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 Gwylan raises a single finger. A blurry light dances on the end, like a firefly. It follows <<nnpc_his "Gwylan">> finger, and all of the <<beastsplural>> move their head to track it.
 "Lie down." Gwylan grabs the light in <<nnpc_his "Gwylan">> other palm and snaps <<nnpc_his "Gwylan">> fingers.
 <br><br>
@@ -3313,7 +3310,6 @@ You can see telltale signs of arousal on all of them.
 <br>
 
 :: Gwylan Ritual Bait Sex Pack
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -3362,7 +3358,7 @@ You can see telltale signs of arousal on all of them.
 		<<case 7>>You hear wet thrusting sounds from next to you.
 		<<case 8 9>>Gwylan is silent.
 		<<case 10>>
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
 				You feel Gwylan's hand grasp your arm briefly. <<nnpc_He "Gwylan">> squeezes it for comfort. You give it a squeeze back. <<stress -1>><<lstress>>
 			<<else>>
 				You feel Gwylan's hand grasp your arm briefly. <<nnpc_Hes "Gwylan">> making sure you're still there. You give it a squeeze back.
@@ -3408,7 +3404,7 @@ You can see telltale signs of arousal on all of them.
 		<<case 7>>You hear wet thrusting sounds from next to you.
 		<<case 8 9>>Gwylan is silent.
 		<<case 10>>
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust")>>
 				You feel Gwylan's hand grasp your arm briefly. <<nnpc_He "Gwylan">> squeezes it for comfort. You give it a squeeze back. <<stress -1>><<lstress>>
 			<<else>>
 				You feel Gwylan's hand grasp your arm briefly. <<nnpc_Hes "Gwylan">> making sure you're still there and okay. You give it a squeeze back.
@@ -3445,13 +3441,13 @@ You can see telltale signs of arousal on all of them.
 <</if>>
 
 :: Gwylan Ritual Bait Sex Pack Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $enemyarousal gte $enemyarousalmax>>
 	<<beastejaculation>><<set $beastRitual.purge++>><<set $beastRitual.ejac to true>>
 	<<if $NPCList[0].vagina.toString().includes("mouth") or ["mouth", "vagina", "anus"].includes($NPCList[0].penis.toString())>>
 		<<set $beastRitual.purgeDirect++>>
-		<<if $temple_confessor_intro or $gwylanSeen.includes("ritual_beast")>>
+		<<if $temple_confessor_intro or Memories.Gwylan.has("ritualBeast")>>
 			<span class="lewd">You take the poison into your body directly.</span>
 			<<if $angel gte 6>>
 				<span class="gold">The purity within you clashes with it, snuffing it out.</span><<trauma 6>><<pain 1>><<gtrauma>><<gpain>>
@@ -3521,8 +3517,8 @@ You can see telltale signs of arousal on all of them.
 
 	<<if V.NPCList.some(wolf => wolf.penis and wolf.penis isnot "none") and (C.npc.Gwylan.vagina isnot "none" or V.settings.analEnabled)>>
 		<<set _theKnottyBoy to V.NPCList.find(wolf => wolf.penis and wolf.penis isnot "none")>>
-		<<set $beastRitual.gwylanKnotted to true>><<set $gwylanSeen.pushUnique("knotted")>>
-		Except one. You turn your head over to Gwylan, and see <<nnpc_him 'Gwylan'>> on <<nnpc_his "Gwylan">> hands and knees right next to you.
+		<<set $beastRitual.gwylanKnotted to true>><<run Memories.Gwylan.add("knotted")>>
+		Except one. You turn your head over to Gwylan and see <<nnpc_him 'Gwylan'>> on <<nnpc_his "Gwylan">> hands and knees right next to you.
 		<<if $consensual is 1>>
 			<<nnpc_His "Gwylan">> head rests in <<nnpc_his "Gwylan">> hand, while the other hand taps its fingers impatiently on the ground.
 			<span class="pink"><<nnpc_Hes "Gwylan">> been knotted by the final _theKnottyBoy.type.</span>
@@ -3561,7 +3557,7 @@ You can see telltale signs of arousal on all of them.
 		<<if $monster is 1>>
 			"Humans generous. Humans make the voices go away."
 		<<else>>
-			<<bHe>> lets out a low gruff, and looks grateful.
+			<<bHe>> lets out a low gruff and looks grateful.
 		<</if>>
 		<<bHe>> bounds up to you and licks your face before following <<bhis>> siblings. <<stress -2>><<lstress>>
 	<</if>>
@@ -3573,7 +3569,7 @@ You can see telltale signs of arousal on all of them.
 <</if>>
 
 :: Gwylan Ritual Bait End Pack
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>>
 Gwylan shuts and locks the hatch, and turns to you.
 <br><br>
@@ -3609,7 +3605,7 @@ Gwylan shuts and locks the hatch, and turns to you.
 
 	/* When bruises are implemented, have this leave a mark. */
 	<<bruise neck>>
-<<elseif $gwylanSeen.includes("player_knotted_gwylan") and $beastRitual.gwylanKnotted>>
+<<elseif Memories.Gwylan.has("playerKnottedGwylan") and $beastRitual.gwylanKnotted>>
 	"Your knot still feels better," <<he>> says with a blush.
 <<else>>
 	<<He>> sighs. "I've still had worse." <<He>> doesn't look like <<hes>> joking.
@@ -3624,21 +3620,21 @@ Gwylan shuts and locks the hatch, and turns to you.
 
 
 :: Gwylan Ritual Bait Wash Plant
-<<effects>><<run statusCheck("Gwylan")>>
-Gwylan hands you a sponge and a pair of small shears, and starts to spray the <<persons>> leaves with a spray bottle. Whatever <<hes>> sprayed with sizzles into bubbles on contact, and <<he>> starts to relax.
+<<effects>>
+Gwylan hands you a sponge and a pair of small shears and starts to spray the <<persons>> leaves with a spray bottle. Whatever <<hes>> sprayed with sizzles into bubbles on contact, and <<he>> starts to relax.
 "Dryad nectar is a binding substance. It sponges up the poison, and blocks the rest from escaping like a clogged faucet. We'll be extracting as much as we can. First, however, we're going to prune <<him>> very carefully."
 <br><br>
 
-Gwylan very slowly cuts a withered flower from <<his>> hair, and places it in the bucket. The <<personsimple>> winces, but doesn't tense up at all.
+Gwylan very slowly cuts a withered flower from <<his>> hair and places it in the bucket. The <<personSimple>> winces, but doesn't tense up at all.
 "The dryads are especially sensitive to the taint. If it becomes too much, they become a source themselves. Physical removal of tainted flora has to come first."
 <br><br>
 
 <<if $beastRitual.tainted>>
-	<<nnpc_He "Gwylan">> holds up one of the <<personssimple>> vines. It looks much worse than all the rest. There are purple veins running along its length, and thorns jutting out at random.
+	<<nnpc_He "Gwylan">> holds up one of the <<personsSimple>> vines. It looks much worse than all the rest. There are purple veins running along its length, and thorns jutting out at random.
 	"There's no saving this vine, I'll need to <span class="red">amputate</span> so a new one can grow." <<nnpc_He "Gwylan">> pulls out a much larger, heavily angled pair of shears and holds the vine over the bucket. "Just hold still, you won't feel a thing."
 	<br><br>
 
-	You look away, and hear a heavy snip. The <<personsimple>> breathes heavier, but doesn't seem to struggle. When you look back, Gwylan has tied off the stump of the vine with a thick length of plant twine.
+	You look away, and hear a heavy snip. The <<personSimple>> breathes heavier, but doesn't seem to struggle. When you look back, Gwylan has tied off the stump of the vine with a thick length of plant twine.
 	"There, there, your body will absorb that when it's ready to heal."
 	<br><br>
 <</if>>
@@ -3674,15 +3670,15 @@ Gwylan very slowly cuts a withered flower from <<his>> hair, and places it in th
 	You set the shears aside, instead focusing on <<his>> body. Gwylan watches you curiously as you scrub down the <<persons>> chest.
 	<br><br>
 
-	You work your way lower, until you find an opening in <<his>> plant skirt. You begin to fondle and wash <<his>> <<npcGenitals>>. <<deviancy3>>
+	You work your way lower, until you find an opening in <<his>> plant skirt. You begin to fondle and wash <<his>> <<npcGenitals>>. <<deviancyMessage 3>>
 
-	Gwylan giggles. "That's alright, that will warm <<him>> up for what comes next." Surely enough, the <<personsimple>> starts to lean into your touch and show signs of arousal.
+	Gwylan giggles. "That's alright, that will warm <<him>> up for what comes next." Surely enough, the <<personSimple>> starts to lean into your touch and show signs of arousal.
 <<else>>
 	<<set $beastRitual.purge++>><<set $beastRitual.arousal to true>><<set $beastRitual.milked to true>>
 	You set aside the shears, instead gently running your hands along <<his>> vines. You grab one and rub your thumb on the tip. You can practically taste the nectar already.
 	<br><br>
 
-	Gwylan eyes you curiously. You stroke and work the vine, and start priming another one in the meantime. The <<personsimple>> starts to breathe heavier.
+	Gwylan eyes you curiously. You stroke and work the vine and start priming another one in the meantime. The <<personSimple>> starts to breathe heavier.
 	You lick the first vine, and squeeze it firmly. You're rewarded with a slow stream of nectar on your tongue. <<nectarfed 10>> <<gwylanPurgeEffect>>
 	<br><br>
 
@@ -3700,19 +3696,19 @@ Gwylan very slowly cuts a withered flower from <<his>> hair, and places it in th
 Gwylan finishes up, <<nnpc_his "Gwylan">> pace increasing. "There's only so much time. We need to move on." <<nnpc_He "Gwylan">> squeezes <<nnpc_his "Gwylan">> sponge out over the <<persons>> head. "Follow me."
 <br><br>
 
-The <<personsimple>> immediately stands up and steps out of the tub to do so. You follow, too.
+The <<personSimple>> immediately stands up and steps out of the tub to do so. You follow, too.
 <br><br>
 
 <<link [[Next|Gwylan Ritual Bait Cleanse Plant]]>><</link>>
 <br>
 
 :: Gwylan Ritual Bait Cleanse Plant
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 Gwylan raises a single finger. A blurry light dances on the end, like a firefly. It follows <<nnpc_his "Gwylan">> finger, and the <<persons>> head moves to track it.
 "Bloom." Gwylan grabs the light in <<nnpc_his "Gwylan">> other palm and snaps <<nnpc_his "Gwylan">> fingers.
 <br><br>
 
-The <<personsimple>> shudders, and <<his>> leafy clothes begins to move to expose <<him>> more, opening like one big flower.
+The <<personSimple>> shudders, and <<his>> leafy clothes begins to move to expose <<him>> more, opening like one big flower.
 <<if $beastRitual.tainted>>
 	Gwylan winces. <span class="purple">Parts of the <<persons>> skin are marked with deep cracks, like old rotten tree bark. <<His>> $beastRitual.taintedArm is thin and gangly. It looks about ready to snap off at the elbow.</span>
 	<br><br>
@@ -3723,7 +3719,7 @@ The <<personsimple>> shudders, and <<his>> leafy clothes begins to move to expos
 <</if>>
 <br><br>
 
-The <<person>> shudders, and starts to breathe heavily.
+The <<person>> shudders and starts to breathe heavily.
 <br><br>
 
 <<nnpc_He "Gwylan">> turns and smiles at you. "<<Hes>> ready. I need you to help me extract the poison. Make <<him>> release as much nectar as possible, however you can. I'll be right here next to you, helping.
@@ -3734,7 +3730,6 @@ The <<person>> shudders, and starts to breathe heavily.
 <br>
 
 :: Gwylan Ritual Bait Sex Plant
-<<run statusCheck("Gwylan")>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>><<set $consensual to 1>><<set $fightTargets to []>>
@@ -3783,10 +3778,10 @@ The <<person>> shudders, and starts to breathe heavily.
 
 <<if $enemyanger gte 100 and !$beastRitual.forcedCalm and $beastRitual.gwylan.mouth isnot "choking">>
 	<<set $beastRitual.forcedCalm to true>>
-	Gwylan gently grabs the <<personsimple>> by the chin, <<nnpc_his "Gwylan">> eyes reflecting a green glow. "Behave yourself, seedling."
+	Gwylan gently grabs the <<personSimple>> by the chin, <<nnpc_his "Gwylan">> eyes reflecting a green glow. "Behave yourself, seedling."
 	<br><br>
 
-	<span class="green">The <<personsimple>> loosens up, and seems to calm down.</span>
+	<span class="green">The <<personSimple>> loosens up, and seems to calm down.</span>
 	<<if $beastRitual.tainted>>
 		"I'm... I'm sorry. It hurts. Fill the... holes..."
 	<<else>>
@@ -3820,8 +3815,8 @@ The <<person>> shudders, and starts to breathe heavily.
 
 <<if $speechBanish gte 1 and $beastRitual.tainted and $beastRitual.gwylan.mouth isnot "choking">>
 	<<set $speechBanish to 0>>
-	<<if !$gwylanSeen.includes("ritual_banish")>>
-		<<set $gwylanSeen.pushUnique("ritual_banish")>>
+	<<if !Memories.Gwylan.has("ritualBanish")>>
+		<<run Memories.Gwylan.add("ritualBanish")>>
 		Gwylan winces at the bright shimmer. <<nnpc_He "Gwylan">> seems to realise something.
 		<<if $beastRitual.gwylan.mouth isnot 0>>
 			<<nnpc_He "Gwylan">> momentarily removes the vine from <<nnpc_his "Gwylan">> mouth.
@@ -4035,7 +4030,7 @@ The <<person>> shudders, and starts to breathe heavily.
 <</if>>
 
 :: Gwylan Ritual Bait Sex Plant Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<unset $genitalReactionDisable>>
 <<set $beastRitual.purgeInfo to $combat_tentacle_record>>
 <<set $beastRitual.orgasms to $orgasmcurrent>>
@@ -4044,7 +4039,7 @@ The <<person>> shudders, and starts to breathe heavily.
 	<<ejaculation "short">><<set $beastRitual.purge++>><<set $beastRitual.ejac to true>>
 	<<if $NPCList[0].vagina.toString().includes("mouth") or ["mouth", "vagina", "anus"].includes($NPCList[0].penis.toString())>>
 		<<set $beastRitual.purgeDirect++>>
-		<<if $temple_confessor_intro or $gwylanSeen.includes("ritual_beast")>>
+		<<if $temple_confessor_intro or Memories.Gwylan.has("ritualBeast")>>
 			<span class="lewd">You take the poison into your body directly.</span>
 			<<if $angel gte 6>>
 				<span class="gold">The purity within you clashes with it, snuffing it out.</span><<trauma 6>><<pain 1>><<gtrauma>><<gpain>>
@@ -4174,7 +4169,7 @@ The <<person>> shudders, and starts to breathe heavily.
 
 
 :: Gwylan Ritual Bait End Plant
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>>
 Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in nectar.
 <br><br>
@@ -4202,7 +4197,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 	<<He>> avoids eye contact. "Sorry. The nectar is getting to me. Speaking of which."
 	<br><br>
 
-	<<He>> gets very close to you, and starts to <span class="pink">lick you.</span> <<He>> starts with some stray nectar on your face, and slowly gets lower. <<arousal 400>><<garousal>>
+	<<He>> gets very close to you and starts to <span class="pink">lick you.</span> <<He>> starts with some stray nectar on your face and slowly gets lower. <<arousal 400>><<garousal>>
 	<br>
 
 	<<if $player.bodyliquid.chest.nectar gte 1>>
@@ -4264,7 +4259,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 	<<He>> avoids eye contact. "Sorry. The nectar is getting to me."
 	<br><br>
 
-	<<He>> gets very close to you, and starts to collect the stray nectar from your skin. You help <<him>> scrape it into glass beakers, and then help <<him>> do the same for the nectar all over <<him>>. <<npcincr Gwylan lust 4>><<gglust>>
+	<<He>> gets very close to you and starts to collect the stray nectar from your skin. You help <<him>> scrape it into glass beakers, and then help <<him>> do the same for the nectar all over <<him>>. <<npcincr Gwylan lust 4>><<gglust>>
 	<br><br>
 
 	It takes a long while, but <<he>> smiles once it's done. "Alright. We're both all sticky now, so... bath time." <<He>> leads you to the wooden tub.
@@ -4275,7 +4270,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 <</if>>
 
 :: Gwylan Ritual Nectar Lick Refuse
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $hypnosis_traits.devotion gte 1 and !$willpowerSuccess>>
 	You open your mouth to speak, <span class="red">but your tongue just sticks out of your mouth.</span> Gwylan pushes <<his>> <<npcGenitals>> closer to you in response, taking it as permission.
 	<br><br>
@@ -4286,7 +4281,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 	You shake off the haze. "Gwylan, we're both all sticky..."
 	<br><br>
 
-	<<He>> pouts. "Very well. Bath time." <<He>> helps you stand back up, and pulls you over to the wooden tub.
+	<<He>> pouts. "Very well. Bath time." <<He>> helps you stand back up and pulls you over to the wooden tub.
 	<br><br>
 
 	<<link [[Next|Gwylan Ritual Bait End]]>><<endevent>><</link>>
@@ -4294,7 +4289,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 <</if>>
 
 :: Gwylan Ritual Nectar Lick
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $worshipstart is 1>>
 	<<set $worshipstart to 0>>
 	<<set $worship to {
@@ -4310,7 +4305,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 		arousal: C.npc.Gwylan.lust + Math.floor(C.npc.Gwylan.dom / 3),
 		timer: 30
 	}>>
-	<<set $gwylanSeen.pushUnique("nectar_lick")>>
+	<<run Memories.Gwylan.add("nectarLick")>>
 	<<if $phase is "willing" and $drugged>>
 		<<gwylanHypnosis "devotion" 3>>
 		<br>
@@ -4329,9 +4324,9 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 <<gwylanWorshipEffects>>
 
 <<if $worship.end>>
-	<<if ["milk", "genitals", "oral"].includes($worship.end) and $gwylanSeen.includes("partners")>>
+	<<if ["milk", "genitals", "oral"].includes($worship.end) and Memories.Gwylan.has("loveInterest")>>
 		<<link [[Crawl up and kiss Gwylan|Gwylan Ritual Nectar Lick End]]>><<set $phase to "kiss">><<npcincr Gwylan lust 5>><<npcincr Gwylan dom 1>><</link>><<gglust>><<gyearning>><<gwylanHypnoNote "kiss">>
-	<<elseif $gwylanSeen.includes("partners")>>
+	<<elseif Memories.Gwylan.has("loveInterest")>>
 		<<link [[Kiss Gwylan|Gwylan Ritual Nectar Lick End]]>><<set $phase to "kiss">><<npcincr Gwylan lust 2>><<npcincr Gwylan dom 1>><</link>><<glust>><<gyearning>><<gwylanHypnoNote "kiss">>
 	<</if>>
 	<br>
@@ -4351,7 +4346,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 <</if>>
 
 :: Gwylan Ritual Nectar Lick End
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $worship.end is "oral">>
 	You slowly pull your head up, releasing <<his>> <<npcPenis>> and taking a deep breath.
 <<elseif $worship.end is "milk">>
@@ -4443,7 +4438,7 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("cream_lick")>>
+<<if !Memories.Gwylan.has("creamLickRequest")>>
 	"You've got some talent with that tongue. It's giving me ideas."
 <<else>>
 	"Cream or nectar, you're insatiable."
@@ -4455,10 +4450,10 @@ Gwylan pants for breath. <<His>> cheeks are flushed, and you're both covered in 
 <br>
 
 :: Gwylan Ritual Bait End
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<npc Gwylan>><<person1>><<outfitChecks>>
 
-The bath's water is still steaming, and looks like it's somehow entirely clean.
+The bath's water is still steaming and looks like it's somehow entirely clean.
 <br><br>
 
 <<if $beastRitual.end is "failed">>
@@ -4476,12 +4471,12 @@ The bath's water is still steaming, and looks like it's somehow entirely clean.
 	Gwylan drops <<his>> robe without any hesitation. <<He>> steps in first, slowly sinking down into the warm water and letting out a long breath.
 	<br><br>
 
-	<<if !$gwylanSeen.includes("ritual_beast")>>
+	<<if !Memories.Gwylan.has("ritualBeast")>>
 		<<He>> opens <<his>> eyes and looks at you as if expecting something. "Are you waiting for an invitation? So polite. Come on in."
 	<<elseif $worn.neck.collared is 1 and $worn.neck.type.includes("leash")>>
 		<<He>> opens <<his>> eyes and looks at you. <<He>> slowly raises <<his>> hand out of the water, revealing that <<hes>> holding your leash.
 		<<He>> smiles and gives it a tug. "Get in here, <<pcpetname "Gwylan">>."
-	<<elseif $gwylanSeen.includes("romance")>>
+	<<elseif Memories.Gwylan.has("romance")>>
 		<<He>> opens <<his>> eyes and looks at you. "Get your butt in here."
 	<</if>>
 	There's plenty of room for both of you.
@@ -4490,13 +4485,13 @@ The bath's water is still steaming, and looks like it's somehow entirely clean.
 	<<if _fullyNaked>>
 		<<link [[Get in with <<him>>|Gwylan Ritual Bait End Wash]]>><<set $phase to "nude">><<pass 10>><</link>>
 	<<elseif hasSexStat("exhibitionism", 3)>>
-		<<link [[Strip and get in with <<him>>|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripall">><<pass 10>><</link>><<exhibitionist3>>
+		<<link [[Strip and get in with <<him>>|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripall">><<pass 10>><</link>><<exhibitionismLabel 3>>
 	<<else>>
 		<<insufficientStat "exhibitionism" "to strip naked and join <<him>>">>
 	<</if>>
 	<br>
 	<<if !_underNaked>>
-		<<link [[Strip to your underwear and join <<him>>|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripunder">><<pass 10>><</link>><<exhibitionist1>>
+		<<link [[Strip to your underwear and join <<him>>|Gwylan Ritual Bait End Wash]]>><<set $phase to "stripunder">><<pass 10>><</link>><<exhibitionismLabel 1>>
 		<br>
 	<</if>>
 	<<link [[Shake your head|Gwylan Ritual Bait End Wash]]>><<set $phase to "shake">><<pass 10>><</link>>
@@ -4504,7 +4499,7 @@ The bath's water is still steaming, and looks like it's somehow entirely clean.
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Failed
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set _waterDoesNotAttractAttention to true>>
 <<strip>>
 You gasp as <<he>> lowers you into the water.
@@ -4525,21 +4520,21 @@ It stings at first, but you quickly start to feel better. The water's warmth soo
 <</if>>
 
 You allow Gwylan to wash you. After some time, <<he>> drops <<his>> robes and steps in, too.
-<<if $gwylanSeen.includes("romance")>>
+<<if Memories.Gwylan.has("romance")>>
 	<<He>> sits right next to you and rests <<his>> head on your shoulder. <<His>> presence is comforting. <<trauma -2>><<ltrauma>>
-<<elseif $gwylanSeen.includes("yearning")>>
+<<elseif Memories.Gwylan.has("yearning")>>
 	<<He>> sits next to you. <<arousal 200>><<garousal>>
 <<else>>
 	<<He>> sits on the opposite side.
 <</if>>
 <br><br>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<He>> doesn't seem at all bothered to be exposed.
 	<br><br>
 <</if>>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<link [[Next|Gwylan Ritual Bait End Wash First Time]]>><<set $phase to "failed">><<pass 20>><</link>>
 	<br>
 <<else>>
@@ -4548,20 +4543,20 @@ You allow Gwylan to wash you. After some time, <<he>> drops <<his>> robes and st
 <</if>>
 
 :: Gwylan Ritual Bait End Wash
-<<effects>><<run statusCheck("Gwylan")>><<outfitChecks>>
+<<effects>><<outfitChecks>>
 <<set _waterDoesNotAttractAttention to true>>
 
 <<if $phase is "stripall">>
 	<<strip>>
 	You strip naked and join <<him>>.
 	<<water>><<effectswater "warm water">><<wash>>
-	<<exhibitionism3>>
+	<<exhibitionismMessage 3>>
 <<elseif $phase is "stripunder">>
 	<<set _modesty to true>>
 	<<upperstrip>><<lowerstrip>><<headstrip>><<legsstrip>><<feetstrip>><<handsstrip>><<handheldstrip>>
 	You strip to your underwear and join <<him>>.
 	<<water>><<effectswater "warm water">><<wash>>
-	<<exhibitionism1>>
+	<<exhibitionismMessage 1>>
 <<elseif $phase is "shake">>
 	<<if !_fullyNaked>>
 		<<set _modesty to true>>
@@ -4603,7 +4598,7 @@ You allow Gwylan to wash you. After some time, <<he>> drops <<his>> robes and st
 <</if>>
 
 You sit opposite to Gwylan.
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<if !_modesty>>
 		<<He>> doesn't seem at all bothered to be exposed, nor by your own exposure.
 	<<else>>
@@ -4617,11 +4612,11 @@ The water's warmth soothes you. <<stress -12>><<pain -10>><<arousal 600>><<llstr
 	<<He>> looks down at your soaked clothes.
 	<<if $beastRitual.stalked is "howl">>
 		"We just had coitus with an entire pack of wolves side-by-side, dear, and you were still worried about modesty?"
-	<<elseif $gwylanSeen.includes("romance")>>
+	<<elseif Memories.Gwylan.has("romance")>>
 		"After everything we've been through, you're still shy?"
-	<<elseif $gwylanSeen.includes("yearning")>>
+	<<elseif Memories.Gwylan.has("yearning")>>
 		"Where was this modesty and hesitation when you were breaking the rules I had set for you?"
-	<<elseif $gwylanSeen.includes("ritual_sex")>>
+	<<elseif Memories.Gwylan.has("ritualSex")>>
 		"Dear, we've had coitus in this very garden, and you were still worried about modesty?"
 	<<else>>
 		"Were you shy?"
@@ -4640,10 +4635,10 @@ The water's warmth soothes you. <<stress -12>><<pain -10>><<arousal 600>><<llstr
 	<br><br>
 <</if>>
 
-Gwylan reaches for a bottle outside the tub, and starts to dump it into the water. It fills with suds.
+Gwylan reaches for a bottle outside the tub and starts to dump it into the water. It fills with suds.
 <br><br>
 
-<<if !$gwylan.punishment and $beastRitual.end isnot "beaten" and $gwylanSeen.includes("ritual_sex") and $beastRitual.petplay gte 3 and !$beastRitual.sex and !_gwylanStatus.includes("cautious")>>
+<<if !$gwylan.annoyed and $beastRitual.end isnot "beaten" and Memories.Gwylan.has("ritualSex") and $beastRitual.petplay gte 3 and !$beastRitual.sex and !_gwylanStatus.includes("cautious")>>
 	<<He>> suddenly stands up, fully exposing <<himself>> to you. <<He>> takes a single step over to you, turns around, and slowly sits down in your lap. <<arousal 600>><<garousal>>
 	<br><br>
 
@@ -4679,7 +4674,7 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 	<br>
 	<<if $settings.footFetishEnabled>>
 		<<if hasSexStat("promiscuity", 2)>>
-			<<link [[Use your foot to pleasure Gwylan under the water|Gwylan Ritual Bait End Wash Foot]]>><<set $phase to "foot">><<npcincr Gwylan lust 1>><</link>><<promiscuous2>><<glust>>
+			<<link [[Use your foot to pleasure Gwylan under the water|Gwylan Ritual Bait End Wash Foot]]>><<set $phase to "foot">><<npcincr Gwylan lust 1>><</link>><<promiscuityLabel 2>><<glust>>
 		<<else>>
 			<<insufficientStat "promiscuity" "to use your foot to pleasure Gwylan under the water">>
 		<</if>>
@@ -4687,7 +4682,7 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Help Refuse
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $hypnosis_traits.devotion gte 4 and !$willpowerSuccess>>
 	You try to push yourself back, but you slip. <span class="pink">You end up burying your face in <<his>> mousy hair. <<He>> smells divine. You can't help yourself. You need to touch <<him>>.</span>
 	<br><br>
@@ -4710,18 +4705,18 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Help
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $phase isnot "helpLewd">>
 	You push over to Gwylan and start to scrub <<him>> down.
 <</if>>
-<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("aroused", "lust") or $phase is "helpLewd">>
+<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("aroused", "lust") or $phase is "helpLewd">>
 	<<He>> lifts <<himself>> forward to give you easier access. You rub <<him>> all over, leaving no spot unclean.
 	<<if _gwylanTF.known>>
 		You pay extra attention to <<his>> ears and tail.
 	<</if>>
 	<br><br>
 
-	<<He>> takes your hands gently, and starts to guide them.
+	<<He>> takes your hands gently and starts to guide them.
 	<<if npcIsPregnant("Gwylan") and npcPregnancyProgress("Gwylan") gte 0.6>>
 		<<He>> puts them both over <<his>> <<bellyDescription>> and holds them there for some time, leaning back into you. <span class="teal">You feel the baby kick.</span> <<trauma -6>><<npcincr Gwylan dom 3>><<ltrauma>><<ggyearning>>
 		<br><br>
@@ -4740,7 +4735,7 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 	<<if $phase is "helpLewd">>
 		"<<pcPetname "Gwylan" "good">>..."
 		<<if $player.penisExist and !playerChastity("penis")>>
-			<<He>> spreads <<his>> thighs and pushes back, taking your <<penis>> between them. <<He>> squeezes them back together, and starts to slowly move <<his>> legs. <<arousal 800>><<garousal>>
+			<<He>> spreads <<his>> thighs and pushes back, taking your <<penis>> between them. <<He>> squeezes them back together and starts to slowly move <<his>> legs. <<arousal 800>><<garousal>>
 			<br><br>
 
 			<<He>> slows <<his>> pace as you show signs of arousal, making sure you don't go over the edge.
@@ -4765,16 +4760,16 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 			<<link [[Shake head|Gwylan Ritual Bait End Wash Orgasm]]>><</link>>
 			<br>
 		<<elseif $player.vaginaExist and !playerChastity("vagina")>>
-			<<He>> suddenly moves to the side, and puts an arm around you, pulling you to sit on <<his>> lap instead.
+			<<He>> suddenly moves to the side and puts an arm around you, pulling you to sit on <<his>> lap instead.
 			<br><br>
 
 			<<if C.npc.Gwylan.penis isnot "none">>
-				<<He>> pushes <<his>> erect penis through your thighs, and starts to grind it against the lips of your <<pussy>>. <<arousal 800>><<garousal>>
+				<<He>> pushes <<his>> erect penis through your thighs and starts to grind it against the lips of your <<pussy>>. <<arousal 800>><<garousal>>
 				<br><br>
 
 				<<He>> slows <<his>> pace as you show signs of arousal, making sure you don't go over the edge. "Does <<pcpetname "Gwylan" "my">> want me to be inside <<phim>>?"
 			<<else>>
-				<<He>> pushes both <<his>> hands down, and slips a finger into your <<pussy>>. <<He>> starts to expertly finger you, knowing every right spot to touch. <<arousal 800>><<garousal>>
+				<<He>> pushes both <<his>> hands down and slips a finger into your <<pussy>>. <<He>> starts to expertly finger you, knowing every right spot to touch. <<arousal 800>><<garousal>>
 				<br><br>
 
 				<<He>> slows <<his>> pace as you show signs of arousal, making sure you don't go over the edge. "Does <<pcpetname "Gwylan" "my">> want more?"
@@ -4799,7 +4794,7 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 				<<He>> suddenly leans forward, <span class="pink">pushing your head between <<his>> lightly-freckled <<print C.npc.Gwylan.breastsdesc>></span>. "Oops, how clumsy of me. I suppose you can sit in there until I think of something."
 				<<He>> starts to grind against you, smothering you with <<his>> breasts. <<arousal 1200>><<ggarousal>>
 			<<else>>
-				<<He>> suddenly leans forward, grinding against you. <<He>> places <<his>> hands on your chest, and starts to fondle your nipples. <<He>> kisses and sucks on your neck. <<arousal 1200>><<ggarousal>>
+				<<He>> suddenly leans forward, grinding against you. <<He>> places <<his>> hands on your chest and starts to fondle your nipples. <<He>> kisses and sucks on your neck. <<arousal 1200>><<ggarousal>>
 			<</if>>
 			<br><br>
 
@@ -4856,7 +4851,7 @@ Gwylan reaches for a bottle outside the tub, and starts to dump it into the wate
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Orgasm
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 You shake your head. Gwylan giggles. "That's okay. I can still..."
 <br><br>
 
@@ -4877,7 +4872,7 @@ You hold each other for a short time, before <<he>> gets back on your lap.
 <br>
 
 :: Gwylan Ritual Bait End Wash Sex
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $sexstart is 1>>
 	<<set $sexstart to 0>>
 	<<consensual>>
@@ -4892,7 +4887,7 @@ You hold each other for a short time, before <<he>> gets back on your lap.
 		<<if C.npc.Gwylan.vagina is "none" and !$settings.analEnabled>>
 			<<He>> smiles. "Good. I do too."
 		<<else>>
-			<<He>> smiles, and moves to the other side of the tub. <<He>> places <<his>> hands on the rim and leans forward, shaking <<his>> bottom at you enticingly.
+			<<He>> smiles and moves to the other side of the tub. <<He>> places <<his>> hands on the rim and leans forward, shaking <<his>> bottom at you enticingly.
 			<br><br>
 
 			<<if $worn.neck.collared is 1 and $worn.neck.type.includes("leash")>>
@@ -4956,7 +4951,7 @@ You hold each other for a short time, before <<he>> gets back on your lap.
 <</if>>
 
 :: Gwylan Ritual Bait End Wash Sex Finish
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<if $orgasmcurrent gte $combat_player_orgasm_target>>
 	<<set $enemyarousal += 200>>
 	<<if $enemyarousal gte $enemyarousalmax>>
@@ -4998,7 +4993,7 @@ You hold each other for a short time, before <<he>> gets back on your lap.
 	<</if>>
 	<<npcincr Gwylan lust -20>><<lllust>>
 <<elseif $enemyhealth lte 0>>
-	<<set $gwylan.punishment to true>>
+	<<set $gwylan.annoyed to true>>
 	Gwylan rolls off of you. "That hurt, dear." <<He>> giggles dryly. "Naughty, naughty. I'll remember this." <<npcincr Gwylan dom -2>><<lyearning>>
 	<br><br>
 
@@ -5015,10 +5010,10 @@ You hold each other for a short time, before <<he>> gets back on your lap.
 <br>
 
 :: Gwylan Ritual Bait End Wash Foot
-<<effects>><<run statusCheck("Gwylan")>>
-You slowly push your foot forward, until it rests against Gwylan's <<npcGenitals>>. <<promiscuity2>>
+<<effects>>
+You slowly push your foot forward, until it rests against Gwylan's <<npcGenitals>>. <<promiscuityMessage 2>>
 
-<<if !$gwylanSeen.includes("ritual_sex")>>
+<<if !Memories.Gwylan.has("ritualSex")>>
 	<<He>> quickly grabs you by the ankle and stares at you. "I'm going to choose to believe that was an accident." <<He>> gently lifts your leg and puts it to <<his>> side instead.
 	"See? Plenty of room for both of us."
 	<br><br>
@@ -5026,7 +5021,7 @@ You slowly push your foot forward, until it rests against Gwylan's <<npcGenitals
 	<<link [[Next|Gwylan Ritual Bait End Wash 2]]>><<pass 5>><</link>>
 	<br>
 <<else>>
-	<<if $gwylanSeen.includes("yearning")>>
+	<<if Memories.Gwylan.has("yearning")>>
 		<<He>> giggles. "Frisky, are we?" <span class="pink"><<He>> stretches <<his>> leg, placing <<his>> foot on your <<genitals>> too.</span> "Feel like making it a competition?"
 		<br><br>
 
@@ -5077,7 +5072,7 @@ You slowly push your foot forward, until it rests against Gwylan's <<npcGenitals
 <</if>>
 
 :: Gwylan Ritual Bait End Wash 2
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if $phase is "self">>
 	You focus on washing yourself, trying to ignore Gwylan's nudity.
@@ -5086,7 +5081,7 @@ You slowly push your foot forward, until it rests against Gwylan's <<npcGenitals
 <<elseif $phase is "failed">>
 	Gwylan hums a soothing melody for a short while.
 <<else>>
-	<<if $gwylanSeen.includes("partners")>>
+	<<if Memories.Gwylan.has("loveInterest")>>
 		Gwylan pushes <<himself>> along the side of the tub, until <<he>> sits right next to you and rests <<his>> head on your shoulder.
 	<<elseif _gwylanStatus.includesAny("aroused", "lust")>>
 		Gwylan pushes <<himself>> along the side of the tub, until <<he>> sits next to you. <<arousal 200>><<garousal>>
@@ -5099,7 +5094,7 @@ You slowly push your foot forward, until it rests against Gwylan's <<npcGenitals
 The two of you sit in silence for a few minutes. The smells of the garden and the warmth of the water fill you with serenity.
 <br><br>
 
-<<if $tiredness gte (C.tiredness.max / 5) * 3 and $hypnosis_traits.slumber gte 1 and $gwylanSeen.includes("yearning")>>
+<<if $tiredness gte (C.tiredness.max / 5) * 3 and $hypnosis_traits.slumber gte 1 and Memories.Gwylan.has("yearning")>>
 	<<hypnosisText "You feel your eyelids grow heavy.">>
 	<br><br>
 
@@ -5108,7 +5103,7 @@ The two of you sit in silence for a few minutes. The smells of the garden and th
 	<br><br>
 <</if>>
 
-<<if !$gwylanSeen.includes("ritual_beast")>>
+<<if !Memories.Gwylan.has("ritualBeast")>>
 	<<link [[Next|Gwylan Ritual Bait End Wash First Time]]>><<pass 20>><</link>>
 	<br>
 <<else>>
@@ -5121,8 +5116,8 @@ The two of you sit in silence for a few minutes. The smells of the garden and th
 <</if>>
 
 :: Gwylan Ritual Bait End Wash First Time
-<<effects>><<run statusCheck("Gwylan")>>
-<<set $gwylanSeen.pushUnique("ritual_beast")>>
+<<effects>>
+<<run Memories.Gwylan.add("ritualBeast")>>
 "Well. Now you know what I'm about," <<he>> says with a weak smile, breaking the silence. "I spend several days each week gathering the ingredients for this ritual, while my body purifies the taint from the previous week's.
 I call out to a suffering, tainted denizen of the forest, and hope that I get no answer. But I always do. I always will, so long as the Elk's river of poison flows into the forest."
 <<He>> rests <<his>> arms against the rim of the tub and gazes out into the treeline.
@@ -5132,7 +5127,7 @@ I call out to a suffering, tainted denizen of the forest, and hope that I get no
 <br><br>
 
 Gwylan harshly scrubs a spot near <<his>> neck. <<He>> scrubs until some concealer is washed away, <span class="purple">revealing a deep bite scar</span>.
-<<if $gwylanSeen.includes("neck_bite")>>
+<<if Memories.Gwylan.has("neckBite")>>
 	You wince, but Gwylan waves <<his>> hand dismissively. "This isn't from when you bit me, don't worry. This is an old wound. I have plenty."
 <</if>>
 A long moment of silence passes over you like a stormcloud.
@@ -5160,7 +5155,7 @@ It's a selfish desire. I offer nothing in return, because I have nothing to give
 <br>
 
 :: Gwylan Ritual Bait End Wash 3
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 /* This needs to be run early so that worn clothing is checked in the following section */
 <<silently>><<clotheson>><</silently>><<dry_full>>
@@ -5185,7 +5180,7 @@ It's a selfish desire. I offer nothing in return, because I have nothing to give
 	<br><br>
 
 	Gwylan blinks, then giggles. "If you really want to, dear. I've got plenty more if you lose it." <<Hes>> trying to hide it, but <<he>> seems pleased.
-	<<if !$gwylanSeen.includes("familiar_collar")>>
+	<<if !Memories.Gwylan.has("familiarCollar")>>
 		"Perhaps I'll make a special one just for you one of these days."
 	<</if>>
 	<br><br>
@@ -5237,19 +5232,19 @@ It's a selfish desire. I offer nothing in return, because I have nothing to give
 <<He>> looks out to the forest, tapping a finger on the side of the tub.
 <br><br>
 
-<<if $gwylanSeen.includes("struggles") and !$gwylanSeen.includes("ritual_sex_intro") and !_gwylanStatus.includes("cautious")>>
-	<<set $gwylanSeen.pushUnique("ritual_sex_intro")>>
+<<if Memories.Gwylan.has("struggles") and !Memories.Gwylan.has("ritualSexIntro") and !_gwylanStatus.includes("cautious")>>
+	<<run Memories.Gwylan.add("ritualSexIntro")>>
 	"There's something I wanted to talk to you about," <<he>> starts. "It's important." <<He>> doesn't turn to look at you.
 	<br><br>
 
-	<<if $gwylanTalked.includes("temple_confessor")>>
+	<<if $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 		"There's one thing the cloister is right about. The most effective way to purge is between two humans.
 	<<else>>
 		"The most effective cleansing method is between two humans.
 	<</if>>
 	However, it's also the most dangerous. Not just because humans are more dangerous themselves, but because the effectiveness is so great that it can harm the recipient of the poison if care isn't taken.
 	It can be... difficult to stop once the transfer has begun." <<He>> sighs.
-	<<if $gwylanTalked.includes("temple_confessor")>>
+	<<if $gwylan.clothesTalkedAbout.includes("temple_confessor")>>
 		"Besides that, I can't use the same method as the confessors. I'm not... one of them.
 	<<else>>
 		"Besides that, the setup is complex.
@@ -5257,12 +5252,12 @@ It's a selfish desire. I offer nothing in return, because I have nothing to give
 	I'm out of practice, too. A connection to the forest is still needed for both participants, and it's more intense than this one. <span class="blue">It involves becoming a vessel for the forest itself.</span>"
 	<br><br>
 
-	<<He>> finally turns to you, and starts speaking faster. "What I'm trying to say is, I haven't had intercourse with another human in a long time, and I trust you enough that I..." <<His>> face turns bright red.
+	<<He>> finally turns to you and starts speaking faster. "What I'm trying to say is, I haven't had intercourse with another human in a long time, and I trust you enough that I..." <<His>> face turns bright red.
 	"There's no easy way to say this, so let me just say it. <span class="pink">I want to have sex with you, and use the resulting connection to cleanse the forest</span>." <<npcincr Gwylan lust 1>><<glust>>
 	<br><br>
 
 	<<He>> takes a deep breath. "It's not a boundary that comes easy to cross, because I don't wish for things between us to change.
-	<<if $gwylanSeen.includes("ritual_corruption_share_intimate")>>
+	<<if Memories.Gwylan.has("ritualBeastCorruptionShareIntimate")>>
 		I've already told you that things between us can't become more intimate, and that holds true.
 	<</if>>
 	Becoming fluid-bonded with someone can lead to complicated emotions, so it's important that you understand that this doesn't mean you and I are..." <<He>> points between you and <<him>> repeatedly.
@@ -5308,7 +5303,7 @@ It's a selfish desire. I offer nothing in return, because I have nothing to give
 		"Purging is most effective between the same species, but none of the forest's natural denizens have the capability to do so without human intervention.
 		It's a poison we made, and one we must cleanse." <<He>> leans back, watching the sky.
 	<</if>>
-	<<if $gwylanSeen.includes("ritual_sex")>>
+	<<if Memories.Gwylan.has("ritualSex")>>
 		"I don't mind continuing to use this method. I know the more intimate version of the ritual can be too much."
 	<</if>>
 	<br><br>
@@ -5325,7 +5320,7 @@ It's a selfish desire. I offer nothing in return, because I have nothing to give
 	<</if>>
 	<<He>> looks over the side of the tub at something. "On that note, we're plenty clean on the outside. It's time for me to get dirty on the inside." <<He>> stands and wraps a towel around <<his>> waist, stepping out of the tub.
 
-	<<if $gwylanSeen.includes("yearning")>>
+	<<if Memories.Gwylan.has("yearning")>>
 		"You can leave if you wish, although I wouldn't mind the company."
 	<<else>>
 		"Your part here is done. You may leave. Thank you for your help."
@@ -5353,9 +5348,9 @@ You exit the bath, dry off, and get dressed.
 <br>
 
 :: Gwylan Ritual Bait Corruption
-<<effects>><<run statusCheck("Gwylan")>>
-<<if !$gwylanSeen.includes("ritual_stay")>>
-	<<set $gwylanSeen.pushUnique("ritual_stay")>>
+<<effects>>
+<<if !Memories.Gwylan.has("ritualStay")>>
+	<<run Memories.Gwylan.add("ritualStay")>>
 	<<switch $speech_attitude>>
 		<<case "meek">>
 			"Can I stay with you, please?" you ask.
@@ -5383,8 +5378,8 @@ You exit the bath, dry off, and get dressed.
 	<</if>>
 
 	<<He>> holds the bucket full of tainted plantperson foliage.
-	<<if !$gwylanSeen.includes("ritual_corruption_dryad")>>
-		<<set $gwylanSeen.pushUnique("ritual_corruption_dryad")>>
+	<<if !Memories.Gwylan.has("ritualDryadCorruption")>>
+		<<run Memories.Gwylan.add("ritualDryadCorruption")>>
 		"The fun part is over, this is the miserable bit." You watch as <<he>> picks up an antique salt shaker, unscrews the top, and dumps the entire thing into the bucket. <<He>> then shakes the bucket around.
 		<br><br>
 
@@ -5422,7 +5417,8 @@ You exit the bath, dry off, and get dressed.
 		I typically chop them up and use them in various dishes over the span of the week. It's easier on me if I don't do it all at once." <<He>> pulls the thorn back out of <<his>> skin. It's a noticeably lighter shade now.
 		"I'm quite used to it. I have a routine, after all." <<He>> looks away from you. "Not that I particularly mind having that routine changed. I'm glad you're here, and grateful you chose to stay."
 	<<else>>
-		<<if $gwylanSeen.includes("request_gold_accessories") and !$gwylanSeen.includes("ritual_poison_talk")>>
+		<<if Memories.Gwylan.has("requestGoldAccessories") and !Memories.Gwylan.has("ritualPoisonTalk")>>
+			<<run Memories.Gwylan.add("ritualPoisonTalk")>>
 			<<He>> kicks <<his>> feet, examining a drained thorn. "Do you remember what I told you about people trying to imbibe poison to extend their lives?"
 			<br><br>
 
@@ -5440,7 +5436,7 @@ You exit the bath, dry off, and get dressed.
 
 	<<link [[Relax and chat with Gwylan|Gwylan Ritual Bait Corruption Relax]]>><<stress -2>><<trauma -2>><</link>><<lstress>><<ltrauma>>
 	<br>
-	<<if !$gwylanSeen.includes("ritual_corruption_share")>>
+	<<if !Memories.Gwylan.has("ritualBeastCorruptionShare")>>
 		<<link [[Offer to eat some of the poison|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>>
 	<<else>>
 		<<link [[Offer to eat some of the poison|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>><<gyearning>>
@@ -5458,8 +5454,8 @@ You exit the bath, dry off, and get dressed.
 	<<else>>
 		There's a small amount of pink liquid inside of it.
 	<</if>>
-	<<if !$gwylanSeen.includes("ritual_corruption_beast")>>
-		<<set $gwylanSeen.pushUnique("ritual_corruption_beast")>>
+	<<if !Memories.Gwylan.has("ritualBeastCorruption")>>
+		<<run Memories.Gwylan.add("ritualBeastCorruption")>>
 		"Medicine for the world," <<he>> says, bringing the bowl to <<his>> lips. <<He>> drinks all of it.
 		<br><br>
 
@@ -5491,7 +5487,7 @@ You exit the bath, dry off, and get dressed.
 
 		<<link [[Relax and chat with Gwylan|Gwylan Ritual Bait Corruption Relax]]>><<stress -2>><<trauma -2>><</link>><<lstress>><<ltrauma>>
 		<br>
-		<<if !$gwylanSeen.includes("ritual_corruption_share")>>
+		<<if !Memories.Gwylan.has("ritualBeastCorruptionShare")>>
 			<<link [[Offer to drink half of the poison|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>>
 		<<else>>
 			<<link [[Offer to drink half of the poison|Gwylan Ritual Bait Corruption Share]]>><<npcincr Gwylan dom 1>><</link>><<gyearning>>
@@ -5500,9 +5496,9 @@ You exit the bath, dry off, and get dressed.
 <</if>>
 
 :: Gwylan Ritual Bait Corruption Share
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 <<set $beastRitual.sharedBurden to true>>
-<<if !$gwylanSeen.includes("ritual_corruption_share")>>
+<<if !Memories.Gwylan.has("ritualBeastCorruptionShare")>>
 	<<if $temple_confessor_intro>>
 		<<switch $speech_attitude>>
 			<<case "meek">>
@@ -5550,8 +5546,8 @@ You exit the bath, dry off, and get dressed.
 <<set _purityFactor to $beastRitual.poisonAmount * -25>>
 
 <<if $beastRitual.lure is "dryad">>
-	<<if !$gwylanSeen.includes("ritual_corruption_share_dryad")>>
-		<<set $gwylanSeen.pushUnique("ritual_corruption_share_dryad")>>
+	<<if !Memories.Gwylan.has("ritualDryadCorruptionShare")>>
+		<<run Memories.Gwylan.add("ritualDryadCorruptionShare")>>
 		<<He>> digs through the bucket for a moment. "Let me find you a crunchy one." After a moment, <<he>> pulls out a small blackened leaf and hands it to you.
 		<br><br>
 
@@ -5617,9 +5613,9 @@ You exit the bath, dry off, and get dressed.
 		<</if>>
 	<</if>>
 <<else>>
-	<<if $gwylanSeen.includes("ritual_corruption_share") and _gwylanLovePercent gte 65 and C.npc.Gwylan.dom gte 15 and $beastRitual.poisonAmount gte 2>>
-		<<if !$gwylanSeen.includes("ritual_corruption_share_intimate")>>
-			<<set $gwylanSeen.pushUnique("ritual_corruption_share_intimate")>>
+	<<if Memories.Gwylan.has("ritualBeastCorruptionShare") and _gwylanLovePercent gte 65 and C.npc.Gwylan.dom gte 15 and $beastRitual.poisonAmount gte 2>>
+		<<if !Memories.Gwylan.has("ritualBeastCorruptionShareIntimate")>>
+			<<run Memories.Gwylan.add("ritualBeastCorruptionShareIntimate")>>
 			You reach for the bowl, but Gwylan holds it away from you. "I... I know a way that it can be made more tolerable for both of us." <<His>> face becomes a bit more red.
 			"The poison is released and spread through coitus, but carnality isn't the only vector of transmission." <<He>> pauses, trying to choose <<his>> next words carefully.
 			<br><br>
@@ -5637,13 +5633,13 @@ You exit the bath, dry off, and get dressed.
 			<br><br>
 
 			<<His>> eyes blink open when you've shared it all. <<His>> face is beetroot red, and <<he>> steps away from you. "There's power in intimacy, especially when used in conjunction with carnality.
-			<<if $gwylanSeen.includes("romance")>>
+			<<if Memories.Gwylan.has("romance")>>
 				You're the only person I could bear do this with."
-			<<elseif $gwylanSeen.includes("yearning")>>
+			<<elseif Memories.Gwylan.has("yearning")>>
 				You've already broken that boundary, so there's no reason not to."
 			<<else>>
 				Don't take this the wrong way, though. It can't go further than this between us." <<He>> shifts side to side.
-				<<if $gwylanSeen.includes("ritual_sex")>>
+				<<if Memories.Gwylan.has("ritualSex")>>
 					"There's a difference between coitus and intimacy. It's already more than I'd be comfortable doing with anyone else."
 				<<else>>
 					"We can't be intimate with each other. It's already more than I'd be comfortable doing with anyone else."
@@ -5653,7 +5649,7 @@ You exit the bath, dry off, and get dressed.
 			Gwylan's face reddens a bit as <<he>> drinks all of the fluid, and brings <<his>> face close to yours. <<He>> cups your face, and you open your mouth.
 			<br><br>
 
-			<<if $gwylanSeen.includes("romance") or _gwylanStatus.includes("lust")>>
+			<<if Memories.Gwylan.has("romance") or _gwylanStatus.includes("lust")>>
 				<<He>> doesn't bother letting it drip, instead pulling you right into a kiss. You feel the fluid enter your mouth alongside <<his>> tongue. <<takeKissVirginity "Gwylan" "romantic">>
 			<<else>>
 				Your eyes half-close on their own as half of the poison drips down into your mouth.
@@ -5676,8 +5672,8 @@ You exit the bath, dry off, and get dressed.
 		<</if>>
 		<br><br>
 
-		<<if $gwylanSeen.includes("romance") or _gwylanStatus.includesAny("dom", "lust")>>
-			Gwylan sits next to you, and pulls your head down into <<his>> lap. <<He>> strokes your hair. "You're my <<pcpetname "Gwylan" "good">>." <<trauma -1>><<ltrauma>>
+		<<if Memories.Gwylan.has("romance") or _gwylanStatus.includesAny("dom", "lust")>>
+			Gwylan sits next to you and pulls your head down into <<his>> lap. <<He>> strokes your hair. "You're my <<pcpetname "Gwylan" "good">>." <<trauma -1>><<ltrauma>>
 		<<else>>
 			Gwylan looks away and fails to make eye contact for the next several minutes.
 		<</if>>
@@ -5701,12 +5697,12 @@ You exit the bath, dry off, and get dressed.
 <</if>>
 <br><br>
 
-<<set $gwylanSeen.pushUnique("ritual_corruption_share")>>
+<<run Memories.Gwylan.add("ritualBeastCorruptionShare")>>
 <<link [[Relax and chat with Gwylan|Gwylan Ritual Bait Corruption Relax]]>><</link>>
 <br>
 
 :: Gwylan Ritual Bait Corruption Relax
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 <<if !$beastRitual.sharedBurden and $beastRitual.lure isnot "dryad" and $phase isnot 1>>
 	Gwylan downs the glowing fluid.
@@ -5752,19 +5748,19 @@ You spend some time relaxing in the garden with <<him>>.
 <</if>>
 
 :: Gwylan Ritual Bait Exit
-<<effects>><<run statusCheck("Gwylan")>>
+<<effects>>
 
 Gwylan ushers you back inside. <<He>> enters the shop again <<himself>> a few minutes later.
 <br><br>
 
 <<if $beastRitual.fallen>>
-	<<set $gwylanSeen.pushUnique("fallen_fault")>>
+	<<run Memories.Gwylan.add("fallenFault")>>
 <</if>>
 <<unset $beastRitual>>
 <<run delete $gwylan.ritualMissed>><<run delete $gwylan.ritualNext>>
 <<set $gwylan.timer.ritual to new DateTime(Time.date).addDays(7).timeStamp>>
-<<set $gwylan.hunting to 0>>
-<<set $gwylan.punishment to false>>
+<<unset $gwylan.hunting>>
+<<set $gwylan.annoyed to false>>
 <<set $daily.gwylan.ritual to true>>
 /* GwylanBeast managed to become NaN during testing, so in case the root cause was not fixed, fix here. */
 <<if !$dateCount.GwylanBeast>>

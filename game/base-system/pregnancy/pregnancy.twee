@@ -125,7 +125,7 @@
 				<<elseif _menstruation.currentDay lt _menstruation.currentDaysMax>>
 					/*Continue the cycle again*/
 					<<set _ovulating to _menstruation.currentDay gte _menstruation.stages[2] and _menstruation.currentDay lt _menstruation.stages[3]>>
-					<<set _menstruation.currentDay += PregnancyConstants.menstrualCycle.cycleDaysPerTick>>
+					<<set _menstruation.currentDay += 1 / PregnancyConstants.menstrualCycle.cycleTicksPerDay>>
 					<<if _ovulating>>
 						<<giveHarpyEggs>>
 					<</if>>
@@ -137,7 +137,7 @@
 			<<case "pregnant">>
 				/*To progress as normal so that the heat cycle and pregnancy risk still works as normal, will be reset in the recovering stage*/
 				<<if _menstruation.currentDay lt _menstruation.currentDaysMax>>
-					<<set _menstruation.currentDay to Math.min(_menstruation.currentDay + PregnancyConstants.menstrualCycle.cycleDaysPerTick, _menstruation.currentDaysMax)>>
+					<<set _menstruation.currentDay to Math.min(_menstruation.currentDay + 1 / PregnancyConstants.menstrualCycle.cycleTicksPerDay, _menstruation.currentDaysMax)>>
 				<</if>>
 				<<if !playerIsPregnant()>>
 					<<restartMenstruationCycle>>
@@ -325,7 +325,7 @@
 					<<else>>
 						| <span class="gold">Fur:</span>
 					<</if>>
-					<<hairmapcolourtext _args[0].features.hairColour>>
+					<<hairMapColourText _args[0].features.hairColour>>
 				<</if>>
 				<<if _args[0].features.skinColour and (_args[0].species.includes("human") or _args[0].features.monster)>>
 					| <span class="gold">Skin:</span> <<skinColourName _args[0].features.skinColour>>
@@ -368,9 +368,11 @@
 	<</if>>
 <</widget>>
 
-<<widget "wakingEffects">><<silently>>
+<<widget "wakingEffects">>
 	<<if !$sexStats.vagina.menstruation.running>>
-	<<elseif _args[0] and $sexStats.vagina.menstruation.currentState is "pregnant" or ($sexStats.vagina.menstruation.currentState is "normal" and ($settings.playerPregnancyHumanEnabled or $settings.playerPregnancyBeastEnabled))>>
+		<<exit "">>
+	<</if>>
+	<<if _args[0] and $sexStats.vagina.menstruation.currentState is "pregnant" or ($sexStats.vagina.menstruation.currentState is "normal" and ($settings.playerPregnancyHumanEnabled or $settings.playerPregnancyBeastEnabled))>>
 		<<set $_pregnancy to getPlayerPregnancy()>>
 		<<set _wakingEffect to wakingPregnancyEvent()>>
 		<<switch _wakingEffect>>
@@ -447,7 +449,7 @@
 						<<if $worn[$_slot].cursed>>
 							<<if $worn[$_slot].name is "gold chastity belt" and $worn[$_slot].integrity gt 0>>
 								<<set $_goldenCB to true>>
-								<<set $antiquemoney += Math.floor(2000 / ($worn.genitals.integrity / clothingData('genitals',$worn.genitals,'integrity_max')))>>
+								<<set $antiqueMoney += Math.floor(2000 / ($worn.genitals.integrity / clothingData('genitals',$worn.genitals,'integrity_max')))>>
 							<<else>>
 								<<set $_broken.pushUnique($worn[$_slot].name)>>
 							<</if>>
@@ -489,57 +491,58 @@
 				<<unset _wakingEffect>> <!-- Error Case -->
 		<</switch>>
 	<</if>>
-	<</silently>><<if $_text_output>><<print $_text_output>><br><</if>>
+	<<exit $_text_output ? $_text_output + "<br>" : "">>
 <</widget>>
 
-<<widget "pregnancyDailyEvent">><<silently>>
-	<<if !["Asylum Sleep","Cabin Sleep","Wolf Cave Sleep","Bird Tower Sleep","Livestock Sleep","Farm Abduction wake 4","Sleep","Avery Hotel Morning","Avery Hotel Trauma Drink 2","Prison Sleep","Robin Trauma Visit Sleep","Pound Sleep","Robin Sleep","Mansion Sleep","Forest Shop Dog Bed Sleep"].includes($passage)>>
-		<<set _pregnancyDailyEvent to dailyPregnancyEvent(_rng)>>
-		<<switch _pregnancyDailyEvent>>
-			<<case "tired">>
-				<<set $_text_output to "You yawn. Everything seems to take more effort than usual.<<tiredness 2>><<gtiredness>>">>
-			<<case "crying">>
-				<<set $_text_output to "You suddenly burst into tears. You aren't even sure why you're crying, but the sadness passes as quickly as it came.<<stress 5>><<gstress>>">>
-			<<case "angry">>
-				<<set $_text_output to "You feel angry out of nowhere. The change in mood takes you by surprise, but it soon passes.<<stress 5>><<gstress>>">>
-			<<case "meatCraving">>
-				<<set $_text_output to `You have a sudden, strange craving ${V.wolfgirl >= 2 ? "of digging your fangs into" : "for"} something meaty.`>>
-			<<case "foodCraving">>
-				<<set $_text_output to `You have a sudden, strange craving for something ${["sweet","spicy","sour","savoury","bitter"][random(0,4)]}.`>>
-			<<case "cramping">>
-				<<set $_text_output to `You feel some cramping around the lower part of your stomach.<<stress 5>><<gstress>><<pain 5>><<gpain>>`>>
-			<<case "bloated">>
-				<<set $_text_output to "You feel a little bloated.<<stress 3>><<gstress>>">>
-				<<set $daily.bloated to random(1,2)>>
-			<<case "lightHeaded">>
-				<<set $_text_output to "You feel a little lightheaded for a moment.">>
-			<<case "dizzy">>
-				<<set $_text_output to "You start feeling a little dizzy, but it passes quickly.">>
-			<<case "mildNausea">>
-				<<set $_text_output to "You start feeling a little nauseous, but it passes quickly.">>
-			<<case "nausea">>
-				<<set $_text_output to "You start feeling nauseous, but it passes after some time.">>
-			<<case "lightBabyKick">>
-				<<set $_text_output to "You feel a light kick coming from your <<pregnancyBabyText 'pc'>>.<<stress -10>><<lstress>>">>
-			<<case "babyKick">>
-				<<set $_text_output to "You feel a kick coming from your <<pregnancyBabyText 'pc'>>.<<stress -10>><<lstress>><<pain 1>><<gpain>>">>
-			<<case "babyMovement">>
-				<<set $_text_output to "You feel your <<pregnancyBabyText 'pc'>> moving around.<<stress -10>><<lstress>>">>
-			<<case "babyHiccup">>
-				<<set $_text_output to "You feel some baby hiccups.<<stress -10>><<lstress>>">>
-			<<case "earlyContractions">>
-				<<set $_text_output to "You feel a brief and sporadic contraction.<<stress 5>><<gstress>>">>
-		<</switch>>
-		<<if _pregnancyDailyEvent>>
-			<<run delete $daily.pregnancyEvent>>
-		<<else>>
-			<<if !$daily.pregnancyEvent>>
-				<<set $daily.pregnancyEvent to 0>>
-			<</if>>
-			<<set $daily.pregnancyEvent += 15>>
-		<</if>>
+<<widget "pregnancyDailyEvent">>
+	<<if ["Asylum Sleep","Cabin Sleep","Wolf Cave Sleep","Bird Tower Sleep","Livestock Sleep","Farm Abduction wake 4","Sleep","Avery Hotel Morning","Avery Hotel Trauma Drink 2","Prison Sleep","Robin Trauma Visit Sleep","Pound Sleep","Robin Sleep","Mansion Sleep","Forest Shop Dog Bed Sleep"].includes($passage)>>
+		<<exit "">>
 	<</if>>
-	<</silently>><<if $_text_output>><<print $_text_output>><br><</if>>
+	<<set _pregnancyDailyEvent to dailyPregnancyEvent(_rng)>>
+	<<switch _pregnancyDailyEvent>>
+		<<case "tired">>
+			<<set $_text_output to "You yawn. Everything seems to take more effort than usual.<<tiredness 2>><<gtiredness>>">>
+		<<case "crying">>
+			<<set $_text_output to "You suddenly burst into tears. You aren't even sure why you're crying, but the sadness passes as quickly as it came.<<stress 5>><<gstress>>">>
+		<<case "angry">>
+			<<set $_text_output to "You feel angry out of nowhere. The change in mood takes you by surprise, but it soon passes.<<stress 5>><<gstress>>">>
+		<<case "meatCraving">>
+			<<set $_text_output to `You have a sudden, strange craving ${V.wolfgirl >= 2 ? "of digging your fangs into" : "for"} something meaty.`>>
+		<<case "foodCraving">>
+			<<set $_text_output to `You have a sudden, strange craving for something ${["sweet","spicy","sour","savoury","bitter"][random(0,4)]}.`>>
+		<<case "cramping">>
+			<<set $_text_output to `You feel some cramping around the lower part of your stomach.<<stress 5>><<gstress>><<pain 5>><<gpain>>`>>
+		<<case "bloated">>
+			<<set $_text_output to "You feel a little bloated.<<stress 3>><<gstress>>">>
+			<<set $daily.bloated to random(1,2)>>
+		<<case "lightHeaded">>
+			<<set $_text_output to "You feel a little lightheaded for a moment.">>
+		<<case "dizzy">>
+			<<set $_text_output to "You start feeling a little dizzy, but it passes quickly.">>
+		<<case "mildNausea">>
+			<<set $_text_output to "You start feeling a little nauseous, but it passes quickly.">>
+		<<case "nausea">>
+			<<set $_text_output to "You start feeling nauseous, but it passes after some time.">>
+		<<case "lightBabyKick">>
+			<<set $_text_output to "You feel a light kick coming from your <<pregnancyBabyText 'pc'>>.<<stress -10>><<lstress>>">>
+		<<case "babyKick">>
+			<<set $_text_output to "You feel a kick coming from your <<pregnancyBabyText 'pc'>>.<<stress -10>><<lstress>><<pain 1>><<gpain>>">>
+		<<case "babyMovement">>
+			<<set $_text_output to "You feel your <<pregnancyBabyText 'pc'>> moving around.<<stress -10>><<lstress>>">>
+		<<case "babyHiccup">>
+			<<set $_text_output to "You feel some baby hiccups.<<stress -10>><<lstress>>">>
+		<<case "earlyContractions">>
+			<<set $_text_output to "You feel a brief and sporadic contraction.<<stress 5>><<gstress>>">>
+	<</switch>>
+	<<if _pregnancyDailyEvent>>
+		<<run delete $daily.pregnancyEvent>>
+	<<else>>
+		<<if !$daily.pregnancyEvent>>
+			<<set $daily.pregnancyEvent to 0>>
+		<</if>>
+		<<set $daily.pregnancyEvent += 15>>
+	<</if>>
+	<<exit $_text_output ? $_text_output + "<br>" : "">>
 <</widget>>
 
 /*ToDo: Pregnancy Story Content: Lacks content, small unique events for when the player's stress passes out due to their pregnancy*/
@@ -852,7 +855,7 @@
 				<<if random(1,2) is 1>>
 					<<if $bus is "residential">>
 						<<if $town_projects.thicket gte 4>>
-							A <<personsimple>> eating on a bench near the thicket stumbles to <<his>> feet, rushing over to you and dropping <<his>> sandwich in the process.
+							A <<personSimple>> eating on a bench near the thicket stumbles to <<his>> feet, rushing over to you and dropping <<his>> sandwich in the process.
 							<br><br>
 							You can hear <<him>> dial something into a phone before you go unconscious.
 						<<else>>
@@ -863,7 +866,7 @@
 					<<elseif $bus is "industrial">>
 						"Oi, ya can't be back here!" a <<person>> yells, quickly stomping towards you.
 						<br><br>
-						The <<personsimple>> gasps upon reaching your crumpled body. <<He>> swears for a minute before dialling something into a phone.
+						The <<personSimple>> gasps upon reaching your crumpled body. <<He>> swears for a minute before dialling something into a phone.
 						<br><br>
 						You can't make out <<his>> words, but you feel somewhat safe as you fall into unconsciousness.
 					<<else>>
@@ -889,7 +892,7 @@
 					<<else>>
 						From behind you hear a door crash open, and a <<person>> yells, "Hey, you can't loiter back here, this isn't a—"
 						<br><br>
-						The <<personsimple>> gasps and rushes over to your crumpled body. <<He>> quickly dials something into a phone before turning back to you.
+						The <<personSimple>> gasps and rushes over to your crumpled body. <<He>> quickly dials something into a phone before turning back to you.
 						<br><br>
 						You can't make out <<his>> words, but you feel some comfort as everything fades to black.
 					<</if>>
@@ -909,7 +912,7 @@
 				You groan, feeling a sharp pain in your stomach, "M-My <<babyIs>> coming."
 				<br><br>
 
-				The <<personsimple>> looks horrified by your words and <<= Time.dayState is "night" or Time.dayState is "dawn" ? "quickly pulls out <<his>> phone" : "yells to someone at the counter">>.
+				The <<personSimple>> looks horrified by your words and <<= Time.dayState is "night" or Time.dayState is "dawn" ? "quickly pulls out <<his>> phone" : "yells to someone at the counter">>.
 				<br><br>
 
 				You feel <<him>> grab your hands, but <<his>> words grow hazy as your vision slowly fades to black.
@@ -924,7 +927,7 @@
 				"My b-baby," you manage to gasp.
 				<br><br>
 
-				The <<personssimple>> brow furrows with worry. "I'm gonna lay you down and call you an ambulance," <<he>> promises. <<He>> drags you to a beach towel, shaded by an umbrella. As soon as <<he>> puts you down, your consciousness fades.
+				The <<personsSimple>> brow furrows with worry. "I'm gonna lay you down and call you an ambulance," <<he>> promises. <<He>> drags you to a beach towel, shaded by an umbrella. As soon as <<he>> puts you down, your consciousness fades.
 			<<case "bus">>
 			<<case "docksSneak">>
 			<<case "docks">>
@@ -939,7 +942,7 @@
 					"Goddammit. Couldn't have gone to the hospital, could you?" <<He>> clicks <<his>> tongue in annoyance as <<he>> dials a number on <<his>> phone. You just barely catch the words "ambulance" and "emergency" before your vision fades to black.
 				<<else>>
 					<<generateyv1>><<person1>>
-					You clutch your belly and moan for help. Finally, you hear a gasp and a rush of footsteps. Moments later, a pair of faces appear in front of you. You can't understand them, but you can tell words are being exchanged. One of the orphans runs to get help while the other <<personsimple>> crouches down to your level. <<He>> tries to ask you questions, but you don't have the wherewithal to answer.
+					You clutch your belly and moan for help. Finally, you hear a gasp and a rush of footsteps. Moments later, a pair of faces appear in front of you. You can't understand them, but you can tell words are being exchanged. One of the orphans runs to get help while the other <<personSimple>> crouches down to your level. <<He>> tries to ask you questions, but you don't have the wherewithal to answer.
 				<</if>>
 				<br><br>
 
@@ -983,7 +986,7 @@
 					<br><br>
 
 					<<bHe>> lifts you up, and you feel sick and dizzy as <<bhe>> leaps through the landfill towards Nightingale Street. You open your eyes as <<bhe>> gingerly places you down in front of the hospital. The <<nightMonsterText>>
-					<<if ($beauty gte ($beautymax / 7) * 4) or $nightMonsterIntro gte 2>>
+					<<if ($beauty gte ($beautymax / 7) * 4) or Memories.NightMonster.has("carriedPcToLair")>>
 						places a large, clawed hand on your <<= $NPCList[0].monster is "monster" ? "belly. \"Next time, mine.\"" : "belly and rumbles softly.">> You shudder and back away from <<bhim>> towards the hospital, and <<bhe>>
 					<</if>>
 					watches you waddle inside. You barely make it through the front door before you feel your consciousness slip, and you stumble to the floor. The last thing you see is a pair of glowing yellow eyes staring at you from the shadows.
@@ -1072,7 +1075,7 @@
 				You scream loudly, hoping to attract someone's attention. The door to the roof is shut, and you fear no one will hear you.
 				<br><br>
 
-				Painful contractions wrack your body, and you shriek even louder. Finally, the door bursts open, and a disgruntled <<personsimple>> in a uniform emerges. "What the fuck are you- oh <i>shit</i>." <<He>> quickly rushes over to you.
+				Painful contractions wrack your body, and you shriek even louder. Finally, the door bursts open, and a disgruntled <<personSimple>> in a uniform emerges. "What the fuck are you- oh <i>shit</i>." <<He>> quickly rushes over to you.
 				<br><br>
 
 				You watch as <<he>> takes out a phone and starts calling someone. You feel some relief as everything fades to black.
@@ -1132,7 +1135,7 @@
 						<br><br>
 
 						The silence is broken by the sound of light footsteps. Someone scoops you up, lifting you into the air.
-						<<if $wrenSeen?.length>>
+						<<if $npcMemories.Wren.length>>
 							A <<nnpc_gender "Wren">> sighs. "Next time, you won't be so lucky, little thief," <<he>> says. <<His>> voice sounds familiar.
 						<<else>>
 							"Why did Bailey send a pregnant one here?" a <<nnpc_gender "Wren">> says, sounding amused.
@@ -1141,14 +1144,14 @@
 						<br><br>
 
 						You squint at the person through a haze of tears.
-						<<if $wrenSeen?.length>>
+						<<if $npcMemories.Wren.length>>
 							<span class="gold">It's Wren.</span>
 						<<else>>
 							It's a young <<woman_npc>> with <<if $pronoun is "m">>short<<else>>shoulder-length<</if>> hair.
 						<</if>>
 						<<He>> covers your eyes with <<his>> palm, plunging you into darkness, and breaks into a run. <<He>> cradles you in <<his>> arms, and the slight lurching is vaguely comforting as you slip into unconsciousness.
-						<<set $wrenSeen.pushUnique("pregnancy")>>
-						<<set $wrenSeenLast to "pregnancy">>
+						<<run Memories.Wren.add("carriedLabouringPcOutOfBeachCave")>>
+						<<set $wren.lastMetAt to "carriedLabouringPcOutOfBeachCave">>
 					<<else>>
 						<<generatey1>><<generatey2>>
 						Your cries for help soon turn into moans of pain. You hear footsteps approaching, then laughter. "Sounds like someone's having fun!" a <<person1>><<person>> says.
@@ -1189,7 +1192,7 @@
 					The last thing you hear before your vision goes black is "I'll be here with you."
 				<<else>>
 					<<generate1>><<person1>>
-					A <<personsimple>> rushes over to you. "Hello, there's someone in labour"—you can only hear bits of what they're saying as the pain threatens to overwhelm you—"yes, we're at the park."
+					A <<personSimple>> rushes over to you. "Hello, there's someone in labour"—you can only hear bits of what they're saying as the pain threatens to overwhelm you—"yes, we're at the park."
 					<br><br>
 					<<He>> wraps an arm around you. "Don't worry, <<girl>>, an ambulance is on the way. Hang in there."
 					<br><br>
@@ -1400,7 +1403,7 @@
 				You stumble and collapse onto the beach. Liquid runs down your legs, dampening the sand below. You're going into labour.
 				<br><br>
 
-				<<if (Time.hour is 12 or Time.hour is 14) and !$prison_wren_intro and Time.weekDay is 6>>
+				<<if (Time.hour is 12 or Time.hour is 14) and Memories.Wren.has("metPcInPrison") and Time.weekDay is 6>>
 					<<npc Wren>><<person1>>
 					Wren calls out to you from <<his>> boat. "Not very graceful, are we?" <<He>> laughs. "I didn't think the sand was that—oh, no."
 					<br><br>
@@ -1485,6 +1488,7 @@
 				<<elseif Time.hour gte 11 and Time.hour lte 14>>
 					Eden is out hunting, <<nnpc_he "Eden">> can't help you right now.
 				<<else>>
+					<<unset $edenescape>>
 					Eden is busy with <<nnpc_his "Eden">> own chores and hasn't noticed your panic.
 				<</if>>
 				<<if $worn.neck.collared is 1 and $worn.neck.type.includes("leash")>>
@@ -1508,7 +1512,7 @@
 							You stumble, tripping over your feet and landing hard in the dirt. You roll over to your side but find yourself struggling to get up as another wave of contractions wash over you.
 							<br><br>
 
-							Your collapse draws the attention of others in the schoolyard. You faintly hear awkward laughter, as if they think you're playing some elaborate prank. Moments pass as you continue to lie on the ground clutching your stomach before a pair of sneakers enter your field of vision. The <<personsimple>> approaching you takes one look at your belly before swearing and yelling for help.
+							Your collapse draws the attention of others in the schoolyard. You faintly hear awkward laughter, as if they think you're playing some elaborate prank. Moments pass as you continue to lie on the ground clutching your stomach before a pair of sneakers enter your field of vision. The <<personSimple>> approaching you takes one look at your belly before swearing and yelling for help.
 							<br><br>
 
 							You hear a stampede of feet and what sounds like the concerned voice of a teacher before everything fades away.
@@ -1607,8 +1611,8 @@
 				<<npc Morgan>><<person1>>
 				A violent pain shoots through your body. You stumble to the ground as another contraction starts. You panic. This is no place to be while in labour.
 				<br><br>
-				<<if $morganChased>>
-					"Oh, <<charles>>," Morgan says as <<he>> catches you. "I'm so glad I found you. I was so worried about my grandchild. This is wonderful!" <<unset $morganChased>>
+				<<if $morgan.hunt.pcWentIntoLabour>>
+					"Oh, <<charles>>," Morgan says as <<he>> catches you. "I'm so glad I found you. I was so worried about my grandchild. This is wonderful!" <<unset $morgan.hunt.pcWentIntoLabour>>
 				<<else>>
 					"Oh, <<charles>>," Morgan says, racing to your side. "You're having your baby! I'm going to be a <<grandpa>>! This is wonderful!"
 				<</if>>
@@ -1647,6 +1651,19 @@
 						Behind <<nnpc_him "Sirris">>, you can see Sydney hovering in worry. You try to give <<nnpc_him "Sydney">> a reassuring smile, but you can't hold on any longer. You pass out.
 					<</if>>
 				<</if>>
+			<<case "restaurant">>
+				<<endevent>>
+				<<generate1>><<person1>>
+				You groan as you hunch over, a hand pressed to your belly. It feels like pressure releases inside of you. Clear liquid drips down your thighs.
+				<br><br>
+
+				Customers glance between you and staff, hoping someone else does something.
+				<br><br>
+
+				"I think <<pShes>> going into labour," a <<person>> calls, hailing a passing chef. The chef barks directions to other staff, and reaches for the phone behind the counter.
+				<br><br>
+
+				Someone arrives to support your weight, but you soon lose track of time and direction as you are led towards the exit.
 			<<case "office" "avery_skyscraper">>
 			<<case "island">>
 				<<endevent>>
@@ -1725,14 +1742,14 @@
 						<<beastNEWinit 1 wolf>>
 						<<if $monster is 1>>
 							A <<beasttype>> approaches you, rushing to your side and putting <<bhis>> arms behind you for support.
-							<<if $syndromewolves is 1>>
+							<<if $wolfPack.standing.stockholm>>
 								You've seen <<bhim>> at the cave before. "<<pPackbrother>>'s pups are coming," <<bhe>> says. "Hurry." <<bHe>> lets you lean against <<bhim>> as you waddle your way home.
 							<<else>>
 								You don't know why, but you feel safe going with <<bhim>>. "Your pups are coming," <<bhe>> says. "You'll be safe with my pack." <<bHe>> lets you lean against <<bhim>> as you waddle your way towards what you hope is safety.
 							<</if>>
 						<<else>>
 							A <<beasttype>> approaches you, nuzzling your hand.
-							<<if $syndromewolves is 1>>
+							<<if $wolfPack.standing.stockholm>>
 								You've seen <<bhim>> at the cave before. You lean against <<bhis>> back as you limp home together.
 							<<else>>
 								You don't know why, but you feel safe going with <<bhim>>. You lean against <<bhis>> back as you limp towards what you hope is safety.
@@ -1743,14 +1760,14 @@
 						<br><br>
 
 						<<link [[Next|Pregnancy Birth Wolf Rescue]]>><<set $stress -= 5000>><<endevent>><</link>>
-					<<elseif $hallucinations gte 2 and $forest_shop_intro>>
+					<<elseif $hallucinations gte 2 and Memories.Gwylan.has("forestShopIntro")>>
 						You hear faint singing.
 						<br><br>
 
 						A brown blur crests along your peripheral vision. By the time you muster the strength to turn and look where it went, it's gone.
 						<br><br>
 
-						You turn back, and see three glowing green eyes staring at you from within the treeline. The head they belong to tilts, and some branches in the treeline tilt with it.
+						You turn back and see three glowing green eyes staring at you from within the treeline. The head they belong to tilts, and some branches in the treeline tilt with it.
 						It steps out from the shadows cautiously, revealing that those branches are actually a rack of antlers. You expect a deer or elk, but instead you see a colossal brown fox with long legs, and an even longer body.
 						You take a step back, unnerved by its three-eyed gaze. A strangely shaped tail drags along the ground behind it. It vaguely reminds you of a whale's fluke, if it were split into three instead of two.
 						<br><br>
@@ -1783,10 +1800,10 @@
 					<<else>>
 						<<endevent>>
 						<<generate1>><<person1>>
-						You hear a <<personssimple>> voice. "Are you okay, there?" <<he>> asks as <<he>> approaches. <<He>> looks vaguely familiar. There's an axe along <<his>> back. You think you stopped and talked to <<him>> as <<he>> was chopping wood once.
+						You hear a <<personsSimple>> voice. "Are you okay, there?" <<he>> asks as <<he>> approaches. <<He>> looks vaguely familiar. There's an axe along <<his>> back. You think you stopped and talked to <<him>> as <<he>> was chopping wood once.
 						<br><br>
 
-						You're barely able to talk as another contraction hits, more painful than the previous ones. The woods<<personsimple>> takes off <<his>> coat and gently puts it over your shoulders.
+						You're barely able to talk as another contraction hits, more painful than the previous ones. The woods<<personSimple>> takes off <<his>> coat and gently puts it over your shoulders.
 						<br><br>
 
 						"Come on, lean on me. I'll take you to the hospital." Your vision fades before you can take the next step.
@@ -1799,14 +1816,14 @@
 						<<beastNEWinit 1 wolf>>
 						<<if $monster is 1>>
 							A <<beasttype>> approaches you, rushing to your side and putting <<bhis>> arms behind you for support.
-							<<if $syndromewolves is 1>>
+							<<if $wolfPack.standing.stockholm>>
 								You've seen <<bhim>> at the cave before. "<<pPackbrother>>'s pups are coming," <<bhe>> says. "Hurry." <<bHe>> lets you lean against <<bhim>> as you waddle your way home.
 							<<else>>
 								You don't know why, but you feel safe going with <<bhim>>. "Your pups are coming," <<bhe>> says. "You'll be safe with my pack." <<bHe>> lets you lean against <<bhim>> as you waddle your way towards what you hope is safety.
 							<</if>>
 						<<else>>
 							A <<beasttype>> approaches you, nuzzling your hand.
-							<<if $syndromewolves is 1>>
+							<<if $wolfPack.standing.stockholm>>
 								You've seen <<bhim>> at the cave before. You lean against <<bhis>> back as you limp home together.
 							<<else>>
 								You don't know why, but you feel safe going with <<bhim>>. You lean against <<bhis>> back as you limp towards what you hope is safety.
@@ -1820,10 +1837,10 @@
 					<<else>>
 						<<endevent>>
 						<<generate1>><<person1>>
-						You hear a <<personssimple>> voice. "Are you okay, there?" <<he>> asks as <<he>> approaches. <<He>> looks vaguely familiar. There's an axe along <<his>> back. You think you stopped and talked to <<him>> as <<he>> was chopping wood once.
+						You hear a <<personsSimple>> voice. "Are you okay, there?" <<he>> asks as <<he>> approaches. <<He>> looks vaguely familiar. There's an axe along <<his>> back. You think you stopped and talked to <<him>> as <<he>> was chopping wood once.
 						<br><br>
 
-						You're barely able to talk as another contraction hits, more painful than the previous ones. The woods<<personsimple>> takes off <<his>> coat and gently puts it over your shoulders.
+						You're barely able to talk as another contraction hits, more painful than the previous ones. The woods<<personSimple>> takes off <<his>> coat and gently puts it over your shoulders.
 						<br><br>
 
 						"Come on, lean on me. I'll take you to the hospital." Your vision fades before you can take the next step.
@@ -1869,9 +1886,9 @@
 							You hear rapid footsteps. "Oh. Oh!" Gwylan stares at you. "I knew I smelled something strange. Here, come here, quickly! You'll need fresh air, come on!"
 							<br><br>
 
-							<<if $gwylanSeen.includes("garden_seen")>>
+							<<if Memories.Gwylan.has("gardenFound")>>
 								<<if C.npc.Gwylan.dom gte 20>>
-									<<He>> takes your hand and leads you to the garden, towards the quilted room. <<takeHandholdingVirginity "Gwylan" "consensual">>
+									<<He>> takes your hand and leads you to the garden, towards the quilted room. <<holdHands "Gwylan" "consensual">>
 								<<else>>
 									<<He>> leads you to the garden, towards the quilted room.
 								<</if>>
@@ -1879,10 +1896,10 @@
 								<<He>> places a black blindfold over your eyes. "Sorry, but my garden is usually off-limits. I can't have anyone knowing how to get in, even in extreme circumstances like this."
 								<br><br>
 
-								<<if $gwylanSeen.includes("garden")>>
-									<<He>> steadily walks you to the garden before removing it, and leads you to the quilted room.
+								<<if Memories.Gwylan.has("gardenSeen")>>
+									<<He>> steadily walks you to the garden before removing it, then leads you to the quilted room.
 								<<else>>
-									<<set $gwylanSeen.pushUnique("garden")>>
+									<<run Memories.Gwylan.add("gardenSeen")>>
 									<<He>> steadily walks you somewhere. You hear doors open and shut. Eventually, you smell roses and feel the fresh air on your skin. <<He>> removes your blindfold.
 									A large expanse of square stone tiles stretch along the ground, connecting patches of grass and raised sections filled with dirt, flowers and herbs.
 									Surrounding it all is an impressive weaving of crossed wooden stakes well over two metres high, with gaps just large enough to allow vines to grab and climb through, shielding the whole area from prying outside eyes.
@@ -1900,7 +1917,7 @@
 						<</if>>
 						<br><br>
 
-						<<He>> guides you into sitting down with your legs spread. "Stay here, don't forget to breathe. You're going to be alright. I promise." <<He>> takes your hand and squeezes it before running off again. <<takeHandholdingVirginity "Gwylan" "consensual">>
+						<<He>> guides you into sitting down with your legs spread. "Stay here, don't forget to breathe. You're going to be alright. I promise." <<He>> takes your hand and squeezes it before running off again. <<holdHands "Gwylan" "consensual">>
 						<br><br>
 
 						<<link [[Next|Pregnancy Birth Forest Shop]]>><<endevent>><</link>>
@@ -1909,7 +1926,7 @@
 					<<link [[Next|Pregnancy Birth Livestock]]>><<set $stress -= 5000>><<endevent>><</link>>
 				<<case "farmroad">>
 					<<if $location is "farm" and couldBeDonor($_pregnancy, "Alex") and talkedAboutPregnancy("pc","Alex")>>
-						<<link [[Next|Pregnancy Birth Hospital Rescue]]>><<set $stress -= 5000>><<endevent>><<set $alexRescued to 1>><</link>>
+						<<link [[Next|Pregnancy Birth Hospital Rescue]]>><<set $stress -= 5000>><<endevent>><<set $alex.birth.rescuedPcInLabour to true>><</link>>
 					<<else>>
 						<<link [[Next|Pregnancy Birth Hospital Rescue]]>><<set $stress -= 5000>><<endevent>><</link>>
 					<</if>>
@@ -1934,7 +1951,7 @@
 	<</if>>
 <</widget>>
 
-<<widget "pregnancyGendersText">><<silently>>
+<<widget "pregnancyGendersText">>
 	<<set $_pregnancy to getPlayerPregnancy()>><<set $_litter to getChildrenOf($_pregnancy.pregnancyId)>>
 	<<run $_litter.forEach(c => setKnowsGender(c.childId, "pc"))>>
 	<<set $_genders to {m:0,f:0,h:0}>>
@@ -1976,10 +1993,10 @@
 		<</if>>
 		<<set $_text_output += ".">>
 	<</if>>
-<</silently>><<if $_text_output>><<print $_text_output>><</if>>
+	<<exit $_text_output>>
 <</widget>>
 
-<<widget "pregnancyBabyText">><<silently>>
+<<widget "pregnancyBabyText">>
 	<<set _preg to getPlayerPregnancy()>>
 	<<if _preg and playerKnowsLitterDetails(_preg)>>
 		<<set $_num to getChildrenOf(_preg.pregnancyId).length>>
@@ -1996,17 +2013,16 @@
 	<<else>>
 		<<set $_text_output to "baby">>
 	<</if>>
-<</silently>><<print $_text_output>><</widget>>
+	<<exit $_text_output>>
+<</widget>>
 
 <<widget "babyIs">>
-	<<silently>>
-		<<set $_spawn to `<<pregnancyBabyText ${_args[0] || "pc"}>>`>>
-		<<switch $_spawn>>
-			<<case "triplets" "twins" "pups" "babies" "chicks">><<set $_spawn += " are">>
-			<<default>><<set $_spawn += " is">>
-		<</switch>>
-	<</silently>>
-	<<print $_spawn>>
+	<<set $_spawn to `<<pregnancyBabyText ${_args[0] || "pc"}>>`>>
+	<<switch $_spawn>>
+		<<case "triplets" "twins" "pups" "babies" "chicks">><<set $_spawn += " are">>
+		<<default>><<set $_spawn += " is">>
+	<</switch>>
+	<<exit $_spawn>>
 <</widget>>
 
 <<widget "npcPregnancyUpdater">>
@@ -2017,8 +2033,8 @@
 		<</if>>
 		<<set $_pregnancy to C.npc[$_name].pregnancy>>
 		<<if !setup.pregnancy.infertile.includes($_name) and setup.pregnancy.typesEnabled.includes(C.npc[$_name].type) and
-		(($settings.incompletePregnancyEnabled and C.npc[$_name].pregnancy.enabled is undefined and !setup.pregnancy.ignoresIncompleteCheck.includes($_name)) or
-		(setup.pregnancy.canBePregnant.includes($_name) and C.npc[$_name].pregnancy.enabled is undefined))>>
+			(($settings.incompletePregnancyEnabled and C.npc[$_name].pregnancy.enabled is undefined and !setup.pregnancy.ignoresIncompleteCheck.includes($_name)) or
+			(setup.pregnancy.canBePregnant.includes($_name) and C.npc[$_name].pregnancy.enabled is undefined))>>
 			<<set $_pregnancy.enabled to true>>
 			<<set $_pregnancy.cycleDaysTotal to random(24,32)>>
 			<<set $_pregnancy.cycleDay to random(1,$_pregnancy.cycleDaysTotal)>>
@@ -2042,10 +2058,10 @@
 		<<if C.npc[$_name].pregnancy.enabled isnot undefined and C.npc[$_name].pregnancy.analEnabled is undefined>>
 			<<set C.npc[$_name].pregnancy.analEnabled to true>>
 		<</if>>
-			/* 0 = never uses a condom, Kylar has a special exception
-			* 50 = Will use a condom, but will refrain if asked
-			* 100 = Always uses a condom, will not remove it
-			*/
+		/* 0 = never uses a condom, Kylar has a special exception
+		* 50 = Will use a condom, but will refrain if asked
+		* 100 = Always uses a condom, will not remove it
+		*/
 		<<if !C.npc[$_name].pregnancyAvoidance or $objectVersion.pregnancyAvoidance is undefined>>
 			<<switch $_name>>
 				<<case "Kylar" "Black Wolf" "Great Hawk" "Eden" "Ivory Wraith" "Gwylan">><<set C.npc[$_name].pregnancyAvoidance to 0>>

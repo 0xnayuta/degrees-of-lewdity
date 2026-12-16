@@ -50,23 +50,23 @@ There's a path leading down to the beach.
 <<streeteffects>>
 <br><br>
 <<if $exposed gte 1>>
-	<<exhibitionism "street">>
+	<<exhibitionismLocation "street">>
 	<<if $exposed is 1>>
 		<span class="lewd">This outfit might be fine on the nearby beach, but here it's too lewd!</span>
 		<br><br>
 	<</if>>
 <</if>>
 
-<<if $robinmissing is "pillory" and $robinPillory.active>> <!-- Robin is in pillory, or is scheduled to be -->
+<<if $robin.punishment.current is "pillory" and $robin.punishment.pillory.active>> <!-- Robin is in pillory, or is scheduled to be -->
 	<<if Time.hour lt 15>>
-		<<if $robinPillory.known is 1>>
+		<<if $robin.punishment.pillory.known>>
 			Robin will be locked in the pillory today at <<ampm 15 00>>.
 		<<else>>
 			The pillory is empty, but a crowd is starting to gather regardless.
 		<</if>>
 	<<else>>
 		You see Robin in the pillory. You are unsure when <<nnpc_he "Robin">> is scheduled for release.
-		<<set $robinPillory.known to 1>> <!-- known means you know that robin is in the pillory -->
+		<<set $robin.punishment.pillory.known to true>> <!-- known means you know that robin is in the pillory -->
 	<</if>>
 	<br><br>
 <<else>>
@@ -116,7 +116,7 @@ There's a path leading down to the beach.
 <br>
 
 <<elseif $chef_event gte random(1, 100) and $exposed lte 0 and !$possessed>>
-	<<rng>><<run statusCheck("Gwylan")>>
+	<<rng>>
 	<<if $chef_sus gte 100 and $chef_threat and (crimeSumCurrent() gte 2500 or $community_service gte 1)>>
 		<<set $chef_sus to 0>>
 		<<generatePolice 1>><<generatePolice 2>><<generatePolice 3>>
@@ -153,8 +153,8 @@ There's a path leading down to the beach.
 		<<link [[Get in|Chef Blackmail Car]]>><<sub 1>><</link>>
 		<br>
 		<<link [[Refuse|Chef Blackmail Car Refuse]]>><<crimeUp 2500 "resisting">><<def 1>><</link>><<crime "resisting">>
-	<<elseif !isGwylanAbsent() and _gwylanStatus?.includes("met") and !_gwylanStatus?.includes("reunion") and !$gwylanSeen?.includes("cafe_chef_truth") and $chef_speech isnot "truth" and !$weekly.gwylanCafeConfront and $rng lte 50>>
-		<<set $weekly.gwylanCafeConfront to true>>
+	<<elseif !isGwylanAbsent() and _gwylanStatus?.includes("met") and !_gwylanStatus?.includes("reunion") and !Memories.Gwylan.has("cafeCreamBunsTold") and $chef_speech isnot "truth" and !$weekly.gwylan.cafeConfront and $rng lte 50>>
+		<<set $weekly.gwylan.cafeConfront to true>>
 		<<npc Gwylan>><<person1>>
 		<<if gwylanSchedule() is "cafe">>
 			"Hold on a moment," comes a familiar voice. You turn to see Gwylan leaving the cafe after you. <<Hes>> gently smiling.
@@ -164,14 +164,14 @@ There's a path leading down to the beach.
 		It's disarming.
 		<br><br>
 
-		<<if !$gwylanSeen.includes("cafe_chef")>>
-			<<set $gwylanSeen.pushUnique("cafe_chef")>>
+		<<if !Memories.Gwylan.has("cafeCreamBunsAsk")>>
+			<<run Memories.Gwylan.add("cafeCreamBunsAsk")>>
 			"This cafe has been part of my routine for a very long time," <<he>> says. "Yet, the buns have never been this good." <<He>> steps closer to you.
 			<br><br>
 
 			"Things don't suddenly improve like this. Not this much, and not in such a short span of time.
-			<<if !$gwylan_cafe_intro>>
-				<<set $gwylan_cafe_intro to true>>
+			<<if !Memories.Gwylan.has("cafeSeen")>>
+				<<run Memories.Gwylan.add("cafeSeen")>>
 				Everywhere I looked, it came back to you.
 			<</if>>
 			You've got a secret." <<He>> steps even closer, leaning forward.
@@ -255,7 +255,7 @@ There's a path leading down to the beach.
 			<<englishicon>><<link [[Attend stage plays|English Play Attend]]>><</link>>
 			<br>
 		<</if>>
-		<<if $robinmissing is "pillory" and $robinPillory.active and $exposed lte 0>>
+		<<if $robin.punishment.current is "pillory" and $robin.punishment.pillory.active and $exposed lte 0>>
 			<<if Time.hour gte 15 and Time.hour lte 22>>
 				<<pilloryicon>><<link [[Watch pillory (0:10)|Robin Pillory Watch]]>><<pass 10>><</link>>
 				<br>
@@ -319,7 +319,6 @@ There's a path leading down to the beach.
 			<<cafeicon>><<link [[Cafe (0:01)|Ocean Breeze Lock]]>><<pass 1>><</link>>
 			<br>
 		<</if>>
-		<<run statusCheck("Gwylan")>>
 		<<if _gwylanStatus?.includes("met") and gwylanSchedule() is "cliff" and $exposed lte 0>>
 			You spot Gwylan a long way down the street, leaning against a railing and watching the ocean.
 			<br>
@@ -370,7 +369,7 @@ The note said to start at the cafe, but you need to find somewhere to put your c
 <br><br>
 
 <<if hasSexStat("exhibitionism", 3)>>
-	<<link [[Strip and run (0:07)|Cliff Challenge Strip]]>><</link>><<exhibitionist3>>
+	<<link [[Strip and run (0:07)|Cliff Challenge Strip]]>><</link>><<exhibitionismLabel 3>>
 	<br>
 <<else>>
 	<<insufficientStat "exhibitionism" "to do this">>
@@ -730,7 +729,7 @@ You shudder and pocket the money.
 	<</if>>
 <<elseif $phase is 1>>
 	Summoning all your confidence, you swagger toward the pillory like you're supposed to be there.<br><br>
-	Putting on a show, you grab <<the_pillory_person>>'s hair roughly, and pull <<his>> head back, to whisper in <<his>> ear.
+	Putting on a show, you grab <<the_pillory_person>>'s hair roughly and pull <<his>> head back to whisper in <<his>> ear.
 	<br><br>
 	"Sorry about that. I'm here to help. I'm gonna get you out of here, but this needs to look real."
 	<br><br>
@@ -840,9 +839,9 @@ The locks swiftly come open under your skilful touch, and the crowd nearby are n
 
 <<if ($pillory.tenant.lowerexposed + $pillory.tenant.upperexposed) gte 1>>
 	<<if $pillory.tenant.person.pronoun is "f">>
-		"Come on, this isn't a titty bar. No one want to see all that. Sort those clothes out. ... Good.
+		"Come on, this isn't a titty bar. No one wants to see all that. Sort those clothes out. ... Good.
 	<<else>>
-		"What are you a flasher? Cover that up! No one want to see that. Sort those clothes out. ... Good.
+		"What are you, a flasher? Cover that up! No one wants to see that. Sort those clothes out. ... Good.
 	<</if>>
 <<else>>
 	"What's the hold up? You were enjoying yourself there? Wanted to spend the night?
@@ -853,10 +852,10 @@ Once out of sight of the crowd, you disappear together into an alley.
 <br><br>
 <<if $pillory.tenant.special.name is "Leighton">>
 	"That was disgusting. I was framed," says <<the_pillory_person>> heatedly. "But thanks for getting me out."
-	<<npcincr Leighton love 10>>
+	<<npcincr Leighton love 10>><<ggglove>>
 <<elseif $pillory.tenant.special.name is "Whitney">>
 	"Th-Thanks," <<the_pillory_person>> scowls. "I'm gonna find the fucker who set me up for this."
-	<<npcincr Whitney love 5>>
+	<<npcincr Whitney love 5>><<ggglove>>
 <<else>>
 	"Thank you," <<the_pillory_person>> says, earnestly. "That was so horrible. You really helped me out."
 <</if>>
@@ -1043,7 +1042,7 @@ As time starts to stretch, you hear a rising murmur from the crowd. Starting to 
 	<br><br>
 	"At this stage, it really doesn't matter," the <<person2>><<persons>> eyes run up and down your body. "What matters is that this young <<lass>> has gone way off the rails.
 <<elseif $phase is 3>> /* surrendered */ <<pass 5>><<set $phase to 11>>
-	Before you can say anything, the officer puts you in a painful armlock, and starts marching you back to Cliff Street. <<gpain>><<pain 6>>
+	Before you can say anything, the officer puts you in a painful armlock and starts marching you back to Cliff Street. <<gpain>><<pain 6>>
 	<br>
 	Your attempts to talk to <<person4>><<him>> are met with stony silence.
 	<br><br>
@@ -1121,7 +1120,7 @@ or whatever and let you off with community service. But it's your call. What'll 
 <</if>>
 <br><br>
 <<The_pillory_person>> is relieved to be released early and thanks you earnestly. <<famegood 5>>
-The police officers force you into the pillory in <<his>> place, and clamp the mechanism down, locking your arms and head in place.
+The police officers force you into the pillory in <<his>> place and clamp the mechanism down, locking your arms and head in place.
 <br><br>
 The <<person2>><<person>> gently pats your bare butt. "Have fun in there. Someone'll be along to let you out in <<number _hours>> hours.
 <<if $phase is 3>><<set _bonus to random(2,4)>><<set _hours += _bonus>>No... <<Number _hours>> hours. <<Number _bonus>> bonus-hours for making us run. Enjoy!"

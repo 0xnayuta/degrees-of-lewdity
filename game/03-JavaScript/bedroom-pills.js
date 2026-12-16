@@ -1,4 +1,3 @@
-/* eslint-disable dot-notation */
 /*
  * if display_condition is 1, item is displayed, else it's not
  * current max doses for Harper/Asylum pills is 1; 2 for every other pills
@@ -42,19 +41,19 @@ setup.pills = [
 		warning_label:
 			"Warning: Severe side effects upon exceeding the maximum dose prescribed per day. Not to be associated with any other hormonal treatment.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "bottom",
 		subtype: "reduction",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-bottom.png",
 		frontIcon: "img/misc/icon/small-down-arrow.png",
@@ -62,9 +61,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["bottom growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["bottom blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["bottom growth"].doseTaken === 0 && V.sexStats.pills.pills["bottom blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -78,19 +75,19 @@ setup.pills = [
 		warning_label:
 			"Warning: Severe side effects upon exceeding the maximum doses per day. Refer to your doctor if in doubts. Not to be associated with any other hormonal treatment.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "bottom",
 		subtype: "growth",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-bottom.png",
 		frontIcon: "img/misc/icon/small-up-arrow.png",
@@ -99,8 +96,8 @@ setup.pills = [
 		},
 		take_condition() {
 			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["bottom reduction"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["bottom blocker"].doseTaken === 0
+				V.sexStats.pills.pills["bottom reduction"].doseTaken === 0 &&
+				V.sexStats.pills.pills["bottom blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -114,19 +111,19 @@ setup.pills = [
 		warning_label:
 			"<span class='hpi_notice_label'>Notice: No side effects were determined during the trials for this drug. Taking more than 1 pill per 24 hours is ineffective</span>",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "bottom",
 		subtype: "blocker",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-bottom.png",
 		frontIcon: "img/misc/icon/small-cross.png",
@@ -135,8 +132,8 @@ setup.pills = [
 		},
 		take_condition() {
 			return this.doseTaken() === 0 &&
-				V.sexStats.pills["pills"]["bottom growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["bottom reduction"].doseTaken === 0
+				V.sexStats.pills.pills["bottom growth"].doseTaken === 0 &&
+				V.sexStats.pills.pills["bottom reduction"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -150,19 +147,19 @@ setup.pills = [
 		warning_label:
 			"Warning: Severe side effects upon exceeding the maximum doses per day. Refer to your doctor if in doubts. Not to be associated with any other hormonal treatment.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "breast",
 		subtype: "reduction",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-breast.png",
 		frontIcon: "img/misc/icon/small-down-arrow.png",
@@ -170,9 +167,7 @@ setup.pills = [
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["breast growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["breast blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["breast growth"].doseTaken === 0 && V.sexStats.pills.pills["breast blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -186,19 +181,19 @@ setup.pills = [
 		warning_label:
 			"Warning: Severe side effects upon exceeding the maximum doses per day. Refer to your doctor if in doubts. Not to be associated with any other hormonal treatment.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "breast",
 		subtype: "growth",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-breast.png",
 		frontIcon: "img/misc/icon/small-up-arrow.png",
@@ -207,8 +202,8 @@ setup.pills = [
 		},
 		take_condition() {
 			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["breast reduction"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["breast blocker"].doseTaken === 0
+				V.sexStats.pills.pills["breast reduction"].doseTaken === 0 &&
+				V.sexStats.pills.pills["breast blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -222,19 +217,19 @@ setup.pills = [
 		warning_label:
 			'<span class="hpi_notice_label">Notice: No side effects were determined during the trials for this drug. Taking more than 1 pill per 24 hours is ineffective</span>',
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "breast",
 		subtype: "blocker",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-breast.png",
 		frontIcon: "img/misc/icon/small-cross.png",
@@ -243,8 +238,8 @@ setup.pills = [
 		},
 		take_condition() {
 			return this.doseTaken() === 0 &&
-				V.sexStats.pills["pills"]["breast growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["breast reduction"].doseTaken === 0
+				V.sexStats.pills.pills["breast growth"].doseTaken === 0 &&
+				V.sexStats.pills.pills["breast reduction"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -258,19 +253,19 @@ setup.pills = [
 		warning_label:
 			"Warning: Severe side effects upon exceeding the maximum doses per day. Refer to your doctor if in doubts. Not to be associated with any other hormonal treatment.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "penis",
 		subtype: "reduction",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-penis.png",
 		frontIcon: "img/misc/icon/small-down-arrow.png",
@@ -278,9 +273,7 @@ setup.pills = [
 			return V.player.penisExist && this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["penis growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["penis blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["penis growth"].doseTaken === 0 && V.sexStats.pills.pills["penis blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -294,19 +287,19 @@ setup.pills = [
 		warning_label:
 			"Warning: Severe side effects upon exceeding the maximum doses per day. Refer to your doctor if in doubts. Not to be associated with any other hormonal treatment.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "penis",
 		subtype: "growth",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-penis.png",
 		frontIcon: "img/misc/icon/small-up-arrow.png",
@@ -314,9 +307,7 @@ setup.pills = [
 			return V.player.penisExist && this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 &&
-				V.sexStats.pills["pills"]["penis reduction"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["penis blocker"].doseTaken === 0
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["penis reduction"].doseTaken === 0 && V.sexStats.pills.pills["penis blocker"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -330,19 +321,19 @@ setup.pills = [
 		warning_label:
 			'<span class="hpi_notice_label">Notice: No side effects were determined during the trials for this drug. Taking more than 1 pill per 24 hours is ineffective</span>',
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "penis",
 		subtype: "blocker",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-penis.png",
 		frontIcon: "img/misc/icon/small-cross.png",
@@ -350,9 +341,7 @@ setup.pills = [
 			return V.player.penisExist && this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() === 0 &&
-				V.sexStats.pills["pills"]["penis growth"].doseTaken === 0 &&
-				V.sexStats.pills["pills"]["penis reduction"].doseTaken === 0
+			return this.doseTaken() === 0 && V.sexStats.pills.pills["penis growth"].doseTaken === 0 && V.sexStats.pills.pills["penis reduction"].doseTaken === 0
 				? 1
 				: 0;
 		},
@@ -366,19 +355,17 @@ setup.pills = [
 		warning_label:
 			"Warning: Mild side effects may occur with the prescribed dosage, including those that may mimic the signs of early pregnancy. Severe complications may occur if exceeding the maximum doses per day. If in doubt, please consult your doctor.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return (
-					"Effective for " + V.sexStats.pills["pills"][this.name].doseTaken + " day" + (V.sexStats.pills["pills"][this.name].doseTaken > 1 ? "s" : "")
-				);
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "Effective for " + V.sexStats.pills.pills[this.name].doseTaken + " day" + (V.sexStats.pills.pills[this.name].doseTaken > 1 ? "s" : "");
 			} else {
 				return "Not Applied";
 			}
@@ -390,14 +377,14 @@ setup.pills = [
 		subtype: "fertility booster",
 		shape: "pill",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-fertility.png",
 		display_condition() {
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["contraceptive"].doseTaken === 0 ? 1 : 0;
+			return this.doseTaken() < 2 && V.sexStats.pills.pills.contraceptive.doseTaken === 0 ? 1 : 0;
 		},
 		effects: [],
 	},
@@ -409,19 +396,17 @@ setup.pills = [
 		warning_label:
 			"Warning: Mild side effects may occur with the prescribed dosage. Severe complications may occur if exceeding the maximum doses per day. If in doubt, please consult your doctor.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return (
-					"Effective for " + V.sexStats.pills["pills"][this.name].doseTaken + " day" + (V.sexStats.pills["pills"][this.name].doseTaken > 1 ? "s" : "")
-				);
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "Effective for " + V.sexStats.pills.pills[this.name].doseTaken + " day" + (V.sexStats.pills.pills[this.name].doseTaken > 1 ? "s" : "");
 			} else {
 				return "Not Applied";
 			}
@@ -433,14 +418,14 @@ setup.pills = [
 		subtype: "contraceptive",
 		shape: "galenic",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-contraceptive.png",
 		display_condition() {
 			return this.owned() > 0 ? 1 : 0;
 		},
 		take_condition() {
-			return this.doseTaken() < 2 && V.sexStats.pills["pills"]["fertility booster"].doseTaken === 0 ? 1 : 0;
+			return this.doseTaken() < 2 && V.sexStats.pills.pills["fertility booster"].doseTaken === 0 ? 1 : 0;
 		},
 		effects: [],
 	},
@@ -455,19 +440,17 @@ setup.pills = [
 			return false;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_take_pills() {
 			return "Apply to skin";
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return (
-					"Effective for " + V.sexStats.pills["pills"][this.name].doseTaken + " day" + (V.sexStats.pills["pills"][this.name].doseTaken > 1 ? "s" : "")
-				);
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "Effective for " + V.sexStats.pills.pills[this.name].doseTaken + " day" + (V.sexStats.pills.pills[this.name].doseTaken > 1 ? "s" : "");
 			} else {
 				return "Not Applied";
 			}
@@ -479,7 +462,7 @@ setup.pills = [
 		subtype: "Anti-Parasite Cream",
 		shape: "cream",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/anti-parasite-cream.png",
 		display_condition() {
@@ -498,18 +481,18 @@ setup.pills = [
 			"<span class='hpi_notice_label'>Notice: No side effects could be determined during the experimental stage of this drug, and it passed all safety regulations. <span class='hpi_blur unselectable'>I think this drug company is about to be the end of me. No side effects ? Who do they think they're kidding ?!</span></span>",
 		indicators: ["<span class='hpi_indic_green'>++ Control</span>", "<span class='hpi_indic_blue'>- Awareness</span>"],
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "asylum",
 		shape: "galenic",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-strong.png",
 		display_condition() {
@@ -528,18 +511,18 @@ setup.pills = [
 			"Warning: The side effects upon reaching maximum dosage have not undergone sufficient study. Proceed with caution. <span class='hpi_blur'></span>",
 		indicators: ["<span class='hpi_indic_green'>+ Control</span>", "<span class='hpi_indic_blue'>- Awareness</span>"],
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		type: "harper",
 		shape: "galenic",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/pill-collection.png",
 		display_condition() {
@@ -558,22 +541,20 @@ setup.pills = [
 		warning_label:
 			"Warning: Please consult your doctor if you have an allergic reaction shortly after application. Contact your doctor immediately if you get the spray in your mouth or eyes.",
 		autoTake() {
-			return V.sexStats.pills["pills"][this.name].autoTake;
+			return V.sexStats.pills.pills[this.name].autoTake;
 		},
 		doseTaken() {
-			return V.sexStats.pills["pills"][this.name].doseTaken;
+			return V.sexStats.pills.pills[this.name].doseTaken;
 		},
 		owned() {
-			return V.sexStats.pills["pills"][this.name].owned;
+			return V.sexStats.pills.pills[this.name].owned;
 		},
 		hpi_take_pills() {
 			return "Apply to hair";
 		},
 		hpi_doseTaken() {
-			if (V.sexStats.pills["pills"][this.name].doseTaken) {
-				return (
-					"Effective for " + V.sexStats.pills["pills"][this.name].doseTaken + " day" + (V.sexStats.pills["pills"][this.name].doseTaken > 1 ? "s" : "")
-				);
+			if (V.sexStats.pills.pills[this.name].doseTaken) {
+				return "Effective for " + V.sexStats.pills.pills[this.name].doseTaken + " day" + (V.sexStats.pills.pills[this.name].doseTaken > 1 ? "s" : "");
 			} else {
 				return "Not Applied";
 			}
@@ -585,7 +566,7 @@ setup.pills = [
 		subtype: "Hair Growth Formula",
 		shape: "spray",
 		overdose() {
-			return V.sexStats.pills["pills"][this.name].overdose;
+			return V.sexStats.pills.pills[this.name].overdose;
 		},
 		icon: "img/misc/icon/hairspray.png",
 		display_condition() {
@@ -768,19 +749,19 @@ function redetermineMostTaken(type, subtype, fullname = null) {
 window.redetermineMostTaken = redetermineMostTaken;
 
 function onTakeClick(itemName) {
-	V.sexStats.pills["pills"][itemName].owned -= 1;
+	V.sexStats.pills.pills[itemName].owned -= 1;
 
 	switch (itemName) {
 		case "Anti-Parasite Cream":
-			V.sexStats.pills["pills"][itemName].doseTaken += 14;
+			V.sexStats.pills.pills[itemName].doseTaken += 14;
 			break;
 		case "Hair Growth Formula":
-			V.sexStats.pills["pills"][itemName].doseTaken += 3;
+			V.sexStats.pills.pills[itemName].doseTaken += 3;
 			break;
 		default:
 			// Stat for total pills consumption
 			V.pillsConsumed = (V.pillsConsumed || 0) + 1;
-			V.sexStats.pills["pills"][itemName].doseTaken += 1;
+			V.sexStats.pills.pills[itemName].doseTaken += 1;
 			break; // Stat for specific pill consumptionbreak;
 	}
 
@@ -814,10 +795,10 @@ window.onTakeClick = onTakeClick;
 function onAutoTakeClick(itemName, itemType) {
 	for (const item in setup.pills) {
 		if (setup.pills[item].name === itemName) {
-			V.sexStats.pills["pills"][itemName].autoTake = !V.sexStats.pills["pills"][itemName].autoTake; // toggle auto take
+			V.sexStats.pills.pills[itemName].autoTake = !V.sexStats.pills.pills[itemName].autoTake; // toggle auto take
 			window.initPillContextButtons(setup.pills[item]); // change "Take every morning" button to "Stop taking them"
 		} else if (["breast", "penis", "bottom", "pregnancy"].includes(itemType) && setup.pills[item].type === itemType)
-			V.sexStats.pills["pills"][setup.pills[item].name].autoTake = false; // disable auto takes for other similar pills(bottom/penis/breast etc)
+			V.sexStats.pills.pills[setup.pills[item].name].autoTake = false; // disable auto takes for other similar pills(bottom/penis/breast etc)
 	}
 	window.syncAutoTakeDisplayedState();
 }
@@ -852,9 +833,9 @@ function onSecondDoseTakenSetVars() {
 		// for each dose count, increase the overall risk.
 		T.risk += random(3, 10); // For each dose found, add 3-10 risk points.
 	doseTaken = [
-		["bottom", doseTaken["bottom"]],
-		["penis", doseTaken["penis"]],
-		["breast", doseTaken["breast"]],
+		["bottom", doseTaken.bottom],
+		["penis", doseTaken.penis],
+		["breast", doseTaken.breast],
 	]; // Changed object to array as it's easier to sort.
 	for (const array of doseTaken) {
 		if (array[1] > 0) T.pillAmountOfCategoriesUsed += 1; // How many different categories of pills we took ?
@@ -975,18 +956,18 @@ function determineAutoTakePill(category) {
 window.determineAutoTakePill = determineAutoTakePill;
 
 function resetAllDoseTaken() {
-	for (const pill in V.sexStats.pills["pills"]) {
+	for (const pill in V.sexStats.pills.pills) {
 		switch (pill) {
 			case "Anti-Parasite Cream":
 			case "fertility booster":
 			case "contraceptive":
 			case "Hair Growth Formula":
-				if (V.sexStats.pills["pills"][pill].doseTaken > 0) {
-					V.sexStats.pills["pills"][pill].doseTaken--;
+				if (V.sexStats.pills.pills[pill].doseTaken > 0) {
+					V.sexStats.pills.pills[pill].doseTaken--;
 				}
 				break;
 			default:
-				V.sexStats.pills["pills"][pill].doseTaken = 0;
+				V.sexStats.pills.pills[pill].doseTaken = 0;
 				break;
 		}
 	}

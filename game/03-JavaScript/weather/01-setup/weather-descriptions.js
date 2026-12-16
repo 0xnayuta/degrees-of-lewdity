@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 setup.WeatherDescriptions = {
 	type: {
 		clear: {
@@ -7,7 +6,7 @@ setup.WeatherDescriptions = {
 			dusk: "Deep orange colors the sky.",
 			night: "The stars shine brightly across the dark horizon.",
 			bloodMoon: "The night sky glows ominously red under the blood moon.",
-			transition: () => Weather.isOvercast ? "The remnants of clouds are clearing, revealing a vivid sky." : null,
+			transition: () => (Weather.isOvercast ? "The remnants of clouds are clearing, revealing a vivid sky." : null),
 		},
 		lightClouds: {
 			dawn: "The sun's orange glow peeks through the clouds.",
@@ -15,7 +14,7 @@ setup.WeatherDescriptions = {
 			dusk: "Streaks of orange light cover the sky.",
 			night: "The stars can be seen between the clouds.",
 			bloodMoon: "Clouds drift across the eerie red glow of the moon.",
-			transition: () => Weather.isOvercast ? "The overcast is dispersing, making way for clearer skies." : null,
+			transition: () => (Weather.isOvercast ? "The overcast is dispersing, making way for clearer skies." : null),
 		},
 		heavyClouds: {
 			dawn: () => "The cloudy sky is dyed orange by the rising sun.",
@@ -23,41 +22,59 @@ setup.WeatherDescriptions = {
 			dusk: () => "The cloudy sky takes on an orange glow.",
 			night: () => "The stars can barely be seen through the thick clouds.",
 			bloodMoon: () => "The sky is filled with a red glow.",
-			transition: () => !Weather.isOvercast ? "You see dark clouds forming overhead." : null,
+			transition: () => (!Weather.isOvercast ? "You see dark clouds forming overhead." : null),
 		},
 		lightPrecipitation: {
-			dawn: () => Weather.precipitation === "rain" ? "Gentle rain falls in the early light of dawn." : "Light snowflakes drift down in the early light.",
-			day: () => Weather.precipitation === "rain" ? "Light raindrops patter down." : "A gentle snowfall fills the sky.",
-			dusk: () => Weather.precipitation === "rain" ? "A soft drizzle accompanies the orange dusk." : "Fine snow mixes with the orange twilight.",
-			night: () => Weather.precipitation === "rain" ? "A light rain falls through the night." : "Light snow fills the dark landscape.",
-			bloodMoon: () => Weather.precipitation === "rain" ? "The red moon casts a surreal glow on the light rain." : "The red glow of the moon illuminates falling snowflakes.",
-			transition: () => !Weather.isOvercast && !Weather.isFreezing ? "You notice rain clouds forming above." : !Weather.isOvercast ? "The clouds are getting heavy. It will snow soon." : null,
+			dawn: () =>
+				Weather.precipitation === "rain" ? "Gentle rain falls in the early light of dawn." : "Light snowflakes drift down in the early light.",
+			day: () => (Weather.precipitation === "rain" ? "Light raindrops patter down." : "A gentle snowfall fills the sky."),
+			dusk: () => (Weather.precipitation === "rain" ? "A soft drizzle accompanies the orange dusk." : "Fine snow mixes with the orange twilight."),
+			night: () => (Weather.precipitation === "rain" ? "A light rain falls through the night." : "Light snow fills the dark landscape."),
+			bloodMoon: () =>
+				Weather.precipitation === "rain"
+					? "The red moon casts a surreal glow on the light rain."
+					: "The red glow of the moon illuminates falling snowflakes.",
+			transition: () =>
+				!Weather.isOvercast && !Weather.isFreezing
+					? "You notice rain clouds forming above."
+					: !Weather.isOvercast
+					? "The clouds are getting heavy. It will snow soon."
+					: null,
 		},
 		heavyPrecipitation: {
-			dawn: () => Weather.precipitation === "rain" ? "A heavy rainstorm starts the day." : "Thick snowflakes blanket the early morning.",
-			day: () => Weather.precipitation === "rain" ? "Rain pours heavily from the cloudy sky." : "Heavy snowfall obscures the sky.",
-			dusk: () => Weather.precipitation === "rain" ? "The heavy rain intensifies." : "Snow piles up as evening falls.",
-			night: () => Weather.precipitation === "rain" ? "Heavy rain defines the darkness." : "A heavy snowstorm envelops the night.",
-			bloodMoon: () => Weather.precipitation === "rain" ? "The downpour reflects the red sky." : "Snow reflects the moon's eerie red, blanketing the world in surreal silence.",
-			transition: () => !Weather.isOvercast && !Weather.isFreezing ? "Dark clouds begin to gather. It's going to rain soon." : !Weather.isOvercast ? "Clouds are gathering above. It's going to snow soon." : null,
+			dawn: () => (Weather.precipitation === "rain" ? "A heavy rainstorm starts the day." : "Thick snowflakes blanket the early morning."),
+			day: () => (Weather.precipitation === "rain" ? "Rain pours heavily from the cloudy sky." : "Heavy snowfall obscures the sky."),
+			dusk: () => (Weather.precipitation === "rain" ? "The heavy rain intensifies." : "Snow piles up as evening falls."),
+			night: () => (Weather.precipitation === "rain" ? "Heavy rain defines the darkness." : "A heavy snowstorm envelops the night."),
+			bloodMoon: () =>
+				Weather.precipitation === "rain"
+					? "The downpour reflects the red sky."
+					: "Snow reflects the moon's eerie red, blanketing the world in surreal silence.",
+			transition: () =>
+				!Weather.isOvercast && !Weather.isFreezing
+					? "Dark clouds begin to gather. It's going to rain soon."
+					: !Weather.isOvercast
+					? "Clouds are gathering above. It's going to snow soon."
+					: null,
 		},
 		storm: {
-			dawn: () => Weather.precipitation === "rain" ? "A storm rages at dawn." : "A storm rages at dawn, driving thick snow.",
-			day: () => Weather.precipitation === "rain" ? "An occasional bolt of lightning brightens the clouds." : "A storm churns through the day.",
-			dusk: () => Weather.precipitation === "rain" ? "Orange skies and storms churn." : "Orange skies dim behind the storm.",
-			night: () => Weather.precipitation === "rain" ? "Occasional flashes of lightning illuminate the night." : "The storm presses in through the night.",
+			dawn: () => (Weather.precipitation === "rain" ? "A storm rages at dawn." : "A storm rages at dawn, driving thick snow."),
+			day: () => (Weather.precipitation === "rain" ? "An occasional bolt of lightning brightens the clouds." : "A storm churns through the day."),
+			dusk: () => (Weather.precipitation === "rain" ? "Orange skies and storms churn." : "Orange skies dim behind the storm."),
+			night: () =>
+				Weather.precipitation === "rain" ? "Occasional flashes of lightning illuminate the night." : "The storm presses in through the night.",
 		},
 		thunderstorm: {
-			dawn: () => Weather.precipitation === "rain" ? "A thunderstorm rages at dawn." : "A storm rages at dawn.",
-			day: () => Weather.precipitation === "rain" ? "Lightning brightens the clouds." : "A heavy storm churns through the day.",
-			dusk: () => Weather.precipitation === "rain" ? "Orange skies and thunderstorms churn." : "Orange skies darken behind the storm.",
-			night: () => Weather.precipitation === "rain" ? "Flashes of lightning illuminate the night." : "The storm presses in through the night.",
+			dawn: () => (Weather.precipitation === "rain" ? "A thunderstorm rages at dawn." : "A storm rages at dawn."),
+			day: () => (Weather.precipitation === "rain" ? "Lightning brightens the clouds." : "A heavy storm churns through the day."),
+			dusk: () => (Weather.precipitation === "rain" ? "Orange skies and thunderstorms churn." : "Orange skies darken behind the storm."),
+			night: () => (Weather.precipitation === "rain" ? "Flashes of lightning illuminate the night." : "The storm presses in through the night."),
 		},
 		tentaclePlains: `<span class="purple">The sky glows with a vivid purple hue.</span>`,
 	},
 	/* Specific tooltips based on your location */
 	location: {
-		lake: () => Weather.isFrozen("lake") ? "The lake is frozen." : "The lake is calm.",
+		lake: () => (Weather.isFrozen("lake") ? "The lake is frozen." : "The lake is calm."),
 	},
 	temperature: () => {
 		if (Weather.temperature <= -15) {
@@ -100,17 +117,17 @@ setup.WeatherDescriptions = {
 		const frigid = Weather.temperature < -15 ? "frigid" : "cold";
 
 		// 50% lower than average low
-		if (average[0] + ((extreme[0] - average[0]) * 0.5) > Weather.temperature) {
+		if (average[0] + (extreme[0] - average[0]) * 0.5 > Weather.temperature) {
 			return `<span class="teal">It's unseasonably ${frigid}.</span>`;
 		} else if (average[0] > Weather.temperature) {
-			return `<span class="teal">It's ${cool} for this time of year.</span>`
+			return `<span class="teal">It's ${cool} for this time of year.</span>`;
 		}
 
 		// 50% higher than average high
-		if (average[1] + ((extreme[1] - average[1]) * 0.5) < Weather.temperature) {
-			return `<span class="orange">It's unseasonably ${warm}.</span>`
+		if (average[1] + (extreme[1] - average[1]) * 0.5 < Weather.temperature) {
+			return `<span class="orange">It's unseasonably ${warm}.</span>`;
 		} else if (average[1] < Weather.temperature) {
-			return `<span class="orange">It's ${warm} for this time of year.</span>`
+			return `<span class="orange">It's ${warm} for this time of year.</span>`;
 		}
 
 		return "";
@@ -143,8 +160,7 @@ setup.WeatherDescriptions = {
 		}
 	},
 	bodyTemperatureChanges: () => {
-		if (Math.abs(Weather.BodyTemperature.target - Weather.bodyTemperature) <= 0.5)
-			return "";
+		if (Math.abs(Weather.BodyTemperature.target - Weather.bodyTemperature) <= 0.5) return "";
 		if (Weather.bodyTemperature < 35) {
 			if (Weather.BodyTemperature.target - Weather.bodyTemperature > 1) {
 				return "You let the warmth take the chill from your bones.";
@@ -195,17 +211,13 @@ setup.WeatherDescriptions = {
 		let output = "";
 		if (warmth > 6) {
 			output = "Very warm.";
-		}
-		else if (warmth > 4) {
+		} else if (warmth > 4) {
 			output = "Warm and snug.";
-		}
-		else if (warmth > 2) {
+		} else if (warmth > 2) {
 			output = "Should help keep the chill off.";
-		}
-		else if (warmth > 0) {
+		} else if (warmth > 0) {
 			output = "Light and cool.";
-		}
-		else {
+		} else {
 			output = "No effect on warmth.";
 		}
 		return V.options.images ? output + ` (<span class="cold-resist-icon noDivider">${warmth}</span>)` : output;

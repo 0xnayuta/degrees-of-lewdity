@@ -1,11 +1,7 @@
 :: Widgets Mirror [widget]
 <<widget "mirror">>
 	<div id="mirror">
-		<<if _args[0] isnot undefined>>
-			<<mirrorDisplay _args[0]>>
-		<<else>>
-			<<mirrorDisplay>>
-		<</if>>
+		<<mirrorDisplay _args[0] _args[1]>>
 	</div>
 <</widget>>
 
@@ -17,8 +13,13 @@
 	<</if>>
 <</widget>>
 
-<<widget "postMirror">>
-	<<shopClothingFilterReset>> /* Due to the reusing of shop code */
+<<widget "onMirrorExit">>
+	<<if $mirrorMenu is "locket">>
+		<<neckon>>
+	<</if>>
+	<<unset $mirrorMenu>>
+	<<unset $bodywritingSet>>
+	<<unset $dance.editing>>
 <</widget>>
 
 <<widget "mirrorDisplay">>
@@ -27,20 +28,24 @@
 			<<if playerBellyVisible(true) and !playerAwareTheyArePregnant()>>
 				<<mirrorAppearancePregnancy>>
 			<<else>>
-				<<mirrorAppearance>>
+				<<mirrorAppearance _args[0] _args[1]>>
 			<</if>>
 		<<case "body">>
-			<<visual-settings>>
+			<<visual-settings _args[0] _args[1]>>
 		<<case "skin">>
-			<<mirrorSkin>>
+			<<mirrorSkin _args[0] _args[1]>>
 		<<case "hair">>
-			<<mirrorHair>>
+			<<mirrorHair _args[0] _args[1]>>
 		<<case "makeup">>
-			<<mirrorMakeup>>
+			<<mirrorMakeup _args[0] _args[1]>>
 		<<case "transformation">>
-			<<mirrorTransformation>>
+			<<mirrorTransformation _args[0] _args[1]>>
+		<<case "dance">>
+			<<mirrorDance _args[0] _args[1]>>
+		<<case "locket">>
+			<<mirrorLocket _args[0] _args[1]>>
 		<<default>>
-			<<mirrorMenu _args[0]>>
+			<<mirrorMenu _args[0] _args[1]>>
 	<</switch>>
 	<<calchairlengthstage>>
 	<br><br>
@@ -124,7 +129,7 @@
 		A <<= $pain gte 100 ? "crying" : $pain gte 40 ? "tearful" : $pain gte 1 ? "frowning" : "cheerful">> <<girl>>
 	<</if>>
 	stares back.
-	<<set _wraithMirror to !_wraithMirror && ["haunt", "despair"].includes($wraith.state) and $hallucinations gte 1 and ((random(1, 100) is 1) or ($controlled is 0 and random(1, 100) lte 5))>>
+	<<set _wraithMirror to !_wraithMirror && ["haunt", "despair"].includes($ivoryWraith.state) and $hallucinations gte 1 and ((random(1, 100) is 1) or ($controlled is 0 and random(1, 100) lte 5))>>
 	<<if _wraithMirror>>
 		<span class="fading">A pale figure stands behind.</span>
 	<</if>>
@@ -133,47 +138,41 @@
 		Supportive, half hidden smiles watch from the shadows.<<lawareness>><<ltrauma>><<awareness -6>><<trauma -6>>
 	<</if>>
 	<br><br>
-	<<crimeicon "mark">><<link "Examine how you are seen by others">><<set $mirrorMenu to "appearance">><<replace #mirror>><<mirrorDisplay>><</replace>><<numberify "#passages > .passage">><</link>>
-	<br><br>
-	<<if !$simpleMirror>>
-		__Appearance__
+	<<crimeicon "mark">><<link "Examine how you are seen by others">><<set $mirrorMenu to "appearance">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
+	<br>
+	<<if _args[1] isnot "public">>
+		<<investigateicon>><<link "Examine your body">><<set $mirrorMenu to "skin">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
 		<br>
-		<<investigateicon>><<link "Examine your body">><<set $mirrorMenu to "skin">><<replace #mirror>><<mirrorDisplay>><</replace>><<numberify "#passages > .passage">><</link>>
-		<br><br>
 	<</if>>
-	__Hair__
+	<<hairdressericon "hairspray">><<link "Change your hair style">><<set $mirrorMenu to "hair">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
 	<br>
-	<<hairdressericon "hairspray">><<link "Change your hair style">><<set $mirrorMenu to "hair">><<replace #mirror>><<mirrorDisplay>><</replace>><<numberify "#passages > .passage">><</link>>
-	<br><br>
-	__Makeup__
+	<<cosmeticsicon>><<link "Apply makeup">><<set $mirrorMenu to "makeup">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
 	<br>
-	<<cosmeticsicon>><<link "Apply makeup">><<set $mirrorMenu to "makeup">><<replace #mirror>><<mirrorDisplay>><</replace>><<numberify "#passages > .passage">><</link>>
-	<br><br>
-
+	<<if $dance.tutorial>>
+		<<dancestudioicon>><<link "Practice your dance moves">><<set $mirrorMenu to "dance">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
+		<br>
+	<</if>>
 	<<if $worn.neck.name is "love locket">>
-		__Locket__
+		<span @class="'clothes-'+$worn.neck.colour.replace(' ','-')"><<icon "locket.png">></span><<link "Customise locket">><<set $mirrorMenu to "locket">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
 		<br>
-		<span @class="'clothes-'+$worn.neck.colour.replace(' ','-')"><<icon "locket.png">></span><<link [[Customise locket|Mirror Locket]]>><<set $passage_mirror to $passage>><</link>>
-		<br><br>
 	<</if>>
-
-	<<if !$simpleMirror>>
+	<<if _args[1] isnot "public">>
 		/* only display the tf menu if there's actually some options that can be changed */
 		<<set $_tfs to setup.transformations.filter(tf => tf.parts?.some(part => tf.level >= part.tfRequired))>>
 		<<if $_tfs.length >= 1>>
-			__Transformation__
-			<br>
 			/* show the icon of the highest levelled transform with parts unlocked */
 			/* assumes maximum of 2 simultaneous transformations */
 			<<set $_icon to ($_tfs[1]?.level gt $_tfs[0].level) ? $_tfs[1].name : $_tfs[0].name>>
 			<<if !$_icon>><<set $_icon to "angel">><</if>>
 			<<tficon $_icon>>
-			<<link "Examine your inner self">><<set $mirrorMenu to "transformation">><<replace #mirror>><<mirrorDisplay>><</replace>><<numberify "#passages > .passage">><</link>>
+			<<link "Examine your inner self">><<set $mirrorMenu to "transformation">><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
+			<br>
 		<<else>>
+			<br>
 			Obtain otherworldly powers to examine further.
+			<br>
 		<</if>>
 	<</if>>
-	<br><br>
 <</widget>>
 
 <<widget "mirrorGender">>
@@ -253,7 +252,7 @@
 <</widget>>
 
 <<widget "mirrorAppearance">>
-	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
 	<br><br>
 	<span id="mirrorGender">
 		<<mirrorGender>>
@@ -357,8 +356,8 @@
 			<<run _increaseAllure.push(`Alluring shoes ${"+".repeat(Math.floor($worn.feet.reveal / 200))}`)>>
 			<<run _increaseAttractive.push(`Attractive shoes ${"+".repeat(Math.floor($worn.feet.reveal / 200))}`)>>
 		<</if>>
-		<<if $rentThug and isBaileyLookingForPlayer()>>
-			<<run _increaseAllure.push(`Hunted by Bailey's thugs${$rentThug.anger gte 1 ? " " + "+".repeat($rentThug.anger) : ""}`)>>
+		<<if $bailey.thugs and isBaileyLookingForPlayer()>>
+			<<run _increaseAllure.push(`Hunted by Bailey's thugs${$bailey.thugs.anger gte 1 ? " " + "+".repeat($bailey.thugs.anger) : ""}`)>>
 		<</if>>
 		<<if Weather.dayState is "night">>
 			<<run _increaseAllure.push("Night")>>
@@ -572,7 +571,7 @@
 <</widget>>
 
 <<widget "visual-settings">>
-	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
 <</widget>>
 
 <<widget "faceStyleOptions">>
@@ -615,7 +614,7 @@
 <</widget>>
 
 <<widget "mirrorSkin">>
-	<<mirroricon>><<link "Back">><<updatesidebarimg>><<replace #mirror>><<mirrorMenu>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<<mirroricon>><<link "Back">><<updatesidebarimg>><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
 	<br><br>
 
 	<div class="settingsGrid">
@@ -1095,7 +1094,7 @@
 	<<if isPossibleLoveInterest("Black Wolf")>>
 		<<set _bodyWritingOptions["Love Interests"]["Black Wolf's Bitch"] to "black_wolfs_bitch">>
 		<<set _bodyWritingOptions["Love Interests"]["All for my Alpha"] to "all_for_my_alpha">>
-		<<if $wolfpackleader is 1>>
+		<<if $wolfPack.standing.pcLeadsPack>>
 			<<set _bodyWritingOptions["Love Interests"]["Leader of the Pack"] to "leader_of_the_pack">>
 		<</if>>
 		<<set _bodyWritingOptions["Love Interests"]["Runs With Wolves"] to "runs_with_wolves">>
@@ -1235,6 +1234,105 @@
 	<</if>>
 <</widget>>
 
+<<widget "hairMirrorRefresh">>
+	<<updatesidebarimg>>
+	<<replace #hairDescription>><<hairDescription>><</replace>>
+	<<replace #hairgelLinks>><<hairgelLinks>><</replace>>
+<</widget>>
+
+<<widget "hairGridRefresh">>
+	<<if $("#hairContainerElements").length>>
+		<<replace "#hairContainerElements">><<mirrorhairdisplayElements>><</replace>>
+		<<replace "#hairContainerPages">><<mirrorhairControls>><</replace>>
+	<</if>>
+<</widget>>
+
+<<widget "hairAccessoryPickerRefresh">>
+	<<if $("#hairAccessoryColourPicker").length>>
+		<<replace "#hairAccessoryColourPicker">><<hairAccessoryColourPicker>><</replace>>
+	<</if>>
+<</widget>>
+
+<<widget "hairPositionLinks">>
+	<div class="no-numberify">
+		<<link "Randomise your hairstyle">>
+			<<set _hairType to getVisibleHairStyles(setup.hairstyles.sides).map(style => style.variable)>>
+			<<if _hairType.length gt 0>>
+				<<set $hairtype to _hairType[random(0,_hairType.length - 1)]>>
+			<</if>>
+			<<set _fringeType to getVisibleHairStyles(setup.hairstyles.fringe).map(style => style.variable)>>
+			<<if _fringeType.length gt 0>>
+				<<set $fringetype to _fringeType[random(0,_fringeType.length - 1)]>>
+			<</if>>
+			<<set $hairposition to ["front","back"][random(0,1)]>>
+			<<set $isHairRuffleProof to false>>
+			<<hairMirrorRefresh>>
+			<<hairGridRefresh>>
+		<</link>>
+		|
+		<<switch $hairposition>>
+			<<case "front">>
+				<<link "Position sides behind body">>
+					<<set $hairposition to "back">>
+					<<hairMirrorRefresh>>
+					<<hairGridRefresh>>
+				<</link>>
+			<<case "back">>
+				<<link "Position sides in front of body">>
+					<<set $hairposition to "front">>
+					<<hairMirrorRefresh>>
+					<<hairGridRefresh>>
+				<</link>>
+			<<default>>
+				<<link "Position sides in front of body">>
+					<<set $hairposition to "front">>
+					<<hairMirrorRefresh>>
+					<<hairGridRefresh>>
+				<</link>>
+		<</switch>>
+		|
+		<<switch $earsposition>>
+			<<case "front">>
+				<<link "Position hair in front of ears">>
+					<<set $earsposition to "back">>
+					<<hairMirrorRefresh>>
+					<<hairGridRefresh>>
+				<</link>>
+			<<case "back">>
+				<<link "Tuck hair behind ears">>
+					<<set $earsposition to "front">>
+					<<hairMirrorRefresh>>
+					<<hairGridRefresh>>
+				<</link>>
+			<<default>>
+				<<link "Tuck hair behind ears">>
+					<<set $earsposition to "front">>
+					<<hairMirrorRefresh>>
+					<<hairGridRefresh>>
+				<</link>>
+		<</switch>>
+		|
+		<<switch $browsposition>>
+			<<case "front">>
+				<<link "Position brows behind hair">>
+					<<set $browsposition to "back">>
+					<<hairMirrorRefresh>>
+				<</link>>
+			<<case "back">>
+				<<link "Position brows in front of hair">>
+					<<set $browsposition to "front">>
+					<<hairMirrorRefresh>>
+				<</link>>
+			<<default>>
+				<<link "Position brows behind hair">>
+					<<set $browsposition to "back">>
+					<<hairMirrorRefresh>>
+				<</link>>
+		<</switch>>
+		<br><br>
+	</div>
+<</widget>>
+
 <<widget "hairDescription">>
 	You check your hair in the mirror.
 	<<if $hairtype is "default" and $fringetype is "default">>
@@ -1247,7 +1345,7 @@
 			<span class="gold">hangs in front of your ears</span>
 	<</if>>
 	and is
-	<<if $ruffledisable is "t">>
+	<<if $isHairRuffleProof>>
 		<mouse class = "gold tooltip-small" style="border-bottom-color:white">
 			fixed in place.
 			<span class="black">Your hairstyle cannot be ruined. <br> <i class="red">Selecting a new hairstyle will re-enable hair ruffling. <<print ($hairgelBottles is 0 ? "Hair gel can be acquired at the shops." : "Hair gel will need to be re-applied.")>></i></span>
@@ -1258,70 +1356,7 @@
 			<span class="black">Certain situations may change your hair to a messier style. <br> <i class="teal">You can apply hair gel to disable hair ruffling.<<print ($hairgelBottles is 0 ? " Hair gel can be acquired at the shops." : "")>></i> </span>
 		</mouse>
 	<</if>>
-		<div class="no-numberify">
-			<<link [[Randomise your hairstyle|$passage]]>>
-				<<set _hairType to Object.values(_hairTypeByName)>>
-				<<set $hairtype to _hairType[random(0,_hairType.length - 1)]>>
-				<<set _fringeType to Object.values(_fringeTypeByName)>>
-				<<set $fringetype to _fringeType[random(0,_fringeType.length - 1)]>>
-				<<set $hairposition to ["front","back"][random(0,1)]>>
-			<</link>>
-			|
-			<<switch $hairposition>>
-				<<case "front">>
-					<<link "Position sides behind body">>
-						<<run State.setVar("$hairposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<case "back">>
-					<<link "Position sides in front of body">>
-						<<run State.setVar("$hairposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<default>>
-					<<link "Position sides in front of body">>
-						<<run State.setVar("$hairposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-			<</switch>>
-			|
-			<<switch $earsposition>>
-				<<case "front">>
-					<<link "Position hair in front of ears">>
-						<<run State.setVar("$earsposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<case "back">>
-					<<link "Tuck hair behind ears">>
-						<<run State.setVar("$earsposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<default>>
-					<<link "Tuck hair behind ears">>
-						<<run State.setVar("$earsposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-			<</switch>>
-			|
-			<<switch $browsposition>>
-				<<case "front">>
-					<<link "Position brows behind hair">>
-						<<run State.setVar("$browsposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<case "back">>
-					<<link "Position brows in front of hair">>
-						<<run State.setVar("$browsposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<default>>
-					<<link "Position brows behind hair">>
-						<<run State.setVar("$browsposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-			<</switch>>
-			<br><br>
-		</div>
+		<<hairPositionLinks>>
 	<<else>>
 		<<if $hairtype is "default">>
 			Currently, your fringe is in the <span class="gold">$fringetype</span> style. Your sides are left <span class="gold">natural</span> and are positioned <<if $hairposition is "front">>in front of<<else>>behind<</if>> your body.
@@ -1338,7 +1373,7 @@
 				<span class="gold">hangs in front of your ears</span>
 			<</if>>
 			and is
-			<<if $ruffledisable is "t">>
+			<<if $isHairRuffleProof>>
 				<mouse class = "gold tooltip-small" style="border-bottom-color:white">
 					fixed in place.
 					<span class="black">Your hairstyle cannot be ruined. <br> <i class="red">Selecting a new hairstyle will re-enable hair ruffling. <<print ($hairgelBottles is 0 ? "Hair gel can be acquired at the shops." : "Hair gel will need to be re-applied.")>></i></span>
@@ -1349,77 +1384,13 @@
 					<span class="black">Certain situations may change your hair to a messier style. <br> <i class="teal">You can apply hair gel to disable hair ruffling.<<print ($hairgelBottles is 0 ? " Hair gel can be acquired at the shops." : "")>></i> </span>
 				</mouse>
 			<</if>>
-		<div class="no-numberify">
-			<<link [[Randomise your hairstyle|$passage]]>>
-				<<set _hairType to Object.values(_hairTypeByName)>>
-				<<set $hairtype to _hairType[random(0,_hairType.length - 1)]>>
-				<<set _fringeType to Object.values(_fringeTypeByName)>>
-				<<set $fringetype to _fringeType[random(0,_fringeType.length - 1)]>>
-				<<set $hairposition to ["front","back"][random(0,1)]>>
-			<</link>>
-			|
-			<<switch $hairposition>>
-				<<case "front">>
-					<<link "Position sides behind body">>
-						<<run State.setVar("$hairposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<case "back">>
-					<<link "Position sides in front of body">>
-						<<run State.setVar("$hairposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<default>>
-					<<link "Position sides in front of body">>
-						<<run State.setVar("$hairposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-			<</switch>>
-			|
-			<<switch $earsposition>>
-				<<case "front">>
-					<<link "Position hair in front of ears">>
-						<<run State.setVar("$earsposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<case "back">>
-					<<link "Tuck hair behind ears">>
-						<<run State.setVar("$earsposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<default>>
-					<<link "Tuck hair behind ears">>
-						<<run State.setVar("$earsposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-			<</switch>>
-			|
-			<<switch $browsposition>>
-				<<case "front">>
-					<<link "Position brows behind hair">>
-						<<run State.setVar("$browsposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<case "back">>
-					<<link "Position brows in front of hair">>
-						<<run State.setVar("$browsposition", "front")>>
-						<<run Engine.show()>>
-					<</link>>
-				<<default>>
-					<<link "Position brows behind hair">>
-						<<run State.setVar("$browsposition", "back")>>
-						<<run Engine.show()>>
-					<</link>>
-			<</switch>>
-		<br><br>
-		</div>
+		<<hairPositionLinks>>
 	<</if>>
 <</widget>>
 
 <<widget "mirrorHair">>
 	<<set _wraithMirror to false>>
-	<<mirroricon>><<link "Back">><<updatesidebarimg>><<replace #mirror>><<mirrorMenu>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
-	<<shopClothingFilterSettingsDefault>> /* Due to reusing the traits filtering */
+	<<mirroricon>><<link "Back">><<updatesidebarimg>><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
 	<br><br>
 	<div id="hairDescription">
 	<<hairDescription>>
@@ -1431,43 +1402,34 @@
 
 	<br>
 
-	<<set _hairTypeByName to {}>>
 	<<run setup.hairstyles.sides.sort((a, b) => {
 		if (a.name === "natural") return -1;
 		if (b.name === "natural") return 1;
 		return a.name.localeCompare(b.name);
-	}).forEach(style => {
-		if (!V.shopClothingFilter.active || !V.shopClothingFilter.traits.length || style.type.find(type => V.shopClothingFilter.traits.includes(type))) {
-			T.hairTypeByName[style.name] = style.variable;
-		}
 	})>>
-	<<set _fringeTypeByName to {}>>
 	<<run setup.hairstyles.fringe.sort((a, b) => {
 		if (a.name === "natural") return -1;
 		if (b.name === "natural") return 1;
 		return a.name.localeCompare(b.name);
-	}).forEach(style => {
-		if (!V.shopClothingFilter.active || !V.shopClothingFilter.traits.length || style.type.find(type => V.shopClothingFilter.traits.includes(type))) {
-			T.fringeTypeByName[style.name] = style.variable;
-		}
 	})>>
 
 	<div id="hairContainer">
 		<div class="containerHeader" class="no-numberify">
 			<<mirrorhairdisplayLinks "hair">>
 		</div>
-		<<mirrorhairdisplay "$hairtype" "sides">>
+		<<mirrorhairdisplay "sides">>
 	</div>
+
 	<br><br>
 <</widget>>
 
 <<widget "hairgelLinks">>
 	<div class="no-numberify">
-	<<link [[($showMannequins ? "Hide" : "Show") + " Mannequins"|$passage]]>><<set $showMannequins to 1 - ($showMannequins or 0)>><</link>>
+	<span id="hairMannequinToggle"><<hairMannequinToggle>></span>
 	<mouse class="tooltip-small linkBlue">(?)<span>Disable preview images for hairstyles. <i class="red">Enabling mannequins may cause performance issues on some devices.</i></span></mouse>
 	<<if $hairgelBottles isnot undefined and $hairgelBottles gte 1>>
 		| <<hairdressericon "gel">>
-		<<if $ruffledisable is "f">>
+		<<if !$isHairRuffleProof>>
 			<<link "Apply hair gel">><<replace #hairDescription>><<hairgelApply>><</replace>><<replace #hairgelDesc>><<hairgelDesc>><</replace>><<replace#hairgelLinks>><<hairgelLinks>><</replace>><</link>>
 		|
 		<</if>>
@@ -1478,7 +1440,7 @@
 
 <<widget "hairgelApply">>
 	<<if !pcAreArmsBound("any")>>
-		<<set $ruffledisable to "t">>
+		<<set $isHairRuffleProof to true>>
 		<<set $hairgelBottles += -1>>
 	<</if>>
 	<<hairDescription>>
@@ -1497,87 +1459,53 @@
 <</widget>>
 
 <<widget "mirrorhairdisplay">>
-	<<if _hairCategory isnot _args[0]>>
-		<<set _perPage to $showMannequins ? 14 : 100>>
-		<<set _page to 1>>
-	<</if>>
-	<<set _hairCategory to _args[0]>>
-	<<mirrorhairOptions _args[1]>>
-
+	<<run setHairMirrorCategory(_args[0])>>
 	<div id="hairContainerElements">
-		<<mirrorhairdisplayElements _hairOptions>>
+		<<mirrorhairdisplayElements>>
 	</div>
 	<div id="hairContainerPages" class="no-numberify">
-		<<mirrorhairControls _args[1]>>
+		<<mirrorhairControls>>
 	</div>
+	<<if _args[0] is "sides">>
+		<div id="hairAccessoryColourPicker" class="no-numberify">
+			<<hairAccessoryColourPicker>>
+		</div>
+	<</if>>
 <</widget>>
 
 <<widget "mirrorhairControls">>
+	<<set _hairPage to getHairMirrorPageContents()>>
 	<<if $showMannequins>>
 		<div class="containerFooter">
 			<div class="tab">
-			<<if _page gt 1>>
+			<<if _hairPage.page gt 0>>
 				<<button '<span class="fa-icon fa-left"></span> Previous'>>
-					<<if _page gt 1>><<set _page-->><</if>>
-					<<mirrorhairOptions _args[0]>>
-					<<replace "#hairContainerElements">><<mirrorhairdisplayElements _hairOptions>><</replace>>
-					<<replace "#hairContainerPages">><<mirrorhairControls _args[0]>><</replace>>
+					<<run setHairMirrorPage(_hairPage.page - 1)>>
+					<<hairGridRefresh>>
 				<</button>>
 			<<else>>
 				<button class="link-internal macro-button no-numberify buttonDisabled" disabled>Previous</button>
 			<</if>>
 			</div>
 			<div class="tab">
-			<<if _page lt _pageMax>>
+			<<if _hairPage.page lt _hairPage.pageCount - 1>>
 				<<button 'Next <span class="fa-icon fa-right"></span>'>>
-					<<if _page lt _pageMax>><<set _page++>><</if>>
-					<<mirrorhairOptions _args[0]>>
-					<<replace "#hairContainerElements">><<mirrorhairdisplayElements _hairOptions>><</replace>>
-					<<replace "#hairContainerPages">><<mirrorhairControls _args[0]>><</replace>>
+					<<run setHairMirrorPage(_hairPage.page + 1)>>
+					<<hairGridRefresh>>
 				<</button>>
 			<</if>>
 			</div>
 			<div class="tab">
 				<div class="buttonPage">
-					<<button '_page/_pageMax'>>
+					<<button `(_hairPage.page + 1) + "/" + _hairPage.pageCount`>>
 					<</button>>
 				</div>
 			</div>
 		</div>
 	<</if>>
-<</widget>>
-
-<<widget "mirrorhairTraits">>
-	<div id="hairContainerFilter">
-		<div class="tab">
-				<<button "<span class='fa-icon fa-check'></span> Apply">>
-					<<set $shopClothingFilter.active = true>>
-					<<run updateMoment()>>
-				<</button>>
-				<<button "<span class='fa-icon fa-reset'></span> Reset Filters">>
-					<<shopClothingFilterReset>>
-					<<replace "#hairContainerTraits">><<mirrorHairTraitList>><</replace>>
-					<<run updateMoment()>>
-				<</button>>
-				<<button "<span class='fa-icon fa-selected'></span> Select/Deselect All">>
-					<<run toggleAllHairTraitsFilter()>>
-				<</button>>
-		</div>
-	</div>
-<</widget>>
-
-<<widget "mirrorhairOptions">>
-	<<set _hairOptions to {}>>
-	<<run setup.hairstyles[_args[0]].forEach(style => {
-		if (!V.shopClothingFilter.active || !V.shopClothingFilter.traits.length || style.type.find(type => V.shopClothingFilter.traits.includes(type))) T.hairOptions[style.name] = style.variable;
-	})>>
-	<<set _pageMax to Math.ceil(Object.keys(_hairOptions).length / _perPage)>>
-
-	<<run Object.keys(_hairOptions).forEach((key, index) => {
-	if (!between(index, T.perPage * (T.page - 1), (T.perPage * T.page) - 1)) {
-			delete T.hairOptions[key];
-		}
-	})>>
+	<<if _hairPage.shown lt _hairPage.total>>
+		<span class="hairShownCount grey"><<print _hairPage.shown + " of " + _hairPage.total + " hairstyles shown">></span>
+	<</if>>
 <</widget>>
 
 <<widget "mirrorhairdisplayLinks">>
@@ -1588,7 +1516,7 @@
 					<div class="containerHeader" class="no-numberify">
 						<<mirrorhairdisplayLinks "hair">>
 					</div>
-					<<mirrorhairdisplay "$hairtype" "sides">>
+					<<mirrorhairdisplay "sides">>
 				<</replace>>
 			<</button>>
 		</span>
@@ -1600,7 +1528,7 @@
 					<div class="containerHeader" class="no-numberify">
 						<<mirrorhairdisplayLinks "fringe">>
 					</div>
-					<<mirrorhairdisplay "$fringetype" "fringe">>
+					<<mirrorhairdisplay "fringe">>
 				<</replace>>
 			<</button>>
 		</span>
@@ -1620,24 +1548,15 @@
 		</span>
 	</div>
 	<div class="tab">
-		<span @class="_args[0] is 'filter' ? 'tab-selected' : ''">
-			<<button "Filters">>
-				<<replace "#hairContainer">>
-					<div class="containerHeader" class="no-numberify">
-						<<mirrorhairdisplayLinks "filter">>
-					</div>
-					<<mirrorhairdisplayFilter>>
-				<</replace>>
-			<</button>>
-		</span>
+		<<hairTraitsDropdown>>
 	</div>
 <</widget>>
 
 <<widget "mirrorhairdisplayElements">>
-	<div id="hairGridSides" class="no-numberify hairGrid">
-		<<for _label, _hairName range _args[0]>>
-			<<capture _hairCategory, _hairName>>
-				<div @id="'hairGrid-' + _hairCategory.replace('$','') + '-' + _hairName.replace(/ /g,'')" @class="'gridItem' + (_hairName is V[_hairCategory.replace('$','')] ? ' selectedHair' : '')" @onclick="`wikifier('mirrorhairdisplayClick', '${T.hairCategory.replace('$','')}', '${T.hairName.replace(/ /g,'_')}');`">
+	<div id="hairGrid" class="no-numberify hairGrid">
+		<<for _mirrorHairStyle range getHairMirrorPageContents().items>>
+			<<capture _mirrorHairStyle>>
+				<div @class="'gridItem' + (_mirrorHairStyle.variable is getWornHairStyle() ? ' selectedHair' : '')" @data-hair-style="_mirrorHairStyle.variable">
 					<<if $options.images is 1 and $showMannequins is 1>>
 						<<selectmodel "main">>
 						<<set _modeloptions.tanningEnabled to false>>
@@ -1658,37 +1577,140 @@
 						<<set _modeloptions.hair_sides_length to $hairlengthstage>>
 						<<set _modeloptions.hair_sides_position to $hairposition>>
 						<<set _modeloptions.hair_fringe_length to $fringelengthstage>>
-						<<if _hairCategory is "$hairtype">>
-							<<set _modeloptions.hair_sides_type to _hairName>>
+						<<if getHairMirrorView().category is "sides">>
+							<<set _modeloptions.hair_sides_type to _mirrorHairStyle.variable>>
 							<<set _modeloptions.hair_fringe_type to $fringetype>>
 						<<else>>
-							<<set _modeloptions.hair_fringe_type to _hairName>>
+							<<set _modeloptions.hair_fringe_type to _mirrorHairStyle.variable>>
 							<<set _modeloptions.hair_sides_type to $hairtype>>
+						<</if>>
+						<<if setup.hairAccessoryTypes[_modeloptions.hair_sides_type]>>
+							<<if $hairAccessoryColour is "custom">>
+								<<set _modeloptions.sides_accessory to { colour: "custom", colourCustom: V.hairAccessoryColourCustom, variable: _modeloptions.hair_sides_type }>>
+							<<else>>
+								<<set _modeloptions.sides_accessory to { colour: $hairAccessoryColour, variable: _modeloptions.hair_sides_type }>>
+							<</if>>
 						<</if>>
 						<<set _modeloptions.ears_position to $earsposition>>
 						<<rendermodel "hairstyleMannequin">>
 						<br>
 					<</if>>
-					<<print toTitleCase(_label)>>
+					<<print toTitleCase(_mirrorHairStyle.name)>>
 				</div>
 			<</capture>>
 		<</for>>
 	</div>
 <</widget>>
 
-<<widget "mirrorhairdisplayClick">>
-	<<if _args[0] and _args[1]>>
-		<<if Object.values(_hairOptions).includes(V[_args[0]])>>
-			<<set _id to "#hairGrid-" + _args[0] + "-" + V[_args[0]].replace(/ /g,"")>>
-			<<removeclass _id "selectedHair">>
-		<</if>>
-		<<set V[_args[0]] to _args[1].replace(/_/g," ")>>
-		<<set _id2 to "#hairGrid-" + _args[0] + "-" + _args[1].replace(/_/g,"")>>
-		<<set $ruffledisable to "f">>
-		<<addclass _id2 "selectedHair">>
-		<<updatesidebarimg>>
-		<<replace #hairDescription>><<hairDescription>><</replace>>
-		<<replace #hairgelLinks>><<hairgelLinks>><</replace>>
+<<widget "hairAccessoryPresetRow">>
+	<div class="custom-colour-presets no-numberify preset-colour-options hair-accessory">
+		<<hairAccessoryPresetRowInner>>
+	</div>
+<</widget>>
+
+<<widget "hairAccessoryPresetRowInner">>
+	<div id="hairAccessoryPresetRowContainer">
+		<div class="presets-dropdown">
+			<select id="hairAccessoryPresetSelect"></select>
+			<<run setTimeout(rebuildPresetOptions, 0)>>
+			<<set _delDisabled = V.customColors.presets[T.hairAccessoryPresetChoice] ? "" : "disabled">>
+			<div @class="'delete-preset div-link ' + _delDisabled">
+				<<if $options.images is 1>><img src="img/ui/delete.png"><<else>>Del<</if>>
+				<<link "">>
+					<<if T.hairAccessoryPresetChoice and $customColors.presets[T.hairAccessoryPresetChoice] and confirm('Delete preset "' + T.hairAccessoryPresetChoice + '"?')>>
+						<<run delete $customColors.presets[T.hairAccessoryPresetChoice]>>
+						<<set T.hairAccessoryPresetChoice to undefined>>
+						<<run rebuildPresetOptions()>>
+						<<run refreshHairAccessoryPresetRowState()>>
+					<</if>>
+				<</link>>
+			</div>
+		</div>
+		<div class="save-preset div-link">
+			<<if $options.images is 1>><img src="img/ui/save.png"><<else>>Save<</if>>
+			<<link "">>
+				<<set _newPreset to saveHairAccessoryColourPreset()>>
+				<<if _newPreset>>
+					<<set T.hairAccessoryPresetChoice to _newPreset>>
+					<<run rebuildPresetOptions()>>
+					<<run refreshHairAccessoryPresetRowState()>>
+				<</if>>
+			<</link>>
+		</div>
+		<div class="import-export-buttons">
+			<div class="colour-button div-link">
+				<div>
+					<img src="img/ui/import-preset-colour.png">
+					<span class="capitalize colour-name-span">import</span>
+					<<link "">>
+						<<run importHairAccessoryColourPreset()>>
+						<<run updateMoment()>>
+					<</link>>
+				</div>
+			</div>
+			<div class="colour-button div-link active">
+				<div class="bg-custom-export">
+					<img src="img/ui/export-preset-colour.png">
+					<span class="capitalize colour-name-span">export</span>
+					<<link "">>
+						<<run exportHairAccessoryColourPreset()>>
+					<</link>>
+				</div>
+			</div>
+		</div>
+		<div id="export-custom-colour-box"></div>
+	</div>
+<</widget>>
+
+<<widget "hairAccessoryColourPicker">>
+	<<if hasHairAccessory() and getHairMirrorView().category is "sides">>
+		<<set _highContrast = $shopDefaults.highContrastEnabled ? "colour-name-span-highcontrast" : "colour-name-span">>
+		<br>
+		<span class="gold bold">Hair Accessory Colour:</span>
+		<div class="colour-options-div hair-accessory">
+			<<for _colour range setup.hairAccessoryTypes[$hairtype].colours>>
+				<<capture _colour>>
+					<div @id="'hairAccessoryColour-' + _colour.replace(/ /g, '')" @class="'colour-button div-link ' + (_colour is V.hairAccessoryColour ? 'active' : '')">
+						<div @class="'bg-' + _colour.replace(/ /g, '-')">
+							<<if _colour is "custom">>
+								<<if $options.images is 1>>
+									<img src="img/ui/custom.png">
+								<</if>>
+							<</if>>
+							<span @class="'capitalize ' + _highContrast">
+								<<if _colour is "custom">>
+									custom
+								<<else>>
+									<<print setup.colourName(_colour)>>
+								<</if>>
+							</span>
+							<<link "">>
+								<<if setHairAccessoryColour(_colour)>>
+									<<if _colour is "custom">>
+										<<removeclass ".custom-colour.hair-accessory" "hidden">>
+										<<run setHairAccessoryColourPickerToCurrentCustomColour()>>
+									<<else>>
+										<<addclass ".custom-colour.hair-accessory" "hidden">>
+									<</if>>
+									<<run $('.colour-options-div.hair-accessory > .colour-button').removeClass('active').find('.bg-' + _colour.replace(/ /g, '-')).parent().addClass('active')>>
+									<<updatesidebarimg>>
+									<<run refreshHairGridAccessoryColour()>>
+								<</if>>
+							<</link>>
+						</div>
+					</div>
+				<</capture>>
+			<</for>>
+		</div>
+		<<set _hidden = V.hairAccessoryColour is "custom" ? "" : "hidden">>
+		<div @class="'pt-1-em pc-c fw-wrap custom-colour hair-accessory ' + _hidden">
+			<div class="custom-colour-sliders hair-accessory">
+				<<hairAccessoryCustomColourPicker>>
+			</div>
+			<<hairAccessoryPresetRow>>
+		</div>
+		<<run linkifyDivs('#hairAccessoryColourPicker')>>
+		<<run attachHairAccessoryPresetHooks()>>
 	<</if>>
 <</widget>>
 
@@ -1704,7 +1726,7 @@
 <<widget "mirrorHairSaveOptions">>
 		<<if !$savedHairStyles>>
 			<<set $savedHairStyles to {
-				Default: { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition }
+				Default: { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? V.hairAccessoryColourCustom : undefined) }
 			}>>
 		<</if>>
 		<div class="no-numberify saveHair">
@@ -1727,91 +1749,6 @@
 		</div>
 <</widget>>
 
-
-<<widget "mirrorhairdisplayFilter">>
-	<div id="hairContainerTraits" class="no-numberify">
-		<<mirrorHairTraitList>>
-	</div>
-	<div id="hairContainerFilter">
-		<<mirrorhairTraits>>
-	</div>
-<</widget>>
-
-<<widget "mirrorHairTraitList">>
-	<<set _shopLocation to "mirrorhair">>
-	<div class="hairGridTraits">
-		<div class="traitCategory">
-			<<set _textureTraits to ["curly", "sleek", "wavy", "textured"]>>
-			<span class="gold" style="padding-left:5px">Texture:</span>
-				<<for _trait range _textureTraits.sort()>>
-					<<silently>><< _trait>><</silently>>
-					<<set _traitObj to setup.shopDetails[_trait]>>
-					<div class="filters-trait-row">
-						<label>
-							<<set _checked = $shopClothingFilter.traits.includes(_trait) ? 'checked="checked"' : ''>>
-							<<clothingtrait _trait 'display_normal'>>
-							<<print '<input type="checkbox" @id="_trait" @value="_trait" ' + _checked + ' onclick="window.shopClothingFilterToggleTrait(this.value)">'>>
-							<<if !_traitObj.desc>>
-								<<print _traitObj.name>>
-							<<else>>
-								<mouse class = "tooltip-small">
-									<<print _traitObj.name>>
-									<span class="black"><<print _traitObj.desc>></span>
-								</mouse>
-							<</if>>
-						</label>
-					</div>
-				<</for>>
-		</div>
-		<div class="traitCategory">
-			<span class="gold" style="padding-left:5px">Style:</span>
-			<<set _styleTraits to ["braids", "buns", "pigtails", "ponytail"]>>
-				<<for _trait range _styleTraits.sort()>>
-					<<silently>><< _trait>><</silently>>
-					<<set _traitObj to setup.shopDetails[_trait]>>
-					<div class="filters-trait-row">
-						<label>
-							<<set _checked = $shopClothingFilter.traits.includes(_trait) ? 'checked="checked"' : ''>>
-							<<clothingtrait _trait 'display_normal'>>
-							<<print '<input type="checkbox" @id="_trait" @value="_trait" ' + _checked + ' onclick="window.shopClothingFilterToggleTrait(this.value)">'>>
-							<<if !_traitObj.desc>>
-								<<print _traitObj.name>>
-							<<else>>
-								<mouse class = "tooltip-small">
-									<<print _traitObj.name>>
-									<span class="black"><<print _traitObj.desc>></span>
-								</mouse>
-							<</if>>
-						</label>
-					</div>
-				<</for>>
-		</div>
-		<div class="traitCategory">
-			<span class="gold" style="padding-left:5px">Other</span>
-			<<set _otherTraits to ["loose","short"]>>
-				<<for _trait range _otherTraits.sort()>>
-					<<silently>><< _trait>><</silently>>
-					<<set _traitObj to setup.shopDetails[_trait]>>
-					<div class="filters-trait-row">
-						<label>
-							<<set _checked = $shopClothingFilter.traits.includes(_trait) ? 'checked="checked"' : ''>>
-							<<clothingtrait _trait 'display_normal'>>
-							<<print '<input type="checkbox" @id="_trait" @value="_trait" ' + _checked + ' onclick="window.shopClothingFilterToggleTrait(this.value)">'>>
-							<<if !_traitObj.desc>>
-								<<print _traitObj.name>>
-							<<else>>
-								<mouse class = "tooltip-small">
-									<<print _traitObj.name>>
-									<span class="black"><<print _traitObj.desc>></span>
-								</mouse>
-							<</if>>
-						</label>
-					</div>
-				<</for>>
-		</div>
-	</div>
-<</widget>>
-
 <<widget "mirrorHairSave">>
 	<div class="hairContainerSave">
 	<<if _savedHairStylesKeys.length gt 0>>
@@ -1820,13 +1757,27 @@
 			<<set $hairtype to $savedHairStyles[_selectedSavedHairStyle].hairtype>>
 			<<set $fringetype to $savedHairStyles[_selectedSavedHairStyle].fringetype>>
 			<<set $hairposition to $savedHairStyles[_selectedSavedHairStyle].hairposition>>
-			<<set $ruffledisable to "f">>
-			<<updatesidebarimg>>
+			<<set _savedAccessoryColour to $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColour>>
+			<<if typeof _savedAccessoryColour is "string">>
+				<<if setHairAccessoryColour(_savedAccessoryColour)>>
+					<<if _savedAccessoryColour is "custom">>
+						<<set _savedAccessoryCustom to $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColourCustom>>
+						<<if typeof _savedAccessoryCustom is "string">>
+							<<set V.hairAccessoryColourCustom to _savedAccessoryCustom>>
+						<</if>>
+					<</if>>
+				<</if>>
+			<</if>>
+			<<set $isHairRuffleProof to false>>
+			<<hairMirrorRefresh>>
+			<<run applyWornHairstyleAccessoryRefresh()>>
 		<</button>>
 		<<button '<span class="fa-icon fa-overwrite"></span> Overwrite'>>
 			<<set $savedHairStyles[_selectedSavedHairStyle].hairtype to $hairtype>>
 			<<set $savedHairStyles[_selectedSavedHairStyle].fringetype to $fringetype>>
 			<<set $savedHairStyles[_selectedSavedHairStyle].hairposition to $hairposition>>
+			<<set $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColour to $hairAccessoryColour>>
+			<<set $savedHairStyles[_selectedSavedHairStyle].hairAccessoryColourCustom to ($hairAccessoryColour is "custom" ? V.hairAccessoryColourCustom : undefined)>>
 			<<updatesidebarimg>>
 		<</button>>
 		<<button '<span class="fa-icon fa-delete"></span> Delete'>>
@@ -1847,7 +1798,7 @@
 			<<else>>
 				<<replace "#textbox-error">><</replace>>
 				<<set _hairStyleName to _hairStyleName.replace(/[^a-zA-Z\u4e00-\u9fa50-9_-]+/g,"").substring(0,30)>>
-				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition }>>
+				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? V.hairAccessoryColourCustom : undefined) }>>
 				<<replace #hairContainerHairstyle>><<mirrorHairSaveOptions>><</replace>>
 			<</if>>
 		<</button>>
@@ -1860,7 +1811,7 @@
 			<<else>>
 				<<replace "#textbox-error">><</replace>>
 				<<set _hairStyleName to _hairStyleName.replace(/[^a-zA-Z\u4e00-\u9fa50-9_-]+/g,"").substring(0,30)>>
-				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition }>>
+				<<set $savedHairStyles[_hairStyleName] to { hairtype:$hairtype, fringetype:$fringetype, hairposition:$hairposition, hairAccessoryColour:$hairAccessoryColour, hairAccessoryColourCustom:($hairAccessoryColour is "custom" ? V.hairAccessoryColourCustom : undefined) }>>
 				<<replace #hairContainerHairstyle>><<mirrorHairSaveOptions>><</replace>>
 			<</if>>
 		<</button>>
@@ -1926,7 +1877,7 @@
 									<<wearProp _itemType>>
 								<</if>>
 								<<updatesidebarimg>>
-								<<mirrorDisplay>>
+								<<mirrorDisplay _args[1] _args[2]>>
 							<</replace>>
 						<</button>>
 					<</capture>>
@@ -1937,7 +1888,7 @@
 <</widget>>
 
 <<widget "mirrorMakeup">>
-	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
 	<br><br>
 	<div class="settingsGrid">
 		<div class="settingsHeader">Makeup</div>
@@ -2052,16 +2003,16 @@
 			<</if>>
 		</div>
 		<div class="settingsToggleItem">
-			<<mirrorMakeupPart "lipstick">>
+			<<mirrorMakeupPart "lipstick" _args[0] _args[1]>>
 		</div>
 		<div class="settingsToggleItem">
-			<<mirrorMakeupPart "eyeshadow">>
+			<<mirrorMakeupPart "eyeshadow" _args[0] _args[1]>>
 		</div>
 		<div class="settingsToggleItem">
-			<<mirrorMakeupPart "mascara">>
+			<<mirrorMakeupPart "mascara" _args[0] _args[1]>>
 		</div>
 		<div class="settingsToggleItem">
-			<<mirrorMakeupPart "blusher">>
+			<<mirrorMakeupPart "blusher" _args[0] _args[1]>>
 		</div>
 		<div class="settingsToggleItemWide">
 			<span class="gold bold">New Makeup Preset</span>
@@ -2082,7 +2033,7 @@
 				}>>
 			<</link>>
 		</div>
-		<<if !$simpleMirror>>
+		<<if _args[1] isnot "public">>
 			<div class="settingsToggleItemWide">
 				<<cosmeticsicon "contacts">>
 				<<if $makeup.owned.eyelenses.length == 0 and $makeup.owned.custom_eyelenses.length == 0>>
@@ -2095,20 +2046,21 @@
 								<<set $makeup.eyelenses = { left: 0, right: 0 }>>
 									<<replace #mirror>>
 										<<updatesidebarimg>>
-										<<mirrorDisplay>>
+										<<mirrorDisplay _args[0] _args[1]>>
 									<</replace>>
 								<</link>>
 						</span>
 						<br>
+						<<set _lensName to colour => setup.colours.eyes_map[colour]?.name ?? colour>>
 						You are wearing
 						<<if $makeup.eyelenses.left is $makeup.eyelenses.right>>
-							<<= $makeup.eyelenses.left>> contacts.
+							<<= _lensName($makeup.eyelenses.left)>> contacts.
 						<<elseif $makeup.eyelenses.left != 0 and $makeup.eyelenses.right != 0>>
-							<<= $makeup.eyelenses.left>> contacts in your left eye and <<= $makeup.eyelenses.right>> contacts in your right eye.
+							<<= _lensName($makeup.eyelenses.left)>> contacts in your left eye and <<= _lensName($makeup.eyelenses.right)>> contacts in your right eye.
 						<<else>>
 							<<set _lens to $makeup.eyelenses.left != 0 ? $makeup.eyelenses.left : $makeup.eyelenses.right>>
 							<<set _eye to $makeup.eyelenses.left != 0 ? "left" : "right">>
-							<<= _lens>> contacts in your <<= _eye>> eye. Your <<= _eye is "left" ? "right" : "left">> eye is your natural <<= _eye is "left" ? $rightEyeColour : $leftEyeColour>> colour.
+							<<= _lensName(_lens)>> contacts in your <<= _eye>> eye. Your <<= _eye is "left" ? "right" : "left">> eye is your natural <<= _eye is "left" ? $rightEyeColour : $leftEyeColour>> colour.
 						<</if>>
 					<<else>>
 						<br>
@@ -2142,7 +2094,7 @@
 										<</if>>
 										<<replace #mirror>>
 											<<updatesidebarimg>>
-											<<mirrorDisplay>>
+											<<mirrorDisplay _args[0] _args[1]>>
 										<</replace>>
 									<</button>>
 								<</capture>>
@@ -2172,7 +2124,7 @@
 										<</if>>
 										<<replace #mirror>>
 											<<updatesidebarimg>>
-											<<mirrorDisplay>>
+											<<mirrorDisplay _args[0] _args[1]>>
 										<</replace>>
 									<</button>>
 								<</capture>>
@@ -2213,12 +2165,8 @@
 		<<for _makeupName range _makeupNames>>
 			<<set _preset to _presetChosen[_makeupName]>>
 			<<if _makeupName is "eyelenses">>
-				<<if _preset.left is 0 and _preset.right is 0>>
-					<<set $makeup.eyelenses to { left:0, right:0 }>>
-				<<elseif $makeup.owned.eyelenses.includes(_preset.left) and $makeup.owned.eyelenses.includes(_preset.right)>>
-					<<set $makeup.eyelenses to _preset>>
-				<<elseif $makeup.owned.custom_eyelenses.includes(_preset.left) and $makeup.owned.custom_eyelenses.includes(_preset.right)>>
-					<<set $makeup.eyelenses to _preset>>
+				<<if [_preset.left, _preset.right].every(lens => [$makeup.owned.eyelenses, $makeup.owned.custom_eyelenses, 0, "None"].flat().includes(lens))>>
+					<<set $makeup.eyelenses to { left: _preset.left is "None" ? 0 : _preset.left, right: _preset.right is "None" ? 0 : _preset.right }>>
 				<</if>>
 			<<elseif _preset is 0 and _makeupName is "hairdye">>
 				/*Do Nothing*/
@@ -2247,10 +2195,11 @@
 			None
 		<<else>>
 			<<if _args[0] is "eyelenses">>
+				<<set _lensName to colour => setup.colours.eyes_map[colour]?.name ?? colour>>
 				<<if _args[1].left == 0 && _args[1].right == 0>>
 					None
 				<<elseif _args[1].left == _args[1].right>>
-					<span class="green"><<print _args[1].left.toUpperFirst()>> (Owned)</span>
+					<span class="green"><<print _lensName(_args[1].left).toUpperFirst()>> (Owned)</span>
 				<<else>>
 					<<if _args[1].left == 0>>
 						<<set _args[1].left to "None">>
@@ -2258,7 +2207,7 @@
 					<<if _args[1].right == 0>>
 						<<set _args[1].right to "None">>
 					<</if>>
-					<span class="green"><<print _args[1].left.toUpperFirst() + " (Left), " + _args[1].right.toUpperFirst()+" (Right)">></span>
+					<span class="green"><<print _lensName(_args[1].left).toUpperFirst() + " (Left), " + _lensName(_args[1].right).toUpperFirst() + " (Right)">></span>
 				<</if>>
 			<<else>>
 				<<for $_i to 0; $_i lt $makeup.owned[_args[0]].length; $_i++>>
@@ -2288,7 +2237,7 @@
 <</widget>>
 
 <<widget "mirrorTransformation">>
-	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<<mirroricon>><<link "Back">><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
 	<<set _angel to $transformationParts.angel>>
 	<<set _fallen to $transformationParts.fallenAngel>>
 	<<set _demon to $transformationParts.demon>>
@@ -2321,6 +2270,7 @@
 								<<option "Default" "default">>
 								<<option "Celestial" "celestial">>
 								<<option "Traditional" "traditional">>
+								<<option "Gold" "gold">>
 							<</listbox>>
 						</div>
 					<</if>>
@@ -2332,6 +2282,9 @@
 								<<option "Default" "default">>
 								<<option "Cherub" "cherub">>
 								<<option "Classic" "classic">>
+								<<option "Celestial Archangel" "celestial-archangel">>
+								<<option "Celestial Cherub" "celestial-cherub">>
+								<<option "Celestial Seraph" "celestial-seraph">>
 							<</listbox>>
 						</div>
 					<</if>>
@@ -2347,6 +2300,7 @@
 									<<option "Dark Celestial" "celestial-black">>
 									<<option "Blue Celestial" "celestial-fallenplus">>
 									<<option "Traditional" "traditional">>
+									<<option "Gold" "gold">>
 								<</listbox>>
 							<<else>>
 								<<listbox "_fallen.halo" autoselect>>
@@ -2355,6 +2309,7 @@
 									<<option "Celestial" "celestial">>
 									<<option "Dark Celestial" "celestial-black">>
 									<<option "Traditional" "traditional">>
+									<<option "Gold" "gold">>
 								<</listbox>>
 							<</if>>
 						</div>
@@ -2373,6 +2328,12 @@
 									<<option "Feathered" "fallenplus">>
 									<<option "Classic Feathered" "classic-fallenplus">>
 									<<option "Classic" "classic">>
+									<<option "Celestial Archangel" "celestial-archangel">>
+									<<option "Celestial Cherub" "celestial-cherub">>
+									<<option "Celestial Seraph" "celestial-seraph">>
+									<<option "Feathered Celestial Archangel" "celestial-archangel-fallenplus">>
+									<<option "Feathered Celestial Cherub" "celestial-cherub-fallenplus">>
+									<<option "Feathered Celestial Seraph" "celestial-seraph-fallenplus">>
 								<</listbox>>
 							<<else>>
 								<<listbox "_fallen.wings" autoselect>>
@@ -2382,6 +2343,9 @@
 									<<option "Cherub" "cherub">>
 									<<option "Dark Cherub" "cherub-black">>
 									<<option "Classic" "classic">>
+									<<option "Celestial Archangel" "celestial-archangel">>
+									<<option "Celestial Cherub" "celestial-cherub">>
+									<<option "Celestial Seraph" "celestial-seraph">>
 								<</listbox>>
 							<</if>>
 						</div>
@@ -2394,7 +2358,8 @@
 								<<option "Hide" "hidden">>
 								<<option "Default" "default">>
 								<<option "Classic" "classic">>
-								<<option "Succubus" "succubus">>
+								<<option "Succubus" "succubus">>~
+								<<option "Archdemon" "archdemon">>
 							<</listbox>>
 							<<gencolourselector "_demon.horns_colour">>
 						</div>
@@ -2407,6 +2372,7 @@
 								<<option "Default" "default">>
 								<<option "Imp" "imp">>
 								<<option "Succubus" "succubus">>
+								<<option "Archdemon" "archdemon">>
 							<</listbox>>
 							<<gencolourselector "_demon.wings_colour">>
 						</div>
@@ -2420,6 +2386,7 @@
 								<<option "Imp" "imp">>
 								<<option "Classic" "classic">>
 								<<option "Succubus" "succubus">>
+								<<option "Archdemon" "archdemon">>
 							<</listbox>>
 							<<gencolourselector "_demon.tail_colour">>
 						</div>
@@ -2870,4 +2837,390 @@
 			Wikifier.wikifyEval('<<updatesidebarimg true>>');
 		});
 	<</script>>
+<</widget>>
+
+<<widget "hairTraitsDropdown">>
+	<details class="clothingFilterDropdown hairTraitsDropdown no-numberify">
+		<summary>
+			Filters
+			<mouse class="tooltip-small linkBlue" onclick="event.preventDefault()">(?)<span>When filtering in the same group, you'll see hair that matches any of those picks. When filtering across groups, you'll only see hair that matches all of them.</span></mouse>
+		</summary>
+		<div class="clothingFilterMenu">
+			<<for _traitGroup range hairTraitGroups>>
+				<div class="hairTraitGroupHeading">_traitGroup.heading</div>
+				<<for _trait range _traitGroup.traits>>
+					<<set _hairTraitTooltip to '<span class="black">' + setup.hairDetails[_trait].desc + '</span>'>>
+					<label>
+						<<print '<input type="checkbox" class="hairTraitOption" value="' + _trait + '"' + (getHairMirrorView().traitFilters.includes(_trait) ? ' checked' : '') + '>'>>
+						<span class="noDivider" @tooltip-title="_trait.toUpperFirst()" @tooltip="_hairTraitTooltip" tooltip-settings="{delay: 0}"><span class="tooltip-anchor"><<print _trait.toUpperFirst()>></span></span>
+					</label>
+				<</for>>
+			<</for>>
+		</div>
+	</details>
+<</widget>>
+
+<<widget "hairMannequinToggle">>
+	<<link `($showMannequins ? "Hide" : "Show") + " Mannequins"`>>
+		<<set $showMannequins to 1 - ($showMannequins or 0)>>
+		<<replace "#hairMannequinToggle">><<hairMannequinToggle>><</replace>>
+		<<hairGridRefresh>>
+	<</link>>
+<</widget>>
+
+<<widget "mirrorDance">>
+	<<mirroricon>><<link "Back">><<unset $dance.editing>><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<br><br>
+
+	<<danceUpdateTF>>
+	<<if $dance.editing isnot undefined>>
+		/* Swap / Select */
+		<div class="settingsGrid">
+			<div class="settingsHeader">
+				<<if $dance.editing gte 0>>
+					Replace dance in slot <<= $dance.editing + 1 >>
+				<<else>>
+					Add a dance
+				<</if>>
+			</div>
+			<div class="settingsToggleItemWide">
+				<<link "Cancel">><<unset $dance.editing>><<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>><</link>>
+				<<if $dance.editing gte 0 and $dance.selected.length gte 2>>
+					|
+					<<link "Remove this dance">><<run $dance.selected.splice($dance.editing, 1)>><<unset $dance.editing>><<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>><</link>>
+				<</if>>
+			</div>
+		</div>
+		<hr>
+
+		<div class="settingsGrid">
+			<div class="settingsHeader">Available Dances</div>
+			<div class="settingsToggleItemWide">
+				<<for _key, _data range setup.dance.normal>>
+					<<set _isKnown to $dance.known.includes(_key)>>
+					<<set _isSelected to $dance.selected.includes(_key)>>
+					<<set _isCurrent to ($dance.editing gte 0 and $dance.selected[$dance.editing] is _key)>>
+
+					<<if !_isKnown>>
+						/* Unknown */
+						<span class="small-description">Unknown:</span>
+						<<danceHint _key>>
+					<<elseif _isSelected and !_isCurrent>>
+						/* Already selected AND not being replaced */
+						<<danceIcon _key>><<print '<span class="' + _data.span + '">' + _data.name + '</span>'>>:
+						<<danceDescription _key _data.span>>
+					<<else>>
+						/* Known + (unselected OR the one currently being replaced) -> selectable */
+						<<danceIcon _key>>
+						<<capture _key>>
+							<span class="no-numberify">
+								<<link "Select">>
+									<<if $dance.editing gte 0>>
+										<<set $dance.selected[$dance.editing] to _key>>
+									<<else>>
+										<<run $dance.selected.push(_key)>>
+									<</if>>
+									<<unset $dance.editing>>
+									<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+								<</link>>
+							</span>
+						<</capture>>
+						<<print '<span class="' + _data.span + '">' + _data.name + '</span>'>>:
+						<<danceDescription _key _data.span>>
+					<</if>>
+					<br><br>
+				<</for>>
+
+				/* Active transformation dances (always available, shown for reference) */
+				<<if $dance.transformation.length gt 0>>
+					<span class="gold bold">Special dances:</span>
+					<br><br>
+					<<for _key range $dance.transformation>>
+						<<set _data to setup.dance.special[_key]>>
+						<<tficon _data.tf>><<print '<span class="' + (_data.span || "") + '">' + _data.name + '</span>'>>:
+						<<danceDescription _key>>
+						<br><br>
+					<</for>>
+				<</if>>
+			</div>
+		</div>
+	<<else>>
+		/* Normal dances */
+		<div class="settingsGrid">
+			<div class="settingsHeader">Selected Dances</div>
+			<div class="settingsToggleItemWide">
+				You may select up to four dances.
+				<br><br>
+				<<for _i to 0; _i lt $dance.selected.length; _i++>>
+					<<set _key to $dance.selected[_i]>>
+					<<set _data to setup.dance.normal[_key]>>
+					<span class="gold bold">Slot <<= _i + 1 >>:</span>
+					<<print '<span class="' + _data.span + '">' + _data.name + '</span>'>>
+					<<capture _i>>
+						<<link "Change">>
+							<<set $dance.editing to _i>>
+							<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+						<</link>>
+					<</capture>>
+					<br>
+				<</for>>
+
+				<<if $dance.selected.length lt 4>>
+					<br>
+					<<link "Add a dance">>
+						<<set $dance.editing to -1>> /* special value = append */
+						<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+					<</link>>
+				<</if>>
+			</div>
+		</div>
+		<hr>
+
+		/* Transformation dances */
+		<<if $dance.transformation.length gt 0>>
+			<div class="settingsGrid">
+				<div class="settingsHeader">Transformation Dances</div>
+				<div class="settingsToggleItemWide">
+					These dances are always available.
+					<br><br>
+					<<for _i to 0; _i lt $dance.transformation.length; _i++>>
+						<<set _key to $dance.transformation[_i]>>
+						<<set _data to setup.dance.special[_key]>>
+						<span class="gold bold">Slot <<= $dance.selected.length + _i + 1 >>:</span>
+						<<print '<span class="' + (_data.span || "") + '">' + _data.name + '</span>'>>
+						<br>
+					<</for>>
+
+					<<if $dance.transformation.length is 2>>
+						<br>
+						<span class="no-numberify">
+							<<link "Invert order">>
+								<<set $dance.transformation to [$dance.transformation[1], $dance.transformation[0]]>>
+								<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+							<</link>>
+						</span>
+					<</if>>
+				</div>
+			</div>
+			<hr>
+		<</if>>
+
+		/* Presets */
+		<div class="settingsGrid">
+			<div class="settingsHeader">Dance Presets</div>
+			<<for _p to 0; _p lt 4; _p++>>
+				<div class="settingsToggleItem">
+					<span class="gold bold">Preset <<= _p + 1 >>:</span>
+					<br>
+					<<if !$dance.presets[_p] or $dance.presets[_p].length is 0>>
+						<em>Empty</em>
+					<<else>>
+						<<for _k range $dance.presets[_p]>>
+							<<= setup.dance.normal[_k].name >><<= _k isnot $dance.presets[_p].last() ? ", " : "">>
+						<</for>>
+					<</if>>
+					<br>
+					<<capture _p>>
+						<span class="no-numberify">
+							<<link "Save current">>
+								<<set $dance.presets[_p] to clone($dance.selected)>>
+								<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+							<</link>>
+						</span>
+						|
+						<<if $dance.presets[_p] and $dance.presets[_p].length gt 0>>
+							<span class="no-numberify">
+								<<link "Load">>
+									<<set $dance.selected to clone($dance.presets[_p])>>
+									<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+								<</link>>
+							</span>
+							|
+							<span class="no-numberify">
+								<<link "Clear">>
+									<<set $dance.presets[_p] to []>>
+									<<replace #mirror>><<mirrorDance _args[0] _args[1]>><</replace>>
+								<</link>>
+							</span>
+						<</if>>
+					<</capture>>
+				</div>
+			<</for>>
+		</div>
+	<</if>>
+<</widget>>
+
+
+<<widget "danceHint">>
+	<<if _args[0] and setup.dance.normal[_args[0]] and setup.dance.normal[_args[0]].hint>>
+		<span class="small-description"><i><<= setup.dance.normal[_args[0]].hint >></i></span>
+	<</if>>
+<</widget>>
+
+
+<<widget "danceDescription">>
+	<<if _args[1] is "" or _args[1]>>
+		<<danceType _args[1]>>
+		<br>
+	<</if>>
+
+	<<if _args[0]>>
+		<<set _key to _args[0]>>
+		<<if setup.dance.normal[_key]>>
+			/* Normal dance */
+			<<= setup.dance.normal[_key].details>>
+		<<elseif setup.dance.special[_key]>>
+			/* Special / transformation dance */
+			<<set _data to setup.dance.special[_key]>>
+			<span class="grey"><<= _data.desc>></span>
+			<br>
+			<<= _data.details >>
+		<</if>>
+	<</if>>
+<</widget>>
+
+
+<<widget "danceType">>
+	<<if _args[0] is "" or _args[0]>>
+		<<switch _args[0]>>
+			<<case "">>
+				<span class="grey">A reliable dance.</span>
+			<<case "sub">>
+				<span class="grey">A finishing dance.</span>
+			<<case "brat">>
+				<span class="grey">A situational dance.</span>
+			<<case "meek">>
+				<span class="grey">An opening dance.</span>
+		<</switch>>
+	<</if>>
+<</widget>>
+
+<<widget "mirrorLocket">>
+	<<mirroricon>><<link "Back">><<neckon>><<unset _prop>><<updatesidebarimg>><<replace #mirror>><<mirrorMenu _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><<unset $mirrorMenu>><</link>>
+	<br><br>
+	<<neckstrip>><<set _colour to $carried.neck.colour>>
+	<<wearProp "love locket" _colour>>
+	<<updatesidebarimg>>
+	You open the locket around your neck.
+	<br><br>
+	<<switch $carried.neck.photo>>
+		<<case "Robin">>
+			<<set _locket_text to "A photo of Robin smiles back.">>
+		<<case "Whitney">>
+			<<set _locket_text to "A photo of Whitney grins back.">>
+		<<case "Kylar">>
+			<<set _locket_text to "A photo of Kylar gazes back.">>
+		<<case "Eden">>
+			<<set _locket_text to "Eden's stern expression greets you.">>
+		<<case "Avery">>
+			<<set _locket_text to "In the photo, Avery looks to the side, head tilted up.">>
+		<<case "Alex">>
+			<<set _locket_text to "A photo of Alex on a steed greets you.">>
+		<<case "Sydney">>
+			<<set _locket_text to "A photo of Sydney deep in prayer greets you.">>
+		<<case "Black Wolf">>
+			<<set _locket_text to "There's a photo inside of the Black Wolf, sleeping peacefully.">>
+		<<case "Great Hawk">>
+			<<set _locket_text to "There's a photo inside of the Great Hawk, looking statuesque.">>
+		<<case "Gwylan">>
+			<<if $gwylan?.timer?.nobody gte Time.date.timeStamp>>
+				<<set _locket_text to "The picture within is distorted and unrecognisable.">>
+			<<elseif $hypnosis_traits.devotion gte 4>>
+				<<set _locket_text to "Gwylan's seductive smile greets you. The picture almost seems to be shining.">>
+			<<else>>
+				<<set _locket_text to "Gwylan's cheery smile greets you, although the rest of <<nnpc_his 'Gwylan'>> face is blurry.">>
+			<</if>>
+		<<default>>
+			<<set _locket_text to "It's empty, but there's space for a single photograph.">><<set _noLocketPhoto to true>>
+	<</switch>>
+
+	<<if $options.images>>
+		<div class="img-txt">
+			<<if $carried.neck.photo>>
+				<div id="locket">
+					<span>
+						<img class="icon infront" @src="'img/ui/locket-'+$carried.neck.colour.replace(' ', '-')+'-photo.png'" style="height:128px; width:128px">
+						<img class="icon" @src="'img/ui/locket/'+$carried.neck.photo?.replace(' ', '-').toLowerCase()+'.png'" onerror="this.onerror=null; this.src='img/ui/locket-empty.png';" style="height:128px; width:128px">
+					</span>
+				</div>
+			<<else>>
+				<div id="locket">
+					<span>
+						<img class="icon" @src="'img/ui/locket-'+$carried.neck.colour.replace(' ', '-')+'.png'" style="height:128px; width:128px">
+					</span>
+				</div>
+			<</if>>
+			<div id="locket-txt">
+				<<if !_noLocketPhoto and C.npc["Ivory Wraith"].love gte 10 and (["haunt", "despair"].includes($ivoryWraith.state) or C.npc["Ivory Wraith"].lust gt 10) and $hallucinations gte 1 and ((random(1, 100) is 1) or ($controlled is 0 and random(1, 100) lte 5))>>
+					<<fadeText "<span class='wraith'>A pale figure's <<wraithEyes>> gaze pierces you.</span>" "<<print _locket_text>>">>
+				<<else>>
+					<<print _locket_text>>
+				<</if>>
+				<br><br>
+			</div>
+		</div>
+	<<else>>
+		<<if !_noLocketPhoto and C.npc["Ivory Wraith"].love gte 10 and (["haunt", "despair"].includes($ivoryWraith.state) or C.npc["Ivory Wraith"].lust gt 10) and $hallucinations gte 1 and ((random(1, 100) is 1) or ($controlled is 0 and random(1, 100) lte 5))>>
+			<<fadeText "<span class='wraith'>A pale figure's <<wraithEyes>> gaze pierces you.</span>" "<<print _locket_text>>">>
+		<<else>>
+			<<print _locket_text>>
+		<</if>>
+		<br><br>
+	<</if>>
+
+	<<for _npc range setup.NPCNameList>>
+		<<capture _npc>>
+			<<if $carried.neck.photo != _npc and (isLoveInterest(_npc))>>
+				<span @class="'clothes-'+$carried.neck.colour.replace(' ', '-')"><<icon "locket.png">></span>
+				<<if $carried.neck.photo>>
+					<<link `"Replace the photo with one of " + (["Black Wolf", "Great Hawk"].includes(_npc) ? "the " : "") + _npc`>><<set $carried.neck.photo to _npc>><<replace #mirror>><<mirrorLocketPhotoChanged _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
+					<br>
+				<<else>>
+					<<link `"Add a photo of " + (["Black Wolf", "Great Hawk"].includes(_npc) ? "the " : "") + _npc`>><<set $carried.neck.photo to _npc>><<replace #mirror>><<mirrorLocketPhotoChanged _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
+					<br>
+				<</if>>
+			<</if>>
+		<</capture>>
+	<</for>>
+	<<if $carried.neck.photo>>
+		<span @class="'clothes-'+$carried.neck.colour.replace(' ', '-')"><<icon "locket.png">></span><<link "Remove the photo">><<set _removedPhoto to $carried.neck.photo>><<unset $carried.neck.photo>><<replace #mirror>><<mirrorLocketPhotoChanged _args[0] _args[1] _removedPhoto>><</replace>><<numberify "#passages > .passage">><</link>>
+		<br>
+	<</if>>
+	<br>
+<</widget>>
+
+<<widget "mirrorLocketPhotoChanged">>
+	<<switch $carried.neck.photo>>
+		<<case "Robin">>
+			You insert a small photograph of Robin, smiling happily.
+		<<case "Whitney">>
+			You insert a small photograph of Whitney, grinning deviously.
+		<<case "Kylar">>
+			You insert a small photograph of Kylar, gazing obsessively.
+		<<case "Eden">>
+			You insert a small photograph of Eden, frowning sternly.
+		<<case "Avery">>
+			You insert a small photograph of Avery, looking unconcerned.
+		<<case "Alex">>
+			You insert a small photograph of Alex, on horseback.
+		<<case "Sydney">>
+			You insert a small photograph of Sydney, hands clasped in prayer.
+		<<case "Black Wolf">>
+			You insert a small photograph of the Black Wolf, slumbering peacefully.
+		<<case "Great Hawk">>
+			You insert a small photograph of the Great Hawk, striking a statuesque pose.
+		<<case "Gwylan">>
+			<<if $gwylan?.timer?.nobody gte Time.date.timeStamp>>
+				You insert a small photograph of nobody.
+			<<elseif $hypnosis_traits.devotion gte 4>>
+				You insert a small photograph of Gwylan, smiling seductively with a belted collar in <<nnpc_his "Gwylan">> hand.
+			<<else>>
+				You insert a small photograph of Gwylan, smiling and waving cheerfully.
+			<</if>>
+		<<default>>
+			You remove the small photograph of <<if ["Black Wolf", "Great Hawk"].includes(_args[2])>>the <</if>><<= _args[2]>>, leaving the locket empty once more.
+	<</switch>>
+	<br><br>
+
+	<<link "Next">><<endevent>><<neckon>><<replace #mirror>><<mirrorDisplay _args[0] _args[1]>><</replace>><<numberify "#passages > .passage">><</link>>
 <</widget>>

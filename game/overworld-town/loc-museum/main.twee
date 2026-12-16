@@ -67,6 +67,7 @@
 	<<museumAntiqueStatus "antiqueshovelhandle" "talk">>
 	<<museumAntiqueStatus "antiquerustypickaxe" "talk">>
 	<<museumAntiqueStatus "antiquepurplediamond" "talk">>
+	<<museumAntiqueStatus "antiqueserpentsknife" "talk">>
 <</widget>>
 
 <<widget "museumtalk">>
@@ -85,12 +86,12 @@
 			<</if>>
 		<</capture>>
 	<</for>>
-	<<if !$daily.winterStoryTime>>
+	<<if !$daily.museum.toldPaintingStory>>
 		<<if $bleedingWardCheckpoint and $museumAntiques.paintings.paintingward is "museum">>
-			<<icon _museumPaintingText.paintingward.icon>><<link [[Ask Winter to tell you the 'Bleeding Ward' story from where you left off (0:15)|Bleeding Ward Resume]]>><<set $daily.winterStoryTime to true>><</link>>
+			<<icon _museumPaintingText.paintingward.icon>><<link [[Ask Winter to tell you the 'Bleeding Ward' story from where you left off (0:15)|Bleeding Ward Resume]]>><<set $daily.museum.toldPaintingStory to true>><</link>>
 			<br>
 		<</if>>
-		<<if $museumAntiques.paintings.paintingward is "museum" and !$bleedingWardCheckpoint and !$breedingWard and !$daily.breedingWard>>
+		<<if $museumAntiques.paintings.paintingward is "museum" and !$bleedingWardCheckpoint and !Memories.Winter.has("pcMadeBreedingWardJoke")>>
 			<<icon _museumPaintingText.paintingward.icon>><<link[[Contemplate the 'Bleeding Ward' story again|Museum Breeding Ward]]>><</link>>
 			<br>
 		<</if>>
@@ -99,19 +100,32 @@
 				<<if $museumAntiques.paintings[_labelP] is "talk">>
 					<<set _painting to _museumPaintingText[_labelP].journalName.toLowerCase()>>
 					<<icon _museumPaintingText[_labelP].icon>>
-					<<link [[`Ask about the _painting (0:30)`|`Museum `+ _museumPaintingText[_labelP].name + ` Story`]]>><<set $daily.winterStoryTime to true>><<npcincr Winter love 3>><</link>><<gglove "Winter" "simple">>
+					<<link [[`Ask about the _painting (0:30)`|`Museum `+ _museumPaintingText[_labelP].name + ` Story`]]>><<set $daily.museum.toldPaintingStory to true>><<npcincr Winter love 3>><</link>><<gglove "Winter" "simple">>
 					<<if _labelP is "paintingsnake">><<note "This may be a long story..." "red">> | <span class="red tooltip-anchor" tooltip="<span class='red'>This scene contains disturbing content not found elsewhere, including bodily mutilation. It is not prevented by any toggles or settings. You have been warned.</span>"><i>(!Content Warning!)</i></span><</if>> <!-- Appears even with blind stats enabled. Intentional -->
 					<br>
 				<<elseif $museumAntiques.paintings[_labelP] is "museum">>
 					<<set _painting to "'" + _museumPaintingText[_labelP].name + "'">>
 					<<icon _museumPaintingText[_labelP].icon>>
-					<<link [[`Ask Winter to tell you the _painting story again (0:30)`|`Museum `+ _museumPaintingText[_labelP].name + ` Story`]]>><<set $daily.winterStoryTime to true>><</link>>
+					<<link [[`Ask Winter to tell you the _painting story again (0:30)`|`Museum `+ _museumPaintingText[_labelP].name + ` Story`]]>><<set $daily.museum.toldPaintingStory to true>><</link>>
 					<<if _labelP is "paintingsnake">><<note "This may be a long story..." "red">> | <span class="red tooltip-anchor" tooltip="<span class='red'>This scene contains disturbing content not found elsewhere, including bodily mutilation. It is not prevented by any toggles or settings. You have been warned.</span>"><i>(!Content Warning!)</i></span><</if>> <!-- Appears even with blind stats enabled. Intentional -->
 					<br>
 				<</if>>
 			<</capture>>
 		<</for>>
 	<</if>>
+<</widget>>
+
+<!-- Lets the PC pick the safe word for Winter's demonstrations, then links on to the passage given as the first argument.
+The word is stored escaped so it can be printed in prose, so it's decoded again to fill the textbox. -->
+<<widget "museumSafeWordChoice">>
+	<<if $museum.demonstrations.safeWord is "" or $museum.demonstrations.safeWord is undefined>><<set $museum.demonstrations.safeWord to "Marshmallow">><</if>>
+	<<set _safeWord to Util.unescape($museum.demonstrations.safeWord.replace(/&#91;/g, "[").replace(/&#93;/g, "]"))>>
+	<<textbox "_safeWord" _safeWord>>
+	<br>
+
+	<<link "Next" _args[0]>>
+		<<set $museum.demonstrations.safeWord to Util.escape(_safeWord || "Marshmallow").replace(/\[/g, "&#91;").replace(/\]/g, "&#93;")>>
+	<</link>>
 <</widget>>
 
 :: Museum Lock
@@ -129,10 +143,10 @@ The museum is closed. A sign reads:
 <br>
 
 :: Museum
-<<set $outside to 0>><<set $location to "museum">><<effects>>
+<<set $outside to 0>><<set $location to "museum">><<effects>><<rng>>
 
-<<if $museumintro isnot 1 and $passagePrev is "Oxford Street">>
-	<<set $museumintro to 1>><<set $phase to 0>>
+<<if !Memories.Winter.has("firstMuseumVisit") and $passagePrev is "Oxford Street">>
+	<<run Memories.Winter.add("firstMuseumVisit")>><<set $phase to 0>>
 
 	<<npc Winter>><<person1>>You enter the dim museum. Small windows peek down from just beneath the high ceiling, doing little to break the gloom. The other rooms are no better.
 	<br><br>
@@ -144,7 +158,7 @@ The museum is closed. A sign reads:
 	<br>
 	<<link [[Respond obediently|Museum Intro]]>><<sub 1>><<set $phase to 1>><<npcincr Winter love 1>><</link>><<glove>>
 	<br>
-	<<link [[Respond flirtatiously|Museum Intro]]>><<set $phase to 2>><<npcincr Winter love -1>><</link>><<promiscuous1>><<llove>>
+	<<link [[Respond flirtatiously|Museum Intro]]>><<set $phase to 2>><<npcincr Winter love -1>><</link>><<promiscuityLabel 1>><<llove>>
 	<br>
 <<elseif $bell_timer lte 0 and $passagePrev is "Oxford Street">>
 	<<npc Winter>><<generate2>><<person2>>
@@ -165,8 +179,8 @@ The museum is closed. A sign reads:
 	<br>
 	<<link [[Chase the culprit|Museum Attack]]>><</link>>
 	<br>
-<<elseif $museumhorseintro is undefined and $museumAntiques.museumCount gte 10 and $passagePrev is "Oxford Street">>
-	<<set $museumhorseintro to 0>>
+<<elseif $museum.demonstrations.horseDemonstration is undefined and $museumAntiques.museumCount gte 10 and $passagePrev is "Oxford Street">>
+	<<set $museum.demonstrations.horseDemonstration to "asked">>
 	<<npc Winter>><<person1>>You enter the dim museum. Winter stares at a brass pot sitting alone on a display. "I can't find a place for it," <<he>> sighs. <<He>> notices you. "I was hoping you'd visit. I have a favour to ask, seeing as you've been such a help already." <<He>> walks to the corner of the room, where something large hides beneath a dirty sheet. <<He>> tugs it off, revealing a wooden horse.
 	<br><br>
 
@@ -190,8 +204,8 @@ The museum is closed. A sign reads:
 
 	<<link [[Next|Museum]]>><<endevent>><</link>>
 	<br>
-<<elseif $museumduckintro is undefined and $museumAntiques.museumCount gte 20 and $passagePrev is "Oxford Street">>
-	<<set $museumduckintro to 0>>
+<<elseif $museum.demonstrations.duckingStoolDemonstration is undefined and $museumAntiques.museumCount gte 20 and $passagePrev is "Oxford Street">>
+	<<set $museum.demonstrations.duckingStoolDemonstration to "asked">>
 	<<npc Winter>><<generate2>><<person2>>You enter the dim museum. A <<person>> brushes past you.
 	<br><br>
 	<<person1>>
@@ -218,20 +232,40 @@ The museum is closed. A sign reads:
 
 	<<link [[Next|Museum]]>><<endevent>><</link>>
 	<br>
-<<elseif $museumfamoushorseintro is undefined and $museum_horse_success and ((fameSum('business', 'good', 'social', 'model')/8000) gte 0.25) and $passagePrev is "Oxford Street">>
-	<<set $museumfamoushorseintro to 0>>
+<<elseif $museum.demonstrations.paidHorseDemonstration is undefined and $museum.demonstrations.pcEnduredHorse and ((Fame.sum('business', 'good', 'social', 'model')/8000) gte 0.25) and $passagePrev is "Oxford Street">>
+	<<set $museum.demonstrations.paidHorseDemonstration to "asked">>
 	<<npc Winter>><<person1>>You enter the museum. Winter is chatting with a few visitors when <<he>> meets your gaze and quickly rushes over to you. "The museum is getting more traffic than ever before. Your demonstration drew a lot of attention!" <<he>> says. "I think it's at a point where we could start charging for admission. If you're okay with it, I would like to make it into a bigger event. It would be a great opportunity to help educate the townsfolk, and I would give you a share of the profit, of course. Take a moment to think about it, and let me know."
 	<br><br>
 	Winter moves on to another group of guests looking over a classical theatre mask, giving you a chance to consider your options.
 	<br><br>
 	<<link [[Next|Museum]]>><<endevent>><</link>>
+<<elseif !Memories.Bailey.has("pcSawWithKnifeAtMuseum") and $museumAntiques.antiques.antiqueserpentsknife is "museum" and $museum.serpentsKnifeDonated isnot undefined and new DateTime($museum.serpentsKnifeDonated).dayDifference(Time.date) gte 7 and $rng lte 10 and $passagePrev is "Oxford Street">>
+	<<run Memories.Bailey.add("pcSawWithKnifeAtMuseum")>>
+	<<npc Winter>><<person1>>You enter the museum and hear voices by the coiled serpent knife display. <span class="purple">It's Bailey</span>, talking with Winter.
+	<br><br>
+
+	Bailey is smiling. It's a thin performance for Winter. "I was only curious how this ended up with you."
+	<br><br>
+
+	"It was a donation," Winter says. "Regardless of how you may feel, it's part of the town's heritage. It belongs here, not to any one person."
+	<br><br>
+
+	"I see." Bailey looks at the knife a moment longer. "I trust you'll take care of it."
+	<br><br>
+
+	<<nnpc_He "Bailey">> walks towards the exit, and you. <<nnpc_He "Bailey">> gives you a look, but says nothing as <<nnpc_he "Bailey">> passes you by.<<stress 3>><<gstress>>
+	<br><br>
+
+	The door shuts behind <<nnpc_him "Bailey">>. Winter sighs, and wipes the glass clean without looking up.
+	<br><br>
+	<<link [[Next|Museum]]>><<endevent>><</link>>
 <<else>>
 	You are inside the museum. Items of historic value cover the walls and perch on pedestals.
-	<<if $museuminterest gte 100>>
+	<<if $museum.publicInterest gte 100>>
 		Visitors crowd the building, examining the antiques with interest. Winter looks overworked, but content.
-	<<elseif $museuminterest gte 60>>
+	<<elseif $museum.publicInterest gte 60>>
 		The building is full of visitors, here to examine the antiques.
-	<<elseif $museuminterest gte 20>>
+	<<elseif $museum.publicInterest gte 20>>
 		Several other visitors examine the displays.
 	<<else>>
 		The building is empty of visitors, save yourself.
@@ -241,25 +275,25 @@ The museum is closed. A sign reads:
 		<<orgasmLocation "museum">>
 	<</if>>
 
-	<<if $museumhorseintro is 0>>
-		<<museumicon "horse">><<link [[Agree to wood horse demonstration|Museum Horse Agree]]>><<set $museumhorseintro to 1>><</link>>
+	<<if $museum.demonstrations.horseDemonstration is "asked">>
+		<<museumicon "horse">><<link [[Agree to wood horse demonstration|Museum Horse Agree]]>><<set $museum.demonstrations.horseDemonstration to "agreed">><</link>>
 		<br>
-	<<elseif $museumhorseintro is 1 and $museumhorse isnot 1>>
-		<<museumicon "horse">><<link [[Demonstrate wooden horse (1:00)|Museum Horse]]>><<pass 60>><<set $museumhorse to 1>><</link>><<gpain>><<exhibitionist1>>
-		<br>
-	<</if>>
-	<<if $museumfamoushorseintro is 0 and $museumhorse isnot 1>>
-		<<museumicon "horse">><<link [[Agree to paid wood horse demonstration|Museum Famous Horse Agree]]>><<set $museumfamoushorseintro to 1>><</link>>
-		<br>
-	<<elseif $museumfamoushorseintro is 1 and $museumhorse isnot 1>>
-		<<museumicon "horse">><<link [[Demonstrate wooden horse for money (1:30)|Museum Famous Horse]]>><<set $museumhorse to 1>><</link>><<gpain>><<exhibitionist1>>
+	<<elseif $museum.demonstrations.horseDemonstration is "agreed" and !$museum.demonstrations.horseDoneThisWeek>>
+		<<museumicon "horse">><<link [[Demonstrate wooden horse (1:00)|Museum Horse]]>><<pass 60>><<set $museum.demonstrations.horseDoneThisWeek to true>><</link>><<gpain>><<exhibitionismLabel 1>>
 		<br>
 	<</if>>
-	<<if $museumduckintro is 0>>
-		<<museumicon "duck">><<link [[Agree to ducking stool demonstration|Museum Duck Agree]]>><<set $museumduckintro to 1>><</link>>
+	<<if $museum.demonstrations.paidHorseDemonstration is "asked" and !$museum.demonstrations.horseDoneThisWeek>>
+		<<museumicon "horse">><<link [[Agree to paid wood horse demonstration|Museum Famous Horse Agree]]>><<set $museum.demonstrations.paidHorseDemonstration to "agreed">><</link>>
 		<br>
-	<<elseif $museumduckintro is 1 and $museumduck isnot 1>>
-		<<museumicon "duck">><<link [[Demonstrate ducking stool (1:00)|Museum Duck]]>><<pass 60>><<set $museumduck to 1>><</link>><<exhibitionist1>>
+	<<elseif $museum.demonstrations.paidHorseDemonstration is "agreed" and !$museum.demonstrations.horseDoneThisWeek>>
+		<<museumicon "horse">><<link [[Demonstrate wooden horse for money (1:30)|Museum Famous Horse]]>><<set $museum.demonstrations.horseDoneThisWeek to true>><</link>><<gpain>><<exhibitionismLabel 1>>
+		<br>
+	<</if>>
+	<<if $museum.demonstrations.duckingStoolDemonstration is "asked">>
+		<<museumicon "duck">><<link [[Agree to ducking stool demonstration|Museum Duck Agree]]>><<set $museum.demonstrations.duckingStoolDemonstration to "agreed">><</link>>
+		<br>
+	<<elseif $museum.demonstrations.duckingStoolDemonstration is "agreed" and !$museum.demonstrations.duckingStoolDoneThisWeek>>
+		<<museumicon "duck">><<link [[Demonstrate ducking stool (1:00)|Museum Duck]]>><<pass 60>><<set $museum.demonstrations.duckingStoolDoneThisWeek to true>><</link>><<exhibitionismLabel 1>>
 		<br>
 	<</if>>
 	<<if $museumAntiqueJournalHints is undefined>>
@@ -289,7 +323,7 @@ The museum is closed. A sign reads:
 		<<antiqueicon "forest-gem">><<link [[Touch green gem|Museum Green Gem Touch]]>><<stress -9>><<set $daily.museumGreenGemTouch to 1>><</link>><<lstress>>
 		<br>
 	<</if>>
-	<<if $antiquemoney gt 0>>
+	<<if $antiqueMoney gt 0>>
 		<<highicon>><<link [[Sell antiques|Museum Sell]]>><<if $museumAntiques.antiques.antiquesilvermask is "found">><<set $phase to 1>><<else>><<set $phase to 0>><</if>><<if $museumAntiques.antiques.antiqueivorynecklace is "found">><<world_corruption "hard" 2>><</if>><<museumdonate>><</link>>
 		<br>
 	<</if>>
@@ -369,7 +403,7 @@ You return to the museum.
 :: Museum Attack Stay
 <<effects>>
 
-You crouch beside Winter, and ask if you should call an ambulance. <<He>> shakes <<his>> head. "I'll be up in no time. Just winded."
+You crouch beside Winter and ask if you should call an ambulance. <<He>> shakes <<his>> head. "I'll be up in no time. Just winded."
 <br><br>
 
 When <<hes>> ready, you help <<him>> to <<his>> feet. <<He>> steadies <<himself>> against a pedestal. "Thank you. The police will bring our culprit to justice." <<He>> notices the slash across the leather map, and sighs.
@@ -477,7 +511,7 @@ You return to the museum. Winter is on <<his>> feet, steadying <<himself>> again
 :: Museum Attack 4
 <<effects>>
 
-You force your muscles to move, and walk closer to the <<person>>. Another toll. The dread builds, urging you to turn back.
+You force your muscles to move and walk closer to the <<person>>. Another toll. The dread builds, urging you to turn back.
 <br><br>
 <<if $willpowerSuccess>>
 	<span class="green">You ignore it.</span> You brave worse threats every day.<<gwillpower>><<willpower 3>>
@@ -599,7 +633,7 @@ Whether through your words, or lack of oxygen, <<his>> arms weaken enough for yo
 Gradually, the <<persons>> breathing slows. <<He>> stares at you a moment. With a newfound strength, <<he>> shoves you aside and jumps to <<his>> feet. <<He>> runs down the alley, giving the bell a wide berth.
 <br><br>
 
-You pick up the bell, and hold it steady.
+You pick up the bell and hold it steady.
 <br><br>
 
 <<link [[Next|Museum Attack Return]]>><</link>>
@@ -627,7 +661,7 @@ You're in a small, old-fashioned room. It could be one of the backrooms at the m
 :: Museum Attack Up
 <<effects>>
 
-Winter helps you off the bed, and leads you down a thin flight of stairs. "The bell is back on its pedestal," <<he>> says. "But I'm afraid the thief gave me the slip. I found you lying alone, and the bell nearby."
+Winter helps you off the bed and leads you down a thin flight of stairs. "The bell is back on its pedestal," <<he>> says. "But I'm afraid the thief gave me the slip. I found you lying alone, and the bell nearby."
 <br><br>
 
 You emerge from the cottage, into a tidy garden on the edge of Domus Street. "I need to return to the museum," Winter says. "I won't thank you for putting yourself in danger." <<He>> pauses. "But I'm grateful for your help."
@@ -641,37 +675,37 @@ You emerge from the cottage, into a tidy garden on the edge of Domus Street. "I 
 
 <<if $phase is 0>>
 	<<if $speech_attitude is "meek">>
-	"I-I thought you'd be happy I was showing interest," you say.
+		"I-I thought you'd be happy I was showing interest," you say.
 	<<elseif $speech_attitude is "bratty">>
-	You put your hands on your hips. "Is that how you always greet people?" you ask. "I thought you'd be happy I was showing interest."
+		You put your hands on your hips. "Is that how you always greet people?" you ask. "I thought you'd be happy I was showing interest."
 	<<else>>
-	"I expected you to be happy I was showing interest," you say.
+		"I expected you to be happy I was showing interest," you say.
 	<</if>>
 	<br><br>
-A vein twitches on <<his>> forehead as <<he>> stares at you. "You shouldn't speak to your elders that way," <<he>> says. "But that was rude of me."
+	A vein twitches on <<his>> forehead as <<he>> stares at you. "You shouldn't speak to your elders that way," <<he>> says. "But that was rude of me."
 
 <<elseif $phase is 1>>
 	<<if $speech_attitude is "meek">>
-	You nod, and keep your hands firm at your sides.
+		You nod, and keep your hands firm at your sides.
 	<<elseif $speech_attitude is "bratty">>
-	You clench your fists and look away. "Sure," you say. "Why would I want to touch these dumb things anyway?"
+		You clench your fists and look away. "Sure," you say. "Why would I want to touch these dumb things anyway?"
 	<<else>>
-	"I will," you say, keeping your hands firm at your sides.
+		"I will," you say, keeping your hands firm at your sides.
 	<</if>>
 	<br><br>
-"Good," <<he>> says. "Forgive my caution, but some of these are very old."
+	"Good," <<he>> says. "Forgive my caution, but some of these are very old."
 
 <<else>>
 	<<if $speech_attitude is "meek">>
-	"I am very dirty," you purr. "Would you help wash me?"
+		"I am very dirty," you purr. "Would you help wash me?"
 	<<elseif $speech_attitude is "bratty">>
-	"That's okay," you purr. "You're the only antique I want to touch."
+		"That's okay," you purr. "You're the only antique I want to touch."
 	<<else>>
-	"The only thing I want to touch is you," you purr.
+		"The only thing I want to touch is you," you purr.
 	<</if>>
-<<promiscuity1>>
+	<<promiscuityMessage 1>>
 
-"What insolence," <<he>> sneers. "I suppose I should expect no better. Don't think I won't ban you from the premises."
+	"What insolence," <<he>> sneers. "I suppose I should expect no better. Don't think I won't ban you from the premises."
 
 <</if>>
 <br><br>
@@ -691,25 +725,25 @@ A vein twitches on <<his>> forehead as <<he>> stares at you. "You shouldn't spea
 
 Winter dons a pair of gloves and appraises the goods.
 <<if $phase is 1>>
-	"Aha," <<he>> says. "The mask. I'm glad you've decided to put it under my care." <<He>> places <<printmoney `$antiquemoney * 100`>> on the table.
+	"Aha," <<he>> says. "The mask. I'm glad you've decided to put it under my care." <<He>> places <<printmoney `$antiqueMoney * 100`>> on the table.
 	<<glove>><<npcincr Winter love 1>>
 
-<<elseif $antiquemoney gte 1000>>
-	<<His>> scepticism fades as <<he>> works. "Where did you get this?" <<he>> asks. <<He>> doesn't wait for an answer, but places <<printmoney `$antiquemoney * 100`>> on the table.
+<<elseif $antiqueMoney gte 1000>>
+	<<His>> scepticism fades as <<he>> works. "Where did you get this?" <<he>> asks. <<He>> doesn't wait for an answer, but places <<printmoney `$antiqueMoney * 100`>> on the table.
 	<<glove>><<npcincr Winter love 1>>
 
-<<elseif $antiquemoney gte 200>>
-	"Thank you," <<he>> says. "Your contribution is noted." <<He>> places <<printmoney `$antiquemoney * 100`>> on the table.
+<<elseif $antiqueMoney gte 200>>
+	"Thank you," <<he>> says. "Your contribution is noted." <<He>> places <<printmoney `$antiqueMoney * 100`>> on the table.
 
 <<else>>
-	Without a word, <<he>> places <<printmoney `$antiquemoney * 100`>> on the table.
+	Without a word, <<he>> places <<printmoney `$antiqueMoney * 100`>> on the table.
 <</if>>
 <br><br>
 
 <<He>> takes the goods into a back room.
 <br><br>
 
-<<money `($antiquemoney * 100)` "museumAntique">><<set $antiquemoneyhistory += $antiquemoney>><<set $antiquemoney to 0>><<set $gold_chastity_count to 0>>
+<<money `($antiqueMoney * 100)` "museumAntique">><<set $antiqueMoneyHistory += $antiqueMoney>><<set $antiqueMoney to 0>><<set $gold_chastity_count to 0>>
 
 <<link [[Next|Museum]]>><<endevent>><</link>>
 <br>
@@ -739,7 +773,7 @@ Winter holds the silver ring up to the light and examines it. "Common jewellery,
 Winter turns the gold necklace in <<his>> palm. "This is magnificent," <<he>> says. "Worn by someone of note, I imagine. Where did you find it?"
 <br><br>
 
-<<link [[Tell|Museum Tell]]>><<set $winterlakeknown to 1>><</link>>
+<<link [[Tell|Museum Tell]]>><<run Memories.Winter.add("pcToldWhereGoldNecklaceWasFound")>><</link>>
 <br>
 <<link [[Keep secret|Museum Secret]]>><</link>>
 <br>
@@ -787,7 +821,7 @@ Winter turns the gold necklace in <<his>> palm. "This is magnificent," <<he>> sa
 <<set $outside to 0>><<set $location to "museum">><<effects>>
 <<npc Winter>><<person1>><<museumClearHint "antiqueivorynecklace">>
 
-<<if $necklaceThief is "player">>
+<<if $ivoryWraith.necklace.takenBy is "pc">>
 	"The ivory necklace?" Winter says. "I had to send it away. Terrible shame, but I was told to inform the mayor's office should I acquire anything fitting that description. They've sent someone to pick it up." <<He>> shakes <<his>> head. "Best not interfere with those types."
 <<else>>
 	"Thanks to you," Winter starts, "we found the ivory necklace. I got nonstop calls from the mayor's office about it. They've sent someone to pick it up." <<He>> shakes <<his>> head. "It was a beautiful piece."
@@ -809,7 +843,7 @@ Winter turns the gold necklace in <<his>> palm. "This is magnificent," <<he>> sa
 <<effects>><<museumClearHint "antiquehorn">>
 <<npc Winter>><<person1>>
 
-Winter runs <<his>> finger over the mouthpiece, and recoils as if hurt. <<His>> face shows no sign of pain. "A hunting trophy from abroad," <<he>> says. "They had it made into an instrument. Not what I would have done."
+Winter runs <<his>> finger over the mouthpiece and recoils as if hurt. <<His>> face shows no sign of pain. "A hunting trophy from abroad," <<he>> says. "They had it made into an instrument. Not what I would have done."
 <br><br>
 
 <<link [[Next|Museum]]>><<endevent>><</link>>
@@ -1019,7 +1053,7 @@ You touch the green gem. A calmness falls over you.
 
 "An actual treasure map!" Winter laughs. "The coastline matches other depictions from the time. This is our town here, with the forest right here." <<His>> finger trails across, and taps on a rendition of a castle. A dragon perches on top. Winter rubs the paper, and a red X appears.
 <br><br>
-"As a younger <<personsimple>> I'd have gone on such an adventure." The old historian continues. "But the moor is treacherous, and there's likely nothing there." <<He>> glances at you. "Don't get any ideas. I mean it."
+"As a younger <<personSimple>> I'd have gone on such an adventure." The old historian continues. "But the moor is treacherous, and there's likely nothing there." <<He>> glances at you. "Don't get any ideas. I mean it."
 <br><br>
 
 <<link [[Next|Museum]]>><<endevent>><</link>>
@@ -1032,7 +1066,7 @@ You touch the green gem. A calmness falls over you.
 
 <<set $bell_timer to 2>>
 
-"An exceptional find." Winter shakes the bell. The deep toll fills you with a familiar dread. "And a unique sound," <<he>> muses. <<He>> seems affected as well, and places it back upon the pedestal. <<He>> throws a sheet over it. "Should put it behind glass. This'll do for now."<<gstress>><<stress 6>>
+"An exceptional find." Winter shakes the bell. The deep toll fills you with a familiar dread. "And a unique sound," <<he>> muses. <<He>> seems affected as well and places it back upon the pedestal. <<He>> throws a sheet over it. "Should put it behind glass. This'll do for now."<<gstress>><<stress 6>>
 <br><br>
 
 "Not surprised it had religious significance," <<he>> continues. "But I never want to hear it again."
@@ -1077,7 +1111,7 @@ Winter examines the bullet through a magnifying glass. "Over a century old, but 
 :: Museum Bullet Polite
 <<effects>>
 
-Winter goes off on a tangent, but you remain polite, and nod along.
+Winter goes off on a tangent, but you remain polite and nod along.
 <br><br>
 
 <<link [[Next|Museum]]>><<endevent>><</link>>
@@ -1499,7 +1533,7 @@ Winter holds the lantern. "This design was common in the 1930s," <<he>> says. "B
 <<npc Winter>><<person1>>
 
 Winter grips the handle. "These were commonly used in the nearby mines," <<he>> says.
-<<if !$mine.diamond_talk>>
+<<if !Memories.Winter.has("pcToldWherePurpleDiamondWasFound")>>
 	"You haven't been going there, have you?"
 <</if>>
 <br><br>
@@ -1510,10 +1544,24 @@ Winter grips the handle. "These were commonly used in the nearby mines," <<he>> 
 
 <<museumClearHint "antiquepurplediamond">>
 <<npc Winter>><<person1>>
-<<set $mine.diamond_talk to 1>>
+<<run Memories.Winter.add("pcToldWherePurpleDiamondWasFound")>>
 
 Winter stares at the diamond, enraptured. You grab <<his>> shoulder and shake <<him>>. It seems to snap <<him>> out of it. "Sorry, I don't know what got into me," <<he>> says looking embarrassed. "Where did you even find this?"
 <br><br>
 You tell <<him>> about how you cleared a collapsed section of the mines and swam through a flooded tunnel, ending with the strange room you found it in. <<He>> listens intently. "You went in the mines! You shouldn't go back there, the mines are extremely dangerous. They were shut down for a reason."
+<br><br>
+<<link [[Next|Museum]]>><<endevent>><</link>>
+
+:: Museum Coiled Serpent Knife
+<<effects>>
+
+<<museumClearHint "antiqueserpentsknife">>
+<<set $museum.serpentsKnifeDonated to Time.date.timeStamp>>
+<<npc Winter>><<person1>>
+
+"A flick knife." Winter presses the ruby embedded into the hilt and nearly drops it when the blade leaps out of the handle. <<He>> clears <<his>> throat and recovers. "It hides a spring mechanism. Coiled tight, then released all at once."
+<br><br>
+
+"It's in surprisingly good condition. I'll keep it behind glass." <<He>> closes it. "It's rumoured that this knife was found at the site of many failed assassinations, never tasting the blood of its intended target. In some circles, it's called the coward's knife instead."
 <br><br>
 <<link [[Next|Museum]]>><<endevent>><</link>>
