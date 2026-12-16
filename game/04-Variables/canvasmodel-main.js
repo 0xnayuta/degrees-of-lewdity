@@ -5466,7 +5466,7 @@ function genlayer_tf(tf, folder, part, overrideOptions) {
 function showDivineWing(options, tf) {
 	return options.show_tf
 		&& isPartEnabled(options[`${tf}_wings_type`])
-		&& !isPartEnabled(options.bird_wings_type)
+		&& (options[`${tf}_wings_type`].startsWith("harpy") || !isPartEnabled(options.bird_wings_type))
 		&& !options.hide_all;
 }
 
