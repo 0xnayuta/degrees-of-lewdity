@@ -4495,12 +4495,14 @@ function createHairColourGradient(hairPart, gradient, hairType, hairLength, pref
 
 /**
  * Z-index for a held item. While a raised hood or headwear with coversHandheld is worn, the item is drawn above it so it isn't hidden.
+ * Bags are the exception: they always stay behind the hair and headwear.
  *
  * @param options
  * @param zIndex
  */
 function handheldZIndex(options, zIndex) {
 	const z = ZIndices[zIndex || "handheld"];
+	if (options.worn.handheld.setup.type.includes("bookbag")) return z;
 	const head = options.worn.head.setup;
 	const hoodUp = head.hood && !(options.hood_down && head.outfitSecondary !== undefined);
 	return hoodUp || head.coversHandheld ? Math.max(z, ZIndices.handheld_over_headwear) : z;
