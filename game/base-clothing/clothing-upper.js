@@ -14849,6 +14849,7 @@ function initUpper() {
 			variable: "oversized layered shirt",
 			combat: {
 				reference: "regularshirt",
+				hasSleevesAcc: false,
 			},
 			state: "waist",
 			state_base: "waist",
