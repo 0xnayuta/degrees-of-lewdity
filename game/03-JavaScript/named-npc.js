@@ -479,7 +479,8 @@ function gwylanStatusCheck() {
 		gwylanStatus.push("aurigaScarConfront");
 	}
 	if (
-		((V.badEndStats.last()?.source !== "Gwylan" && V.badEndStats.last()?.trackedStart >= V.gwylan.timer.lastSeen) || Memories.Gwylan.has("loveInterest")) &&
+		V.badEndStats.last()?.source !== "Gwylan" &&
+		V.badEndStats.last()?.trackedStart >= V.gwylan.timer.lastSeen &&
 		T.gwylanLastSeenDays >= 14 &&
 		Memories.Gwylan.has("gardenDoor")
 	) {
