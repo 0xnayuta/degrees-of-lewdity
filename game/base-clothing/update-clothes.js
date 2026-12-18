@@ -545,6 +545,26 @@ function updateClothesItem(slot, item, debug) {
 		case "lace-up heels":
 			item.name_cap = "Lace-up heels";
 			break;
+		case "lace pajamas bottom":
+			item.name = "lace pyjamas bottom";
+			item.name_cap = "Lace pyjamas bottom";
+			break;
+		case "lace pajamas top":
+			item.name = "lace pyjamas top";
+			item.name_cap = "Lace pyjamas top";
+			break;
+		case "jirai kei":
+			item.type = ["normal", "costume"];
+			break;
+		case "shirt and blazer":
+			item.type = ["formal", "school"];
+			break;
+		case "short pleated plaid skirt":
+			item.name_cap = "Short pleated plaid skirt";
+			break;
+		case "unbuttoned shorts":
+			item.type = ["normal", "cool"];
+			break;
 	}
 
 	if (debug) console.log("updateClothesItem:", slot, itemOld, clone(item));

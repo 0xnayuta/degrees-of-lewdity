@@ -12178,8 +12178,8 @@ function initLower() {
 			variable: "unbuttoned shorts",
 			description: "Just a little too loose.",
 			cost: 2500,
-			shop: ["clothing", "school", "adult"],
-			type: ["school", "cool"],
+			shop: ["clothing", "adult"],
+			type: ["normal", "cool"],
 			combat: {
 				reference: "shorts",
 			},
@@ -12949,7 +12949,7 @@ function initLower() {
 			index: 236,
 			slot: "lower",
 			name: "short pleated plaid skirt",
-			name_cap: "Short leated plaid skirt",
+			name_cap: "Short pleated plaid skirt",
 			variable: "pleated plaid skirt short",
 			combat: {
 				reference: "skirt",
@@ -13092,8 +13092,8 @@ function initLower() {
 		new ClothesItem({
 			index: 238,
 			slot: "lower",
-			name: "lace pajamas bottom",
-			name_cap: "Lace pajamas bottom",
+			name: "lace pyjamas bottom",
+			name_cap: "Lace pyjamas bottom",
 			variable: "lace pajamas bottom",
 			combat: {
 				reference: "shorts",
@@ -13747,7 +13747,7 @@ function initLower() {
 			vagina_exposed_base: 0,
 			anus_exposed: 0,
 			anus_exposed_base: 0,
-			type: ["formal", "costume"],
+			type: ["normal", "costume"],
 			set: "jirai kei",
 			gender: "f",
 			femininity: 200,
