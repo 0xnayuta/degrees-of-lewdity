@@ -59,8 +59,8 @@ const statChange = (() => {
 		// Overflow check
 		const overflow = V.tiredness - 2000;
 		if (overflow > 0) {
-			// Add 15x the overflow to the player's stress.
-			V.stress += overflow * 15;
+			// Add 1/3 of the overflow to the player's stress, modified by the normal stress modifiers.
+			stress(overflow / 3);
 
 			// Increase trauma gains by up to 2x if the player is at low control.
 			const controlMod = 2 - V.control / 1000;
@@ -288,9 +288,9 @@ const statChange = (() => {
 		amount = Number(amount);
 		if (amount) {
 			if (amount > 0) {
-				trauma(amount / 2, "combat");
+				trauma(amount / 3, "combat");
 			} else {
-				trauma(amount);
+				trauma(amount / 2);
 			}
 		}
 	}
