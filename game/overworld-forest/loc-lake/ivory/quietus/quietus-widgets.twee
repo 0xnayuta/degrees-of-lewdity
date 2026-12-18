@@ -296,8 +296,13 @@
 		<br><br>
 	<<elseif _period.subject isnot "">>
 		<<if _period.state is "lunch">>
-			<<foodicon "eat">><<link [[Go to the canteen for lunch (0:01)|Quietus School Canteen]]>><<pass 1>><</link>>
-			<br>
+			<<set _lunchWait to (12 - Time.hour) * 60 - Time.minute>>
+			<<if _lunchWait isnot -59>>
+				<<foodicon "eat">><<link `"Go to the canteen for lunch (" + getTimeString(_lunchWait + 59) + ")"` "Quietus School Canteen">><<pass _lunchWait>><</link>>
+			<<else>>
+				<<foodicon "eat">><<link [[Canteen (0:01)|Quietus School Canteen]]>><<pass 1>><</link>>
+			<</if>>
+		<br>
 		<</if>>
 		<<set _lessonWait to _period.started ? 1 : (_period.hour - Time.hour) * 60 - Time.minute>>
 		<<quietusSubjectIcon _period.subject>><<link `"Go to your " + _period.subject + " lesson (" + getTimeString(_lessonWait) + ")"` "Quietus Classroom">><<set $quietus.subject to _period.subject>><<pass _lessonWait>><</link>>
@@ -416,7 +421,7 @@
 <<widget "quietusRecordTape">>
 	<<set _saleDay to getQuietusDay(_args[0] is 1 ? "firstSale" : "secondSale")>>
 	<<set _saleTime to new DateTime(_saleDay.year, _saleDay.month, _saleDay.day, Time.hour, Time.minute)>>
-	<<set _quinn to "boisterous " + (C.npc.Quinn.pronoun is "m" ? "man" : "woman")>>
+	<<if $quietusSeen>><<set _quinn to "Quinn">><<else>><<set _quinn to "boisterous " + (C.npc.Quinn.pronoun is "m" ? "man" : "woman")>><</if>>
 	<<set _takers to {
 		vaginal: _quinn,
 		penile: _quinn,
