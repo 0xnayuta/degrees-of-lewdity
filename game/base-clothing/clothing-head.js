@@ -5291,7 +5291,7 @@ function initHead() {
 			name_cap: "Lolita winter cape hood",
 			variable: "lolita winter cape",
 			combat: {
-				reference: "hood",
+				reference: "hoodie",
 			},
 			state: 0,
 			state_base: 0,
@@ -5546,6 +5546,9 @@ function initHead() {
 			name: "cabaret top hat",
 			name_cap: "Cabaret top hat",
 			variable: "cabaret top hat",
+			combat: {
+				reference: "placeholder",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 150,
@@ -5582,6 +5585,9 @@ function initHead() {
 			name: "feather headband",
 			name_cap: "Feather headband",
 			variable: "feather headband",
+			combat: {
+				reference: "placeholder",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 100,
