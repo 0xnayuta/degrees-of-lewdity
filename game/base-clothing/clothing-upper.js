@@ -12865,6 +12865,7 @@ function initUpper() {
 				"teal",
 				"white",
 				"yellow",
+				"green",
 				"custom",
 			],
 			colour_sidebar: 1,
