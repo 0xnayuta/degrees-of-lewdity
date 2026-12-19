@@ -2703,7 +2703,7 @@ function initUnderLower() {
 			integrity_max: 100,
 			reveal: 400,
 			rearresize: 0,
-			word: "n",
+			word: "a",
 			one_piece: 0,
 			state: "waist",
 			state_base: "waist",

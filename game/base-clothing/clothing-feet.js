@@ -3282,6 +3282,9 @@ function initFeet() {
 			name: "open toe heels",
 			name_cap: "Open toe heels",
 			variable: "open toe heels",
+			combat: {
+				reference: "stripperheels",
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 200,
@@ -3314,6 +3317,11 @@ function initFeet() {
 			name: "sequined shoes",
 			name_cap: "Sequined shoes",
 			variable: "sequined shoes",
+			combat: {
+				reference: "lightuptrainers",
+				accColour: "#8a3eb6",
+				hasMainImg: false,
+			},
 			state: 0,
 			state_base: 0,
 			integrity: 200,
