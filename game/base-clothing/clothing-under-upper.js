@@ -1942,8 +1942,9 @@ function initUnderUpper() {
 			shop: ["clothing"],
 			type: ["normal"],
 			combat: {
-				reference: "plain bra",
+				reference: "plainbra",
 				accessory: false,
+				hasBreastsAcc: false,
 			},
 			state: "midriff",
 			state_base: "midriff",
@@ -1977,6 +1978,7 @@ function initUnderUpper() {
 			combat: {
 				reference: "swimsuit",
 				accessory: false,
+				hasBreastsAcc: false,
 			},
 			integrity: 150,
 			integrity_max: 150,
@@ -2123,6 +2125,8 @@ function initUnderUpper() {
 			variable: "striped camisole",
 			combat: {
 				reference: "undershirt",
+				accessory: false,
+				hasBreastsAcc: false,
 			},
 			integrity: 150,
 			integrity_max: 150,
