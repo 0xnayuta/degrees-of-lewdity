@@ -641,20 +641,6 @@ function canEatFishTf(fish) {
 window.canEatFishTf = canEatFishTf;
 
 /**
- * Returns which animal tf (cat, fox, or bird) is highest.
- *
- * @returns {"cat"|"fox"|"bird"}
- */
-function highestFishEatingTf() {
-	return [
-		["cat", V.catbuild],
-		["bird", V.birdbuild],
-		["fox", V.foxbuild],
-	].reduce((max, current) => (current[1] > max[1] ? current : max))[0];
-}
-window.highestFishEatingTf = highestFishEatingTf;
-
-/**
  * Records the current in-game time as the arrival of a fishing event NPC so some of their interactions can be gated until some time has elapsed.
  */
 function fishingRecordNpcArrivalTime() {
