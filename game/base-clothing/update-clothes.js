@@ -627,6 +627,12 @@ function updateClothes() {
 				case "pink nurse hat":
 					outfit[slot] = "nurse hat";
 					break;
+				case "lace pajamas top":
+					outfit[slot] = "lace pyjamas top";
+					break;
+				case "lace pajamas bottom":
+					outfit[slot] = "lace pyjamas bottom";
+					break;
 			}
 		}
 	}
