@@ -783,7 +783,7 @@ function inappropriatePlayerState(check = ["all"]) {
 				["leotard", "unitard", "skimpy leotard", "turtleneck leotard"].includes(V.worn.under_upper.name)
 			) {
 				if (
-					["naked", "fetish"].includes(V.worn.upper.type) ||
+					V.worn.upper.type.includes("fetish") ||
 					V.worn.upper.reveal >= 700 ||
 					integrityKeyword(V.worn.upper, "upper") === "tattered" ||
 					["large towel", "towel top", "catsuit"].includes(V.worn.upper.name)
@@ -799,7 +799,7 @@ function inappropriatePlayerState(check = ["all"]) {
 			["leotard bottom", "unitard bottom", "skimpy leotard bottom", "turtleneck leotard bottom"].includes(V.worn.under_lower.name)
 		) {
 			if (
-				["naked", "fetish"].includes(V.worn.lower.type) ||
+				V.worn.lower.type.includes("fetish") ||
 				V.worn.lower.reveal >= 700 ||
 				integrityKeyword(V.worn.lower, "lower") === "tattered" ||
 				[

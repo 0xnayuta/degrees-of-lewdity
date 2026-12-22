@@ -146,6 +146,31 @@ function setShopPageBounds(bounds) {
 window.setShopPageBounds = setShopPageBounds;
 
 /**
+ * Builds one page of the list if it isn't there yet.
+ *
+ * @param {number} page counted from 0
+ */
+function buildShopPage(page) {
+	if (page < 0 || page >= T.shopPageCount || $(`#shop-list-pages > div.clothing-shop-page.page-${page}`).length) return;
+	$("#shop-list-pages").wiki(`<<generateshoppage ${page}>>`);
+}
+
+/**
+ * Builds the pages before and after this one, so Next and Previous show instantly.
+ *
+ * @param {number} page counted from 0
+ */
+function buildShopPagesBeside(page) {
+	requestAnimationFrame(() =>
+		requestAnimationFrame(() => {
+			buildShopPage(page - 1);
+			buildShopPage(page + 1);
+		})
+	);
+}
+window.buildShopPagesBeside = buildShopPagesBeside;
+
+/**
  * Shows a page of the shop's list and redraws the pager.
  *
  * @param {number} page counted from 0
@@ -153,22 +178,11 @@ window.setShopPageBounds = setShopPageBounds;
 function showShopPage(page) {
 	V.shopPage = page;
 	$("#shop-list-pages > div.clothing-shop-page").addClass("hidden no-numberify");
+	buildShopPage(page);
 	$(`#shop-list-pages > div.clothing-shop-page.page-${page}`).removeClass("hidden no-numberify");
 	$("#shopPager").empty().wiki("<<shopPager>>");
+	buildShopPagesBeside(page);
 }
-
-let shopListRenderCount = 0;
-
-/**
- * Gives each render of the shop's list its own number. The list's other pages are added in the background, and stop being added once a render with a newer number has replaced the list.
- *
- * @returns {number} the new render's number
- */
-function startShopListRender() {
-	shopListRenderCount++;
-	return shopListRenderCount;
-}
-window.startShopListRender = startShopListRender;
 
 /**
  * Whether the item is an outfit with a lower piece, such as a dress. These are listed on the outfit tabs.
