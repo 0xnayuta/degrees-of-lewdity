@@ -5076,6 +5076,8 @@ function initHead() {
 			plural: 0,
 			coversHandheld: 1,
 			mask_img: 1,
+			back_img: 1,
+			back_img_colour: "primary",
 			colour: 0,
 			colour_options: [
 				"black",
