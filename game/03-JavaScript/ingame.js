@@ -2029,7 +2029,10 @@ function getHalloweenCostume() {
 		return "maid";
 	} else if (upper.name === "karate jacket" && lower.name === "karate trousers") {
 		return "karate";
-	} else if (upper.name.includes("christmas") && lower.name.includes("christmas")) {
+	} else if (
+		(upper.name.includes("christmas") && lower.name.includes("christmas")) ||
+		(upper.name.includes("jingle-bell dress") && lower.name.includes("jingle-bell skirt"))
+	) {
 		return "christmas";
 	} else if (upper.name === "gift wrap top" && lower.name === "gift wrap bottom") {
 		return "gift wrap";

@@ -15377,6 +15377,7 @@ function initUpper() {
 			sleeve_img: 1,
 			outfitPrimary: { lower: "frilly mermaid dress skirt" },
 			iconFile: "frilly-mermaid.png",
+			accIcon: "frilly-mermaid-acc.png",
 		}),
 		new ClothesItem({
 			index: 269,

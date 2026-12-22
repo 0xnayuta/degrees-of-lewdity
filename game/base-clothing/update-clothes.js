@@ -565,6 +565,12 @@ function updateClothesItem(slot, item, debug) {
 		case "unbuttoned shorts":
 			item.type = ["normal", "cool"];
 			break;
+		case "body shirt":
+			if (item.slot === "under_lower") {
+				item.name = "body shirt bottom";
+				item.name_cap = "Body shirt bottom";
+			}
+			break;
 	}
 
 	if (debug) console.log("updateClothesItem:", slot, itemOld, clone(item));
@@ -626,6 +632,15 @@ function updateClothes() {
 					break;
 				case "pink nurse hat":
 					outfit[slot] = "nurse hat";
+					break;
+				case "lace pajamas top":
+					outfit[slot] = "lace pyjamas top";
+					break;
+				case "lace pajamas bottom":
+					outfit[slot] = "lace pyjamas bottom";
+					break;
+				case "body shirt":
+					if (slot === "under_lower") outfit[slot] = "body shirt bottom";
 					break;
 			}
 		}

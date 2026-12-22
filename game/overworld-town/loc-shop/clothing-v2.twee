@@ -131,40 +131,10 @@
 		<span id="shopPager"><<shopPager>></span>
 	</div>
 
-	/* Each render is numbered, so the background pages of an earlier render stop once the list is redrawn. */
-	<<set _shopListRender to startShopListRender()>>
-	<div id="shop-list-pages" class="shop-list-pages" @data-render="_shopListRender">
-		<!-- Generate current page immediately -->
-		<<set _startingShopPage to $shopPage>>
-		<<generateshoppage _startingShopPage>>
-
-		<!-- Generate other pages in background after a delay, so that shop can be displayed sooner -->
-		<!-- Having all pages loaded allows for very fast shop catalogue navigation -->
-		<!-- Generate via <<repeat>> one by one to not cause a lag spike -->
-		<<capture _shopListRender>>
-			<<timed 0.2s>>
-				<<set _prependPage = _startingShopPage - 1>>
-				<<repeat 0.1s>>
-					<<if $("#shop-list-pages").attr("data-render") isnot String(_shopListRender) or _prependPage lt 0>>
-						<<stop>>
-					<</if>>
-					<<prepend '#shop-list-pages'>>
-						<<generateshoppage _prependPage>>
-					<</prepend>>
-					<<set _prependPage-->>
-				<</repeat>>
-				<<set _appendPage = _startingShopPage + 1>>
-				<<repeat 0.1s>>
-					<<if $("#shop-list-pages").attr("data-render") isnot String(_shopListRender) or _appendPage gte getShopView().pageCount>>
-						<<stop>>
-					<</if>>
-					<<append '#shop-list-pages'>>
-						<<generateshoppage _appendPage>>
-					<</append>>
-					<<set _appendPage++>>
-				<</repeat>>
-			<</timed>>
-		<</capture>>
+	<div id="shop-list-pages" class="shop-list-pages">
+		<!-- Only this page and the two beside it are built here. showShopPage() builds the others as the player reaches them -->
+		<<generateshoppage $shopPage>>
+		<<run buildShopPagesBeside($shopPage)>>
 	</div>
 
 	<<numberify '#shopItemList'>>

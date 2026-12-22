@@ -1942,8 +1942,9 @@ function initUnderUpper() {
 			shop: ["clothing"],
 			type: ["normal"],
 			combat: {
-				reference: "plain bra",
+				reference: "plainbra",
 				accessory: false,
+				hasBreastsAcc: false,
 			},
 			state: "midriff",
 			state_base: "midriff",
@@ -1977,6 +1978,7 @@ function initUnderUpper() {
 			combat: {
 				reference: "swimsuit",
 				accessory: false,
+				hasBreastsAcc: false,
 			},
 			integrity: 150,
 			integrity_max: 150,
@@ -2112,7 +2114,7 @@ function initUnderUpper() {
 			breast_img: { 0: null, 1: null, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5 },
 			cursed: 0,
 			location: 0,
-			outfitPrimary: { under_lower: "body shirt" },
+			outfitPrimary: { under_lower: "body shirt bottom" },
 			iconFile: "body-shirt.png",
 		}),
 		new ClothesItem({
@@ -2123,6 +2125,8 @@ function initUnderUpper() {
 			variable: "striped camisole",
 			combat: {
 				reference: "undershirt",
+				accessory: false,
+				hasBreastsAcc: false,
 			},
 			integrity: 150,
 			integrity_max: 150,

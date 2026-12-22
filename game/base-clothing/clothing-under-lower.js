@@ -2693,8 +2693,8 @@ function initUnderLower() {
 		new ClothesItem({
 			index: 56,
 			slot: "under_lower",
-			name: "body shirt",
-			name_cap: "Body shirt",
+			name: "body shirt bottom",
+			name_cap: "Body shirt bottom",
 			variable: "body shirt",
 			combat: {
 				reference: "plain panties",
