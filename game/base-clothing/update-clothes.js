@@ -639,6 +639,9 @@ function updateClothes() {
 				case "lace pajamas bottom":
 					outfit[slot] = "lace pyjamas bottom";
 					break;
+				case "body shirt":
+					if (slot === "under_lower") outfit[slot] = "body shirt bottom";
+					break;
 			}
 		}
 	}
