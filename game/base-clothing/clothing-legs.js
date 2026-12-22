@@ -2299,6 +2299,9 @@ function initLegs() {
 			name: "patterned leggings",
 			name_cap: "Patterned leggings",
 			variable: "patterned leggings",
+			combat: {
+				reference: "tights",
+			},
 			description: "Adds some details.",
 			cost: 2500,
 			shop: ["clothing"],
@@ -2321,6 +2324,10 @@ function initLegs() {
 			name: "lace stockings",
 			name_cap: "Lace stockings",
 			variable: "lace stockings",
+			combat: {
+				reference: "stockings",
+				accessory: false,
+			},
 			description: "Delicate and feminine.",
 			cost: 1000,
 			shop: ["clothing"],
@@ -2381,6 +2388,10 @@ function initLegs() {
 			name: "leopard stockings",
 			name_cap: "Leopard stockings",
 			variable: "leopard stockings",
+			combat: {
+				reference: "stockings",
+				accessory: false,
+			},
 			description: "Reveals your wild side.",
 			cost: 1500,
 			shop: ["clothing"],
@@ -2405,6 +2416,9 @@ function initLegs() {
 			name: "tights with leg warmers",
 			name_cap: "Tights with leg warmers",
 			variable: "tights with leg warmers",
+			combat: {
+				reference: "tights",
+			},
 			description: "Warm and cozy, for cold Winter days.",
 			cost: 2000,
 			shop: ["clothing"],
@@ -2450,7 +2464,7 @@ function initLegs() {
 			variable: "striped tights",
 			description: "The stripes give a slimming effect.",
 			combat: {
-				renderType: "waisthighs",
+				reference: "tights",
 			},
 			cost: 2000,
 			shop: ["clothing"],

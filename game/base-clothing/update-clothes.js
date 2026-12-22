@@ -565,6 +565,12 @@ function updateClothesItem(slot, item, debug) {
 		case "unbuttoned shorts":
 			item.type = ["normal", "cool"];
 			break;
+		case "body shirt":
+			if (item.slot === "under_lower") {
+				item.name = "body shirt bottom";
+				item.name_cap = "Body shirt bottom";
+			}
+			break;
 	}
 
 	if (debug) console.log("updateClothesItem:", slot, itemOld, clone(item));
