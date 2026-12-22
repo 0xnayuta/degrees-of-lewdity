@@ -2114,7 +2114,7 @@ function initUnderUpper() {
 			breast_img: { 0: null, 1: null, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5 },
 			cursed: 0,
 			location: 0,
-			outfitPrimary: { under_lower: "body shirt" },
+			outfitPrimary: { under_lower: "body shirt bottom" },
 			iconFile: "body-shirt.png",
 		}),
 		new ClothesItem({
