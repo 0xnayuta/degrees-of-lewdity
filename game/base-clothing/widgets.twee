@@ -1437,17 +1437,9 @@
 							<<set V[$_slot.replace(/_/g, "") + "wet"] to 0>>
 							<<set V[$_slot.replace(/_/g, "") + "wetstage"] to 0>>
 						<<else>>
-							/* Send the item to the wardrobe, as the item was not unequipped by generalStrip */
-							<<if ["asylum", "prison"].includes($location)>>
-								<<set $_selectedWardrobe to $wardrobes[$location]>>
-							<<elseif $settings.multipleWardrobes is "all" and $worn[$_slot].lastTaken isnot undefined>>
-								<<set $_selectedWardrobe to $wardrobes[$worn[$_slot].lastTaken]>>
-							<</if>>
-							<<if $_selectedWardrobe isnot "wardrobe" and $wardrobes[$_selectedWardrobe]>>
-								<<set $_selectedWardrobe to $wardrobes[$_selectedWardrobe]>>
-							<<else>>
-								<<set $_wardrobe to $wardrobe>>
-							<</if>>
+							/* The worn item could not be taken off, so the stored one goes back to the wardrobe it came from */
+							<<set $_location to clothesReturnLocation($store[$_slot][$_storedIndex])>>
+							<<set $_wardrobe to selectWardrobe($_location, "return")>>
 							<<run $_wardrobe[$_slot].push(clone($store[$_slot][$_storedIndex]))>>
 							<<run $store[$_slot].deleteAt($_storedIndex)>>
 						<</if>>
@@ -1871,7 +1863,7 @@
 	<<for _slot range setup.clothes_all_slots>>
 		<<if $carried[_slot].name isnot "naked">>
 			<<if $carried[_slot].outfitSecondary>>
-				<<if $carried[_slot].outfitSecondary[0].name is $carried[_slot].outfitSecondary[1]>>
+				<<if $carried[$carried[_slot].outfitSecondary[0]].name isnot $carried[_slot].outfitSecondary[1]>>
 					<<set _slots.pushUnique(_slot)>>
 				<</if>>
 			<<else>>
@@ -1883,10 +1875,7 @@
 	<<for _item range _slots>>
 		<<capture _item, _slots>>
 			<<link [[`Put on your ${$carried[_item].name}`|$passage]]>>
-				<<if $worn.upper.outfitSecondary and $worn.upper.outfitSecondary[0] is $worn.upper.outfitSecondary[1] and _item is "upper" or _item is "lower">>
-					<<upperruined>>
-				<</if>>
-				<<run _slots.delete(_item)>>
+				<<throwAwayBedsheet `[_item]`>>
 				<<generalOn _item $carried[_item].index>>
 			<</link>>
 		<</capture>>
@@ -1894,7 +1883,9 @@
 	<</for>>
 	<br>
 	<<if _slots.length gt 1>>
-		<<link [[Get fully dressed|$passage]]>><<clotheson>><</link>>
+		<<capture _slots>>
+			<<link [[Get fully dressed|$passage]]>><<throwAwayBedsheet _slots>><<clotheson>><</link>>
+		<</capture>>
 		<br>
 	<</if>>
 <</widget>>
@@ -1968,29 +1959,30 @@
 
 <<widget "swim_strip_check">>
 	<<set _swim_strip_check to []>>
-	<<if (!$worn.upper.type.includes("swim") or !$worn.upper.type.includes("naked") or $worn.upper.cursed isnot 1)>>
+	<<set _swim_strip_check_exhib to false>>
+	<<if !$worn.upper.type.includes("swim") and !$worn.upper.type.includes("naked") and $worn.upper.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("upper")>>
 		<<set _swim_strip_check_exhib to true>>
 	<</if>>
-	<<if (!$worn.lower.type.includes("swim") or !$worn.lower.type.includes("naked") or $worn.lower.cursed isnot 1)>>
+	<<if !$worn.lower.type.includes("swim") and !$worn.lower.type.includes("naked") and $worn.lower.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("lower")>>
 		<<set _swim_strip_check_exhib to true>>
 	<</if>>
-	<<if (!$worn.under_upper.type.includes("swim") or !$worn.under_upper.type.includes("naked") or $worn.under_upper.cursed isnot 1)>>
+	<<if !$worn.under_upper.type.includes("swim") and !$worn.under_upper.type.includes("naked") and $worn.under_upper.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("under_upper")>>
 		<<set _swim_strip_check_exhib to true>>
 	<</if>>
-	<<if (!$worn.under_lower.type.includes("swim") or !$worn.under_lower.type.includes("naked") or $worn.under_lower.cursed isnot 1)>>
+	<<if !$worn.under_lower.type.includes("swim") and !$worn.under_lower.type.includes("naked") and $worn.under_lower.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("under_lower")>>
 		<<set _swim_strip_check_exhib to true>>
 	<</if>>
-	<<if (!$worn.legs.type.includes("swim") or !$worn.legs.type.includes("naked") or $worn.legs.cursed isnot 1)>>
+	<<if !$worn.legs.type.includes("swim") and !$worn.legs.type.includes("naked") and $worn.legs.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("legs")>>
 	<</if>>
-	<<if (!$worn.feet.type.includes("swim") or !$worn.feet.type.includes("naked") or $worn.feet.cursed isnot 1)>>
+	<<if !$worn.feet.type.includes("swim") and !$worn.feet.type.includes("naked") and $worn.feet.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("feet")>>
 	<</if>>
-	<<if (!$worn.hands.type.includes("swim") or !$worn.hands.type.includes("naked") or $worn.hands.cursed isnot 1)>>
+	<<if !$worn.hands.type.includes("swim") and !$worn.hands.type.includes("naked") and $worn.hands.cursed isnot 1>>
 		<<set _swim_strip_check.pushUnique("hands")>>
 	<</if>>
 <</widget>>
@@ -1998,32 +1990,34 @@
 <<widget "swim_strip">>
 	<<swim_strip_check>>
 
-	<<if _swim_strip_check.length is 1>>
-		<<if _swim_strip_check.includes("upper")>>
-			You remove your <<print $worn.upper.name>>, and tuck <<upperit>> away safely.
-		<<elseif _swim_strip_check.includes("lower")>>
-			You remove your <<print $worn.lower.name>>, and tuck <<lowerit>> away safely.
-		<<elseif _swim_strip_check.includes("under_upper")>>
-			You remove your <<print $worn.under_upper.name>>, and tuck <<underupperit>> away safely.
-		<<elseif _swim_strip_check.includes("under_lower")>>
-			You remove your <<print $worn.under_lower.name>>, and tuck <<underlowerit>> away safely.
-		<<elseif _swim_strip_check.includes("legs")>>
-			You pull off your <<print $worn.legs.name>>, and tuck <<legsit>> away safely.
-		<<elseif _swim_strip_check.includes("feet")>>
-			You pull off your <<print $worn.feet.name>>, and tuck <<feetit>> away safely.
-		<<elseif _swim_strip_check.includes("hands")>>
-			You pull off your <<print $worn.hands.name>>, and tuck <<handsit>> away safely.
+	<<if _swim_strip_check.length gt 0>>
+		<<if _swim_strip_check.length is 1>>
+			<<if _swim_strip_check.includes("upper")>>
+				You remove your <<print $worn.upper.name>>, and tuck <<upperit>> away safely.
+			<<elseif _swim_strip_check.includes("lower")>>
+				You remove your <<print $worn.lower.name>>, and tuck <<lowerit>> away safely.
+			<<elseif _swim_strip_check.includes("under_upper")>>
+				You remove your <<print $worn.under_upper.name>>, and tuck <<underupperit>> away safely.
+			<<elseif _swim_strip_check.includes("under_lower")>>
+				You remove your <<print $worn.under_lower.name>>, and tuck <<underlowerit>> away safely.
+			<<elseif _swim_strip_check.includes("legs")>>
+				You pull off your <<print $worn.legs.name>>, and tuck <<legsit>> away safely.
+			<<elseif _swim_strip_check.includes("feet")>>
+				You pull off your <<print $worn.feet.name>>, and tuck <<feetit>> away safely.
+			<<elseif _swim_strip_check.includes("hands")>>
+				You pull off your <<print $worn.hands.name>>, and tuck <<handsit>> away safely.
+			<</if>>
+		<<elseif _swim_strip_check.length is 2 and _swim_strip_check.includes("legs") and _swim_strip_check.includes("feet")>>
+			You pull off your <<print $worn.feet.name>> and <<print $worn.legs.name>>, and store them away safely.
+		<<elseif _swim_strip_check.length is 2 and _swim_strip_check.includes("legs") and _swim_strip_check.includes("hands")>>
+			You pull off your <<print $worn.legs.name>> and <<print $worn.hands.name>>, and store them away safely.
+		<<elseif _swim_strip_check.length is 2 and _swim_strip_check.includes("feet") and _swim_strip_check.includes("hands")>>
+			You pull off your <<print $worn.feet.name>> and <<print $worn.hands.name>>, and store them away safely.
+		<<elseif _swim_strip_check.length is 3 and _swim_strip_check.includes("legs") and _swim_strip_check.includes("feet") and _swim_strip_check.includes("hands")>>
+			You pull off your <<print $worn.feet.name>>, <<print $worn.legs.name>>, and <<print $worn.hands.name>>, then store them away safely.
+		<<else>>
+			You remove your clothing, and tuck it away safely.
 		<</if>>
-	<<elseif _swim_strip_check_length is 2 and _swim_strip_check.includes("legs") and _swim_strip_check.includes("feet")>>
-		You pull off your <<print $worn.feet.name>> and <<print $worn.legs.name>>, and store them away safely.
-	<<elseif _swim_strip_check_length is 2 and _swim_strip_check.includes("legs") and _swim_strip_check.includes("hands")>>
-		You pull off your <<print $worn.legs.name>> and <<print $worn.hands.name>>, and store them away safely.
-	<<elseif _swim_strip_check_length is 2 and _swim_strip_check.includes("feet") and _swim_strip_check.includes("hands")>>
-		You pull off your <<print $worn.feet.name>> and <<print $worn.hands.name>>, and store them away safely.
-	<<elseif _swim_strip_check.length is 3 and _swim_strip_check.includes("legs") and _swim_strip_check.includes("feet") and _swim_strip_check.includes("hands")>>
-		You pull off your <<print $worn.feet.name>>, <<print $worn.legs.name>>, and <<print $worn.hands.name>>, them store them away safely.
-	<<else>>
-		You remove your clothing, and tuck it away safely.
 	<</if>>
 
 	<<if _swim_strip_check.includes("upper")>>
@@ -2049,7 +2043,13 @@
 	<</if>>
 	<<if _swim_strip_check_exhib>>
 		<<exhibitionismMessage 1>>
-	<<else>>
+	<<elseif _swim_strip_check.length gt 0>>
 		<br><br>
+	<</if>>
+<</widget>>
+
+<<widget "throwAwayBedsheet">>
+	<<if $worn.upper.name is "bedsheet" and _args[0].includesAny("upper", "lower")>>
+		<<generalRuined "upper" true "worn">>
 	<</if>>
 <</widget>>
