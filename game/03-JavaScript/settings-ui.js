@@ -94,7 +94,7 @@ const kinkPresets = {
 		playerPregnancyHumanEnabled: true,
 		playerPregnancyBeastEnabled: false,
 		playerPregnancyEggLayingEnabled: false,
-		hypnosisEnabled: true,
+		hypnosisEnabled: false,
 	},
 	kinkNoBeasts: {
 		bestiality: "off",
