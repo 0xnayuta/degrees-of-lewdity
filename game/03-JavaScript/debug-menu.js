@@ -996,8 +996,8 @@ setup.debugMenu.eventList = {
 			text_only: "\n\nBeast encounters",
 		},
 		{
-			link: ["Horse", "Livestock Field Horse Lewd Sex"],
-			widgets: ["<<endcombat>>", "<<set $sexstart to 1>>"],
+			link: ["Horse", "Livestock Field Deviancy Sex"],
+			widgets: ["<<endcombat>>", "<<set $phase to 2>>", "<<beastNEWinit 1 'horse'>>", "<<person1>>", "<<set $sexstart to 1>>"],
 		},
 		{
 			link: ["Pig", "Livestock Job Pig Rape"],
