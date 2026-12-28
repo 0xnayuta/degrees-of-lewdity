@@ -57,7 +57,6 @@ You are in the garden behind the orphanage.
 	<<add_plot garden water 1 small>>
 	Some of the water laps over neighbouring soil, near the flower beds. <span class="gold">You could grow crops there. Some plants like lots of water.</span>
 	<br><br>
-
 <</if>>
 <<if $alex_greenhouse is 1>>
 	<<if Time.dayState is "night">>
@@ -123,25 +122,7 @@ You are in the garden behind the orphanage.
 	<<else>>
 		<<bedroomLink "Next" "forced">><</bedroomLink>>
 	<</if>>
-<<elseif !$weekly.robin.pcSawRobinWithBird and Weather.precipitation is "none" and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lte 25 and C.npc.Robin.dom lte 60 and $rng gte 81>>
-	<<set $weekly.robin.pcSawRobinWithBird to true>>
-
-	<<npc Robin>><<person1>>
-	Stepping into the fenced garden, your eyes land on someone. <span class="gold">It's Robin.</span>
-	<br><br>
-	<<He>> sits cross-legged, <<his>> hand held out in front of <<him>>. A small brown and orange bird stands on <<his>> finger, looking around. <<His>> eyes are locked onto the bird. You think <<he>> hasn't yet noticed you.
-	<br><br>
-
-	<<link [[Stay put|Robin Bird Visit]]>><<set $phase to 0>><</link>>
 	<br>
-	<<link [[Sneak closer|Robin Bird Visit]]>><<set $phase to 1>><</link>><<set $skulduggerydifficulty to 400>><<skulduggerydifficulty>>
-	<br>
-	<<link [[Scare the bird|Robin Bird Visit]]>><<set $phase to 2>><</link>>
-	<br>
-	<<if $cat gte 6>>
-		<<link [[Pounce on Robin|Robin Bird Visit]]>><<set $phase to 3>><</link>><<cat>>
-		<br>
-	<</if>>
 <<elseif !Memories.Robin.has("offeredToWaterGarden") and $robin.rent.pcPaysForRobin and Weather.precipitation isnot "rain" and (Weather.precipitation isnot "snow" or $alex_greenhouse gte 3) and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lt 20 and orphanagePlotsPlanted() and !orphanagePlotsWatered() and $robin.rent.weeksPcPaidForRobin gte 2 and ($bailey.rent.paymentsInARow gte 1 or $bailey.fights.pcWinsSinceLastPaid gte 1)>>
 	<<npc Robin>><<person1>>
 	<<run Memories.Robin.add("offeredToWaterGarden")>>
@@ -170,9 +151,36 @@ You are in the garden behind the orphanage.
 	<br>
 	<<link [[Tell Robin that you can water your own plants|Robin Watering Berate]]>><<npcincr Robin dom -1>><<control 10>><</link>><<ldom "Robin">><<gcontrol>>
 	<br>
+<<elseif Memories.Wren.has("pcToldAboutLoft") and !Memories.Wren.has("uncoveredOrphanageWell")>>
+	<<generate1>><<generate2>><<person1>>
+	You see two of Bailey's goons stood behind a row of bushes, in an untended part of the garden. They're looking down at something.
+	<br><br>
+	"I remember this one," a <<person>> says. "Must have been covered for years."
+	<br>
+	"Looks dangerous," a <<person2>><<person>> replies.
+	<br><br>
 
-<<elseif !$weekly.gardenCropTheft and $orphan_hope lte -10 and $plots.garden?.some(p => p.stage >= 5) and $rng gte 81>>
+	You skirt around the edge of the bushes. The two goons are stood over a circle of stones, about as high as their thighs. There's a hole in the middle. It looks like a well.
+	<br><br>
 
+	<<link [[Next|Home Well Intro]]>><<run Memories.Wren.add("uncoveredOrphanageWell")>><</link>>
+	<br>
+<<elseif !$monthly.bailey.stoodAtLotusPond and getBaileyLocation() isnot "office" and $mason_pond gte 5 and $plots.garden and $plots.garden.some(p => p.plant === "lotus" && p.stage >= 5) and $rng gte 91 and $eventskip is 0>>
+	<<set $monthly.bailey.stoodAtLotusPond to true>>
+
+	<<npc Bailey>><<person1>>
+	Stepping into the garden, you spot a figure by the pond<<if Weather.precipitation is "rain">>, standing in the rain with an umbrella<<elseif Weather.precipitation is "snow">>, standing in the snow<<elseif Weather.fog gte 0.3>>, standing in the fog<<elseif Weather.bloodMoon>>, standing beneath the blood moon<</if>>. <span class="purple">It's Bailey.</span>
+	<br><br>
+
+	You stay quiet and out of sight. <<He>> crouches down at the pond's edge, <<his>> gaze fixed on the lotus flowers rising from the water.
+	<br><br>
+	<<pass 3>>
+	Eventually, <<he>> gets up and goes inside without a word.
+	<br><br>
+
+	<<link [[Next|Garden]]>><<endevent>><</link>>
+	<br>
+<<elseif !$weekly.gardenCropTheft and $orphan_hope lte -10 and $plots.garden?.some(p => p.stage >= 5) and $rng gte 81 and $eventskip is 0>>
 	<<set $weekly.gardenCropTheft to true>>
 	<<set $cropTheft to {}>>
 	<<set $cropTheft.index to $plots.garden.findIndex(p => p.stage >= 5)>>
@@ -205,25 +213,27 @@ You are in the garden behind the orphanage.
 	<<link [[Agree|Garden Crop Theft Agree]]>><</link>>
 	<br>
 	<<link [[Refuse|Garden Crop Theft Refuse]]>><</link>>
-
-<<elseif !$monthly.bailey.stoodAtLotusPond and getBaileyLocation() isnot "office" and $mason_pond gte 5 and $plots.garden and $plots.garden.some(p => p.plant === "lotus" && p.stage >= 5) and $rng gte 91>>
-	<<set $monthly.bailey.stoodAtLotusPond to true>>
-
-	<<npc Bailey>><<person1>>
-	Stepping into the garden, you spot a figure by the pond<<if Weather.precipitation is "rain">>, standing in the rain with an umbrella<<elseif Weather.precipitation is "snow">>, standing in the snow<<elseif Weather.fog gte 0.3>>, standing in the fog<<elseif Weather.bloodMoon>>, standing beneath the blood moon<</if>>. <span class="purple">It's Bailey.</span>
-	<br><br>
-
-	You stay quiet and out of sight. <<He>> crouches down at the pond's edge, <<his>> gaze fixed on the lotus flowers rising from the water.
-	<br><br>
-	<<pass 3>>
-	Eventually, <<he>> gets up and goes inside without a word.
-	<br><br>
-
-	<<link [[Next|Garden]]>><<endevent>><</link>>
 	<br>
+<<elseif !$weekly.robin.pcSawRobinWithBird and Weather.precipitation is "none" and getRobinLocation() is "orphanage" and C.npc.Robin.trauma lt 25 and C.npc.Robin.dom lt 60 and $rng gte 91 and $eventskip is 0>>
+	<<set $weekly.robin.pcSawRobinWithBird to true>>
 
-<<elseif !$weekly.gardenVoyeur and Time.dayState is "night" and $rng gte 81>>
+	<<npc Robin>><<person1>>
+	Stepping into the fenced garden, your eyes land on someone. <span class="gold">It's Robin.</span>
+	<br><br>
+	<<He>> sits cross-legged, <<his>> hand held out in front of <<him>>. A small brown and orange bird stands on <<his>> finger, looking around. <<His>> eyes are locked onto the bird. You think <<he>> hasn't yet noticed you.
+	<br><br>
 
+	<<link [[Stay put|Robin Bird Visit]]>><<set $phase to 0>><</link>>
+	<br>
+	<<link [[Sneak closer|Robin Bird Visit]]>><<set $phase to 1>><</link>><<set $skulduggerydifficulty to 400>><<skulduggerydifficulty>>
+	<br>
+	<<link [[Scare the bird|Robin Bird Visit]]>><<set $phase to 2>><</link>>
+	<br>
+	<<if $cat gte 6>>
+		<<link [[Pounce on Robin|Robin Bird Visit]]>><<set $phase to 3>><</link>><<cat>>
+		<br>
+	<</if>>
+<<elseif !$weekly.gardenVoyeur and Time.dayState is "night" and $rng gte 91 and $eventskip is 0>>
 	<<set $weekly.gardenVoyeur to true>>
 
 	As you sneak through the garden, you hear strange, muffled sounds coming from a dark corner.
@@ -232,25 +242,8 @@ You are in the garden behind the orphanage.
 	<<link [[Investigate|Garden Voyeurism Investigate]]>><</link>>
 	<br>
 	<<link [[Ignore|Garden Voyeurism Ignore]]>><</link>>
-
-
-<<elseif Memories.Wren.has("pcToldAboutLoft") and !Memories.Wren.has("uncoveredOrphanageWell")>>
-	<<generate1>><<generate2>><<person1>>
-	You see two of Bailey's goons stood behind a row of bushes, in an untended part of the garden. They're looking down at something.
-	<br><br>
-	"I remember this one," a <<person>> says. "Must have been covered for years."
 	<br>
-	"Looks dangerous," a <<person2>><<person>> replies.
-	<br><br>
-
-	You skirt around the edge of the bushes. The two goons are stood over a circle of stones, about as high as their thighs. There's a hole in the middle. It looks like a well.
-	<br><br>
-
-	<<link [[Next|Home Well Intro]]>><<run Memories.Wren.add("uncoveredOrphanageWell")>><</link>>
-	<br>
-
 <<else>>
-
 	<<if Time.hour gte 7 and Time.hour lt 20 and Weather.precipitation is "rain">>
 		Some orphans are playing.
 		<br><br>
@@ -300,8 +293,8 @@ You are in the garden behind the orphanage.
 
 	<<main_hall_icon>><<link [[Main hall (0:01)|Orphanage]]>><<pass 1>><</link>>
 	<br>
-
 <</if>>
+<<set $eventskip to 0>>
 
 :: Garden Voyeurism Investigate
 <<effects>>
@@ -1481,7 +1474,7 @@ You spot an unexpected dash of red behind one of the stones. You reach in. It's 
 <br><br>
 
 <<run Memories.Wren.add("uncoveredOrphanageWell")>>
-<<link [[Next|Garden]]>><<endevent>><</link>>
+<<link [[Next|Garden]]>><<endevent>><<set $eventskip to 1>><</link>>
 <br>
 
 :: Home Well Descend
