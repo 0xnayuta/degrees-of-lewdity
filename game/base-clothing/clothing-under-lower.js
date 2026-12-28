@@ -2707,7 +2707,7 @@ function initUnderLower() {
 			one_piece: 0,
 			state: "waist",
 			state_base: "waist",
-			plural: 1,
+			plural: 0,
 			colour: 0,
 			colour_options: [
 				"black",
