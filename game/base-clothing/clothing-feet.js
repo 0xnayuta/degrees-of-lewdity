@@ -2438,8 +2438,8 @@ function initFeet() {
 		new ClothesItem({
 			index: 67,
 			slot: "feet",
-			name: "lace up mary janes",
-			name_cap: "Lace up mary janes",
+			name: "lace-up mary janes",
+			name_cap: "Lace-up mary janes",
 			variable: "laceupmaryjanes",
 			description: "Laced with elegance.",
 			cost: 18000,
