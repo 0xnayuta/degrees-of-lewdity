@@ -14714,6 +14714,7 @@ function initUpper() {
 			altdisabled: ["sleeves"],
 			iconFile: "fur-collar-jacket.png",
 			accIcon: "fur-collar-jacket-acc.png",
+			detailIcon: "fur-collar-jacket-detail.png",
 		}),
 		new ClothesItem({
 			index: 259,
