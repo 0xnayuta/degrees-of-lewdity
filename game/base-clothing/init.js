@@ -152,7 +152,7 @@ function givestartclothing() {
 				under_upper: "naked",
 				under_lower: "plain panties",
 				over_head: "naked",
-				head: "naked",
+				head: "hairpin",
 				face: "naked",
 				neck: "naked",
 				handheld: "naked",
