@@ -3064,6 +3064,8 @@ window.hasSharpSenses = hasSharpSenses;
 /**
  * Whether to display a Defiant option in a list of responses.
  *
+ * The wolf transformation can trigger Defiant or Submissive actions without appropriate submissiveness.
+ *
  * @param {number} amount The player's current $submissive stat.
  * @returns {boolean}
  */
@@ -3081,6 +3083,8 @@ window.displayDefiantOption = displayDefiantOption;
 
 /**
  * Whether to display a Submissive option in a list of responses.
+ *
+ * The wolf transformation can trigger Defiant or Submissive actions without appropriate submissiveness.
  *
  * @param {number} amount The player's current $submissive stat.
  * @returns {boolean}
