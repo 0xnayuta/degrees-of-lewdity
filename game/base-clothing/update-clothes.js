@@ -577,14 +577,37 @@ function updateClothesItem(slot, item, debug) {
 			item.name = "lace-up mary janes";
 			item.name_cap = "Lace-up mary janes";
 			break;
+		case "jirai kei skirt":
+			item.description = "Very frilly.";
+			break;
+		case "feathered dress skirt":
+			item.description = "The feathers make it extra fancy.";
+			break;
+		case "ouji outfit bottom":
+			item.description = "Prince-like.";
+			break;
+		case "frilly mermaid dress skirt":
+			item.description = "Quite lovely.";
+			break;
+		case "split evening gown skirt":
+			item.description = "For formal nights out.";
+			break;
+		case "tracksuit maid shorts":
+			item.description = "Work a sweat during a cleaning.";
+			break;
+		case "sailor collar lolita dress skirt":
+			item.description = "Perfect for a day out at sea.";
+			break;
 		case "body shirt bottom":
+			item.description = "For your layering purposes.";
 			item.name_simple = "body shirt";
+			break;
+		case "reverse bunny suit bottom":
+			item.description = "Leaves nothing to the imagination.";
+			item.name_simple = "reverse bunny suit";
 			break;
 		case "leopard panties":
 			item.name_simple = "panties";
-			break;
-		case "reverse bunny suit bottom":
-			item.name_simple = "reverse bunny suit";
 			break;
 		case "slip shorts":
 			item.name_simple = "slip shorts";
