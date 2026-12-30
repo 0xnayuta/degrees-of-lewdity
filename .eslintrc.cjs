@@ -133,6 +133,8 @@ module.exports = {
 		currentSkillValue: "readonly",
 		dangerEvent: "readonly",
 		disableUnaffordableFeatBoostUnlocks: "readonly",
+		displayDefiantOption: "readonly",
+		displaySubmissiveOption: "readonly",
 		eCheckbox: "readonly",
 		earnHourlyFeats: "readonly",
 		eInput: "readonly",
