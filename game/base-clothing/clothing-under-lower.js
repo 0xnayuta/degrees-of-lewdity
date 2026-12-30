@@ -2743,7 +2743,7 @@ function initUnderLower() {
 			gender: "n",
 			warmth: 1,
 			cost: 0,
-			description: "Spotted lingerie.",
+			description: "For your layering purposes.",
 			shop: ["clothing"],
 			penis_img: 0,
 			high_img: 0,
@@ -2760,6 +2760,7 @@ function initUnderLower() {
 			combat: {
 				reference: "longjohns",
 			},
+			description: "Leaves nothing to the imagination.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 100,

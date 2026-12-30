@@ -12807,6 +12807,7 @@ function initLower() {
 			combat: {
 				reference: "skirt",
 			},
+			description: "Perfect for a day out at sea.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 160,
@@ -13230,6 +13231,7 @@ function initLower() {
 			combat: {
 				reference: "shorts",
 			},
+			description: "Work a sweat during a cleaning.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 180,
@@ -13365,6 +13367,7 @@ function initLower() {
 			combat: {
 				reference: "longskirt",
 			},
+			description: "For formal nights out.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 180,
@@ -13438,6 +13441,7 @@ function initLower() {
 			combat: {
 				reference: "longskirt",
 			},
+			description: "Quite lovely.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 180,
@@ -13508,6 +13512,7 @@ function initLower() {
 			combat: {
 				reference: "shorts",
 			},
+			description: "Prince-like.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 100,
@@ -13579,6 +13584,7 @@ function initLower() {
 			combat: {
 				reference: "skirt",
 			},
+			description: "The feathers make it extra fancy.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 90,
@@ -13729,6 +13735,7 @@ function initLower() {
 			combat: {
 				reference: "sundress",
 			},
+			description: "Very frilly.",
 			integrity: 100,
 			integrity_max: 100,
 			reveal: 500,
