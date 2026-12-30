@@ -2607,6 +2607,7 @@ function initUnderLower() {
 			slot: "under_lower",
 			name: "leopard panties",
 			name_cap: "Leopard panties",
+			name_simple: "panties",
 			variable: "leopard panties",
 			combat: {
 				reference: "plain panties",
@@ -2653,6 +2654,7 @@ function initUnderLower() {
 			slot: "under_lower",
 			name: "slip shorts",
 			name_cap: "Slip shorts",
+			name_simple: "slip shorts",
 			variable: "slip shorts",
 			combat: {
 				reference: "plain panties",
@@ -2695,6 +2697,7 @@ function initUnderLower() {
 			slot: "under_lower",
 			name: "body shirt bottom",
 			name_cap: "Body shirt bottom",
+			name_simple: "body shirt",
 			variable: "body shirt",
 			combat: {
 				reference: "plain panties",
@@ -2752,6 +2755,7 @@ function initUnderLower() {
 			index: 57,
 			slot: "under_lower",
 			name: "reverse bunny suit bottom",
+			name_simple: "reverse bunny suit",
 			variable: "reverse-bunny",
 			combat: {
 				reference: "longjohns",

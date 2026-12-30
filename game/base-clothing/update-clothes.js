@@ -569,12 +569,25 @@ function updateClothesItem(slot, item, debug) {
 			if (item.slot === "under_lower") {
 				item.name = "body shirt bottom";
 				item.name_cap = "Body shirt bottom";
+				item.name_simple = "body shirt";
 				item.plural = 0;
 			}
 			break;
 		case "lace up mary janes":
 			item.name = "lace-up mary janes";
 			item.name_cap = "Lace-up mary janes";
+			break;
+		case "body shirt bottom":
+			item.name_simple = "body shirt";
+			break;
+		case "leopard panties":
+			item.name_simple = "panties";
+			break;
+		case "reverse bunny suit bottom":
+			item.name_simple = "reverse bunny suit";
+			break;
+		case "slip shorts":
+			item.name_simple = "slip shorts";
 			break;
 	}
 
