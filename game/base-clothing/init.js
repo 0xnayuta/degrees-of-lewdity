@@ -152,7 +152,7 @@ function givestartclothing() {
 				under_upper: "naked",
 				under_lower: "plain panties",
 				over_head: "naked",
-				head: "naked",
+				head: "hairpin",
 				face: "naked",
 				neck: "naked",
 				handheld: "naked",
@@ -322,6 +322,8 @@ function givestartclothing() {
 		V.wardrobe.under_lower.last().colour = "blue";
 		V.wardrobe.under_lower.last().accessory_colour = "white";
 		V.wardrobe.head.push(clone(setup.clothes.head[1]));
+		V.wardrobe.head.last().colour = "white";
+		V.wardrobe.head.last().accessory_colour = "white";
 		V.wardrobe.handheld.push(clone(setup.clothes.handheld[8]));
 		V.wardrobe.handheld.last().colour = "blue";
 	}

@@ -2607,6 +2607,7 @@ function initUnderLower() {
 			slot: "under_lower",
 			name: "leopard panties",
 			name_cap: "Leopard panties",
+			name_simple: "panties",
 			variable: "leopard panties",
 			combat: {
 				reference: "plain panties",
@@ -2653,6 +2654,7 @@ function initUnderLower() {
 			slot: "under_lower",
 			name: "slip shorts",
 			name_cap: "Slip shorts",
+			name_simple: "slip shorts",
 			variable: "slip shorts",
 			combat: {
 				reference: "plain panties",
@@ -2695,6 +2697,7 @@ function initUnderLower() {
 			slot: "under_lower",
 			name: "body shirt bottom",
 			name_cap: "Body shirt bottom",
+			name_simple: "body shirt",
 			variable: "body shirt",
 			combat: {
 				reference: "plain panties",
@@ -2707,7 +2710,7 @@ function initUnderLower() {
 			one_piece: 0,
 			state: "waist",
 			state_base: "waist",
-			plural: 1,
+			plural: 0,
 			colour: 0,
 			colour_options: [
 				"black",
@@ -2740,7 +2743,7 @@ function initUnderLower() {
 			gender: "n",
 			warmth: 1,
 			cost: 0,
-			description: "Spotted lingerie.",
+			description: "For your layering purposes.",
 			shop: ["clothing"],
 			penis_img: 0,
 			high_img: 0,
@@ -2752,10 +2755,12 @@ function initUnderLower() {
 			index: 57,
 			slot: "under_lower",
 			name: "reverse bunny suit bottom",
+			name_simple: "reverse bunny suit",
 			variable: "reverse-bunny",
 			combat: {
 				reference: "longjohns",
 			},
+			description: "Leaves nothing to the imagination.",
 			state: "waist",
 			state_base: "waist",
 			integrity: 100,

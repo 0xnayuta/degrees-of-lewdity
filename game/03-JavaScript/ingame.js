@@ -3064,6 +3064,8 @@ window.hasSharpSenses = hasSharpSenses;
 /**
  * Whether to display a Defiant option in a list of responses.
  *
+ * The wolf transformation can trigger Defiant or Submissive actions without appropriate submissiveness.
+ *
  * @param {number} amount The player's current $submissive stat.
  * @returns {boolean}
  */
@@ -3081,6 +3083,8 @@ window.displayDefiantOption = displayDefiantOption;
 
 /**
  * Whether to display a Submissive option in a list of responses.
+ *
+ * The wolf transformation can trigger Defiant or Submissive actions without appropriate submissiveness.
  *
  * @param {number} amount The player's current $submissive stat.
  * @returns {boolean}
@@ -3284,14 +3288,14 @@ window.danceAudienceArousalIncrease = danceAudienceArousalIncrease;
  * Gives a random arousal increase between 5 and 40, slightly skewed towards lower values.
  * On average, a customer reaches max arousal in 6 rounds.
  * Lower allure also decreases the arousal gained, up to 33%.
- * Dancing in the "seductive" style takes the highest of 2 rolls.
+ * Dancing in the "intense" style takes the highest of 2 rolls.
  *
  * @param {number} [personIndex=0] Index of the customer/person being danced for.
  * @returns {number}
  */
 function danceCustomerArousalIncrease(personIndex = 0) {
 	let secondRoll = 0;
-	if (V.dance.action === "seductive" && V.dance_place === personIndex)
+	if (V.dance.action === "intense" && V.dance_place === personIndex)
 		secondRoll = ((2 + V.allure / 8000) / 3) * random(1, 2) * random(1, 2) * random(1, 2) * 5;
 	return Math.max(secondRoll, ((2 + V.allure / 8000) / 3) * random(1, 2) * random(1, 2) * random(1, 2) * 5);
 }
